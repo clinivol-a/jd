@@ -15,6 +15,7 @@ import {salesDemoPlugin} from '../../../server/sales-demo.mjs';
 import {InviteProof} from '../../../server/sales-invite-proof.mjs';
 import {createPreviewStore} from '../v35/store.mjs';
 import {invoke} from '../v35/request.mjs';
+import {presentationConsoleState} from './demoConsole.mjs';
 const config=JSON.parse(readFileSync(new URL('./runtime-config.json',import.meta.url),'utf8'));
 const cloud=createPreviewStore(config);
 const fields=['devices','scans','codes','proofs','oauthStates','attempts','audit','riskPermits','challenges','phoneSendAttempts'];
@@ -35,7 +36,8 @@ export async function dispatch(state,{url,method='GET',headers={},body},origin){
   const u=new URL(url,origin),input=body?structuredClone(body):undefined;
   const c=cookies(headers.cookie),device=auth.device(c.cv_auth_device||''),session=auth.session(device);
   let result;
-  if(u.pathname.startsWith('/api/auth/')||u.pathname.startsWith('/api/admin/')){
+  if(u.pathname==='/api/auth/dev/state')result=json(200,presentationConsoleState(auth,state,device));
+  else if(u.pathname.startsWith('/api/auth/')||u.pathname.startsWith('/api/admin/')){
    if(u.pathname==='/api/auth/otp/verify'&&equal(String(input?.code||''),config.demoCode)){
     const pending=auth.codes.get(device.id+':'+input.phone+':'+input.purpose);
     if(pending&&state.demoCodes[device.id+':'+input.phone+':'+input.purpose])input.code=state.demoCodes[device.id+':'+input.phone+':'+input.purpose];
@@ -75,7 +77,7 @@ export default async function handler(req,res){
   if(!equal(u.searchParams.get('demo'),config.accessKey))return output(res,json(403,{error:'汇报邀请链接无效。'}));
   res.setHeader('Set-Cookie',`cv_presentation=${config.accessKey}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`);res.statusCode=302;res.setHeader('Location','/#auth/sms');return res.end();
  }
- if(u.pathname.startsWith('/api/auth/dev/')||u.pathname==='/api/sales-demo/codes'||/^\/api\/business-v31\/(?:sample|test-inbox)/.test(u.pathname))return output(res,json(404,{error:'接口不存在。'}));
+ if(u.pathname.startsWith('/api/auth/dev/')&&u.pathname!=='/api/auth/dev/state'||u.pathname==='/api/sales-demo/codes'||/^\/api\/business-v31\/(?:sample|test-inbox)/.test(u.pathname))return output(res,json(404,{error:'接口不存在。'}));
  const publicPath=/^\/api\/sales-demo\/public(?:-(?:code|verify|upload|file))?$/.test(u.pathname)||/^\/api\/business-v31\/public-(?:info|code|verify|image|model|open|viewed)$/.test(u.pathname)||['/api/auth/session','/api/auth/scan/inspect','/api/auth/scan/confirm','/api/auth/scan/cancel'].includes(u.pathname);
  if(!admitted&&!publicPath)return output(res,json(403,{error:'请使用完整的汇报邀请链接。'}));
  if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin)return output(res,json(403,{error:'请求来源不允许。'}));
