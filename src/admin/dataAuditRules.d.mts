@@ -1,5 +1,8 @@
 import type {AdminState,Asset,AuditEvent} from './model';
 export function businessLabel(value:unknown):string;
+export function canonicalAuditCategory(value:unknown):string;
+export function auditBusinessType(event:AuditEvent,state?:AdminState):string;
+export function auditCategoryOptions(events:AuditEvent[],state:AdminState):string[];
 export function auditOrderId(event:AuditEvent,state:AdminState):string|null;
 export function auditObjectName(event:AuditEvent,state:AdminState):string;
 export type AssetFilters={query?:string;hospitalId?:string;stage?:string;status?:string;publishStatus?:string};

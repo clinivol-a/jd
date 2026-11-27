@@ -4,7 +4,7 @@ import {AssetResultViewer} from './AssetResultViewer';
 import {AssetOrderDetails,AssetVersionDetail} from './AssetOrderDetails';
 import type {AssetExportScope} from './assetRules.mjs';
 import {DataAssetPanel,AuditLogPanel,DataAuditStatus} from './DataAuditPanel';
-import {auditObjectName,auditOrderId,auditChanges,businessLabel} from './dataAuditRules.mjs';
+import {auditObjectName,auditOrderId,auditChanges,auditBusinessType,businessLabel} from './dataAuditRules.mjs';
 import {DataIcon,FileSafetyIcon} from '../design-system/tdesign';
 import {RolePanel} from './RolePanel';
 import {MemberAccessForm} from './MemberAccessForm';
@@ -262,7 +262,7 @@ export default function AdminWorkspace(){
    const r=data.shares.find(s=>s.id===inspect.id);if(!r)return <Empty title="暂无数据" description={null}/>;
    return <div className="admin-review-sections admin-share-records"><section><h3>基本资料</h3><Fields items={[["订单编号",businessNo(r.orderId)],["手术项目名称",data.orders.find(o=>o.id===r.orderId)?.name||'-'],["成果名称",r.name],["医院",hospital(data.orders.find(o=>o.id===r.orderId)?.hospitalId||'')],["设计阶段",r.stage===undefined||r.stage===null?'-':<StageLabel stage={stageNames[r.stage]}/>],["成果版本",r.resultVersion||'-'],["分享发起人",r.initiatorName||'-'],["成果查看次数",r.successCount],["最近查看时间",formatAuditTime(r.lastViewedAt)]]}/></section><section><h3>访问记录</h3><AdminTable rows={r.visits||[]} columns={[{key:'name',label:'访问者',width:140,render:v=><FullText>{v.name}</FullText>},{key:'role',label:'访问身份',width:100,render:v=>v.role},{key:'at',label:'访问时间',width:155,render:v=>formatAuditTime(v.at)},{key:'result',label:'访问结果',width:130,render:v=><DataAuditStatus value={v.outcome}/>}]}/></section></div>;
   }
-  const e=inspect as AuditEvent,changes=auditChanges(e,data);return <div className="admin-review-sections"><section><h3>基本资料</h3><Fields items={[["事件",businessLabel(e.title)],["业务类型",businessLabel(e.category)],["业务对象",auditObjectName(e,data)],["操作人",e.actor],["操作时间",formatAuditTime(e.at)],["操作结果",<DataAuditStatus value={e.result}/>],["操作说明",e.reason],["审核依据",e.basis]]}/></section>{changes.length>0&&<section><h3>变更明细</h3><AdminTable paginate={false} rows={changes} columns={[{key:'label',label:'字段',width:120,render:r=>r.label},{key:'before',label:'变更前',width:210,render:r=><FullText>{r.before}</FullText>},{key:'after',label:'变更后',width:210,render:r=><FullText>{r.after}</FullText>}]}/></section>}</div>;
+  const e=inspect as AuditEvent,changes=auditChanges(e,data);return <div className="admin-review-sections"><section><h3>基本资料</h3><Fields items={[["事件",businessLabel(e.title)],["业务类型",auditBusinessType(e,data)],["业务对象",auditObjectName(e,data)],["操作人",e.actor],["操作时间",formatAuditTime(e.at)],["操作结果",<DataAuditStatus value={e.result}/>],["操作说明",e.reason],["审核依据",e.basis]]}/></section>{changes.length>0&&<section><h3>变更明细</h3><AdminTable paginate={false} rows={changes} columns={[{key:'label',label:'字段',width:120,render:r=>r.label},{key:'before',label:'变更前',width:210,render:r=><FullText>{r.before}</FullText>},{key:'after',label:'变更后',width:210,render:r=><FullText>{r.after}</FullText>}]}/></section>}</div>;
 
  }
  function inspectorFooter(){

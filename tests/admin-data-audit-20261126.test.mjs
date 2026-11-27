@@ -23,7 +23,7 @@ test('audit business objects resolve by stable IDs, not duplicate business names
 });
 test('audit filters search actual presented fields, keep both reason and basis, and use local natural dates',()=>{
  const event={id:'e',objectId:'task-1',title:'权限审批通过',category:'机构与人员',actor:'管理员',result:'成功',at:'2026-01-01T00:01:00',reason:'资格核对完成',basis:'书面授权001'};
- assert(auditMatches(event,state,{query:'CV-2026-0001',category:'机构与成员',result:'成功',range:['2026-01-01','2026-01-01']}));
+ assert(auditMatches(event,state,{query:'CV-2026-0001',category:'权限申请审核',result:'成功',range:['2026-01-01','2026-01-01']}));
  for(const query of ['审核通过','资格核对','书面授权001','管理员'])assert(auditMatches(event,state,{query}));
  assert(!auditMatches(event,state,{query:'task-1'}));assert(!auditMatches(event,state,{range:['2025-12-31','2025-12-31']}));assert(!auditMatches({...event,at:'invalid'},state,{range:['2026-01-01','2026-01-02']}));
  assert(auditMatches({...event,at:'2025-12-31T23:59:00'},state,{range:['2025-12-31','2026-01-01']}));

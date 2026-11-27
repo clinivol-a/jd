@@ -1,6 +1,55 @@
-import {managementPermissionNames} from './memberPolicy.mjs';
+import {managementPermissionNames,memberPermissionCatalog} from './memberPolicy.mjs';
 // Read-only presentation and filtering. Stable IDs resolve relations; raw records stay intact.
 export const businessLabel=value=>String(value??'').replaceAll('审批','审核').replaceAll('机构与人员','机构与成员');
+// Display categories follow actual features; persisted audit categories remain untouched.
+const auditFeatures=[...memberPermissionCatalog.map(p=>p.name),'登录','账户安全','个人资料'];
+const categoryAliases={'账号审核':'账号注册审核','医生档案':'医生档案审核','所属组织':'组织管理','岗位配置':'岗位管理','专业成果':'专业成果查看'};
+export function canonicalAuditCategory(value){const name=businessLabel(value),mapped=categoryAliases[name]||name;return auditFeatures.includes(mapped)?mapped:'';}
+const eventFeatures={
+ login:'登录',logout:'登录',registration:'账号注册审核','registration-reviewed':'账号注册审核','registration-resubmitted':'账号注册审核','registration-review-reopened':'账号注册审核','admin-local-seeded':'成员管理',
+ 'profile-updated':'个人资料','password-reset':'账户安全','password-changed':'账户安全',
+ 'order-review':'订单审核',assigned:'任务分配','assign-task':'任务分配',started:'订单管理',
+ 'review-submit':'专业成果查看','review-pass':'专业成果查看','review-return':'专业成果查看',completed:'专业成果查看',
+ 'draft-save':'订单管理','draft-delete':'订单管理','order-submit':'订单管理','order-cancelled':'订单管理','order-completed':'订单管理',reassign:'订单管理',
+ 'export-metadata':'导出资产信息'
+};
+export function auditBusinessType(event,state={}){
+ const title=businessLabel(event.title),category=businessLabel(event.category);
+ if(eventFeatures[event.type])return eventFeatures[event.type];
+ if(title==='账号登录'||title==='退出登录')return '登录';
+ if(title==='个人资料更新')return '个人资料';
+ if(title==='密码修改'||title==='密码重设'||title==='账号安全事件')return '账户安全';
+ if(/^账号注册/.test(title))return '账号注册审核';
+ if(/^订单审核/.test(title))return '订单审核';
+ if(/^订单/.test(title))return '订单管理';
+ if(title==='专业任务已分配'||title==='专业任务负责人已调整')return '任务分配';
+ if(title==='专业任务已开始')return '订单管理';
+ if(/^医生档案/.test(title)||title==='资质资料已预览')return '医生档案审核';
+ if(/^(医院|科室)/.test(title))return '医院管理';
+ if(/^(成员|人员登记|管理员账号|组长负责区域)/.test(title)||title==='管理权限已撤销')return '成员管理';
+ if(/^(组织|新增组织申请)/.test(title))return '组织管理';
+ if(/^申请岗位/.test(title))return '岗位管理';
+ if(/^(历史订单访问|权限变更|管理权限申请)/.test(title)||title==='权限审核通过'||title==='权限审核退回')return '权限申请审核';
+ if(title==='资产信息已导出'||event.objectId==='metadata')return '导出资产信息';
+ if(/^(成果分享|分享记录|成果访问)/.test(title))return '成果分享管理';
+ if(title==='专业审核关系已指定')return '专业成果查看';
+ const contains=(key,id=event.objectId)=>(state[key]||[]).some(row=>row.id===id);
+ const task=contains('tasks')||!!event.taskId||category==='任务调度';
+ if(task&&['已提交审核','审核通过','审核退回','任务已完成'].includes(title))return '专业成果查看';
+ const canonical=canonicalAuditCategory(category);if(canonical)return canonical;
+ const approval=(state.approvals||[]).find(row=>row.id===event.objectId);
+ if(approval)return ['账号开通','账号注册'].includes(approval.type)?'账号注册审核':'权限申请审核';
+ if(contains('applicationRoles'))return '岗位管理';
+ if(contains('organizations')||contains('organizationRequests'))return '组织管理';
+ if(contains('doctors')||contains('materials')||contains('doctors',event.after?.doctorId||event.before?.doctorId))return '医生档案审核';
+ if(contains('hospitals'))return '医院管理';
+ if(contains('people'))return '成员管理';
+ if(contains('shares'))return '成果分享管理';
+ if(contains('assets')||contains('assets',event.resultId))return '专业成果查看';
+ if(contains('orders')||task||event.orderId)return '订单管理';
+ return '-';
+}
+export function auditCategoryOptions(events,state){const present=new Set(events.map(e=>auditBusinessType(e,state)));return auditFeatures.filter(name=>present.has(name));}
 const orderNo=(state,id)=>state.orders.find(o=>o.id===id)?.businessNo||'-';
 export function auditOrderId(event,state){
  const candidates=[event.orderId,event.objectId,state.tasks.find(t=>t.id===event.objectId)?.orderId,state.assets.find(a=>a.id===event.objectId||a.projectId===event.objectId)?.orderId];
@@ -19,7 +68,7 @@ export function assetMatches(asset,state,filters={}){
 }
 export function auditMatches(event,state,filters={}){
  const q=(filters.query||'').trim().toLowerCase(),at=new Date(event.at),date=Number.isFinite(at.getTime())?[at.getFullYear(),String(at.getMonth()+1).padStart(2,'0'),String(at.getDate()).padStart(2,'0')].join('-'):'';
- return (!q||[businessLabel(event.title),businessLabel(event.category),auditObjectName(event,state),event.actor,event.reason,event.basis].some(v=>String(v||'').toLowerCase().includes(q)))&&(!filters.category||businessLabel(event.category)===filters.category)&&(!filters.result||event.result===filters.result)&&(!filters.range?.[0]||!!date&&date>=filters.range[0])&&(!filters.range?.[1]||!!date&&date<=filters.range[1]);
+ return (!q||[businessLabel(event.title),auditBusinessType(event,state),auditObjectName(event,state),event.actor,event.reason,event.basis].some(v=>String(v||'').toLowerCase().includes(q)))&&(!filters.category||auditBusinessType(event,state)===filters.category)&&(!filters.result||event.result===filters.result)&&(!filters.range?.[0]||!!date&&date>=filters.range[0])&&(!filters.range?.[1]||!!date&&date<=filters.range[1]);
 }
 export const chronologicalRecords=rows=>[...new Map(rows.map(r=>[r.id,r])).values()].sort((a,b)=>(Date.parse(b.at||b.submittedAt)||0)-(Date.parse(a.at||a.submittedAt)||0)||a.id.localeCompare(b.id));
 const fields={name:'名称',status:'当前状态',role:'岗位',positionId:'岗位',accessRoles:'角色',positionPermissions:'岗位基础权限',requestedRole:'申请岗位',organizationId:'所属组织',hospitalId:'医院',doctorId:'医生',leaderId:'负责组长',assignee:'任务负责人',permissions:'具体权限',scope:'生效范围',regions:'区域',region:'区域',contact:'联系电话',phone:'联系电话',quantity:'需求数量',plannedDate:'计划时间',requestedDueDate:'预计交付时间',confirmedDeliveryDate:'预计交付时间',reviewStatus:'审核状态',publishStatus:'发布状态',count:'记录条数',reviewNote:'审核意见'};
