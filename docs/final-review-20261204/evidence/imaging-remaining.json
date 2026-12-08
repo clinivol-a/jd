@@ -1,0 +1,65 @@
+[
+  {
+    "orderId": "SO-83c79ca9",
+    "businessNo": "CV-2026-0001",
+    "status": "failed",
+    "usable": false,
+    "error": "原文件尚未归档或不可读取，请重新上传。"
+  },
+  {
+    "orderId": "SO-5500d12e",
+    "businessNo": "CV-2026-0002",
+    "status": "failed",
+    "usable": false,
+    "error": "原文件尚未归档或不可读取，请重新上传。"
+  },
+  {
+    "orderId": "SO-1e6b565b",
+    "businessNo": "CV-2026-0020",
+    "status": "failed",
+    "usable": false,
+    "error": "NIfTI 缺少有效的 qform/sform 空间信息。"
+  },
+  {
+    "orderId": "SO-cf98130a",
+    "businessNo": "CV-2026-0021",
+    "status": "failed",
+    "usable": false,
+    "error": "原文件尚未归档或不可读取，请重新上传。"
+  },
+  {
+    "orderId": "SO-28e6f919",
+    "businessNo": "CV-2026-0022",
+    "status": "failed",
+    "usable": false,
+    "error": "原文件尚未归档或不可读取，请重新上传。"
+  },
+  {
+    "orderId": "DEMO-R3-BUSINESS-east",
+    "businessNo": "CV-2026-0023",
+    "status": "completed",
+    "usable": false,
+    "error": ""
+  },
+  {
+    "orderId": "DEMO-R3-BUSINESS-south",
+    "businessNo": "CV-2026-0024",
+    "status": "completed",
+    "usable": false,
+    "error": ""
+  },
+  {
+    "orderId": "SO-65bb08b0",
+    "businessNo": "CV-2026-0061",
+    "status": "failed",
+    "usable": false,
+    "error": "NIfTI 缺少有效的 qform/sform 空间信息。"
+  },
+  {
+    "orderId": "SO-d4b76f26",
+    "businessNo": "CV-2026-0062",
+    "status": "failed",
+    "usable": false,
+    "error": "NIfTI 缺少有效的 qform/sform 空间信息。"
+  }
+]

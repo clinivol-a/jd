@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "sales existing authenticated workspace rendered",
+    "leader existing authenticated workspace rendered",
+    "admin existing authenticated workspace rendered",
+    "designer existing authenticated workspace rendered"
+  ],
+  "screens": [
+    "role-sales.png",
+    "role-leader.png",
+    "role-admin.png",
+    "role-designer.png"
+  ],
+  "errors": [],
+  "readOnly": true,
+  "note": "Only the four incumbent roles. Non-doctor qualification tested separately in an isolated clone."
+}

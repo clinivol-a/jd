@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "empty current round has no premature designer opinion button",
+    "formal return with optional blank note still releases the opinion entry",
+    "explicitly opening a released empty round shows the existing empty state",
+    "main data is unchanged"
+  ],
+  "isolated": true
+}

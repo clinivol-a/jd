@@ -10,10 +10,10 @@ import {managementActor} from '../server/admin/memberAccess.mjs';
 import {rolePermissions,memberRole} from '../src/admin/memberPolicy.mjs';
 import {eligibleHospitalLeaders} from '../src/admin/institutionRules.mjs';
 function setup(t){const root=mkdtempSync(join(tmpdir(),'cv-member-layers-')),outbox=[];t.after(()=>rmSync(root,{recursive:true,force:true}));const auth=new AuthService({directory:join(root,'auth'),mode:'local',demoMode:true,riskEnforced:false,smsProvider:async(phone,code,purpose)=>outbox.push({phone,code,purpose})});auth.seedLocal();seedSuperAdmin(auth,{enabled:true});const admin=new AdminService({directory:join(root,'admin'),authService:auth}),actor=auth.accounts.find(a=>a.id==='super-admin');return {auth,admin,actor,outbox,root}}
-const draft=(admin,actor,id,patch={})=>{const s=admin.snapshot(actor),p=s.people.find(p=>p.id===id);return {action:'member-access-save',id,version:p.version,accountVersion:p.accountVersion,positionId:p.positionId||'none',accessRoles:p.accessRoles,regions:p.regions||[],regionConfigurationVersion:s.regionConfiguration.version,...patch,managementPermissions:rolePermissions(patch.accessRoles?.[0]||(!patch.accessRoles?memberRole(p):'employee'))}};
+const draft=(admin,actor,id,patch={})=>{const s=admin.snapshot(actor),p=s.people.find(p=>p.id===id);return {action:'member-access-save',confirmAuthorization:true,authorizationReason:'明确确认的隔离测试授权调整',id,version:p.version,accountVersion:p.accountVersion,positionId:p.positionId||'none',accessRoles:p.accessRoles,regions:p.regions||[],regionConfigurationVersion:s.regionConfiguration.version,...patch,managementPermissions:rolePermissions(patch.accessRoles?.[0]||(!patch.accessRoles?memberRole(p):'employee'))}};
 test('no-professional-position registration remains pending and approved identity has no automatic workbench access',async t=>{
  const {auth,admin,actor,outbox}=setup(t),d=auth.device('new-internal-member'),phone='13800008888';
- assert.deepEqual(auth.applicationRoles().items.map(r=>r.id),['designer','sales','doctor']);assert(auth.applicationRoles().registrationOptions.some(r=>r.id==='none'&&r.name==='无专业岗位'));
+ assert.deepEqual(auth.applicationRoles().items.map(r=>r.id),['designer','sales']);assert(auth.applicationRoles().registrationOptions.some(r=>r.id==='none'&&r.name==='无专业岗位'));
  await auth.sendCode(d,{phone,purpose:'register'});const proof=auth.verifyCode(d,{phone,code:outbox.at(-1).code,purpose:'register'}).proof;
  const result=auth.register(d,{proof,name:'内部管理申请人',organizationId:'demo-clinivol',requestedRole:'none',identityMaterials:true,accepted:true,password:'IsolatedMember2026',accessRoles:['leader','administrator'],permissions:['permissions:grant']});
  assert.equal(result.candidate.status,'pending');assert.equal(result.user,null);assert.deepEqual(result.candidate.accessRoles,[]);
@@ -30,7 +30,7 @@ test('no-professional-position cannot register under a hospital or masquerade as
  const {auth,outbox}=setup(t),d=auth.device('invalid-position'),phone='13800008889';await auth.sendCode(d,{phone,purpose:'register'});const proof=auth.verifyCode(d,{phone,code:outbox.at(-1).code,purpose:'register'}).proof;
  const input={proof,name:'内部管理申请人',organizationId:'demo-clinivol',requestedRole:'none',identityMaterials:true,accepted:true,password:'IsolatedMember2026'};
  for(const role of ['leader','administrator','super_admin'])assert.throws(()=>auth.register(d,{...input,requestedRole:role}),/申请岗位/);
- const hospital=auth.organizationDirectory.options().find(o=>o.kind!=='内部组织');assert(hospital);assert.throws(()=>auth.register(d,{...input,organizationId:hospital.id}),/仅适用于内部/);
+ const hospital=auth.organizationDirectory.all().items.find(o=>o.kind!=='内部组织');assert(hospital);assert.throws(()=>auth.register(d,{...input,organizationId:hospital.id}),/所属组织/);
  assert.equal(auth.register(d,input).candidate.requestedRole,'none');
 });
 test('member regions persist, constrain future hospital candidates and reject stale global changes',t=>{
@@ -42,12 +42,16 @@ test('member regions persist, constrain future hospital candidates and reject st
  const reloaded=new AdminService({directory:join(root,'admin'),authService:auth});assert(reloaded.snapshot(actor).regionConfiguration.assignments.find(a=>a.region==='芜湖').leaderIds.includes('ADM-L01'));
  const before=structuredClone(admin.state);assert.throws(()=>admin.command(actor,{...command,version:admin.state.people.find(p=>p.id==='ADM-L01').version,regions:['合肥']}),e=>e.status===409);assert.deepEqual(admin.state,before);
  assert.throws(()=>admin.command(actor,draft(admin,actor,'ADM-L01',{regions:['其他地区']})),/有效/);
- assert.throws(()=>admin.command(actor,draft(admin,actor,'ADM-L01',{accessRoles:[],regions:[],positionId:'none'})),/须配置/);
+ admin.command(actor,draft(admin,actor,'ADM-L01',{accessRoles:[],regions:[],positionId:'none'}));const waiting=admin.snapshot(actor).people.find(p=>p.id==='ADM-L01');assert.deepEqual(waiting.accessRoles,[]);assert.deepEqual(waiting.permissions,[]);
 });
 test('explicitly removing a professional position keeps identity and tasks, but never leaves professional edit permissions',t=>{
  const {admin,auth,actor}=setup(t),account=auth.accounts.find(a=>a.id==='chen-yu'),tasks=structuredClone(admin.state.tasks),hash=account.passwordHash;
- admin.command(actor,draft(admin,actor,account.id,{positionId:'none',accessRoles:['leader'],regions:['合肥']}));
- assert.equal(account.role,'member');assert.equal(account.positionId,null);assert.equal(account.passwordHash,hash);assert(!account.permissions.includes('reconstruction'));assert(!account.permissions.includes('cad'));assert.deepEqual(admin.state.tasks,tasks);
+ const command=()=>draft(admin,actor,account.id,{positionId:'none',accessRoles:['leader'],regions:['合肥']});
+ assert.throws(()=>admin.command(actor,command()),/先处理任务交接/);
+ // Completed work may retain its historical assignee after access is removed.
+ for(const task of admin.state.tasks.filter(t=>t.assignee===account.id&&t.status!=='已完成'))task.status='已完成';
+ const completed=structuredClone(admin.state.tasks);admin.persist();admin.command(actor,command());
+ assert.equal(account.role,'member');assert.equal(account.positionId,null);assert.equal(account.passwordHash,hash);assert(!account.permissions.includes('reconstruction'));assert(!account.permissions.includes('cad'));assert.deepEqual(admin.state.tasks,completed);
  const a=auth.publicAccount(account);assert.equal(a.managementRole,'leader');assert.equal(a.id,'chen-yu');
 });
 test('real HTTP session gains only the saved management role and regional scope, never a sales or designer workspace',async t=>{
@@ -61,7 +65,7 @@ test('real HTTP session gains only the saved management role and regional scope,
  for(const path of ['/api/admin/state','/api/admin/business/sales','/api/admin/business/designer'])assert.equal((await request('member',path)).status,403);
  const c=draft(admin,actor,account.id,{positionId:'none',accessRoles:['leader'],regions:['合肥']});assert.equal((await request('admin','/api/admin/command',c)).status,200);
  const user=(await request('member','/api/auth/session')).body.user;assert.equal(user.role,'member');assert.equal(user.managementRole,'leader');
- const view=await request('member','/api/admin/state');assert.equal(view.status,200);assert(view.body.hospitals.length);assert(view.body.hospitals.every(h=>h.region==='合肥'));
+ const view=await request('member','/api/admin/business/leader');assert.equal(view.status,200);assert.deepEqual(view.body.actor.regions,['合肥']);assert.equal((await request('member','/api/admin/state')).status,403);
  for(const path of ['/api/admin/business/sales','/api/admin/business/designer'])assert.equal((await request('member',path)).status,403);
  assert.equal((await request('admin','/api/admin/command',c)).status,409);
 });

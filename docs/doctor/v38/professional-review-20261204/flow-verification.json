@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "doctor selects actual STL surface and creates persisted spatial suggestion",
+    "MPR suggestion stores actual asset, series, plane and voxel",
+    "designer opens original reconstruction workspace and locates same model suggestion",
+    "designer reply synchronizes to doctor without reload",
+    "doctor replies in same conversation and designer receives it",
+    "designer MPR issue selects original series and slice",
+    "designer can mark issues modified only after actual task return",
+    "new submission keeps original comments attached to V01 and opens original geometry",
+    "doctor resolves one issue without approving whole task",
+    "previous returned artifact remains immutable",
+    "designer CAD current submission opens professional feedback workspace",
+    "no browser script errors",
+    "isolated workflow leaves main business byte identical"
+  ],
+  "errors": [],
+  "isolated": true
+}

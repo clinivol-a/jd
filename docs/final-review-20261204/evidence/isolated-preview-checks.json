@@ -1,0 +1,12 @@
+{
+  "url": "http://localhost:5280",
+  "checks": [
+    "sales actual local demo accessible with isolated cookie",
+    "leader actual local demo accessible with isolated cookie",
+    "designer actual local demo accessible with isolated cookie",
+    "doctor actual local demo accessible with isolated cookie",
+    "admin actual local demo accessible with isolated cookie"
+  ],
+  "errors": [],
+  "mainUnchanged": true
+}

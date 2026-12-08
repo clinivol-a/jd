@@ -1,0 +1,1535 @@
+{
+  "evidence": [
+    {
+      "scenario": "four",
+      "theme": "light",
+      "orderId": "SO-83c79ca9",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(232, 245, 255)",
+          "border": "color(srgb 0.764235 0.856 0.908392)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(0, 78, 109)",
+          "icon": "rgb(0, 78, 109)",
+          "tag": "进行中",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "设计师正在处理",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(251, 240, 255)",
+          "border": "color(srgb 0.880784 0.800627 0.942902)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(86, 16, 164)",
+          "icon": "rgb(86, 16, 164)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：陈屿",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "有限元分析",
+          "bg": "rgb(255, 245, 228)",
+          "border": "color(srgb 0.903373 0.852863 0.751059)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(101, 73, 0)",
+          "icon": "rgb(101, 73, 0)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "3D 打印",
+          "bg": "rgb(255, 240, 246)",
+          "border": "color(srgb 0.920314 0.796863 0.869961)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(128, 10, 95)",
+          "icon": "rgb(128, 10, 95)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "four",
+      "theme": "dark",
+      "orderId": "SO-83c79ca9",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(0, 56, 80)",
+          "border": "color(srgb 0.083451 0.316863 0.423529)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(133, 211, 255)",
+          "icon": "rgb(133, 211, 255)",
+          "tag": "进行中",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "设计师正在处理",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(59, 0, 123)",
+          "border": "color(srgb 0.332392 0.119843 0.565176)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(220, 191, 255)",
+          "icon": "rgb(220, 191, 255)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：陈屿",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "有限元分析",
+          "bg": "rgb(68, 48, 0)",
+          "border": "color(srgb 0.384 0.29051 0.0683922)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(255, 211, 109)",
+          "icon": "rgb(255, 211, 109)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "3D 打印",
+          "bg": "rgb(97, 0, 70)",
+          "border": "color(srgb 0.479529 0.109176 0.368628)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(255, 174, 220)",
+          "icon": "rgb(255, 174, 220)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "two",
+      "theme": "light",
+      "orderId": "DEMO-LINK-20261123-02",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(232, 245, 255)",
+          "border": "color(srgb 0.764235 0.856 0.908392)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(0, 78, 109)",
+          "icon": "rgb(0, 78, 109)",
+          "tag": "进行中",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "设计师正在处理",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(251, 240, 255)",
+          "border": "color(srgb 0.880784 0.800627 0.942902)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(86, 16, 164)",
+          "icon": "rgb(86, 16, 164)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：陈屿",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "two",
+      "theme": "dark",
+      "orderId": "DEMO-LINK-20261123-02",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(0, 56, 80)",
+          "border": "color(srgb 0.083451 0.316863 0.423529)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(133, 211, 255)",
+          "icon": "rgb(133, 211, 255)",
+          "tag": "进行中",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "设计师正在处理",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(59, 0, 123)",
+          "border": "color(srgb 0.332392 0.119843 0.565176)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(220, 191, 255)",
+          "icon": "rgb(220, 191, 255)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：陈屿",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "unaccepted",
+      "theme": "light",
+      "orderId": "LEADER-V38-pending-3",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(232, 245, 255)",
+          "border": "color(srgb 0.764235 0.856 0.908392)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(0, 78, 109)",
+          "icon": "rgb(0, 78, 109)",
+          "tag": "待受理",
+          "neutral": true,
+          "owner": "负责人：待分配",
+          "description": "订单受理后建立专业任务",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "unaccepted",
+      "theme": "dark",
+      "orderId": "LEADER-V38-pending-3",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(0, 56, 80)",
+          "border": "color(srgb 0.083451 0.316863 0.423529)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(133, 211, 255)",
+          "icon": "rgb(133, 211, 255)",
+          "tag": "待受理",
+          "neutral": true,
+          "owner": "负责人：待分配",
+          "description": "订单受理后建立专业任务",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "reviewing",
+      "theme": "light",
+      "orderId": "LEADER-V38-reviewing",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(232, 245, 255)",
+          "border": "color(srgb 0.764235 0.856 0.908392)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(0, 78, 109)",
+          "icon": "rgb(0, 78, 109)",
+          "tag": "待审核",
+          "neutral": false,
+          "owner": "负责人：林墨舟",
+          "description": "成果已提交，等待实际审核人处理",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "reviewing",
+      "theme": "dark",
+      "orderId": "LEADER-V38-reviewing",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(0, 56, 80)",
+          "border": "color(srgb 0.083451 0.316863 0.423529)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(133, 211, 255)",
+          "icon": "rgb(133, 211, 255)",
+          "tag": "待审核",
+          "neutral": false,
+          "owner": "负责人：林墨舟",
+          "description": "成果已提交，等待实际审核人处理",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "completed",
+      "theme": "light",
+      "orderId": "DEMO-LINK-20261123-12",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(232, 245, 255)",
+          "border": "color(srgb 0.764235 0.856 0.908392)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(0, 78, 109)",
+          "icon": "rgb(0, 78, 109)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(251, 240, 255)",
+          "border": "color(srgb 0.880784 0.800627 0.942902)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(86, 16, 164)",
+          "icon": "rgb(86, 16, 164)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "有限元分析",
+          "bg": "rgb(255, 245, 228)",
+          "border": "color(srgb 0.903373 0.852863 0.751059)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(101, 73, 0)",
+          "icon": "rgb(101, 73, 0)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：沈言",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "3D 打印",
+          "bg": "rgb(255, 240, 246)",
+          "border": "color(srgb 0.920314 0.796863 0.869961)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(128, 10, 95)",
+          "icon": "rgb(128, 10, 95)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：沈言",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "completed",
+      "theme": "dark",
+      "orderId": "DEMO-LINK-20261123-12",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(0, 56, 80)",
+          "border": "color(srgb 0.083451 0.316863 0.423529)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(133, 211, 255)",
+          "icon": "rgb(133, 211, 255)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(59, 0, 123)",
+          "border": "color(srgb 0.332392 0.119843 0.565176)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(220, 191, 255)",
+          "icon": "rgb(220, 191, 255)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "有限元分析",
+          "bg": "rgb(68, 48, 0)",
+          "border": "color(srgb 0.384 0.29051 0.0683922)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(255, 211, 109)",
+          "icon": "rgb(255, 211, 109)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：沈言",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "3D 打印",
+          "bg": "rgb(97, 0, 70)",
+          "border": "color(srgb 0.479529 0.109176 0.368628)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(255, 174, 220)",
+          "icon": "rgb(255, 174, 220)",
+          "tag": "已完成",
+          "neutral": false,
+          "owner": "负责人：沈言",
+          "description": "专业任务已完成",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "returned",
+      "theme": "light",
+      "orderId": "DEMO-LINK-20261123-07",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(232, 245, 255)",
+          "border": "color(srgb 0.764235 0.856 0.908392)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(0, 78, 109)",
+          "icon": "rgb(0, 78, 109)",
+          "tag": "审核退回",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "查看实际审核意见并协调修改",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(251, 240, 255)",
+          "border": "color(srgb 0.880784 0.800627 0.942902)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(86, 16, 164)",
+          "icon": "rgb(86, 16, 164)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：陈屿",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "有限元分析",
+          "bg": "rgb(255, 245, 228)",
+          "border": "color(srgb 0.903373 0.852863 0.751059)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(101, 73, 0)",
+          "icon": "rgb(101, 73, 0)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "3D 打印",
+          "bg": "rgb(255, 240, 246)",
+          "border": "color(srgb 0.920314 0.796863 0.869961)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(128, 10, 95)",
+          "icon": "rgb(128, 10, 95)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    },
+    {
+      "scenario": "returned",
+      "theme": "dark",
+      "orderId": "DEMO-LINK-20261123-07",
+      "facts": [
+        {
+          "stage": "三维重建",
+          "bg": "rgb(0, 56, 80)",
+          "border": "color(srgb 0.083451 0.316863 0.423529)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(133, 211, 255)",
+          "icon": "rgb(133, 211, 255)",
+          "tag": "审核退回",
+          "neutral": false,
+          "owner": "负责人：陈屿",
+          "description": "查看实际审核意见并协调修改",
+          "actions": 0,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "CAD 设计",
+          "bg": "rgb(59, 0, 123)",
+          "border": "color(srgb 0.332392 0.119843 0.565176)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(220, 191, 255)",
+          "icon": "rgb(220, 191, 255)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：陈屿",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "有限元分析",
+          "bg": "rgb(68, 48, 0)",
+          "border": "color(srgb 0.384 0.29051 0.0683922)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(255, 211, 109)",
+          "icon": "rgb(255, 211, 109)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        },
+        {
+          "stage": "3D 打印",
+          "bg": "rgb(97, 0, 70)",
+          "border": "color(srgb 0.479529 0.109176 0.368628)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "title": "rgb(255, 174, 220)",
+          "icon": "rgb(255, 174, 220)",
+          "tag": "未开始",
+          "neutral": true,
+          "owner": "负责人：沈言",
+          "description": "等待上游正式成果审核通过并锁定",
+          "actions": 1,
+          "bgMatches": true,
+          "inkMatches": true,
+          "borderMatches": true,
+          "tagMatches": true
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "admin light stage cards retain identical computed styles and content",
+    "admin dark stage cards retain identical computed styles and content",
+    "sales light stage cards retain identical computed styles and content",
+    "sales dark stage cards retain identical computed styles and content",
+    "doctor light stage cards retain identical computed styles and content",
+    "doctor dark stage cards retain identical computed styles and content",
+    "designer light stage cards retain identical computed styles and content",
+    "designer dark stage cards retain identical computed styles and content",
+    "four light 三维重建 token colors and neutral tag",
+    "four light 三维重建 keeps owner and description",
+    "four light CAD 设计 token colors and neutral tag",
+    "four light CAD 设计 keeps owner and description",
+    "four light 有限元分析 token colors and neutral tag",
+    "four light 有限元分析 keeps owner and description",
+    "four light 3D 打印 token colors and neutral tag",
+    "four light 3D 打印 keeps owner and description",
+    "four dark 三维重建 token colors and neutral tag",
+    "four dark 三维重建 keeps owner and description",
+    "four dark CAD 设计 token colors and neutral tag",
+    "four dark CAD 设计 keeps owner and description",
+    "four dark 有限元分析 token colors and neutral tag",
+    "four dark 有限元分析 keeps owner and description",
+    "four dark 3D 打印 token colors and neutral tag",
+    "four dark 3D 打印 keeps owner and description",
+    "two light 三维重建 token colors and neutral tag",
+    "two light 三维重建 keeps owner and description",
+    "two light CAD 设计 token colors and neutral tag",
+    "two light CAD 设计 keeps owner and description",
+    "two dark 三维重建 token colors and neutral tag",
+    "two dark 三维重建 keeps owner and description",
+    "two dark CAD 设计 token colors and neutral tag",
+    "two dark CAD 设计 keeps owner and description",
+    "unaccepted light 三维重建 token colors and neutral tag",
+    "unaccepted light 三维重建 keeps owner and description",
+    "unaccepted dark 三维重建 token colors and neutral tag",
+    "unaccepted dark 三维重建 keeps owner and description",
+    "reviewing light 三维重建 token colors and neutral tag",
+    "reviewing light 三维重建 keeps owner and description",
+    "reviewing dark 三维重建 token colors and neutral tag",
+    "reviewing dark 三维重建 keeps owner and description",
+    "completed light 三维重建 token colors and neutral tag",
+    "completed light 三维重建 keeps owner and description",
+    "completed light CAD 设计 token colors and neutral tag",
+    "completed light CAD 设计 keeps owner and description",
+    "completed light 有限元分析 token colors and neutral tag",
+    "completed light 有限元分析 keeps owner and description",
+    "completed light 3D 打印 token colors and neutral tag",
+    "completed light 3D 打印 keeps owner and description",
+    "completed dark 三维重建 token colors and neutral tag",
+    "completed dark 三维重建 keeps owner and description",
+    "completed dark CAD 设计 token colors and neutral tag",
+    "completed dark CAD 设计 keeps owner and description",
+    "completed dark 有限元分析 token colors and neutral tag",
+    "completed dark 有限元分析 keeps owner and description",
+    "completed dark 3D 打印 token colors and neutral tag",
+    "completed dark 3D 打印 keeps owner and description",
+    "returned light 三维重建 token colors and neutral tag",
+    "returned light 三维重建 keeps owner and description",
+    "returned light CAD 设计 token colors and neutral tag",
+    "returned light CAD 设计 keeps owner and description",
+    "returned light 有限元分析 token colors and neutral tag",
+    "returned light 有限元分析 keeps owner and description",
+    "returned light 3D 打印 token colors and neutral tag",
+    "returned light 3D 打印 keeps owner and description",
+    "returned dark 三维重建 token colors and neutral tag",
+    "returned dark 三维重建 keeps owner and description",
+    "returned dark CAD 设计 token colors and neutral tag",
+    "returned dark CAD 设计 keeps owner and description",
+    "returned dark 有限元分析 token colors and neutral tag",
+    "returned dark 有限元分析 keeps owner and description",
+    "returned dark 3D 打印 token colors and neutral tag",
+    "returned dark 3D 打印 keeps owner and description",
+    "actual example retains fourth-line operation buttons",
+    "all requested real statuses are represented",
+    "no uncaught browser errors"
+  ],
+  "otherRoles": {
+    "admin-light": [
+      {
+        "text": "01 三维重建\n进行中\n\n负责人：陈屿\n\n专业任务正在处理中",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgb(0, 82, 217)",
+          "background": "rgb(242, 243, 255)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n等待上游成果审核通过",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgb(243, 243, 243)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "03 有限元分析\n未开始\n\n负责人：沈言\n\n等待上游成果审核通过",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgb(243, 243, 243)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "04 3D打印\n未开始\n\n负责人：沈言\n\n等待上游成果审核通过",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgb(243, 243, 243)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      }
+    ],
+    "admin-dark": [
+      {
+        "text": "01 三维重建\n进行中\n\n负责人：陈屿\n\n专业任务正在处理中",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgb(69, 130, 230)",
+          "background": "rgb(27, 47, 81)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n等待上游成果审核通过",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgb(44, 44, 44)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "03 有限元分析\n未开始\n\n负责人：沈言\n\n等待上游成果审核通过",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgb(44, 44, 44)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "04 3D打印\n未开始\n\n负责人：沈言\n\n等待上游成果审核通过",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgb(44, 44, 44)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      }
+    ],
+    "sales-light": [
+      {
+        "text": "01 三维重建\n进行中\n\n负责人：陈屿\n\n专业任务正在处理中",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgb(0, 82, 217)",
+          "background": "rgb(242, 243, 255)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n等待前置阶段完成",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgb(243, 243, 243)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "03 有限元分析\n未开始\n\n负责人：沈言\n\n等待前置阶段完成",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgb(243, 243, 243)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "04 3D打印\n未开始\n\n负责人：沈言\n\n等待前置阶段完成",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgb(243, 243, 243)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      }
+    ],
+    "sales-dark": [
+      {
+        "text": "01 三维重建\n进行中\n\n负责人：陈屿\n\n专业任务正在处理中",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgb(69, 130, 230)",
+          "background": "rgb(27, 47, 81)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n等待前置阶段完成",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgb(44, 44, 44)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "03 有限元分析\n未开始\n\n负责人：沈言\n\n等待前置阶段完成",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgb(44, 44, 44)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "04 3D打印\n未开始\n\n负责人：沈言\n\n等待前置阶段完成",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgb(44, 44, 44)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      }
+    ],
+    "doctor-light": [
+      {
+        "text": "01 三维重建\n审核退回\n\n负责人：陈屿\n\n审核退回，需根据意见修改\n\n查看成果",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n任务尚未开始",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      },
+      {
+        "text": "03 有限元分析\n未开始\n\n负责人：沈言\n\n任务尚未开始",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      },
+      {
+        "text": "04 3D打印\n未开始\n\n负责人：沈言\n\n任务尚未开始",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      }
+    ],
+    "doctor-dark": [
+      {
+        "text": "01 三维重建\n审核退回\n\n负责人：陈屿\n\n审核退回，需根据意见修改\n\n查看成果",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n任务尚未开始",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      },
+      {
+        "text": "03 有限元分析\n未开始\n\n负责人：沈言\n\n任务尚未开始",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      },
+      {
+        "text": "04 3D打印\n未开始\n\n负责人：沈言\n\n任务尚未开始",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": null
+      }
+    ],
+    "designer-light": [
+      {
+        "text": "01 三维重建\n进行中\n\n负责人：陈屿\n\n任务预计交付时间：2026-12-10\n\n继续设计",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgb(0, 82, 217)",
+          "background": "rgb(242, 243, 255)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n等待上游成果审核通过\n\n尚未开始",
+        "card": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(231, 231, 231)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(0, 0, 0, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(0, 0, 0, 0.9)",
+          "background": "rgb(243, 243, 243)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      }
+    ],
+    "designer-dark": [
+      {
+        "text": "01 三维重建\n进行中\n\n负责人：陈屿\n\n任务预计交付时间：2026-12-10\n\n继续设计",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgb(69, 130, 230)",
+          "background": "rgb(27, 47, 81)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      },
+      {
+        "text": "02 CAD设计\n未开始\n\n负责人：陈屿\n\n等待上游成果审核通过\n\n尚未开始",
+        "card": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(57, 57, 57)",
+          "borderWidth": "1px",
+          "radius": "6px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "20px"
+        },
+        "title": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.9)",
+          "borderWidth": "0px",
+          "radius": "0px",
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px"
+        },
+        "tag": {
+          "color": "rgba(255, 255, 255, 0.9)",
+          "background": "rgb(44, 44, 44)",
+          "border": "rgba(0, 0, 0, 0)",
+          "borderWidth": "1px",
+          "radius": "4px",
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px"
+        }
+      }
+    ]
+  }
+}

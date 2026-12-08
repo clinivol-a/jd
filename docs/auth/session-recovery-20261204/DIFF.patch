@@ -1,0 +1,141 @@
+--- before/.local/review-r3/run.mjs
++++ after/.local/review-r3/run.mjs
+@@ -1,5 +1,8 @@
+-import{AuthService}from'../../server/auth/service.mjs';import{createAuthServer}from'../../server/auth/http.mjs';import{AdminService}from'../../server/admin/service.mjs';import{adminHandler}from'../../server/admin/http.mjs';import{resolve,join}from'node:path';import{readFileSync,writeFileSync}from'node:fs';import{spawn}from'node:child_process';
+-const root=process.cwd(),dir=resolve(root,'.local/review-r3/runtime'),origin='http://127.0.0.1:5278',key=readFileSync(join(root,'.local/auth/dev-console-key'),'utf8').trim();
+-const auth=new AuthService({directory:join(dir,'auth'),mode:'local',demoMode:true,testConsole:true,smsProvider:async(phone,code,purpose)=>writeFileSync(join(dir,'auth/sms-outbox.json'),JSON.stringify({phone,code,purpose,at:Date.now()}),{mode:0o600})});
+-const admin=new AdminService({directory:join(dir,'admin'),authService:auth,leaderExamples:true});const server=createAuthServer(auth,{origin,devConsoleKey:key,devConsoleOrigins:[origin],adminHandler:adminHandler(auth,admin,{origin})});server.listen(5279,'127.0.0.1');
+-const vite=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1'],{cwd:root,env:{...process.env,CV_DEV_PORT:'5278',CV_AUTH_ORIGIN:'http://127.0.0.1:5279',CV_ADMIN_LOCAL:'1',CV_ADMIN_DATA_DIRECTORY:dir},stdio:'inherit'});for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{vite.kill(signal);server.close(()=>process.exit())});
++import {spawn} from 'node:child_process';
++import {join,resolve} from 'node:path';
++const root=process.cwd(),directory=resolve('.local/review-r3/runtime');
++const api=spawn(process.execPath,['--watch','--watch-preserve-output',join(root,'.local/review-r3/backend.mjs')],{cwd:root,env:{...process.env,CV_PREVIEW_DATA_DIRECTORY:directory,CV_PREVIEW_API_PORT:'5279',CV_PREVIEW_ORIGIN:'http://127.0.0.1:5278'},stdio:'inherit'});
++const vite=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1'],{cwd:root,env:{...process.env,CV_DEV_PORT:'5278',CV_AUTH_ORIGIN:'http://127.0.0.1:5279',CV_ADMIN_LOCAL:'1',CV_ADMIN_DATA_DIRECTORY:directory},stdio:'inherit'});
++let closing=false;const close=signal=>{if(closing)return;closing=true;api.kill(signal);vite.kill(signal);Promise.all([api,vite].map(child=>child.exitCode===null?new Promise(resolve=>child.once('exit',resolve)):Promise.resolve())).then(()=>process.exit(0))};
++for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>close(signal));
++for(const child of [api,vite])child.once('error',()=>close('SIGTERM'));
+--- before/AGENTS.md
++++ after/AGENTS.md
+@@ -43,6 +43,8 @@
+ 25. A方案与独立实验项目的日常工作默认为代码修改、必要检查和本地预览；修改完成不等于部署完成。B是历史归档，不属于日常开发或默认部署目标。
+ 26. 日常修改完成后，仅需报告本次修改结果、本地预览地址和必要的验证说明。不得将 `localhost` 或 `127.0.0.1` 描述为他人可访问的公开地址。
+ 27. 本地预览应优先复用当前项目已有的开发服务器进程和端口；启动前先检查服务是否仍可用，避免重复启动或占用多个端口。只有实际访问验证成功后，才可声明本地预览地址可用。
++27a. 本地日常更改不得反复中断用户登录或重启整套预览：React/CSS使用现有Vite热更新；文档、测试与.local验证输出不得触发整页刷新。当前.local/review-r3/run.mjs保持前端常驻，后端由独立Node watch进程自动重载并保留原私有目录、Cookie会话及当前路由；后端代码变动不杀前端。不得清空Cookie、会话、账号数据或延长认证有效期来规避重新登录。只有启动配置本身必须变更时才进行必要的单次受控切换，验证在隔离副本进行。
++27b. 用户已授权本项目常规本地代码修改、必要验证和预览维护直接执行，不重复索要确认；仅对系统强制单独确认或超出明确授权范围的操作另行确认。本条不扩大线上部署、外部发送、凭据来源使用或协议接受的授权范围。
+ 28. 未收到明确部署指令时，不调用 Vercel 插件、Vercel API、Vercel CLI 或其他线上部署工具，也不为了生成线上链接而擅自发布。
+ 29. 部署范围严格按照用户指令执行：
+     - “部署 A”：仅部署交互方案 A。
+--- before/docs/auth/SESSION_CONTINUITY_20261201.md
++++ after/docs/auth/SESSION_CONTINUITY_20261201.md
+@@ -18,3 +18,17 @@
+ ## 验证
+ 
+ 55 项认证相关测试和类型检查通过。真实浏览器保持同一 Cookie，经过主预览服务实际替换后仍进入赵启明工作台，原到期时间及已有有效设备会话保留；短暂网络失败不切回登录页，主动退出仍有效。初次切换前已将旧服务中现有的有效会话转存，后续由服务正常保存。私有核对记录位于 `.local/session-continuity-20261201/`。未部署。
++
++
++## 2026-12-04：减少开发更新对登录的打断
++
++原有本地会话持久化继续保留。新增修复针对整套预览反复重启、文档/验证输出触发全页刷新，以及首次连接失败过早进入登录页。
++
++- 当前前端Vite常驻，后端以独立Node watch子进程重载；后端修改不重启前端，不更换端口或私有数据目录。
++- Vite忽略文档、Markdown、测试、.local和.impeccable更新；CSS及React正常热更新。
++- 初始认证连接失败只显示重连状态并自动重试；已有已验证工作台在短暂断连时保留，恢复后继续当前路由。
++- 认证轮询可取消，旧响应不能覆盖新登录/退出/切换结果；合法会话停在旧登录URL时回到原工作页，主动添加账号仍保留登录入口。
++- 原8小时绝对有效期、主动退出、锁定、停用和凭据变更撤销规则保持。没有通过自动登录后门或延长会话规避认证。
++- 后续日常更改按AGENTS 27a执行，禁止每轮整套重启或清理用户Cookie/会话。
++
++当前证据见[本轮修复与验证](session-recovery-20261204/HANDOFF.md)。
+--- before/src/auth/IntegrationRoot.tsx
++++ after/src/auth/IntegrationRoot.tsx
+@@ -18,18 +18,41 @@
+ const empty:Session={user:null,candidate:null,accounts:[],locked:false,capabilities:{wechat:false,sms:false,scan:false,mode:'unavailable'}}
+ async function flushWorkspace(){const checks:Promise<boolean>[]=[];window.dispatchEvent(new CustomEvent('clinivol-before-account-change',{detail:{checks}}));if((await Promise.all(checks)).some(v=>!v))throw new Error('工程尚未保存成功，请先处理保存错误。')}
+ export default function IntegrationRoot(){const [session,setSession]=useState<Session>(empty),[loading,setLoading]=useState(true),[error,setError]=useState(''),[route,setRoute]=useState(location.hash),[logoutOpen,setLogoutOpen]=useState(false),[unlock,setUnlock]=useState(''),[lockError,setLockError]=useState(''),[lockBusy,setLockBusy]=useState(false);const sessionRef=useRef(session);sessionRef.current=session
++ const authGeneration=useRef(0),sessionRequest=useRef<AbortController|null>(null),retryTimer=useRef<ReturnType<typeof setTimeout>|null>(null),retryDelay=useRef(500),mounted=useRef(true);
++ const cancelRefresh=useCallback(()=>{authGeneration.current++;sessionRequest.current?.abort();if(retryTimer.current){clearTimeout(retryTimer.current);retryTimer.current=null}},[])
+  const handoff=location.hash.startsWith('#doctor/assisted/')?location.hash:null; if(handoff)sessionStorage.setItem('clinivol-doctor-assistance-route',handoff)
+- const accept=useCallback((next:Session,keepRoute=false)=>{const previous=sessionRef.current.user;const scan=location.hash.startsWith('#scan/');if(previous&&previous.id!==next.user?.id&&!location.hash.startsWith('#auth/')&&!scan)sessionStorage.setItem(`clinivol-auth-route:${previous.id}`,location.hash);if(!scan&&!keepRoute){if(next.user&&(!previous||previous.id!==next.user.id||location.hash.startsWith('#auth/')))history.replaceState(null,'',next.user.role==='doctor'?(sessionStorage.getItem('clinivol-doctor-assistance-route')||'#doctor/home'):(sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`)||'#home'));else if(!next.user&&next.candidate)history.replaceState(null,'','#auth/status');else if(!next.user&&!location.hash.startsWith('#auth/'))history.replaceState(null,'','#auth/wechat')};sessionRef.current=next;setSession(next);setError('');setRoute(location.hash)},[])
+- const refresh=useCallback(async()=>{try{const next=await authRequest<Session>('session');accept(next,location.hash.startsWith('#auth/')||(!sessionRef.current.user&&!!next.user&&!location.hash.startsWith('#scan/')))}catch(e){setError((e as Error).message);if(!sessionRef.current.user)setSession(empty)}finally{setLoading(false)}},[accept])
+- useEffect(()=>{void refresh();const interval=setInterval(()=>void refresh(),30000);const hash=()=>setRoute(location.hash);const logout=()=>setLogoutOpen(true);window.addEventListener('hashchange',hash);window.addEventListener('popstate',hash);window.addEventListener('clinivol-request-logout',logout);const channel=new BroadcastChannel('clinivol-auth-session');channel.onmessage=()=>void refresh();return()=>{clearInterval(interval);channel.close();window.removeEventListener('hashchange',hash);window.removeEventListener('popstate',hash);window.removeEventListener('clinivol-request-logout',logout)}},[refresh])
++ const accept=useCallback((next:Session,keepRoute=false)=>{const previous=sessionRef.current.user;const scan=location.hash.startsWith('#scan/');if(previous&&previous.id!==next.user?.id&&!location.hash.startsWith('#auth/')&&!scan)sessionStorage.setItem(`clinivol-auth-route:${previous.id}`,location.hash);if(!scan&&!keepRoute){if(next.user&&(!previous||previous.id!==next.user.id||location.hash.startsWith('#auth/')))history.replaceState(null,'',next.user.role==='doctor'?(sessionStorage.getItem('clinivol-doctor-assistance-route')||(sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`)?.startsWith('#doctor/')?sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`):null)||'#doctor/home'):(sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`)||'#home'));else if(!next.user&&next.candidate)history.replaceState(null,'','#auth/status');else if(!next.user&&!location.hash.startsWith('#auth/'))history.replaceState(null,'','#auth/wechat')};sessionRef.current=next;setSession(next);setError('');setRoute(location.hash)},[])
++ const refresh=useCallback(async()=>{
++  cancelRefresh();const generation=authGeneration.current,controller=new AbortController();sessionRequest.current=controller;
++  try{
++   const next=await authRequest<Session>('session',undefined,{signal:controller.signal});
++   if(!mounted.current||generation!==authGeneration.current)return;
++   retryDelay.current=500;
++   const explicitAccountEntry=sessionStorage.getItem('clinivol-auth-add-account')==='1';
++   const keepRoute=!!sessionRef.current.user&&location.hash.startsWith('#auth/')||explicitAccountEntry||(!sessionRef.current.user&&!!next.user&&!location.hash.startsWith('#auth/')&&!location.hash.startsWith('#scan/'));
++   accept(next,keepRoute);setLoading(false);
++  }catch(e){
++   if(controller.signal.aborted||!mounted.current||generation!==authGeneration.current)return;
++   setError((e as Error).message);
++   const delay=retryDelay.current;retryDelay.current=Math.min(5000,delay*2);
++   retryTimer.current=setTimeout(()=>{retryTimer.current=null;void refresh()},delay);
++  }
++ },[accept,cancelRefresh]);
++ useEffect(()=>{
++  mounted.current=true;void refresh();const interval=setInterval(()=>void refresh(),30000),reconnect=()=>void refresh();
++  const hash=()=>setRoute(location.hash),logout=()=>setLogoutOpen(true);window.addEventListener('hashchange',hash);window.addEventListener('popstate',hash);window.addEventListener('clinivol-request-logout',logout);window.addEventListener('online',reconnect);window.addEventListener('focus',reconnect);
++  const channel=new BroadcastChannel('clinivol-auth-session');channel.onmessage=reconnect;
++  return()=>{mounted.current=false;cancelRefresh();clearInterval(interval);channel.close();window.removeEventListener('hashchange',hash);window.removeEventListener('popstate',hash);window.removeEventListener('clinivol-request-logout',logout);window.removeEventListener('online',reconnect);window.removeEventListener('focus',reconnect)}
++ },[refresh,cancelRefresh]);
+  const announce=()=>{const c=new BroadcastChannel('clinivol-auth-session');c.postMessage('changed');c.close()}
+- const perform=async(action:string,body:unknown)=>{await flushWorkspace();accept(await authRequest(action,body));announce()}
+- const auth={session,user:session.user,loading,error,refresh,accept:(s:Session)=>{accept(s);announce()},switchAccount:async(id:string)=>perform('switch',{accountId:id}),switchDoctorDemo:async()=>perform('dev/select-doctor',{}),logout:async()=>perform('logout',{}),addAccount:()=>{void flushWorkspace().then(()=>{if(session.user)sessionStorage.setItem(`clinivol-auth-route:${session.user.id}`,location.hash);location.hash='auth/wechat'}).catch(e=>setError(e.message))},lock:async()=>{accept(await authRequest('lock',{}));announce()},unlock:async(password:string)=>{accept(await authRequest('unlock',{password}));announce()},updateProfile:async(profile:{name:string;email:string;avatar?:string})=>{accept(await authRequest('profile',profile));announce()}}
++ const mutate=async(action:string,body:unknown)=>{cancelRefresh();try{const next=await authRequest<Session>(action,body);cancelRefresh();sessionStorage.removeItem('clinivol-auth-add-account');accept(next);announce()}catch(e){void refresh();throw e}}
++ const perform=async(action:string,body:unknown)=>{await flushWorkspace();await mutate(action,body)}
++ const auth={session,user:session.user,loading,error,refresh,accept:(s:Session)=>{cancelRefresh();sessionStorage.removeItem('clinivol-auth-add-account');accept(s);setLoading(false);announce()},switchAccount:async(id:string)=>perform('switch',{accountId:id}),switchDoctorDemo:async()=>perform('dev/select-doctor',{}),logout:async()=>perform('logout',{}),addAccount:()=>{void flushWorkspace().then(()=>{if(session.user)sessionStorage.setItem(`clinivol-auth-route:${session.user.id}`,location.hash);sessionStorage.setItem('clinivol-auth-add-account','1');location.hash='auth/wechat'}).catch(e=>setError(e.message))},lock:async()=>mutate('lock',{}),unlock:async(password:string)=>mutate('unlock',{password}),updateProfile:async(profile:{name:string;email:string;avatar?:string})=>mutate('profile',profile)}
+  useEffect(()=>{const stored=localStorage.getItem('clinivol-theme-preference');const dark=stored==='dark'||stored==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('theme-mode',dark?'dark':'light');document.documentElement.dataset.theme=dark?'dark':'light'},[])
+  useLayoutEffect(()=>{document.documentElement.dataset.authScreen=String(!session.user||session.user.role==='member'&&!session.user.managementRole||route.startsWith('#auth/')||route.startsWith('#scan/'));return()=>{delete document.documentElement.dataset.authScreen}},[session.user?.id,session.user?.role,session.user?.managementRole,route])
+  if((import.meta.env.DEV||import.meta.env.VITE_PRESENTATION_DEMO==='1')&&location.pathname==='/order-results')return <PublicOrderResults/>
+  if((import.meta.env.DEV||import.meta.env.VITE_PRESENTATION_DEMO==='1')&&location.pathname==='/sales-invite')return <SalesInvitePage/>
+- if(loading)return <div className="auth-initial-loading">正在校验登录状态…</div>
++ if(loading)return <div className="auth-initial-loading" role="status">{error?<section><p>正在重新连接本地服务…</p><Button variant="text" onClick={()=>void refresh()}>重新连接</Button></section>:'正在校验登录状态…'}</div>
+  const user=session.user
+  return <AuthContext.Provider value={auth}>{route.startsWith('#scan/')?<ScanPhonePage/>:!user||route.startsWith('#auth/')?<AuthPages route={route}/>:route.startsWith('#doctor/assisted/')&&user.role!=='doctor'?<div className="auth-initial-loading"><section><h1>请医生本人确认身份</h1><p>当前为{roleName(user)}账号。请使用被指定的医生账号登录，核对成果版本后作出审核决定。</p><Button theme="primary" onClick={auth.addAccount}>使用医生账号登录</Button>{session.capabilities.doctorDemo&&<Button variant="outline" onClick={()=>void auth.switchDoctorDemo().catch(e=>setError(e.message))}>本机合成演示：切换林知远医生</Button>}{error&&<p role="alert">{error}</p>}</section></div>:user.role==='doctor'?<Suspense fallback={<div className="auth-initial-loading">正在载入医生工作台…</div>}><DoctorWorkspace key={user.id}/></Suspense>:user.role==='member'&&!user.managementRole&&!user.permissions.includes('professional:review')?<AuthPages route="#auth/access-pending"/>:user.permissions.includes('professional:review')&&(route.startsWith('#reviewer')||user.role==='member'&&!user.managementRole)?<Suspense fallback={<div className="auth-initial-loading">正在载入专业审核工作台…</div>}><ReviewerWorkspace key={user.id}/></Suspense>:user.managementRole==='leader'&&(user.role==='member'||route.startsWith('#leader')||route.startsWith('#admin'))?<Suspense fallback={<div className="auth-initial-loading">正在载入工作台…</div>}><LeaderWorkspace key={user.id}/></Suspense>:(user.role==='super_admin'||user.managementRole&&(route.startsWith('#admin')||user.role==='member'))?<Suspense fallback={<div className="auth-initial-loading">正在载入工作台…</div>}><AdminWorkspace key={user.id}/></Suspense>:user.role==='designer'?<App key={user.id}/>:<SalesWorkspace key={user.id}/>}
+  {DevConsole&&(!user||route.startsWith('#auth/'))&&<Suspense fallback={null}><DevConsole/></Suspense>}
+--- before/src/auth/client.ts
++++ after/src/auth/client.ts
+@@ -1,7 +1,7 @@
+ export type AuthAccount = { salesTeam?:import('../sales/teamAccess.mjs').SalesTeamAccess|null; id:string; name:string; phone:string; role:'designer'|'sales'|'doctor'|'super_admin'|'member'|null;positionId?:string|null; requestedRole:string;roleName?:string;accessRoles?:('leader'|'administrator')[];managementRole?:'leader'|'super_admin'; status:'pending'|'approved'|'rejected'|'disabled'; avatar:string; email:string; employeeId:string; organizationId?:string;organizationName?:string;reviewNote?:string;reviewVersion?:number; department:string; permissions:string[]; hasPassword:boolean; wechatBound:boolean }
+ export type Session = {user:AuthAccount|null;candidate:AuthAccount|null;accounts:AuthAccount[];locked:boolean;capabilities:{wechat:boolean;sms:boolean;scan:boolean;mode:string;demoUnlock?:boolean;demoScan?:boolean;doctorDemo?:boolean}}
+-export async function authRequest<T=Session>(action:string,body?:unknown):Promise<T>{
+- const response=await fetch(`/api/auth/${action}`,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json','X-CliniVol-Request':'1'},body:body===undefined?undefined:JSON.stringify(body)})
++export async function authRequest<T=Session>(action:string,body?:unknown,options?:{signal?:AbortSignal}):Promise<T>{
++ const response=await fetch(`/api/auth/${action}`,{method:body===undefined?'GET':'POST',signal:options?.signal,credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json','X-CliniVol-Request':'1'},body:body===undefined?undefined:JSON.stringify(body)})
+  let result;try{result=await response.json()}catch{throw new Error('认证服务连接失败，请检查网络或联系管理员。')}
+  if(!response.ok)throw new Error(result.error||'操作未完成，请稍后重试。')
+  return result as T
+--- before/vite.config.ts
++++ after/vite.config.ts
+@@ -9,5 +9,5 @@
+ const authOrigin=process.env.CV_AUTH_ORIGIN||'http://127.0.0.1:5211'
+ export default defineConfig({
+   plugins: [react(), tailwindcss(), salesDemoPlugin(authOrigin), businessDesignPlugin({authOrigin,lan:process.env.CV_ADMIN_LOCAL!=='1'})],
+-  server: { port: devPort, strictPort: true, proxy: { ...(process.env.CV_ADMIN_LOCAL==='1'?{'/api/admin':{target:authOrigin}}:{}), '/api/auth': {target:authOrigin,configure(proxy){proxy.on('proxyReq',(proxyReq,req)=>{proxyReq.removeHeader('X-CliniVol-Dev-Console');if(req.url?.startsWith('/api/auth/dev/')&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')&&['127.0.0.1:'+devPort,'localhost:'+devPort].includes(req.headers.host||'')){try{proxyReq.setHeader('X-CliniVol-Dev-Console',readFileSync(new URL('./.local/auth/dev-console-key',import.meta.url),'utf8').trim())}catch{/* Backend rejects requests until explicitly enabled. */}}})}} } },
++  server: { port: devPort, strictPort: true, watch:{ignored:['**/.local/**','**/docs/**','**/.impeccable/**','**/tests/**','**/*.md']}, proxy: { ...(process.env.CV_ADMIN_LOCAL==='1'?{'/api/admin':{target:authOrigin}}:{}), '/api/auth': {target:authOrigin,configure(proxy){proxy.on('proxyReq',(proxyReq,req)=>{proxyReq.removeHeader('X-CliniVol-Dev-Console');if(req.url?.startsWith('/api/auth/dev/')&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')&&['127.0.0.1:'+devPort,'localhost:'+devPort].includes(req.headers.host||'')){try{proxyReq.setHeader('X-CliniVol-Dev-Console',readFileSync(new URL('./.local/auth/dev-console-key',import.meta.url),'utf8').trim())}catch{/* Backend rejects requests until explicitly enabled. */}}})}} } },
+ })
+--- /dev/null
++++ after/.local/review-r3/backend.mjs
+@@ -0,0 +1,20 @@
++import {AuthService} from '../../server/auth/service.mjs';
++import {createAuthServer} from '../../server/auth/http.mjs';
++import {AdminService} from '../../server/admin/service.mjs';
++import {adminHandler} from '../../server/admin/http.mjs';
++import {resolve,join} from 'node:path';
++import {readFileSync,writeFileSync} from 'node:fs';
++const root=process.cwd(),directory=resolve(process.env.CV_PREVIEW_DATA_DIRECTORY||'.local/review-r3/runtime'),port=Number(process.env.CV_PREVIEW_API_PORT||5279),origin=process.env.CV_PREVIEW_ORIGIN||'http://127.0.0.1:5278';
++const key=readFileSync(join(root,'.local/auth/dev-console-key'),'utf8').trim();
++const auth=new AuthService({directory:join(directory,'auth'),mode:'local',demoMode:true,testConsole:true,smsProvider:async(phone,code,purpose)=>writeFileSync(join(directory,'auth/sms-outbox.json'),JSON.stringify({phone,code,purpose,at:Date.now()}),{mode:0o600})});
++const admin=new AdminService({directory:join(directory,'admin'),authService:auth,leaderExamples:true});
++const server=createAuthServer(auth,{origin,devConsoleKey:key,devConsoleOrigins:[origin],adminHandler:adminHandler(auth,admin,{origin})});
++server.listen(port,'127.0.0.1');
++let closing=false;const close=()=>{if(closing)return;closing=true;auth.persistSessions();server.closeAllConnections();server.close(()=>{admin.shared.imaging?.close();process.exit(0)})};
++for(const signal of ['SIGINT','SIGTERM'])process.once(signal,close);
++
++// Backend-only reload verified on 2026-12-04.
++
++// Backend-only reload verified on 2026-12-04.
++
++// Backend-only reload verified on 2026-12-04.

@@ -1,0 +1,3 @@
+stage content 三维重建CAD 设计有限元分析3D 打印
+stage actual [ 0, 1, 2, 3 ]
+PASS doctor initial stage range renders all four actual grants

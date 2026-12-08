@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'tdesign-react';
 import * as THREE from 'three';
+import type {SpatialReview,Vec3} from '../../review/types';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 export type PreviewModel = {
     positions: number[];
@@ -9,10 +10,17 @@ export type PreviewModel = {
     variant: number;
     resultKey: string;
 };
-export function ReadOnlyModel({ model,onReady }: {
-    model: PreviewModel;onReady?:()=>void;
+export function ReadOnlyModel({ model,onReady,pageScrollWheel=false,zoom=1,review }: {
+    model: PreviewModel;onReady?:()=>void;pageScrollWheel?:boolean;zoom?:number;review?:SpatialReview;
 }) {
     const host = useRef<HTMLDivElement>(null), [error, setError] = useState('');
+    const reviewRef=useRef(review);reviewRef.current=review;
+    const [pins,setPins]=useState<{id:string;label:string;x:number;y:number;selected:boolean}[]>([]);
+    const spatial=useRef<{update:()=>void;focus:()=>void}|null>(null);
+    useEffect(()=>{spatial.current?.update()},[review?.placing,review?.marks,review?.selectedId]);
+    useEffect(()=>{spatial.current?.focus()},[review?.selectedId,review?.focusRequest]);
+    const view=useRef<{camera:THREE.PerspectiveCamera;target:THREE.Vector3;render:()=>void;zoom:number}|null>(null),zoomRef=useRef(zoom);zoomRef.current=zoom;
+    useEffect(()=>{const current=view.current;if(current){current.camera.position.sub(current.target).multiplyScalar(current.zoom/zoom).add(current.target);current.zoom=zoom;current.render();}},[zoom]);
     useEffect(() => {
         const el = host.current;
         if (!el)
@@ -33,7 +41,7 @@ export function ReadOnlyModel({ model,onReady }: {
         geometry.setIndex(model.indices);
         geometry.computeVertexNormals();
         geometry.computeBoundingSphere();
-        const center = geometry.boundingSphere!.center;
+        const center = geometry.boundingSphere!.center.clone();
         geometry.translate(-center.x, -center.y, -center.z);
         const material = new THREE.MeshStandardMaterial({ color: 0xe3d7bc, roughness: .85, metalness: 0, side: THREE.DoubleSide }), mesh = new THREE.Mesh(geometry, material);
         scene.add(mesh);
@@ -47,7 +55,7 @@ export function ReadOnlyModel({ model,onReady }: {
         camera.lookAt(0, 0, 0);
         // CAD fixture adds a read-only display plate, never an editable engineering artifact.
         let plate: THREE.Mesh | undefined;
-        if (model.kind === 'cad') {
+        if (model.kind === 'cad'&&!reviewRef.current) {
             const g = new THREE.TorusGeometry(radius * .52, radius * .035, 8, 28, Math.PI * .9), m = new THREE.MeshStandardMaterial({ color: 0x518caf, roughness: .5, metalness: .25 });
             plate = new THREE.Mesh(g, m);
             plate.rotation.z = Math.PI * .55;
@@ -56,16 +64,24 @@ export function ReadOnlyModel({ model,onReady }: {
         }
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = false;
-        const render = () => renderer.render(scene, camera);
+        controls.enableZoom = !pageScrollWheel;
+        const render = () => {renderer.render(scene,camera);if(reviewRef.current){const rect=renderer.domElement.getBoundingClientRect();setPins(reviewRef.current.marks.flatMap(mark=>{if(mark.anchor.kind!=='model'||!mark.anchor.point)return [];const point=new THREE.Vector3(...mark.anchor.point).sub(center).project(camera);return point.z>=-1&&point.z<=1&&Math.abs(point.x)<=1&&Math.abs(point.y)<=1?[{id:mark.id,label:mark.label,x:(point.x+1)*rect.width/2,y:(1-point.y)*rect.height/2,selected:mark.id===reviewRef.current?.selectedId}]:[]}));}};
+        const focus=()=>{const mark=reviewRef.current?.marks.find(m=>m.id===reviewRef.current?.selectedId);if(mark?.anchor.kind==='model'){camera.position.fromArray(mark.anchor.camera);controls.target.fromArray(mark.anchor.target);controls.update();render();}};
+        // OrbitControls writes an inline cursor, so keep it in sync with review placement.
+        const updateInteraction=()=>{const placing=!!reviewRef.current?.placing;controls.enabled=!placing;renderer.domElement.style.cursor=placing?'crosshair':'auto';};
+        spatial.current={update:()=>{updateInteraction();render()},focus};updateInteraction();
+        const pick=(event:MouseEvent)=>{const review=reviewRef.current;if(!review?.placing)return;const rect=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),camera);const hit=ray.intersectObject(mesh)[0];if(!hit?.face||hit.faceIndex==null){setError('请在模型表面选择位置。');return;}setError('');const attr=geometry.getAttribute('position'),a=new THREE.Vector3().fromBufferAttribute(attr,hit.face.a),b=new THREE.Vector3().fromBufferAttribute(attr,hit.face.b),c=new THREE.Vector3().fromBufferAttribute(attr,hit.face.c),bary=new THREE.Vector3();THREE.Triangle.getBarycoord(hit.point,a,b,c,bary);review.onPick({kind:'model',face:hit.faceIndex,barycentric:bary.toArray() as Vec3,point:hit.point.clone().add(center).toArray() as Vec3,camera:camera.position.toArray() as Vec3,target:controls.target.toArray() as Vec3});};renderer.domElement.addEventListener('click',pick);
+        view.current={camera,target:controls.target,render,zoom:zoomRef.current};
         controls.addEventListener('change', render);
-        const resize = new ResizeObserver(() => { camera.aspect = el.clientWidth / Math.max(el.clientHeight, 1); camera.position.setLength(radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(1, 1 / camera.aspect) * 1.08); camera.updateProjectionMatrix(); renderer.setSize(el.clientWidth, el.clientHeight); render(); });
+        let firstSize=true;
+        const resize = new ResizeObserver(() => { if(!el.clientWidth||!el.clientHeight)return;camera.aspect = el.clientWidth / el.clientHeight; camera.position.setLength(radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(1, 1 / camera.aspect) * 1.08 / zoomRef.current); camera.updateProjectionMatrix(); renderer.setSize(el.clientWidth, el.clientHeight); render();if(firstSize){firstSize=false;focus();} });
         resize.observe(el);
         render();
         onReady?.();
-        return () => { resize.disconnect(); controls.removeEventListener('change', render); controls.dispose(); geometry.dispose(); material.dispose(); if (plate) {
+        return () => { view.current=null;spatial.current=null;renderer.domElement.removeEventListener('click',pick);resize.disconnect(); controls.removeEventListener('change', render); controls.dispose(); geometry.dispose(); material.dispose(); if (plate) {
             plate.geometry.dispose();
             (plate.material as THREE.Material).dispose();
         } renderer.dispose(); renderer.domElement.remove(); };
-    }, [model,onReady]);
-    return <>{error && <Alert theme="error" message={error}/>}<div ref={host} className="business-model-viewer" aria-label="只读三维成果，可旋转平移和缩放"/></>;
+    }, [model,onReady,pageScrollWheel]);
+    return <>{error && <Alert theme="error" message={error}/>}<div ref={host} className={'business-model-viewer'+(review?' spatial-model-viewer':'')} aria-label={pageScrollWheel?'只读三维成果，可拖动旋转和平移，使用按钮缩放':'只读三维成果，可旋转平移和缩放'}>{review&&pins.map(pin=><button key={pin.id} className={'review-marker'+(pin.selected?' is-selected':'')} style={{left:pin.x,top:pin.y}} aria-label={'定位建议 '+pin.label} onClick={()=>review.onSelect(pin.id)}>{pin.label}</button>)}</div></>;
 }

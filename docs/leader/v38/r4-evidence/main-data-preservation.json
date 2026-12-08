@@ -1,0 +1,14 @@
+{
+  "originalOrdersPreserved": 55,
+  "oldProjectsPreserved": 30,
+  "oldTasksPreserved": 69,
+  "oldArtifactsPreserved": 18,
+  "oldEventsPreserved": 273,
+  "changedOldOrderFields": [
+    "materials",
+    "updated",
+    "version"
+  ],
+  "allOrdersWithDicom": 63,
+  "addedOrders": 8
+}

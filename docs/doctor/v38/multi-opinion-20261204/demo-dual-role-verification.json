@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "doctor sees all four persisted demonstration opinions",
+    "doctor hides returned badge and synchronization row",
+    "doctor locates all three real model and slice points",
+    "doctor retains reply and voice controls",
+    "designer sees all four persisted demonstration opinions",
+    "designer hides returned badge and synchronization row",
+    "designer locates all three real model and slice points",
+    "designer retains reply and voice controls",
+    "no browser runtime errors",
+    "main state is unchanged by dual-role demonstration inspection"
+  ],
+  "errors": [],
+  "isolated": true
+}

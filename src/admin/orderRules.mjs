@@ -1,3 +1,4 @@
+import {newestSubmittedOrders} from '../business/orderSorting.mjs';
 import {hasManagementPermission} from '../auth/memberAccess.mjs';
 // Read-only administrator projections: do not mutate orders, identities or audit history.
 export function orderMatches(order, filters, localDay) {
@@ -12,7 +13,7 @@ export function orderMatches(order, filters, localDay) {
   &&(!filters.range?.[1]||created!=='-'&&created!=='—'&&created<=filters.range[1]);
 }
 export function recentOrders(orders, range, localDay) {
- return orders.filter(o=>orderMatches(o,{range},localDay)).slice().sort((a,b)=>(Date.parse(b.updated)||0)-(Date.parse(a.updated)||0)||a.id.localeCompare(b.id)).slice(0,7);
+ return newestSubmittedOrders(orders.filter(o=>orderMatches(o,{range},localDay))).slice(0,7);
 }
 export function orderActions(order, account) {
  const actions=[];
@@ -24,6 +25,7 @@ export function historyEvents(events) {
  return [...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0)||a.id.localeCompare(b.id));
 }
 export function fileFormat(file) {
+  if(/\.(dcm|dicom)$/i.test(file.name))return 'DICOM';
  const ext=file.name.split('.').pop();
  return ext&&ext!==file.name?ext.toUpperCase():({'application/pdf':'PDF','image/png':'PNG','image/jpeg':'JPG','application/dicom':'DICOM'}[file.type]||'-');
 }

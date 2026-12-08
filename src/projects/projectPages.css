@@ -66,6 +66,7 @@ html[data-theme="dark"] .project-stage-label.stage-pink { --stage-bg: var(--cv-s
 .project-stages { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; padding: 0 24px 24px; }
 .project-stage { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--td-border-level-1-color); border-radius: var(--cv-card-radius); min-width: 0; }
 .project-stage > p { margin-top: 12px; }
+.project-stage > p + p, .project-info-card > .t-card__body > p { color: var(--td-text-color-primary); }
 .project-stage-title { display: flex; align-items: center; gap: 12px; }
 .project-stage-title > .t-tag { margin-left: auto; }
 .project-stage-number { color: var(--td-text-color-secondary); font-variant-numeric: tabular-nums; }

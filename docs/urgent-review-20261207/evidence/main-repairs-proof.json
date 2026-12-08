@@ -1,0 +1,66 @@
+{
+  "actions": [
+    "revoke unverified demo review grant, retain history"
+  ],
+  "before": {
+    "accounts": 42,
+    "orders": 82,
+    "tasks": 112,
+    "artifacts": 34
+  },
+  "preserved": [
+    "all account IDs",
+    "orders",
+    "tasks",
+    "files",
+    "artifact decisions and versions"
+  ],
+  "after": {
+    "members": 42,
+    "guIdentity": {
+      "verified": false,
+      "doctorIds": [],
+      "hospitalIds": [],
+      "hospitalNames": [],
+      "reviewEnabled": false,
+      "reviewStages": [],
+      "canEnable": false,
+      "restriction": "尚未关联已核验且有效的医生档案与医院。"
+    },
+    "limitedAdminPermissionCount": 1,
+    "pendingWithExplicitWarning": [
+      {
+        "id": "4d52811a-c1e4-4414-a0e3-84bde2ca355c",
+        "version": "V01",
+        "issue": {
+          "code": "qualification-unavailable",
+          "reason": "当前审核人不具备有效的本阶段专业审核资格，需重新指定。"
+        }
+      }
+    ]
+  },
+  "preservedComparedWithPrechangeBackup": true,
+  "completedCommandsFromAudit": [
+    {
+      "id": "bcf5d49c-5d28-4374-afa2-55a2a06f7831",
+      "title": "历史账号目录投影已归档",
+      "objectId": "li-ming",
+      "at": "2026-12-07T02:56:23.738Z",
+      "reason": "2026-12-07身份审计：原登录已有归档审计事件，停止将旧登记重复投影为在职成员；不据姓名合并账号或业务历史。"
+    },
+    {
+      "id": "4cfa4eb6-690e-4884-9d21-b0c946e6b519",
+      "title": "医生机构身份已核对",
+      "objectId": "WORKFLOW-REVIEWER-01",
+      "at": "2026-12-07T02:56:23.741Z",
+      "reason": "2026-12-07医生身份审计：此演示医生无已核验医生档案与医院绑定，移除错误的科立沃内部组织关系，不猜测或新增医院。"
+    },
+    {
+      "id": "d2bee9a6-d2ab-483a-87d5-926f9c3ec62c",
+      "title": "医生专业审核授权已关闭",
+      "objectId": "WORKFLOW-REVIEWER-01",
+      "at": "2026-12-07T02:56:36.604Z",
+      "reason": "2026-12-07资格审计：医生身份及医院尚未核验，关闭无依据的专业审核资格，保留病例、历史审核与原文件，待审需重新指定。"
+    }
+  ]
+}

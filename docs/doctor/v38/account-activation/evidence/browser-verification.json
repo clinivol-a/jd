@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "name": "doctor confirmation fits tablet viewport",
+      "pass": true
+    },
+    {
+      "name": "real account pre-opened pending activation",
+      "pass": true
+    },
+    {
+      "name": "new doctor has no initial password or review grant",
+      "pass": true
+    },
+    {
+      "name": "copy doctor phone to real clipboard",
+      "pass": true
+    },
+    {
+      "name": "doctor is directly after business leader",
+      "pass": true
+    },
+    {
+      "name": "copied 13800000005 reaches doctor workspace by SMS",
+      "pass": true
+    },
+    {
+      "name": "first SMS enters doctor workspace without registration",
+      "pass": true
+    },
+    {
+      "name": "new password logs into original activated account",
+      "pass": true
+    },
+    {
+      "name": "administrator sees real activation time",
+      "pass": true
+    },
+    {
+      "name": "public registration list omits doctor",
+      "pass": true
+    },
+    {
+      "name": "forged doctor registration rejected by server",
+      "pass": true
+    },
+    {
+      "name": "no page script errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "01-doctor-before-approval.png",
+    "02-approval-opens-account.png",
+    "03-approval-tablet.png",
+    "04-pending-activation.png",
+    "05-doctor-account-status-column.png",
+    "06-doctor-copy-account.png",
+    "07-demo-doctor-sms-home.png",
+    "08-first-sms-activation.png",
+    "09-set-password-option.png",
+    "10-first-password-setting.png",
+    "11-admin-activated-account.png",
+    "12-registration-without-doctor.png",
+    "13-registration-1366.png"
+  ]
+}

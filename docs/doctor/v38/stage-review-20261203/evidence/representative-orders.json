@@ -1,0 +1,245 @@
+[
+  {
+    "id": "DOCTOR-DEMO-ORDER-02",
+    "businessNo": "CV-2026-0066",
+    "status": "处理中",
+    "plannedStages": [
+      "三维重建",
+      "CAD设计",
+      "有限元分析",
+      "3D打印"
+    ],
+    "stageSummaries": [
+      {
+        "stage": 0,
+        "taskId": "TASK-10d4609d-a8ca-4295-9136-b3487eff86d9",
+        "taskStatus": "已完成",
+        "reviewStatus": "审核通过",
+        "hasSubmission": true,
+        "hasFormalResult": true,
+        "currentResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-6e5c17ff6140e01b",
+          "version": "V01"
+        },
+        "formalResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-6e5c17ff6140e01b",
+          "version": "V01"
+        },
+        "reviewerName": "林知远",
+        "reviewedAt": "2026-12-02T08:38:03.043Z",
+        "reviewNote": "已核对合成上游成果版本。"
+      },
+      {
+        "stage": 1,
+        "taskId": "TASK-79020b8f-57d7-4a92-9e6c-2759a99fca50",
+        "taskStatus": "待审核",
+        "reviewStatus": "待审核",
+        "hasSubmission": true,
+        "hasFormalResult": false,
+        "currentResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-60cd50518faae61d",
+          "version": "V01"
+        },
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      },
+      {
+        "stage": 2,
+        "taskId": "TASK-f1a97f3c-34e2-4dfe-b754-d45cc3e4dec5",
+        "taskStatus": "未开始",
+        "reviewStatus": null,
+        "hasSubmission": false,
+        "hasFormalResult": false,
+        "currentResult": null,
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      },
+      {
+        "stage": 3,
+        "taskId": "TASK-1547a969-fcc7-4b19-bb3d-5b7f5a339c06",
+        "taskStatus": "未开始",
+        "reviewStatus": null,
+        "hasSubmission": false,
+        "hasFormalResult": false,
+        "currentResult": null,
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      }
+    ]
+  },
+  {
+    "id": "DOCTOR-DEMO-ORDER-03",
+    "businessNo": "CV-2026-0067",
+    "status": "处理中",
+    "plannedStages": [
+      "三维重建",
+      "CAD设计"
+    ],
+    "stageSummaries": [
+      {
+        "stage": 0,
+        "taskId": "TASK-62b995cd-ae4f-42ef-973e-00af29c22419",
+        "taskStatus": "已完成",
+        "reviewStatus": "审核通过",
+        "hasSubmission": true,
+        "hasFormalResult": true,
+        "currentResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-8039a449ea258353",
+          "version": "V01"
+        },
+        "formalResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-8039a449ea258353",
+          "version": "V01"
+        },
+        "reviewerName": "林知远",
+        "reviewedAt": "2026-12-02T08:38:04.053Z",
+        "reviewNote": "合成示例：当前版本边界已核对。"
+      },
+      {
+        "stage": 1,
+        "taskId": "TASK-dbfaa7a1-4d06-433f-a74e-88c5ff51f586",
+        "taskStatus": "未开始",
+        "reviewStatus": null,
+        "hasSubmission": false,
+        "hasFormalResult": false,
+        "currentResult": null,
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      }
+    ]
+  },
+  {
+    "id": "DOCTOR-DEMO-ORDER-04",
+    "businessNo": "CV-2026-0068",
+    "status": "处理中",
+    "plannedStages": [
+      "三维重建",
+      "CAD设计"
+    ],
+    "stageSummaries": [
+      {
+        "stage": 0,
+        "taskId": "TASK-b2e1d018-67af-41ce-be1d-41b0f2b253f7",
+        "taskStatus": "待审核",
+        "reviewStatus": "待审核",
+        "hasSubmission": true,
+        "hasFormalResult": false,
+        "currentResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-d1d2753c022facef",
+          "version": "V02"
+        },
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      },
+      {
+        "stage": 1,
+        "taskId": "TASK-91cddb53-da4d-4124-a5e0-cc27f592b257",
+        "taskStatus": "未开始",
+        "reviewStatus": null,
+        "hasSubmission": false,
+        "hasFormalResult": false,
+        "currentResult": null,
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      }
+    ]
+  },
+  {
+    "id": "DOCTOR-DEMO-ORDER-05",
+    "businessNo": "CV-2026-0069",
+    "status": "处理中",
+    "plannedStages": [
+      "三维重建",
+      "CAD设计"
+    ],
+    "stageSummaries": [
+      {
+        "stage": 0,
+        "taskId": "TASK-32f684c5-a7e7-404e-bc26-b25f4ff7b054",
+        "taskStatus": "进行中",
+        "reviewStatus": null,
+        "hasSubmission": false,
+        "hasFormalResult": false,
+        "currentResult": null,
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      },
+      {
+        "stage": 1,
+        "taskId": "TASK-e5ed3a2b-b2d1-479a-af94-988b23218850",
+        "taskStatus": "未开始",
+        "reviewStatus": null,
+        "hasSubmission": false,
+        "hasFormalResult": false,
+        "currentResult": null,
+        "formalResult": null,
+        "reviewerName": null,
+        "reviewedAt": null,
+        "reviewNote": null
+      }
+    ]
+  },
+  {
+    "id": "DOCTOR-DEMO-ORDER-06",
+    "businessNo": "CV-2026-0070",
+    "status": "已完成",
+    "plannedStages": [
+      "三维重建",
+      "CAD设计"
+    ],
+    "stageSummaries": [
+      {
+        "stage": 0,
+        "taskId": "TASK-3087fcd7-d71e-436e-9354-d057902ad1f8",
+        "taskStatus": "已完成",
+        "reviewStatus": "审核通过",
+        "hasSubmission": true,
+        "hasFormalResult": true,
+        "currentResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-fec09738736b794d",
+          "version": "V01"
+        },
+        "formalResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-fec09738736b794d",
+          "version": "V01"
+        },
+        "reviewerName": "林知远",
+        "reviewedAt": "2026-12-02T08:38:06.594Z",
+        "reviewNote": "合成示例：本次提交版本已核对。"
+      },
+      {
+        "stage": 1,
+        "taskId": "TASK-39c6d0a1-5766-4dce-91b6-78cdaedff545",
+        "taskStatus": "已完成",
+        "reviewStatus": "审核通过",
+        "hasSubmission": true,
+        "hasFormalResult": true,
+        "currentResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-a80c6ae0b8346228",
+          "version": "V01"
+        },
+        "formalResult": {
+          "id": "DOCTOR-DEMO-ARTIFACT-a80c6ae0b8346228",
+          "version": "V01"
+        },
+        "reviewerName": "林知远",
+        "reviewedAt": "2026-12-02T08:38:06.798Z",
+        "reviewNote": "合成示例：本次提交版本已核对。"
+      }
+    ]
+  }
+]

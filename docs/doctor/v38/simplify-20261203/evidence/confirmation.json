@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "model loading retains its actual viewport without collapsing the material card",
+    "light 1366 final model fills stable responsive viewport",
+    "light 1440 final model fills stable responsive viewport",
+    "light 1920 final model fills stable responsive viewport",
+    "light 1024 final model fills stable responsive viewport",
+    "dark 1366 final model fills stable responsive viewport",
+    "dark 1440 final model fills stable responsive viewport",
+    "dark 1920 final model fills stable responsive viewport",
+    "dark 1024 final model fills stable responsive viewport",
+    "no confirmation script errors"
+  ],
+  "errors": []
+}

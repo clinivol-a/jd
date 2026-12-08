@@ -1,0 +1,39 @@
+{
+  "checks": [
+    "designer actual reconstruction submission enters exact doctor pending list",
+    "designer actual task review receives multiline doctor return",
+    "resubmission preserves original returned artifact",
+    "approving reconstruction completes only its task while CAD remains unstarted",
+    "0066 CAD approval leaves uncompleted analysis and printing untouched",
+    "analysis PDF switches to actual report content with exact artifact identity",
+    "three approved stages retain three independently readable formal results",
+    "case-only doctor sees all four stage states without unauthorized pending reference",
+    "pending file request is forbidden for case-only doctor",
+    "readonly stage offers no unauthorized view or review buttons",
+    "missing archived file returns a real error",
+    "unsupported ZIP displays authorized file information without a fake model",
+    "authorized unsupported artifact download works",
+    "order completes only after all four actual tasks complete",
+    "second actual two-stage order also completes through existing service rules",
+    "sales projection sees the exact completed order",
+    "leader projection sees all four completed tasks",
+    "administrator projection retains exact order and four approved assets",
+    "designers read actual completed project state",
+    "refresh preserves four stage results",
+    "relogin reads the same persisted stage result references",
+    "anonymous artifact file access is rejected",
+    "original locked reconstruction artifact was never overwritten",
+    "main workflow state unchanged by isolated verification",
+    "no script errors in cross-role flow"
+  ],
+  "errors": [],
+  "screens": [
+    "qa-analysis-pdf.png",
+    "qa-three-stages-passed.png",
+    "qa-readonly-stage.png",
+    "qa-missing-file.png",
+    "qa-unsupported-file.png",
+    "qa-all-four-completed.png"
+  ],
+  "isolated": true
+}

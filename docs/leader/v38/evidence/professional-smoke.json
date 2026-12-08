@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "name": "原陈屿账号既有三维重建工作区实际打开",
+      "passed": true,
+      "taskId": "TASK-f757aff0-4bd4-4b10-8294-9e47ffcf0065",
+      "businessNo": "CV-2026-0001"
+    },
+    {
+      "name": "原陈屿账号既有CAD 设计工作区实际打开",
+      "passed": true,
+      "taskId": "TASK-e76b3e58-2f90-44dc-b59b-6bae0ecf1553",
+      "businessNo": "CV-2026-0006"
+    }
+  ],
+  "errors": []
+}

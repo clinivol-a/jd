@@ -1,0 +1,12 @@
+[
+  "design-system/component-rules.md",
+  "docs/DATA_AND_API_HANDOFF.md",
+  "docs/doctor/v38/HANDOFF.md",
+  "server/unified/professionalReview.mjs",
+  "src/doctor/DoctorWorkspace.tsx",
+  "src/doctor/doctor.css",
+  "src/review/ProfessionalReviewWorkspace.tsx",
+  "src/review/ReviewCommentsPanel.tsx",
+  "src/review/review.css",
+  "tests/doctor-workflow-20261202.test.mjs"
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "file": ".impeccable/surfaces/src-doctor-doctorworkspace-tsx.md",
+    "added": 10,
+    "removed": 6,
+    "sha256": "b05603fc3a06acff07964e7ef60bd1a316ac4075aa5c3fb6b46817756c76078f"
+  },
+  {
+    "file": "design-system/component-rules.md",
+    "added": 15,
+    "removed": 12,
+    "sha256": "a9efcc2bb0e7cf3442e821a00a2ad709b78b0d91f36c951a7ea5d7405e201618"
+  },
+  {
+    "file": "design-system/ui-ux-consistency.md",
+    "added": 9,
+    "removed": 9,
+    "sha256": "14f05a7c316a27fcd42d917ffa461a8024d3422a74c2ce3f9538a9322e991b4a"
+  },
+  {
+    "file": "docs/doctor/v38/HANDOFF.md",
+    "added": 3,
+    "removed": 3,
+    "sha256": "39a203049817ac94b4579c679ad3ea2d0fe68c144e5344e9ed82e00a77cde2bc"
+  },
+  {
+    "file": "docs/doctor/v38/ux-20261203.md",
+    "added": 7,
+    "removed": 7,
+    "sha256": "4760d7fa76be40118d987d53b203eccde69edabf19bba6e7db73f8b3258ee416"
+  },
+  {
+    "file": "docs/product/field-dictionary.md",
+    "added": 6,
+    "removed": 4,
+    "sha256": "d4f286551c3d61fa5ce0514cfa7e785c5e5f6ed360e1ec68a127a2c26790b357"
+  },
+  {
+    "file": "src/admin/AdminTable.tsx",
+    "added": 2,
+    "removed": 2,
+    "sha256": "a99eb6eb37ff0ec6332f72c31ca6bddef0a96a083be22bdd4f1de6dfdc928a95"
+  },
+  {
+    "file": "src/doctor/DoctorCaseMaterials.tsx",
+    "added": 21,
+    "removed": 11,
+    "sha256": "7d015fbeb707efe604900a33a99b5f5558180c05c828af9954e10606555f90ac"
+  },
+  {
+    "file": "src/doctor/DoctorMpr.tsx",
+    "added": 9,
+    "removed": 5,
+    "sha256": "1734407523d78ad67f367cbd9366fe1d3362a76a7242c5b3196b2232fe69746a"
+  },
+  {
+    "file": "src/doctor/DoctorReportPreview.tsx",
+    "added": 6,
+    "removed": 2,
+    "sha256": "fbfc8b00e28b4ef5ecac20d661569018b5b128ce8335c82df1ec3dbce7db83b7"
+  },
+  {
+    "file": "src/doctor/DoctorResultViewer.tsx",
+    "added": 12,
+    "removed": 7,
+    "sha256": "2e934411adb64ada5cc86ac394519e7d74ef1e26a799f43b1e8572e167cd4783"
+  },
+  {
+    "file": "src/doctor/DoctorStageSummary.tsx",
+    "added": 9,
+    "removed": 10,
+    "sha256": "f93bf8ca04762b852cef3e9dff4da379d6b52806d478f1d570a6df764f70e037"
+  },
+  {
+    "file": "src/doctor/DoctorWorkspace.tsx",
+    "added": 9,
+    "removed": 8,
+    "sha256": "c19cec748ab30dbed956ff003c5cea394403e46bcb86bc4e5fb401de3b04391f"
+  },
+  {
+    "file": "src/doctor/doctor.css",
+    "added": 37,
+    "removed": 19,
+    "sha256": "5c632d3c1a9214109b0f9d9310b6072759d9cd92c46d421d61a64a99abb364f8"
+  },
+  {
+    "file": "src/doctor/model.ts",
+    "added": 18,
+    "removed": 2,
+    "sha256": "a59098305f766c2a60b736840c5492b0ca9cfe7687fae52ff78c0892099f93a0"
+  },
+  {
+    "file": "tests/doctor-case-list-20261203.test.mjs",
+    "added": 12,
+    "removed": 0,
+    "sha256": "ef6d5ce3ad6d5a498e91b4dd4d8c7a14e532d62f1d806b2a110fe3ed3376e6a0"
+  }
+]

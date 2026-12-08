@@ -1,0 +1,210 @@
+{
+  "baseline": "task-scoped before snapshot .local/doctor-three-states-20261203/before; prior doctor onboarding implementation; automatic history and normal-title user correction",
+  "scope": "doctor three account states, authorized old demo phone repair, time order and shared credentials; local only",
+  "changes": [
+    {
+      "path": ".impeccable/surfaces/src-doctor-doctorworkspace-tsx.md",
+      "status": "modified",
+      "sha256": "8ed69441fe59440a8f3b2c5435cac0682b9825f65065d8de2ccb5706caf5036e",
+      "baselineSha256": "49ab4d44691dd020a997b381ca0f578c0b82c1348572799bbf9b311a8515e3bb"
+    },
+    {
+      "path": "design-system/component-rules.md",
+      "status": "modified",
+      "sha256": "47d9a106077266b6ef59a5a54a7aec36b10569f2f77e94f75952a541216c9ec8",
+      "baselineSha256": "9b39a3ab6f09e8b5752112a3ea029d82b00da99c880f69ce1f3de2f3d8fcfb25"
+    },
+    {
+      "path": "design-system/ui-ux-consistency.md",
+      "status": "modified",
+      "sha256": "42b76b12f614a890f41159874fd5cc7fd955e02db6223feb019d39db8437cf0a",
+      "baselineSha256": "76e87a981cc26c9d83de16e6c288187c4a8d654f43634ec7419c85750043530c"
+    },
+    {
+      "path": "docs/DATA_AND_API_HANDOFF.md",
+      "status": "modified",
+      "sha256": "97738c76e38e7dafbf2c43ac48c120762ab5004a930dcf2ca89212e8464d7642",
+      "baselineSha256": "2594ad58a47f29ba3ed2ef553bb1084de974d1ef9c80eeb557dcf9b5bb20c078"
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/HANDOFF.md",
+      "status": "modified",
+      "sha256": "1b5b41d336931fb3880aaf7039e00398add8284bb4ea35bdb7f326c4a5475039",
+      "baselineSha256": "0bb233a7faf056b6b87121418c518f2c63c717b741ef4fdfde2a5b2d101f142d"
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/HANDOFF.md",
+      "status": "added",
+      "sha256": "76c7309e3d7717986461949fba8f211d5d72228301608fddc950e94610367eb2",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/evidence/browser-verification.json",
+      "status": "added",
+      "sha256": "cb2841863ad68ceb0840d161ecdcebf04b90e71532a02be223b6db9321db30a6",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/evidence/build.log",
+      "status": "added",
+      "sha256": "66820cf75addd1a49371a4ad127b0baabb6dbe2bcf15520b92534816bbf38283",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/evidence/detector.json",
+      "status": "added",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/evidence/main-browser-verification.json",
+      "status": "added",
+      "sha256": "deec8910dd0c265fdb552d4349918cbc8b68cf53bc9cebb2b6970fa5e266a223",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/evidence/main-preservation.json",
+      "status": "added",
+      "sha256": "5ef28119b3b58daa2c3f2ae5d673048494126c47f8a4db8f6b5f02a02dc40424",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/evidence/tests.tap",
+      "status": "added",
+      "sha256": "94c85bba9c0aef464ba2d9d8808a44e169c21cd6e14441c6355b4173556a1aab",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/finish-review.md",
+      "status": "added",
+      "sha256": "3001c67868b834478f2ca6cf79b20e718aa39b3effa102aa43847c4e923c6e7f",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/01-admin-times-and-credentials.png",
+      "status": "added",
+      "sha256": "39ac779ea069aa664be7b6c44dd4d72ddcc5197f8e867414d29ca997e9d7718d",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/02-admin-credentials-tablet.png",
+      "status": "added",
+      "sha256": "9c0cd0dbda10f03772533fd5b4e5ad8b4fe044514063579ad94c448955b5407b",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/03-only-three-account-states.png",
+      "status": "added",
+      "sha256": "e323e0e3769f9201348a4d49fe2a43b94036f9b26e006cc8c4ad88f70471db81",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/04-repaired-history-ready-for-login.png",
+      "status": "added",
+      "sha256": "ce29ba3931a291e22f88ec653aac5ff0d30a4d732c66e05dc9b54429f3d5b9ea",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/05-sales-matching-credentials.png",
+      "status": "added",
+      "sha256": "ad15ab86c444bdafdacc4b3aa80ea008b4879349a1af719cf8bbee567b6b869f",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/06-sales-credential-entry.png",
+      "status": "added",
+      "sha256": "a2cc658d3135d90d0c7336becf34b86b600df094ea146176917af379f2543eff",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/07-repaired-phone-first-login.png",
+      "status": "added",
+      "sha256": "2a49e76e8d196b46a9f8d8e306587d0290b6e1ad493888e0fba17aad7b715498",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/08-main-admin-confirmed.png",
+      "status": "added",
+      "sha256": "39ac779ea069aa664be7b6c44dd4d72ddcc5197f8e867414d29ca997e9d7718d",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/three-states-20261203/screenshots/09-main-sales-confirmed.png",
+      "status": "added",
+      "sha256": "ad15ab86c444bdafdacc4b3aa80ea008b4879349a1af719cf8bbee567b6b869f",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/product/field-dictionary.md",
+      "status": "modified",
+      "sha256": "3731f5be0ecd8219698b8484483a004eb1f57dbca89b236909bcff7e247e84f5",
+      "baselineSha256": "a0c8875a7de6f4e3c7c4e449d1dc03b50ddbd5d9424998d440740c49d200c188"
+    },
+    {
+      "path": "server/admin/reviewExamples.mjs",
+      "status": "modified",
+      "sha256": "8b3a77b6fa28393a420ddca03ec414e46abb949ff279964a7b9713803d84f637",
+      "baselineSha256": "523780a9a42508d5f0da8dc403db8fb1e436bfd01cdc473d962727c443211e9d"
+    },
+    {
+      "path": "server/admin/seed.mjs",
+      "status": "modified",
+      "sha256": "e59aafddc1710a7ff8930ca820ba8b58881379158a68fa3a67baff7c3f2ac7b0",
+      "baselineSha256": "f1b109173bed23b78b7486ce1be2119dcc3dfc9c2da755b3f39bf4eff7f73189"
+    },
+    {
+      "path": "server/admin/service.mjs",
+      "status": "modified",
+      "sha256": "8340552fc6caf2349c0fc0050a11e18e1e7dc2e29df16ecc5f1d142483b32de9",
+      "baselineSha256": "949349434bb3b21ddc39cc12c6d7dc89ace5e88219bb3f12acebc00205bb1b29"
+    },
+    {
+      "path": "server/doctor/accounts.mjs",
+      "status": "modified",
+      "sha256": "88adcde155334e95e274f9cb47caa63608fbf371f2eb4914bd99adf2cc7fe0c7",
+      "baselineSha256": "05b6d8a395ce1b57deea1ef744e7e1fbbe8a6d8d8002a5093eb9925cdf768b72"
+    },
+    {
+      "path": "server/doctor/legacyDemoPhones.mjs",
+      "status": "added",
+      "sha256": "9fbc8d93ef1b2c2158a6e325c71dcd408f28f467228138629e65ce61efa63780",
+      "baselineSha256": null
+    },
+    {
+      "path": "src/admin/AdminWorkspace.tsx",
+      "status": "modified",
+      "sha256": "be9f040617b9dc285a7a7d88752eb0985ba5438fa3515c2533787dc3371ce5b8",
+      "baselineSha256": "dc120536704b59144245d3d41e9e7f58eec5cac9115246eba124fb1e5b4510ea"
+    },
+    {
+      "path": "src/admin/model.ts",
+      "status": "modified",
+      "sha256": "9b3954253d50996e6b76fcb66878a1b3c7c4971206bc95f3b16ba814464ac877",
+      "baselineSha256": "a62b3806da6c29313d6a6206e3a4450a7306fbdfe716c6292e2a530e4b9e1f14"
+    },
+    {
+      "path": "src/doctors/DoctorDetails.tsx",
+      "status": "modified",
+      "sha256": "f9ef15aa2b80e61291ee4e3370cb5648c7f43b3ad8d7b4f8a14f1dd16bad2450",
+      "baselineSha256": "b768a14124de491573658e6f9544187cc8ec5ff8aa1476554024d4bf7e998101"
+    },
+    {
+      "path": "src/sales/DoctorCredentials.tsx",
+      "status": "modified",
+      "sha256": "e6bd31bb847bd7f78fd4e4465c2dca0007299e3c9fce280407c0480721a9cf16",
+      "baselineSha256": "320893046ddff509210213ae9a595152507c48bb2235a11e780ff18be22e6fa1"
+    },
+    {
+      "path": "src/sales/DoctorFields.tsx",
+      "status": "modified",
+      "sha256": "a60e379628287c602fd48a8e2ccfc3bac71ebb34c9d57133ef94d9220da122d2",
+      "baselineSha256": "2f3919892cc88dd9231a177fb181ec616af71a4748b3155d6f3d44fdb5f9c046"
+    },
+    {
+      "path": "tests/doctor-account-activation-20261202.test.mjs",
+      "status": "modified",
+      "sha256": "a2b1eb8a3721948929f52a76573f872842cdcf089f480a26a84fded0744ce7ac",
+      "baselineSha256": "1ab4e9f63f81f51dd47d90e2480dcd955fb78a128e0305c49874113dfc67ee66"
+    }
+  ]
+}

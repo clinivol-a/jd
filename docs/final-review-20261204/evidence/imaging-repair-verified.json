@@ -1,0 +1,2150 @@
+{
+  "revision": "verified-synthetic-nifti-spatial-20261204",
+  "applied": true,
+  "sourceStateHash": "ab400de9e2c5412e74ccf4a6e546305f09cbf67bda5f772370d27fe529460c4d",
+  "changedOrders": 45,
+  "changes": [
+    {
+      "orderId": "DEMO-LINK-20261123-01",
+      "businessNo": "CV-2026-0003",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-01:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.659Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-3e90dc4cd1e067c3972501fc",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.659Z",
+            "orderId": "DEMO-LINK-20261123-01",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-01:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-02",
+      "businessNo": "CV-2026-0004",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-02:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.670Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-40ae05f339916e9a740e63c6",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.670Z",
+            "orderId": "DEMO-LINK-20261123-02",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-02:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-03",
+      "businessNo": "CV-2026-0005",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-03:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.671Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-f27136b15038e4bec5b91899",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.671Z",
+            "orderId": "DEMO-LINK-20261123-03",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-03:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-04",
+      "businessNo": "CV-2026-0006",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-04:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.672Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-0baface9c4dfdf2aad17c4df",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.672Z",
+            "orderId": "DEMO-LINK-20261123-04",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-04:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-05",
+      "businessNo": "CV-2026-0007",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-05:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.673Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-a1eb89b3a4669fdb04c737c1",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.673Z",
+            "orderId": "DEMO-LINK-20261123-05",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-05:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-06",
+      "businessNo": "CV-2026-0008",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-06:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.674Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-d3dd3c979736210ac89f3292",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.674Z",
+            "orderId": "DEMO-LINK-20261123-06",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-06:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-07",
+      "businessNo": "CV-2026-0009",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-07:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.674Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-8af1477f39e25fef2a681dc8",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.674Z",
+            "orderId": "DEMO-LINK-20261123-07",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-07:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-08",
+      "businessNo": "CV-2026-0010",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-08:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.675Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-5006f3557f4eb9d4c4dae744",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.675Z",
+            "orderId": "DEMO-LINK-20261123-08",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-08:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-09",
+      "businessNo": "CV-2026-0011",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-09:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.679Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-af3b89318f4a28130ff30525",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.679Z",
+            "orderId": "DEMO-LINK-20261123-09",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-09:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-10",
+      "businessNo": "CV-2026-0012",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-10:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.680Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-7c925488291d1bed68dc7e0b",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.680Z",
+            "orderId": "DEMO-LINK-20261123-10",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-10:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-11",
+      "businessNo": "CV-2026-0013",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-11:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.681Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-e3d0b73cd3ab46b4bfd89cc6",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.681Z",
+            "orderId": "DEMO-LINK-20261123-11",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-11:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-12",
+      "businessNo": "CV-2026-0014",
+      "beforeVersion": 7,
+      "afterVersion": 8,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-12:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.681Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-28200340dfe25c84f6371679",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.681Z",
+            "orderId": "DEMO-LINK-20261123-12",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-12:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-13",
+      "businessNo": "CV-2026-0015",
+      "beforeVersion": 7,
+      "afterVersion": 8,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-13:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.682Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-a97f82bc68d4d6e9a24587ea",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.682Z",
+            "orderId": "DEMO-LINK-20261123-13",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-13:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-14",
+      "businessNo": "CV-2026-0016",
+      "beforeVersion": 7,
+      "afterVersion": 8,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-14:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.683Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-b3a2a038fbbcb8fd501dcb85",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.683Z",
+            "orderId": "DEMO-LINK-20261123-14",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-14:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-15",
+      "businessNo": null,
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-15:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.684Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-5a13ab95e6589f5dc8dd34ad",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.684Z",
+            "orderId": "DEMO-LINK-20261123-15",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-15:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-16",
+      "businessNo": "CV-2026-0017",
+      "beforeVersion": 4,
+      "afterVersion": 5,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-16:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.685Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-a1bc77c6ef5c48ecf3b3b72f",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.685Z",
+            "orderId": "DEMO-LINK-20261123-16",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-16:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-17",
+      "businessNo": "CV-2026-0018",
+      "beforeVersion": 6,
+      "afterVersion": 7,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-17:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.685Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-d158bfba40181e3e062642f4",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.685Z",
+            "orderId": "DEMO-LINK-20261123-17",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-17:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-18",
+      "businessNo": "CV-2026-0019",
+      "beforeVersion": 4,
+      "afterVersion": 5,
+      "replacements": [
+        {
+          "before": {
+            "id": "DEMO-LINK-20261123-18:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-23T06:43:49.686Z",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-c85a85d4e864ee33e0d70b88",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "storageOwner": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+            "uploadedAt": "2026-11-23T06:43:49.686Z",
+            "orderId": "DEMO-LINK-20261123-18",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "DEMO-LINK-20261123-18:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-1",
+      "businessNo": "CV-2026-0025",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-pending-1:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.158Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-ba7fe0b01d799ecec6c98c88",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.158Z",
+            "orderId": "LEADER-V38-pending-1",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-pending-1:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-2",
+      "businessNo": "CV-2026-0026",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-pending-2:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.193Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-5ab9a538c7a0d79eecbb9cf2",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.193Z",
+            "orderId": "LEADER-V38-pending-2",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-pending-2:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-5",
+      "businessNo": "CV-2026-0029",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-pending-5:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.297Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-1194fc786c004eeb247b3490",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.297Z",
+            "orderId": "LEADER-V38-pending-5",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-pending-5:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-6",
+      "businessNo": "CV-2026-0030",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-pending-6:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.328Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-a0f6dc390e0528f86df1a701",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.328Z",
+            "orderId": "LEADER-V38-pending-6",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-pending-6:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-7",
+      "businessNo": "CV-2026-0031",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-pending-7:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.363Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-b211a966764027df7c585162",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.363Z",
+            "orderId": "LEADER-V38-pending-7",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-pending-7:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-8",
+      "businessNo": "CV-2026-0032",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-pending-8:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.398Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-0565bdeeebcb9bb55a842a29",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.398Z",
+            "orderId": "LEADER-V38-pending-8",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-pending-8:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-9",
+      "businessNo": "CV-2026-0033",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-pending-9:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.432Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-fbd00427a3bf63f1f99a5b6c",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.432Z",
+            "orderId": "LEADER-V38-pending-9",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-pending-9:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-returned",
+      "businessNo": "CV-2026-0034",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-returned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.465Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-9ef8964c8be1684bcd979717",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.465Z",
+            "orderId": "LEADER-V38-returned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-returned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-unassigned",
+      "businessNo": "CV-2026-0035",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-unassigned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.513Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-ce4d029a6019b31fb67172fa",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.513Z",
+            "orderId": "LEADER-V38-unassigned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-unassigned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-four-stages",
+      "businessNo": "CV-2026-0036",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-four-stages:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.563Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-080b3fdaaf01989880e32988",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.563Z",
+            "orderId": "LEADER-V38-four-stages",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-four-stages:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-risk",
+      "businessNo": "CV-2026-0037",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-risk:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.642Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-f08c5a235fc4476c4dc9164d",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.642Z",
+            "orderId": "LEADER-V38-risk",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-risk:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-reviewing",
+      "businessNo": "CV-2026-0038",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-reviewing:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T07:51:41.723Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-dc33112508c5dab947f8392b",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T07:51:41.723Z",
+            "orderId": "LEADER-V38-reviewing",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-reviewing:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-returned",
+      "businessNo": "CV-2026-0048",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-north-returned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T08:17:19.549Z",
+            "uploadedBy": "陆知远",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-710c27c39c5e605af47d475d",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T08:17:19.549Z",
+            "orderId": "LEADER-V38-north-returned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-north-returned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-unassigned",
+      "businessNo": "CV-2026-0049",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-north-unassigned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T08:17:19.599Z",
+            "uploadedBy": "陆知远",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-673dc1e60cdddde346135d32",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T08:17:19.599Z",
+            "orderId": "LEADER-V38-north-unassigned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-north-unassigned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-four-stages",
+      "businessNo": "CV-2026-0050",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-north-four-stages:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T08:17:19.652Z",
+            "uploadedBy": "陆知远",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-e86842ff0b9382892e969b69",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T08:17:19.652Z",
+            "orderId": "LEADER-V38-north-four-stages",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-north-four-stages:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-risk",
+      "businessNo": "CV-2026-0051",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-north-risk:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T08:17:19.735Z",
+            "uploadedBy": "陆知远",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-3e35561b0793b9b3e4f56f5b",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T08:17:19.735Z",
+            "orderId": "LEADER-V38-north-risk",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-north-risk:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-reviewing",
+      "businessNo": "CV-2026-0052",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-north-reviewing:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T08:17:19.817Z",
+            "uploadedBy": "陆知远",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-08a151c46308849b9d690c55",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T08:17:19.817Z",
+            "orderId": "LEADER-V38-north-reviewing",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-north-reviewing:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-result-returned",
+      "businessNo": "CV-2026-0053",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-result-returned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:11:46.700Z",
+            "uploadedBy": "江映舟",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-1394e94fc5603b06c6fe2f35",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T09:11:46.700Z",
+            "orderId": "LEADER-V38-result-returned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-result-returned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-result-returned",
+      "businessNo": "CV-2026-0054",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "LEADER-V38-north-result-returned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:11:46.867Z",
+            "uploadedBy": "陆知远",
+            "status": "success",
+            "storage": "demo-fixture"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-54b745c014eda0507bdadb6f",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T09:11:46.867Z",
+            "orderId": "LEADER-V38-north-result-returned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "LEADER-V38-north-result-returned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-draft",
+      "businessNo": null,
+      "beforeVersion": 1,
+      "afterVersion": 2,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-east-draft:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.015Z",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "江映舟",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-29195564fd7d7e09d4565683",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T09:34:39.015Z",
+            "orderId": "ORDER-R4-east-draft",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-east-draft:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-returned",
+      "businessNo": "CV-2026-0055",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-east-returned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.048Z",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "江映舟",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-b38bc1a1751a2985e7f85321",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T09:34:39.048Z",
+            "orderId": "ORDER-R4-east-returned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-east-returned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-cancelled",
+      "businessNo": "CV-2026-0056",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-east-cancelled:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.098Z",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "江映舟",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-5b13db468dcb9b96441c1e0e",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T09:34:39.098Z",
+            "orderId": "ORDER-R4-east-cancelled",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-east-cancelled:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-completed",
+      "businessNo": "CV-2026-0057",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-east-completed:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.126Z",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "江映舟",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-697a7998b6b98191e8898331",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "DEMO-R3-sales-east",
+            "storageOwner": "DEMO-R3-sales-east",
+            "uploadedAt": "2026-11-30T09:34:39.126Z",
+            "orderId": "ORDER-R4-east-completed",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-east-completed:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-draft",
+      "businessNo": null,
+      "beforeVersion": 1,
+      "afterVersion": 2,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-north-draft:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.238Z",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "陆知远",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-429ebbee19fc2fa1795c791e",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T09:34:39.238Z",
+            "orderId": "ORDER-R4-north-draft",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-north-draft:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-returned",
+      "businessNo": "CV-2026-0058",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-north-returned:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.257Z",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "陆知远",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-7f2318d8dbce729234358210",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T09:34:39.257Z",
+            "orderId": "ORDER-R4-north-returned",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-north-returned:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-cancelled",
+      "businessNo": "CV-2026-0059",
+      "beforeVersion": 2,
+      "afterVersion": 3,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-north-cancelled:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.289Z",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "陆知远",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-c2e5e47110a307019a6006e7",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T09:34:39.289Z",
+            "orderId": "ORDER-R4-north-cancelled",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-north-cancelled:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-completed",
+      "businessNo": "CV-2026-0060",
+      "beforeVersion": 3,
+      "afterVersion": 4,
+      "replacements": [
+        {
+          "before": {
+            "id": "ORDER-R4-north-completed:fixture-file:0",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "category": "imaging",
+            "uploadedAt": "2026-11-30T09:34:39.327Z",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "status": "success",
+            "storage": "demo-fixture",
+            "uploadedByName": "陆知远",
+            "synthetic": true,
+            "fixtureSource": "isolated-order-materials-v38-r4"
+          },
+          "after": {
+            "id": "DEMO-SOURCE-ffd79e9c5b8c2eb4ca86b62b",
+            "name": "影像资料.nii",
+            "type": "application/octet-stream",
+            "size": 360,
+            "storage": "shared-order",
+            "status": "success",
+            "uploadedBy": "LEADER-SALES-NORTH",
+            "storageOwner": "LEADER-SALES-NORTH",
+            "uploadedAt": "2026-11-30T09:34:39.327Z",
+            "orderId": "ORDER-R4-north-completed",
+            "category": "imaging",
+            "synthetic": true,
+            "spatialHeaderRepair": true,
+            "originalAttachmentId": "ORDER-R4-north-completed:fixture-file:0",
+            "source": "verified-synthetic-nifti-spatial-20261204"
+          }
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "orderId": "DEMO-LINK-20261123-01",
+      "businessNo": "CV-2026-0003",
+      "assetId": "IA-b69155a2a9dfc279fe82539ab406ee4c911369e6",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-3e90dc4cd1e067c3972501fc"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-02",
+      "businessNo": "CV-2026-0004",
+      "assetId": "IA-994531e02d97acfad41174188bd39270f5b7687a",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-40ae05f339916e9a740e63c6"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-03",
+      "businessNo": "CV-2026-0005",
+      "assetId": "IA-55ac5d62f1708e931109ed5c5a965dfc5749e39f",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-f27136b15038e4bec5b91899"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-04",
+      "businessNo": "CV-2026-0006",
+      "assetId": "IA-cc69b5096f100cc17f42aaacd17c1f2722913635",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-0baface9c4dfdf2aad17c4df"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-05",
+      "businessNo": "CV-2026-0007",
+      "assetId": "IA-961786eaab4dbaa78143a62817b2147999b7677e",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-a1eb89b3a4669fdb04c737c1"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-06",
+      "businessNo": "CV-2026-0008",
+      "assetId": "IA-17a1ccf3ac451bd8a3a4e67c296348b3ceef847d",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-d3dd3c979736210ac89f3292"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-07",
+      "businessNo": "CV-2026-0009",
+      "assetId": "IA-57d8840962f1c6aedc90c2ece71088d852b562c6",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-8af1477f39e25fef2a681dc8"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-08",
+      "businessNo": "CV-2026-0010",
+      "assetId": "IA-ff3068f7e22c196840dd45b87428950422210f29",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-5006f3557f4eb9d4c4dae744"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-09",
+      "businessNo": "CV-2026-0011",
+      "assetId": "IA-aa4ae4feada0cf6e88d095e6bc4cdfcdd9876d59",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-af3b89318f4a28130ff30525"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-10",
+      "businessNo": "CV-2026-0012",
+      "assetId": "IA-d8feb8fc861214faab2c61e3e03ac6c3eefe0f32",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-7c925488291d1bed68dc7e0b"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-11",
+      "businessNo": "CV-2026-0013",
+      "assetId": "IA-330159f86a22b27e51da41a805eb37ff8a107124",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-e3d0b73cd3ab46b4bfd89cc6"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-12",
+      "businessNo": "CV-2026-0014",
+      "assetId": "IA-8862444c13bb1789812b98a0755f03da27503b4c",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-28200340dfe25c84f6371679"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-13",
+      "businessNo": "CV-2026-0015",
+      "assetId": "IA-a4a0bb021afed2b8d3770859e8d3637496f40cb2",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-a97f82bc68d4d6e9a24587ea"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-14",
+      "businessNo": "CV-2026-0016",
+      "assetId": "IA-8313c4eeca002d2f46c364374383bbf372e4d530",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-b3a2a038fbbcb8fd501dcb85"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-15",
+      "businessNo": null,
+      "assetId": "IA-b2be346435d3a5eade365437f4aee4d3a75dcaec",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-5a13ab95e6589f5dc8dd34ad"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-16",
+      "businessNo": "CV-2026-0017",
+      "assetId": "IA-451476c996ad043ccb3b0d6d61fffb877e4a89c7",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-a1bc77c6ef5c48ecf3b3b72f"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-17",
+      "businessNo": "CV-2026-0018",
+      "assetId": "IA-c7804d879bdc43bced55177788585b5eee25a65d",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-d158bfba40181e3e062642f4"
+      ]
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-18",
+      "businessNo": "CV-2026-0019",
+      "assetId": "IA-c7b62c199448941e3117aa36ec2d0c1330d40e29",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-c85a85d4e864ee33e0d70b88"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-1",
+      "businessNo": "CV-2026-0025",
+      "assetId": "IA-263e39d673b561d640f7262cbef69658ef9b5761",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-ba7fe0b01d799ecec6c98c88"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-2",
+      "businessNo": "CV-2026-0026",
+      "assetId": "IA-9f778a5fbad9857bc074f58d1f6b74e82e2e6f7f",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-5ab9a538c7a0d79eecbb9cf2"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-5",
+      "businessNo": "CV-2026-0029",
+      "assetId": "IA-27b80408e9c9f9030a16411b1db6add67de2d0b2",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-1194fc786c004eeb247b3490"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-6",
+      "businessNo": "CV-2026-0030",
+      "assetId": "IA-383409ff6edf718dadf968fd3092f20e8fa78c2b",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-a0f6dc390e0528f86df1a701"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-7",
+      "businessNo": "CV-2026-0031",
+      "assetId": "IA-1ec8249133b7a0fe0df9bcdd68316500b82e4ada",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-b211a966764027df7c585162"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-8",
+      "businessNo": "CV-2026-0032",
+      "assetId": "IA-b48beb303be87dbf11950d1c11d7c6918c5d8a99",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-0565bdeeebcb9bb55a842a29"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-pending-9",
+      "businessNo": "CV-2026-0033",
+      "assetId": "IA-887c33c018c1c9dfd906f725c6900696753cac12",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-fbd00427a3bf63f1f99a5b6c"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-returned",
+      "businessNo": "CV-2026-0034",
+      "assetId": "IA-8863b6096967be349de647e2eaeacc3144fd8608",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-9ef8964c8be1684bcd979717"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-unassigned",
+      "businessNo": "CV-2026-0035",
+      "assetId": "IA-8dc830d485e109c7d17d3f147520fbc80ff87283",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-ce4d029a6019b31fb67172fa"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-four-stages",
+      "businessNo": "CV-2026-0036",
+      "assetId": "IA-50d2e8d3ad1fb9e7ecc48d7bada3fe90f5d8b42f",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-080b3fdaaf01989880e32988"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-risk",
+      "businessNo": "CV-2026-0037",
+      "assetId": "IA-2a186d95ed0cad136c56f7f18714efc4560d0b8e",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-f08c5a235fc4476c4dc9164d"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-reviewing",
+      "businessNo": "CV-2026-0038",
+      "assetId": "IA-e3553ad4d32d85f9891a2f2b3568b805bcbf6ae7",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-dc33112508c5dab947f8392b"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-returned",
+      "businessNo": "CV-2026-0048",
+      "assetId": "IA-b5b79dc4934dd0fb7b849d0a148697ab420e5bb6",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-710c27c39c5e605af47d475d"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-unassigned",
+      "businessNo": "CV-2026-0049",
+      "assetId": "IA-ffbed809c3942e621a52e7bbbe2a429e5c24f7d8",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-673dc1e60cdddde346135d32"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-four-stages",
+      "businessNo": "CV-2026-0050",
+      "assetId": "IA-9b1a84415f202b71ae954638e89e04b2a2b2da24",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-e86842ff0b9382892e969b69"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-risk",
+      "businessNo": "CV-2026-0051",
+      "assetId": "IA-52148850f4d27f3bdfb415aaafdaf8e2283b8eae",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-3e35561b0793b9b3e4f56f5b"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-reviewing",
+      "businessNo": "CV-2026-0052",
+      "assetId": "IA-fbad8b5b3d78befa281c41508cffd2f0676efbc0",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-08a151c46308849b9d690c55"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-result-returned",
+      "businessNo": "CV-2026-0053",
+      "assetId": "IA-4d49e6ac3bc5c81bfbd5dcf6b1ae3c5ef4d5f99e",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-1394e94fc5603b06c6fe2f35"
+      ]
+    },
+    {
+      "orderId": "LEADER-V38-north-result-returned",
+      "businessNo": "CV-2026-0054",
+      "assetId": "IA-173a5e7bfb3ae40347898a32e0ec78ed3c670043",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-54b745c014eda0507bdadb6f"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-draft",
+      "businessNo": null,
+      "assetId": "IA-4c79cb8f757f332526ad0543e4b6dbd5132ce5e6",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-29195564fd7d7e09d4565683"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-returned",
+      "businessNo": "CV-2026-0055",
+      "assetId": "IA-99579139fcab7f776147ecbd2d59dfac40f1975a",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-b38bc1a1751a2985e7f85321"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-cancelled",
+      "businessNo": "CV-2026-0056",
+      "assetId": "IA-c0042ea501a4a94374ee91b607c4e4567e27c12a",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-5b13db468dcb9b96441c1e0e"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-east-completed",
+      "businessNo": "CV-2026-0057",
+      "assetId": "IA-2204fab10573a5a1e321955c0c8e49436e28402e",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-697a7998b6b98191e8898331"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-draft",
+      "businessNo": null,
+      "assetId": "IA-e7eb423b7d107e746b78728592cf92aa4ccc6dad",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-429ebbee19fc2fa1795c791e"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-returned",
+      "businessNo": "CV-2026-0058",
+      "assetId": "IA-1a0308a59d4011ff5cc692f7239d44a7553fe22e",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-7f2318d8dbce729234358210"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-cancelled",
+      "businessNo": "CV-2026-0059",
+      "assetId": "IA-a77936c891f8b6fdf545cc1b88aa2dc64ac86828",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-c2e5e47110a307019a6006e7"
+      ]
+    },
+    {
+      "orderId": "ORDER-R4-north-completed",
+      "businessNo": "CV-2026-0060",
+      "assetId": "IA-ac578714b2993b3b99a0f8f818f2b3e20bd07551",
+      "usable": true,
+      "sourceFileIds": [
+        "DEMO-SOURCE-ffd79e9c5b8c2eb4ca86b62b"
+      ]
+    }
+  ],
+  "immutableHistory": true
+}

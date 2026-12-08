@@ -1,10 +1,29 @@
-import {useEffect,useState} from 'react'
-import {Button,Dialog,Form,Input,Select} from 'tdesign-react'
-import {authRequest} from './client'
-type Organization={id:string;name:string;source:string}
-export function OrganizationSelect({value,onChange,error:fieldError}:{value:string;onChange:(id:string,name:string)=>void;error?:string}){
- const [items,setItems]=useState<Organization[]>([]),[error,setError]=useState(''),[open,setOpen]=useState(false),[name,setName]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('')
- useEffect(()=>{let active=true;void authRequest<{items:Organization[]}>('organizations').then(r=>{if(active)setItems(r.items)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[])
- async function submit(){setBusy(true);setError('');try{const r=await authRequest<{status:string}>('organizations/request',{name});if(r.status==='pending'){setNotice('组织新增申请已提交，待管理员核实。');setOpen(false);setName('')}}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- return <div className="auth-organization"><Form.FormItem className="auth-td-field" label="所属组织" labelAlign="top" labelWidth="auto" requiredMark rules={[{required:true}]} status={fieldError?'error':undefined} tips={fieldError} statusIcon={false} showErrorMessage><><Select size="large" value={value||undefined} clearable filterable placeholder="请选择所属组织" options={items.map(o=>({label:o.name,value:o.id}))} onChange={v=>{const id=String(v||'');onChange(id,items.find(o=>o.id===id)?.name||'')}}/></></Form.FormItem><div className="auth-organization-actions"><Button variant="text" theme="primary" onClick={()=>{setError('');setOpen(true)}}>未找到所属组织？申请新增</Button></div>{notice&&<div role="status">{notice}</div>}{error&&!open&&<div role="alert">{error}</div>}<Dialog header="申请新增组织" visible={open} onClose={()=>setOpen(false)} confirmBtn={{content:'提交申请',loading:busy}} onConfirm={()=>void submit()}><Form labelAlign="top"><Form.FormItem label="组织正式名称" requiredMark rules={[{required:true}]} status={error?'error':undefined} tips={error||undefined}><><Input value={name} onChange={setName} placeholder="请输入完整组织名称" maxlength={100}/></></Form.FormItem></Form></Dialog></div>
+import {useEffect,useState} from 'react';
+import {Form,Select} from 'tdesign-react';
+import {authRequest} from './client';
+
+type Organization={id:string;name:string};
+type Directory={doctor:boolean;items:Organization[];error:string};
+
+export function OrganizationSelect({value,onChange,error:fieldError,doctor=false}:{value:string;onChange:(id:string,name:string)=>void;error?:string;doctor?:boolean}){
+ const [directory,setDirectory]=useState<Directory|null>(null);
+ const current=directory?.doctor===doctor?directory:null;
+ const items=current?.items||[];
+ useEffect(()=>{
+  let active=true;
+  void authRequest<{items:Organization[]}>('organizations'+(doctor?'?position=doctor':'')).then(r=>{
+   if(active)setDirectory({doctor,items:r.items,error:''});
+  }).catch(e=>{
+   if(active)setDirectory({doctor,items:[],error:(e as Error).message});
+  });
+  return()=>{active=false};
+ },[doctor]);
+ const error=fieldError||current?.error;
+ return <div className="auth-organization">
+  <Form.FormItem className="auth-td-field" label={doctor?'医院':'所属组织'} labelAlign="top" labelWidth="auto" requiredMark rules={[{required:true}]} status={error?'error':undefined} tips={error} statusIcon={false} showErrorMessage>
+   <Select size="large" value={value||undefined} loading={!current} disabled={!current||!!current.error} clearable filterable placeholder={doctor?'请选择医院':'请选择所属组织'} options={items.map(o=>({label:o.name,value:o.id}))} onChange={v=>{
+    const id=String(v||'');onChange(id,items.find(o=>o.id===id)?.name||'');
+   }}/>
+  </Form.FormItem>
+ </div>;
 }

@@ -7,3 +7,4 @@ export function roleMatches(role:{name:string;status:string},filters?:{name?:str
 
 export function eligibleHospitalLeaders<T extends {id:string;role:string;status:string;permissions:string[];scope?:string[];regions?:string[];accessRoles?:string[];positionId?:string|null}>(people:T[],hospital?:{id?:string;region?:string;leaderId?:string}):T[];
 export function eligibleHospitalSales<T extends {role:string;status:string}>(people:T[]):T[];
+export function eligibleOrderLeaders<T extends {id:string;role:string;status:string;permissions:string[];regions?:string[];accessRoles?:string[]}>(people:T[]):T[];

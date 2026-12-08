@@ -1,0 +1,147 @@
+{
+  "checks": [
+    {
+      "name": "统计卡与跳转同口径、任务分组计数",
+      "passed": true
+    },
+    {
+      "name": "筛选、日期、分页及返回上下文",
+      "passed": true
+    },
+    {
+      "name": "Table前三列及操作列实际水平冻结、左对齐",
+      "passed": true
+    },
+    {
+      "name": "真实分配调整、失败输入保留、Loading防重复和冲突恢复",
+      "passed": true
+    },
+    {
+      "name": "三种宽度、双主题、两种高度与稳定Header/Sidebar",
+      "passed": true
+    },
+    {
+      "name": "调度展开、详情四Card、各实际任务状态与上下游",
+      "passed": true
+    },
+    {
+      "name": "两位真实组长和工程师切换隔离",
+      "passed": true
+    },
+    {
+      "name": "加载、权限待配置、请求错误页面均真实反馈",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "captures": [
+    {
+      "name": "orders-empty-120",
+      "path": "orders-empty-120.png"
+    },
+    {
+      "name": "home-light-1366",
+      "path": "home-light-1366.png"
+    },
+    {
+      "name": "home-dark-1366",
+      "path": "home-dark-1366.png"
+    },
+    {
+      "name": "orders-light-1366",
+      "path": "orders-light-1366.png"
+    },
+    {
+      "name": "orders-dark-1366",
+      "path": "orders-dark-1366.png"
+    },
+    {
+      "name": "orders-collapsed-1366",
+      "path": "orders-collapsed-1366.png"
+    },
+    {
+      "name": "home-light-1440",
+      "path": "home-light-1440.png"
+    },
+    {
+      "name": "home-dark-1440",
+      "path": "home-dark-1440.png"
+    },
+    {
+      "name": "orders-light-1440",
+      "path": "orders-light-1440.png"
+    },
+    {
+      "name": "orders-dark-1440",
+      "path": "orders-dark-1440.png"
+    },
+    {
+      "name": "orders-collapsed-1440",
+      "path": "orders-collapsed-1440.png"
+    },
+    {
+      "name": "home-light-1920",
+      "path": "home-light-1920.png"
+    },
+    {
+      "name": "home-dark-1920",
+      "path": "home-dark-1920.png"
+    },
+    {
+      "name": "orders-light-1920",
+      "path": "orders-light-1920.png"
+    },
+    {
+      "name": "orders-dark-1920",
+      "path": "orders-dark-1920.png"
+    },
+    {
+      "name": "orders-collapsed-1920",
+      "path": "orders-collapsed-1920.png"
+    },
+    {
+      "name": "failure-ui-6",
+      "path": "failure-ui-6.png"
+    },
+    {
+      "name": "xu-owned-home",
+      "path": "xu-owned-home.png"
+    },
+    {
+      "name": "page-loading",
+      "path": "page-loading.png"
+    },
+    {
+      "name": "configuration-pending",
+      "path": "configuration-pending.png"
+    },
+    {
+      "name": "service-error",
+      "path": "service-error.png"
+    },
+    {
+      "name": "schedule-expanded",
+      "path": "schedule-expanded.png"
+    },
+    {
+      "name": "order-detail-top",
+      "path": "order-detail-top.png"
+    },
+    {
+      "name": "order-detail-stages-history",
+      "path": "order-detail-stages-history.png"
+    },
+    {
+      "name": "task-upstream-drawer",
+      "path": "task-upstream-drawer.png"
+    },
+    {
+      "name": "schedule-reviewing",
+      "path": "schedule-reviewing.png"
+    },
+    {
+      "name": "schedule-processing",
+      "path": "schedule-processing.png"
+    }
+  ]
+}

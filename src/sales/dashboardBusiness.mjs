@@ -11,7 +11,7 @@ export function salesBusiness(data,orders) {
  for(const [kind,rows] of [['doctor',permittedDoctors],['order',orders]])for(const row of rows){
   if(!['审核退回','草稿'].includes(row.status))continue;
   const required=row.status==='审核退回',at=[row.updatedAt,row.updated,...data.events.filter(e=>e.target===row.id).sort((a,b)=>time(b.at)-time(a.at)).map(e=>e.at)].find(v=>time(v)>0)||'';
-  items.push({id:`${kind}:${row.id}`,target:row.id,category:required?'需要处理':'待继续完成',type:kind==='doctor'?'医生档案':'订单',orderNumber:kind==='order'?orderNumber(row):'-',hospital:data.hospitals.find(h=>h.id===row.hospitalId)?.name||'-',hospitalId:row.hospitalId||'',name:row.name,object:row.name,status:row.status,kind,at,route:`${kind==='doctor'?'doctor-new':'order-new'}/${row.id}`});
+  items.push({...(kind==='order'?{created:row.created,requestedDueDate:row.requestedDueDate,due:row.due,confirmedDeliveryDate:row.confirmedDeliveryDate}:{}),id:`${kind}:${row.id}`,target:row.id,category:required?'需要处理':'待继续完成',type:kind==='doctor'?'医生档案':'订单',orderNumber:kind==='order'?orderNumber(row):'-',hospital:data.hospitals.find(h=>h.id===row.hospitalId)?.name||'-',hospitalId:row.hospitalId||'',name:row.name,object:row.name,status:row.status,kind,at,route:`${kind==='doctor'?'doctor-new':'order-new'}/${row.id}`});
  }
  const rank={'需要处理':0,'待继续完成':1};items.sort((a,b)=>rank[a.category]-rank[b.category]||time(b.at)-time(a.at)||a.id.localeCompare(b.id));
  const formal=permittedDoctors.filter(d=>d.status==='审核通过'&&d.owner===data.ownerId);

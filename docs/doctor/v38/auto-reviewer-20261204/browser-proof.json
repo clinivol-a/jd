@@ -1,0 +1,51 @@
+{
+  "checks": [
+    "live 0078 pending result belongs to Lin with actual file permission",
+    "live-0078 stays visible with only-my-pending checked",
+    "live-0078 has the reconstruction review entry",
+    "live-0078 opens original reconstruction review with actual source views",
+    "V01 automatically assigned without an administrator action",
+    "new-V01 stays visible with only-my-pending checked",
+    "new-V01 has the reconstruction review entry",
+    "new-V01 opens original reconstruction review with actual source views",
+    "V02 automatically assigned without an administrator action",
+    "new-V02 stays visible with only-my-pending checked",
+    "new-V02 has the reconstruction review entry",
+    "new-V02 opens original reconstruction review with actual source views",
+    "resubmission preserves original return record and file",
+    "no uncaught browser errors"
+  ],
+  "errors": [],
+  "live": {
+    "orderId": "SO-ff910dcc",
+    "businessNo": "CV-2026-0078",
+    "result": [
+      {
+        "id": "7eacae8f-5773-4aa7-9727-97d2f9ee81f4",
+        "version": "V01",
+        "canReview": true
+      }
+    ]
+  },
+  "fresh": {
+    "orderId": "QA-AUTO-REVIEW-37afcff3-cd17-4f56-b343-5560de3d65eb",
+    "businessNo": "CV-2026-0080",
+    "taskId": "TASK-84464073-c7b7-4962-bc12-17f1f7b32df4",
+    "versions": [
+      {
+        "id": "ef8dc1d9-5a10-4563-9602-badd13f7c45c",
+        "version": "V01",
+        "reviewerId": "DOCTOR-DEMO-05",
+        "status": "审核退回"
+      },
+      {
+        "id": "5d5b1093-a043-4f88-b8a7-2dfc40b21cf1",
+        "version": "V02",
+        "reviewerId": "DOCTOR-DEMO-05",
+        "status": "待审核"
+      }
+    ],
+    "manualReviewerAssignments": 0
+  },
+  "outcome": "passed"
+}

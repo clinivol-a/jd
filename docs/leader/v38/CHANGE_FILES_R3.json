@@ -1,0 +1,135 @@
+{
+  "baseline": "CliniVol-A-V3.8-20261130-leader-r2",
+  "scope": "leader UI/UX and necessary shared Table and business services",
+  "implementationAndSpecFiles": [
+    {
+      "file": "src/admin/AdminTable.tsx",
+      "status": "modified",
+      "beforeSha256": "e359cea24076a59387ec327a9434665406eeb5690f113cb01c98c14b34083a8d",
+      "afterSha256": "ff6d5026f6243318e64149e48d170a4fcca8c0bf91aa940d1a40dc7837d764a7"
+    },
+    {
+      "file": "src/leader/leader.css",
+      "status": "modified",
+      "beforeSha256": "cd8d58627e37bdb7010ece2c4f1648aaf8630497b4b0c7a47f9fcb9c02c14c8d",
+      "afterSha256": "7dd6e392a1c0466a72f8d3cc7a69f9f58a9c4177fe5f4e3c0e46d91639e8e21c"
+    },
+    {
+      "file": "src/leader/LeaderCommandDialog.tsx",
+      "status": "modified",
+      "beforeSha256": "3724445d7d146372fe51b74034aa7c9fd8c1281fe64f30f8792522a7b5886912",
+      "afterSha256": "89da67e9b02a364c43504aca85f0a4aef853aba8527967b975ad2733f7c37393"
+    },
+    {
+      "file": "src/leader/leaderRules.mjs",
+      "status": "modified",
+      "beforeSha256": "fbd47678ef43d2dd9067f0b3af76c221cbe8f7d6c3091ef18506e9e26d13b1c1",
+      "afterSha256": "5c5bde865867f964e356e6b26b1ddc374071e6eab4a945e3fdf0bd31c8583d98"
+    },
+    {
+      "file": "src/leader/LeaderOrderDetail.tsx",
+      "status": "modified",
+      "beforeSha256": "25bed5e38cfe84abd606c2965288eb21d70089c7c50d68ccf80e49ce0c72e79f",
+      "afterSha256": "de0407bd56f90cf134d0d7cd62fdea1fa9a9b7df2065e29f21a5c70866d01ec8"
+    },
+    {
+      "file": "src/leader/model.ts",
+      "status": "modified",
+      "beforeSha256": "0dadd7554a1048dbd59777c079cdb9943c43add6ca2b9478238df47eed0ff0ba",
+      "afterSha256": "b5b31a3cfa079f16d82cfba2b90cf5b12c068f725314c984b890515cc5460e45"
+    },
+    {
+      "file": "src/leader/LeaderUI.tsx",
+      "status": "modified",
+      "beforeSha256": "313188720c543bac550b48f439504051ee5ae1b44189947a6063413e734d1ad4",
+      "afterSha256": "b4097784b7f45053a24e8089ab731b89971ca72b5cccc23eea7399f3275fd282"
+    },
+    {
+      "file": "src/leader/LeaderWorkspace.tsx",
+      "status": "modified",
+      "beforeSha256": "fa600c929bc5d613857a86b388b3b414b759a7f522cf85d70176d93e81f79b45",
+      "afterSha256": "ae73ba89f9947b9dc0cce6137793bc732b4ebdbadce0dabfca18d8a49bd238b7"
+    },
+    {
+      "file": "src/leader/leaderRules.d.mts",
+      "status": "modified",
+      "beforeSha256": "35449e16182549c66d146449e9037ad9f8644c2f08b72e9c6166860ddc260b6c",
+      "afterSha256": "6fa7101ca7730d4e379719f799fa26a92fa725b91f18f84423b8e7806607108f"
+    },
+    {
+      "file": "server/unified/service.mjs",
+      "status": "modified",
+      "beforeSha256": "16c1b72b323301c7de580520d3ceb90a90708431b07dfeb60beda85f9e046f28",
+      "afterSha256": "54b201056f4d560fc940e5e0517f57b86fa832835acedfe505c65d5be5e1a84a"
+    },
+    {
+      "file": "server/leader/service.mjs",
+      "status": "modified",
+      "beforeSha256": "715a7f3d835cfa3052402f83d50d454b125eaf8c330ad3bde93b64dd652e3ced",
+      "afterSha256": "dee290fcc2a08029f9210afad5c396e1bb631a237edcf6746069e2ff5f34b514"
+    },
+    {
+      "file": "server/leader/demo.mjs",
+      "status": "modified",
+      "beforeSha256": "f100cbcfa95b0fb2a8f4929fa4ac6bb653bd23895476e733abbdffc34f80174f",
+      "afterSha256": "52dd598fe14321059e1bb684c514aec24dcb5a0fdfaeb6501bd870776ceef4c0"
+    },
+    {
+      "file": "tests/leader-ui-r3.test.mjs",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "004b44c5b7cc209df89b93630f205d9d8f9e4a89ef243cc727808fe3a58313de"
+    },
+    {
+      "file": "tests/leader-workspace.test.mjs",
+      "status": "modified",
+      "beforeSha256": "d36644813291630a96d7beaa9ccf1a134e8eb060ba21a1fc1d48bdd83f84860f",
+      "afterSha256": "3c7c06452f927eb0ae3fe2dc1578b69c6db9fc9c95ad936585ee2c29b9a96f49"
+    },
+    {
+      "file": "design-system/ui-ux-consistency.md",
+      "status": "modified",
+      "beforeSha256": "6302248f500da885be3393333da43228b5bc172d908da701801fa980519c48ee",
+      "afterSha256": "28b014d69c0dd660cda93e7b3e488a3901a137bb43b656ab6ac552ac9b67c4cf"
+    },
+    {
+      "file": "design-system/component-rules.md",
+      "status": "modified",
+      "beforeSha256": "22c1d707a4820f572dbe192e74feef435161f97572fbbb19d6a1d413ea71392b",
+      "afterSha256": "9a78b140480964cd5271bf27c6ffee0a0df1b23d4bc2842639e265deb24278c1"
+    },
+    {
+      "file": "docs/product/field-dictionary.md",
+      "status": "modified",
+      "beforeSha256": "3e6fcbffce35b49b9fa6d69951449a225d540ba7438d18a472b1b1711ec1819a",
+      "afterSha256": "988efb4668d9750c53fe230eef6ed315bc489b2addf429d1600d09dc1b4bac68"
+    },
+    {
+      "file": "docs/leader/v38/HANDOFF.md",
+      "status": "modified",
+      "beforeSha256": "a1e1832d697001e6c3003506d06f69bb4ca40298387e98dbca00da4940949768",
+      "afterSha256": "44c56dfa0218955079be87729aa6fe74a6b36c721a3e6626b4e521e37e6f06b4"
+    },
+    {
+      "file": "docs/leader/v38/ACCEPTANCE.md",
+      "status": "modified",
+      "beforeSha256": "bfd35d03cdb6f993423fd0d326ff64942a6c247fa62e43a241bce8f1756bb33d",
+      "afterSha256": "ed81d6a5aad487d4f2285e9c65dbaa949f4ae83e7483c907a6aa2c0f901a59a3"
+    },
+    {
+      "file": "docs/leader/v38/UI_UX_R3.md",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "526470a12fb169a2697edbd2a7e67508a814b0c872bf46f88dc8473dac846224"
+    },
+    {
+      "file": ".impeccable/surfaces/src-leader-leaderworkspace-tsx.md",
+      "status": "modified",
+      "beforeSha256": "546b490316f2e885c18abb0ecce9323561d20d14b7f6f927b211979cca6ac8e4",
+      "afterSha256": "0895705c1c5689e5d51b536074ed5d86ff9b39cab3e74a531365406fe7987d24"
+    }
+  ],
+  "evidenceDirectory": "docs/leader/v38/r3-evidence",
+  "noGitPush": true,
+  "noDeployment": true
+}

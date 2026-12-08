@@ -1,0 +1,7 @@
+{
+  "checks": [
+    "reopening the same completed notification resets stale stage and locates its own event",
+    "explicit history detail return keeps user stage choice after a notification entry"
+  ],
+  "actualClicks": true
+}

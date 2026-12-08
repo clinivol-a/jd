@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "existing employee with isolated review qualification reaches original non-doctor workspace",
+    "original non-doctor exact artifact route still opens",
+    "original non-doctor approval keeps professional-account responsibility",
+    "main business state unchanged",
+    "no non-doctor browser errors"
+  ],
+  "screens": [
+    "qa-non-doctor-pending.png",
+    "qa-non-doctor-reviewed.png"
+  ],
+  "errors": [],
+  "isolated": true,
+  "qualificationFixture": "existing employee, review qualification only in disposable clone; main has no configured non-doctor reviewer"
+}

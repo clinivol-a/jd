@@ -1,0 +1,242 @@
+[
+  {
+    "file": "src/App.tsx",
+    "sha256": "2a80e0463c1a7936eb4c059efe75eaa23a931a32322c0fb2065483db5b8914c7",
+    "unchanged": true
+  },
+  {
+    "file": "src/index.css",
+    "sha256": "d47084108b124b88213efb772a7d18dd7fecc5a65c308155396d9508cc25942e",
+    "unchanged": true
+  },
+  {
+    "file": "src/WorkspaceTaskActions.tsx",
+    "sha256": "eafc8cd1ee12ed8a020ffd0107c3b10c9dfb2b458b745c6468dcaad905b06f40",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/routes.ts",
+    "sha256": "c982eff1b510979f9f1392551077c4e2c35e881bcd4c12ae0a93b2344db2b5f1",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/projectPages.css",
+    "sha256": "6bbb5f995ea100f902dedd87639ff505516556906a72449bdf504aad0f72790a",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/RangeControl.tsx",
+    "sha256": "a4f3abfb67d4eeffc25e994848080d773e80b11aa1d41028d3720a2a2b161974",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/designerTables.css",
+    "sha256": "a4476dde87b043e97722bb460404f003bb586485b7e476be73896b858872689c",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/projectModel.ts",
+    "sha256": "a9c5208b2046b30a1249a65c1d23dfcc73afb6ca8ae37ace458d4a00cc2ff3b7",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/patientDisplay.ts",
+    "sha256": "80bc1fdf1645c3fe0168827dcfbfb058c80d51c57c61ad3fe926d6ba441e5d05",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/ProjectPages.tsx",
+    "sha256": "567c330a1949b06e342d14b7b12db804e6d261309adff910d8ea2a4cc60741fb",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/DashboardLists.tsx",
+    "sha256": "cc66d3d0fe29f97ab6c024a1fc7f14a641c59f2cde34139ce09d756dddce140f",
+    "unchanged": true
+  },
+  {
+    "file": "src/projects/demoDesignRequirements.ts",
+    "sha256": "ec3b5c0de30d1dc93c062da71e005a017f4b6f1f8a1921e1a99bf0e5cbff8ed5",
+    "unchanged": true
+  },
+  {
+    "file": "src/business/useUnifiedDesigner.ts",
+    "sha256": "3e99f68c7b9ab911859f34ad0c4382ef59dfbd0ae427640e930d69df82025530",
+    "unchanged": true
+  },
+  {
+    "file": "src/business/SharedTaskWorkspace.tsx",
+    "sha256": "f9c415e4657bead63fe6b418008e5ecca4cc9ab3f436c98393ac6b2d958a2100",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/useCadHistory.ts",
+    "sha256": "66ca5399001145561837c879602edaf8f95455a6cd945da6c31ec5d8752965a5",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/cadCommands.ts",
+    "sha256": "15eb1bbb1fc8ba5a1f3a0f42236d3edfad458ecfffdaf518560b7c3fffef7f12",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/cadViewGeometry.ts",
+    "sha256": "d185a5af5cea2a779327cc596a7e7df63ac232c355f90197f54af76c9396dd9c",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadToolbarTools.tsx",
+    "sha256": "8f5f0d59aea345d43642a7f548fffa8bd38b4261e48e1d3e1af883ad81fecb44",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/useCadPanels.ts",
+    "sha256": "64b3f3d18fe9ce8b3d550f5f6730907347a4e05fd656ca1bb1ddd10aaf4d136c",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadToolDropdown.tsx",
+    "sha256": "4bfdef84da22a959c9a0ec944a277b6d29e52195cd35769a79f27eda476a8057",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadWindowZoom.tsx",
+    "sha256": "2ea57cf237ae23f708e940e54ec4858f6bc0c3f001d824b03f0d662b105f47d0",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadViewControls.tsx",
+    "sha256": "7cd039d487911b6428c497c41c417ab453f23c5d2400c4d4050c8cb0fe88d764",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadScene.ts",
+    "sha256": "6d33aa50faa4f4936b53a1d105276d22863e1e7a1357b7a62b69df3df4af370c",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/README.md",
+    "sha256": "0313592aec172cb4789248931280d06d6cda7ae86db7842a43f25032ce762ad7",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/cadTransforms.ts",
+    "sha256": "f9a6b62a905dbd110bca3673679dcb583fe90d6096ce97d66b7bbb723db9e7b3",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/cadToolCatalog.ts",
+    "sha256": "c71c9c645e4367e000bd528039b7b545b9d412e41404fc7e549333db9544da93",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadContextMenu.tsx",
+    "sha256": "b1bab62bda37f585e940aac9eeec120c5005d5d6f13ab31c33cb90bfe85e9c36",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadCommandParameters.tsx",
+    "sha256": "a3e9557fb3bc79f1c51b4dcc41ba8ada5229c2084ce628af98383603821d7ffe",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadIcon.tsx",
+    "sha256": "32fcf0ddbf796c023c036b5f08c10fd77448a9ba5014b97b0e5f35bedf744160",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/CadWorkspace.tsx",
+    "sha256": "26210789ace0eb46bd03e683a146fddd6a209d783569e89e241d24bb7f02d927",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/cad.css",
+    "sha256": "34d3492ee06502c67d49c8f45db796513c387e5ddfe8e42cedf8ccddc058019e",
+    "unchanged": true
+  },
+  {
+    "file": "src/cad/cadProject.ts",
+    "sha256": "ecc7a62aac3c16891898b986c477ef4ff4cff7a306baceb0bcc21e6b608cc27b",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/SourceImagingViews.tsx",
+    "sha256": "af9ff77c613599fbfb6bc9f64f3e52d845c2b9db6cc46ace435e202be76ca737",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/sourceImaging.css",
+    "sha256": "8ac6953f09a2c40707df408b5300621cde02118163498fa1b24ff4bf6d96d052",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/SourceVolumePreview.tsx",
+    "sha256": "af736eef9a88a113dad937b1f94337568722576764fd5d432559af2e06c34c35",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/SavedReconstructionModel.tsx",
+    "sha256": "395c8e253afc42f674e08358deba42442d905ed88a09b72e3664965e2841934b",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/sourceImaging.mjs",
+    "sha256": "c8ca61ed219003f04a47368d8ae599e8f56dd89c48f6fd49cfdac1d5914ab797",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/sourceImaging.d.mts",
+    "sha256": "72a5f69777aca1243c575eb394f2b76723d8ac00b1b1e4b440629c31d61c8b7f",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/workspaceDraft.ts",
+    "sha256": "1e3d7f924cc04558259421ac0a78aa1347ac09ac40d1eb539f101b545c44d8f0",
+    "unchanged": true
+  },
+  {
+    "file": "src/reconstruction/useSourceImaging.ts",
+    "sha256": "3d490826e0643f165d7041baf5db211937390d090f91b17b29e6b3d9a8c324e1",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/lucide.tsx",
+    "sha256": "eadb86cb8caaf2e7f9669a6d79596bcdb18ad02d644ea372800e2c653ac12e9d",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/CliniVolIcon.tsx",
+    "sha256": "67e8397d389458b771a4b3c1f5ee6d1a5ef5e16aa62797491ef317f4c2822e9b",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/MedicalToolIcon.tsx",
+    "sha256": "c4d9b0e8aa7f024697abec755b61ea0f77afb197fe88577537f26e2db2e61f28",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/tokens.css",
+    "sha256": "04f11371403cf122e06f402ab36a570314608238f918d88018f6da3606cc02eb",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/DesignStageIcon.tsx",
+    "sha256": "98b61c76043a92463ca630048212ac7fec5bdded2bca1dd19191c7eb39aa6da5",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/tdesign.tsx",
+    "sha256": "cdf99e940cae7214f73189917961ee97f6d01d452bdcf8e77bc93bfa45e9214f",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/components.css",
+    "sha256": "4ec1d1732b59bee253e2560c14f5a80af4f64570193cda24a284e322ffe211c8",
+    "unchanged": true
+  },
+  {
+    "file": "src/design-system/WorkspaceSemanticIcon.tsx",
+    "sha256": "fedd35cbae537b370a82adab2f244d4fd81ce0439437f0e5c5b8fafa4b431fa9",
+    "unchanged": true
+  }
+]

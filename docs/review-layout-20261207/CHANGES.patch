@@ -1,0 +1,91 @@
+--- a/src/review/ProfessionalReviewWorkspace.tsx
++++ b/src/review/ProfessionalReviewWorkspace.tsx
+@@ -12,8 +12,10 @@
+ const CadWorkspace=lazy(()=>import('../cad/CadWorkspace'));
+ export function ProfessionalReviewWorkspace({task,result,readOnly=false,onBack,onApprove,onReturn,onSubmit,backLabel}:{task:Task;result:ResultRef;readOnly?:boolean;onBack:()=>void;onApprove?:()=>void;onReturn?:()=>void;onSubmit?:()=>void;backLabel?:string}){
+  const {user}=useAuth(),doctor=user?.role==='doctor',review=useReviewCollaboration(result,task.id),[series,setSeries]=useState(''),[shown,setShown]=useState(result),[mode,setMode]=useState<WorkspaceMode>('view');
++ const doctorReviewLocked=readOnly||(!onApprove&&!onReturn);
+  const [selected,setSelected]=useState<string|null>(null),[focusRequest,focus]=useState(0),[open,setOpen]=useState(doctor),[placing,setPlacing]=useState(false),[anchor,setAnchor]=useState<ReviewAnchor|null>(null),[note,setNote]=useState('');
+  useEffect(()=>{setShown(result);setSelected(null);setPlacing(false)},[result.id,result.version]);
++ useEffect(()=>{if(doctor&&(doctorReviewLocked||!review.canCreate)){setPlacing(false);setAnchor(null)}},[doctor,doctorReviewLocked,review.canCreate]);
+  useEffect(()=>{if(!doctor&&review.loaded&&!review.canView){setOpen(false);setSelected(null)}},[doctor,review.loaded,review.canView]);
+  const comments=review.comments.map(c=>readOnly?{...c,canReply:false,canMarkModified:false,canResolve:false}:c);
+  const choose=(c:ReviewComment)=>{setSelected(c.id);if(c.anchor){setShown({id:c.resultId!,version:c.resultVersion!,name:task.submissions?.find(a=>a.id===c.resultId)?.name});if(c.seriesId)setSeries(c.seriesId);focus(n=>n+1)}setOpen(true);if(c.unread&&!review.busy)void review.read(c.id).catch(()=>{})};
+@@ -23,9 +25,9 @@
+  const decide=(action:()=>void)=>{if(shown.id!==result.id||shown.version!==result.version){setShown(result);setSelected(null);void MessagePlugin.info('请核对待审核成果后再确认。');return}action()};
+  const noop=()=>{};
+  return <section className={'professional-review-workspace'+(placing?' review-placing':'')} aria-label={doctor?'成果专业审核工作区':'成果与医生意见工作区'} data-stage={task.taskType} data-result-id={shown.id} data-result-version={shown.version}>
+-  <div className="review-workspace-heading"><div className="review-workspace-context"><PageBack label={backLabel||('返回'+(doctor?'病例':'任务'))} onBack={onBack}/></div><div className="review-workspace-actions">{!doctor&&review.canView&&<Button className={open?'review-opinion-trigger review-opinion-trigger-active':'review-opinion-trigger'} theme="primary" variant="text" icon={<ListDemandIcon size={16}/>} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>审核意见 {comments.length+review.textReviews.length}</Button>}{doctor&&review.canCreate&&!readOnly&&<Button className="review-add-suggestion" theme={placing?'default':'primary'} variant="text" icon={placing?undefined:<EditIcon size={16}/>} onClick={()=>{setShown(result);setSelected(null);setPlacing(!placing)}}>{placing?'取消':'添加建议'}</Button>}{!doctor&&!readOnly&&onSubmit&&<Button theme="primary" disabled={review.busy||comments.some(c=>c.status==='待修改')} onClick={onSubmit}>提交审核</Button>}{doctor&&!readOnly&&(onReturn||onApprove)&&<div className="admin-actions">{onReturn&&<Button variant="outline" onClick={()=>decide(onReturn)}>审核退回</Button>}{onApprove&&<Button theme="primary" onClick={()=>decide(onApprove)}>审核通过</Button>}</div>}</div></div>
++  <div className="review-workspace-heading"><div className="review-workspace-context"><PageBack label={backLabel||('返回'+(doctor?'病例':'任务'))} onBack={onBack}/></div><div className="review-workspace-actions">{!doctor&&review.canView&&<Button className={open?'review-opinion-trigger review-opinion-trigger-active':'review-opinion-trigger'} theme="primary" variant="text" icon={<ListDemandIcon size={16}/>} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>审核意见 {comments.length+review.textReviews.length}</Button>}{doctor&&<Button tag="button" disabled={doctorReviewLocked||!review.canCreate||review.busy} className="review-add-suggestion" theme={placing?'default':'primary'} variant="text" icon={placing?undefined:<EditIcon size={16}/>} onClick={()=>{setShown(result);setSelected(null);setPlacing(!placing)}}>{placing?'取消':'添加建议'}</Button>}{!doctor&&!readOnly&&onSubmit&&<Button theme="primary" disabled={review.busy||comments.some(c=>c.status==='待修改')} onClick={onSubmit}>提交审核</Button>}{doctor&&<div className="admin-actions"><Button tag="button" variant="outline" disabled={readOnly||!onReturn||review.busy} onClick={()=>{if(onReturn)decide(onReturn)}}>审核退回</Button><Button tag="button" theme="primary" disabled={readOnly||!onApprove||review.busy} onClick={()=>{if(onApprove)decide(onApprove)}}>审核通过</Button></div>}</div></div>
+   {review.error&&!open&&<Alert theme="error" message={review.error}/>}
+   {task.taskType==='三维重建'?<Workspace task={task} reviewPresentation={presentation} dirty={false} mode={mode} activeSeriesId={series} comments={comments} reviewFocus={null} reviewResetEnabled={false} onReviewFocusConsumed={noop} onUpdateComment={noop} onResetReview={noop} onSeriesChange={setSeries} onModeChange={setMode} onDirty={noop} onSave={()=>true} onSubmit={noop} onSubmitSalesperson={noop}/>:task.taskType==='CAD 设计'?<Suspense fallback={<div role="status">正在打开CAD工作区…</div>}><CadWorkspace task={task} reviewPresentation={presentation} comments={comments} reviewFocus={null} onReviewFocusConsumed={noop} onBack={onBack} onSubmit={onSubmit||noop} onSubmitSalesperson={noop} renderReviewPanel={()=>panel}/></Suspense>:<div className="review-document-body"><SharedResultContent result={shown} review={spatial}/>{panel}</div>}
+-  <Dialog visible={!!anchor} header="添加修改建议" width={480} confirmBtn={{content:'发送建议',loading:review.busy,disabled:!note.trim()||review.busy}} cancelBtn={{content:'取消',disabled:review.busy}} onClose={()=>{if(!review.busy)setAnchor(null)}} onConfirm={()=>{if(anchor)void review.create(note,anchor).then(()=>{setAnchor(null);setOpen(true)}).catch(()=>{})}}><Textarea aria-label="修改建议" value={note} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={setNote} placeholder="请描述需要修改的内容"/>{review.error&&<Alert theme="error" message={review.error}/>}</Dialog>
++  <Dialog visible={!!anchor} header="添加修改建议" width={480} confirmBtn={{content:'发送建议',loading:review.busy,disabled:!note.trim()||doctorReviewLocked||!review.canCreate||review.busy}} cancelBtn={{content:'取消',disabled:review.busy}} onClose={()=>{if(!review.busy)setAnchor(null)}} onConfirm={()=>{if(anchor&&!doctorReviewLocked&&review.canCreate)void review.create(note,anchor).then(()=>{setAnchor(null);setOpen(true)}).catch(()=>{})}}><Textarea aria-label="修改建议" value={note} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={setNote} placeholder="请描述需要修改的内容"/>{review.error&&<Alert theme="error" message={review.error}/>}</Dialog>
+  </section>;
+ }
+--- a/src/review/ReviewCommentsPanel.tsx
++++ b/src/review/ReviewCommentsPanel.tsx
+@@ -99,8 +99,8 @@
+   return <aside ref={split.panelRef} className={'review-comments-panel'+(split.resizing?' review-split-resizing':'')} aria-label="审核意见">
+     <header className="review-panel-header"><div><strong>审核意见</strong><Tag size="small" variant="outline">{comments.length + textReviews.length} 条</Tag></div><span>{resetEnabled && <Button className="review-reset-button" variant="text" size="small" icon={<RefreshIcon size={15} />} onClick={() => setResetVisible(true)}>重置示例数据</Button>}<Tooltip content={expanded ? '收起问题列表' : '展开全部问题'}><button type="button" aria-label={expanded ? '收起问题列表' : '展开全部问题'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button></Tooltip><Tooltip content="关闭审核意见"><button type="button" aria-label="关闭审核意见" onClick={onClose}><CloseIcon size={16} /></button></Tooltip></span></header>
+     {collaboration?.error&&<Alert theme="error" message={collaboration.error} operation={<Button variant="text" onClick={collaboration.retry}>重试</Button>}/>}
+-    {textReviews.length > 0 && <section className="shared-text-review-opinions" aria-label="文字审核意见">{[...textReviews].reverse().map((r,index)=><article key={r.reviewId||(r.submissionId||r.time)+r.status+index}><header><strong>审核意见</strong><span>{r.version}</span></header><p>{r.note}</p><span>{r.reviewerIdentity?.name||r.actor} · {formatAuditTime(r.time)}</span></article>)}</section>}
+-    {textReviews.length>0&&<div className="review-spatial-heading">空间定位意见 <span>{comments.length} 条</span></div>}
++    {textReviews.length > 0 && <section className="shared-text-review-opinions" aria-label="文字审核意见">{[...textReviews].reverse().map((r,index)=><article className={r.status==='审核退回'?'review-decision-opinion review-decision-returned':'review-decision-opinion'} key={r.reviewId||(r.submissionId||r.time)+r.status+index}><header><strong>{r.status==='审核退回'?'审核退回意见':r.status==='审核通过'?'审核通过意见':'审核意见'}</strong>{r.version&&<Tag size="small" variant="outline">{r.version}</Tag>}</header><p>{r.note}</p><div className="review-decision-meta"><span>{r.reviewerIdentity?.name||r.actor}</span><time>{formatAuditTime(r.time)}</time></div></article>)}</section>}
++    {textReviews.length>0&&<div className="review-spatial-heading"><strong>空间定位意见</strong><Tag size="small" variant="outline">{comments.length} 条</Tag></div>}
+     {comments.length === 0 ? <div className="review-comments-empty">{textReviews.length?'暂无空间定位意见':'暂无审核意见'}</div> : <>
+       <div ref={split.listRef} style={split.listStyle} className={expanded ? 'review-issue-list review-issue-list-expanded' : 'review-issue-list review-issue-list-collapsed'}>{visibleComments.map((comment) => { const index = comments.findIndex((item) => item.id === comment.id); const issueKey = String.fromCharCode(65 + index); const titleExpanded = expanded && expandedTitleId === comment.id; return <div key={comment.id} className={comment.id === selected?.id ? 'review-issue-item review-issue-active' : 'review-issue-item'}><button type="button" className="review-issue-select" aria-label={(comment.anchor||!comment.resultId?`定位意见 ${issueKey}：`:'查看审核意见：')+comment.title} aria-pressed={comment.id === selected?.id} onClick={() => onSelect(comment)}><i aria-hidden="true">{issueKey}</i><span className="review-issue-copy"><strong className={titleExpanded ? 'review-issue-title-expanded' : ''} title={titleExpanded ? undefined : comment.title}>{titleExpanded?comment.content:comment.title}</strong></span>{comment.status!=='审核退回'&&(!collaboration||comment.status!=='待修改'||comment.released)&&<Tag className="review-issue-status" size="small" variant="light" theme={statusThemeFor(comment.status)}>{comment.status}</Tag>}</button>{expanded && <Tooltip content={titleExpanded ? '收起问题标题' : '展开完整标题'}><button type="button" className="review-issue-title-toggle" aria-label={comment.anchor||!comment.resultId?(titleExpanded ? `收起问题 ${issueKey} 标题` : `展开问题 ${issueKey} 完整标题`):(titleExpanded?'收起审核意见标题':'展开审核意见完整标题')} aria-expanded={titleExpanded} onClick={(event) => { event.stopPropagation(); toggleIssueTitle(comment.id) }}>{titleExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button></Tooltip>}</div> })}</div>
+       {expanded&&selected&&discussionAvailable&&<div className="review-thread-resizer" {...split.resizerProps}/>}
+--- a/src/review/review.css
++++ b/src/review/review.css
+@@ -13,10 +13,15 @@
+ 
+ .review-placing .review-marker{pointer-events:none}
+ 
+-.review-comments-panel .shared-text-review-opinions{flex:0 1 auto;max-height:40%;border-bottom:1px solid var(--td-border-level-1-color)}
+-.shared-text-review-opinions article>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+-.review-spatial-heading{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;font:var(--td-font-body-medium);border-bottom:1px solid var(--td-border-level-1-color)}
+-.review-spatial-heading>span{color:var(--td-text-color-secondary)}
++.review-comments-panel .shared-text-review-opinions{flex:0 1 auto;max-height:40%;padding:16px;background:var(--td-bg-color-secondarycontainer);border-bottom:1px solid var(--td-border-level-1-color)}
++.review-decision-opinion>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
++.review-decision-opinion>header strong,.review-spatial-heading>strong{font:var(--td-font-title-medium);font-weight:500}
++.review-decision-returned>header strong{color:var(--td-error-color)}
++.review-comments-panel .review-decision-opinion>p{margin:12px 0;color:var(--td-text-color-primary);font:var(--td-font-body-medium)}
++.review-decision-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--td-text-color-secondary);font:var(--td-font-body-small)}
++.review-comments-panel .review-decision-opinion .t-tag{flex:none;color:var(--td-text-color-secondary);font:var(--td-font-body-small)}
++.review-spatial-heading{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--td-border-level-1-color)}
++.review-spatial-heading>.t-tag{color:var(--td-text-color-secondary)}
+ .doctor-decision-form .t-form__item{margin-bottom:0}
+ 
+ .review-comments-panel .review-issue-select strong.review-issue-title-expanded{white-space:pre-wrap}
+--- a/src/review/useReviewSplit.ts
++++ b/src/review/useReviewSplit.ts
+@@ -8,7 +8,7 @@
+  const limits=()=>{
+   const panel=panelRef.current;if(!panel)return {max:280,current:224};
+   const size=(selector:string)=>{const el=panel.querySelector(selector);if(!el)return 0;const style=getComputedStyle(el);return el.getBoundingClientRect().height+(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0)};
+-  const fixed=size('.review-panel-header')+size('.t-alert')+size('.shared-text-review-opinions')+size('.review-action-dock')+handleSize;
++  const fixed=size('.review-panel-header')+size('.t-alert')+size('.shared-text-review-opinions')+size('.review-spatial-heading')+size('.review-action-dock')+handleSize;
+   const discussion=size('.review-thread>header')+size('.review-composer')+88;
+   return {max:Math.max(minimum,Math.floor(panel.clientHeight-fixed-discussion)),current:listRef.current?.getBoundingClientRect().height||minimum};
+  };
+@@ -17,7 +17,7 @@
+   if(!enabled||!panelRef.current)return;
+   const update=()=>{const next=limits();setRange(old=>old.max===next.max&&old.current===next.current?old:next);setHeight(current=>current===null?(next.current>next.max?next.max:null):clamp(current,next.max))};
+   const observer=new ResizeObserver(update);observer.observe(panelRef.current);
+-  for(const selector of ['.review-panel-header','.review-thread>header','.review-composer','.review-action-dock']){const el=panelRef.current.querySelector(selector);if(el)observer.observe(el)}
++  for(const selector of ['.review-panel-header','.shared-text-review-opinions','.review-spatial-heading','.review-thread>header','.review-composer','.review-action-dock']){const el=panelRef.current.querySelector(selector);if(el)observer.observe(el)}
+   update();return()=>observer.disconnect();
+  },[enabled,layoutKey]);
+  const onPointerDown=(event:PointerEvent<HTMLDivElement>)=>{
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -378,3 +378,8 @@
+ - 已归档的设计需求图片通过现有订单文件接口读取，沿用订单访问校验；只读展示中的图片默认仅显示可点击文件名，不预先加载或铺开图片；点击文件名后复用现有媒体预览Dialog读取和展示。浏览器本地附件保留原上传者限制，不使用其他人的本地附件作为共享内容。
+ - 空间意见正文只在意见列表中展示，展开可阅读完整多段内容，不再于下方重复排列“问题”正文。A/B/C定位标记及对应关系保留。
+ - 讨论区只展示实际发送的回复，消息数等于真实回复数量。创建意见或审核退回不会自动生成聊天；零条回复时消息区域为空，保留已开放讨论的输入框。原发布时机、只读状态及真实历史回复不变。
++
++
++### 2026-12-07｜审核按钮稳定与退回意见层级
++
++医生专业审核工作区固定保留“添加建议／审核退回／审核通过”操作。审核通过、退回及历史只读时使用原按钮的禁用状态，待审核且具备资格时才可执行；不改变审核资格及重复操作校验。设计师意见面板中的正式退回文字标题为“审核退回意见”，通过文字为“审核通过意见”，版本使用弱化Tag，正文、审核人和时间保持同组。正式意见区使用次级背景，空间定位区使用同级明确标题与数量Tag；列表、真实讨论及底部操作沿用原交互。分隔高度计算包含所有分区标题，长意见可滚动，不挤出讨论输入和操作按钮。

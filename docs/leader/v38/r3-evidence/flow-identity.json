@@ -1,0 +1,24 @@
+{
+  "orderId": "SO-50ced38f",
+  "businessNo": "CV-2026-0055",
+  "projectId": "PRJ-4fe684d2-e8e7-49be-b2e4-5fd73df53095",
+  "taskIds": [
+    "TASK-af1dbb15-ae7e-47cf-adc1-e4a1d3c04da4",
+    "TASK-27f34a82-b917-41ba-8f7f-ac2f358854fc"
+  ],
+  "tasks": [
+    {
+      "id": "TASK-af1dbb15-ae7e-47cf-adc1-e4a1d3c04da4",
+      "stage": 0,
+      "assignee": "LEADER-E-CAD",
+      "plannedDate": "2026-12-13"
+    },
+    {
+      "id": "TASK-27f34a82-b917-41ba-8f7f-ac2f358854fc",
+      "stage": 1,
+      "assignee": "LEADER-E-CAD",
+      "plannedDate": "2026-12-15"
+    }
+  ],
+  "persistedAfterServerRestart": true
+}

@@ -1,0 +1,32 @@
+{
+  "checks": [
+    "real Header theme toggle updates both application state and tokens",
+    "actual dark theme retained across 1366 home/cases/detail/history",
+    "actual dark theme retained across 1440 home/cases/detail/history",
+    "actual dark theme retained across 1920 home/cases/detail/history",
+    "actual dark theme retained across 1024 home/cases/detail/history"
+  ],
+  "screens": [
+    "dark-1366-home-all.png",
+    "dark-1366-home-pending.png",
+    "dark-1366-cases.png",
+    "dark-1366-stages.png",
+    "dark-1366-drawer.png",
+    "dark-1440-home-all.png",
+    "dark-1440-home-pending.png",
+    "dark-1440-cases.png",
+    "dark-1440-stages.png",
+    "dark-1440-drawer.png",
+    "dark-1920-home-all.png",
+    "dark-1920-home-pending.png",
+    "dark-1920-cases.png",
+    "dark-1920-stages.png",
+    "dark-1920-drawer.png",
+    "dark-1024-home-all.png",
+    "dark-1024-home-pending.png",
+    "dark-1024-cases.png",
+    "dark-1024-stages.png",
+    "dark-1024-drawer.png"
+  ],
+  "actualHeaderClick": true
+}

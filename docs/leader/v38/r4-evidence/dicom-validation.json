@@ -1,0 +1,12 @@
+{
+  "parser": "pydicom 2.4.4",
+  "fileMetaValid": true,
+  "transferSyntax": "1.2.840.10008.1.2.1",
+  "modality": "CT",
+  "rows": 128,
+  "columns": 128,
+  "bitsAllocated": 16,
+  "pixelDataBytes": 32768,
+  "deidentified": "YES",
+  "patientData": "none; synthetic CT phantom"
+}

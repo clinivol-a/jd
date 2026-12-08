@@ -1,0 +1,18 @@
+{
+  "tests": 40,
+  "passed": 40,
+  "typescript": "passed",
+  "vite": "passed",
+  "browserChecks": {
+    "main": 65,
+    "focused": 12,
+    "confirmation": 10
+  },
+  "screenshots": 77,
+  "mainBusinessByteIdentical": true,
+  "protectedSourceFilesChecked": 284,
+  "sharedCompatibilityAdaptation": [
+    "src/admin/AdminTable.tsx"
+  ],
+  "otherProtectedSourceChanges": []
+}

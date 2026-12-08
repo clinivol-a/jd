@@ -1,3 +1,5 @@
+import type {PreviewModel} from '../sales/business/ReadOnlyModel';
+import type {SpatialReview,ReviewAnchor,Vec3} from '../review/types';
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
@@ -98,6 +100,7 @@ function disposeObject(object: THREE.Object3D) {
 export function isCadPointerClick(from: [number, number], to: [number, number]) { return Math.hypot(to[0] - from[0], to[1] - from[1]) <= 5 }
 export type CadViewState = { projection: 'orthographic' | 'perspective'; edges: boolean; hasPrevious: boolean; cubeMatrix: string; cubeQuaternion: [number, number, number, number]; shading: CadShading; highQuality: boolean; boundary: boolean; normalToSketch: boolean }
 export type CadSceneOptions = {
+  model?:PreviewModel; onReviewMarkers?:(pins:{id:string;label:string;x:number;y:number;selected:boolean}[])=>void;
   onLoad: (metrics: CadMetrics) => void; onError: (message: string) => void
   onContext: (id: string | null, x: number, y: number) => void; onView: (state: CadViewState) => void;
   onSelect: (id: string | null) => void; onSketchPoint: (point: [number, number]) => void; onCamera: (camera: CadCamera) => void
@@ -131,6 +134,8 @@ export class CadScene {
   private frame = 0
   private disposed = false
   private sketchPlane: CadSketch['plane'] | null = null
+  private modelCenter=new THREE.Vector3();
+  private review?:SpatialReview;
   private jaw?: THREE.Mesh
   private project?: CadProject
   private frustumHeight = 150
@@ -161,18 +166,23 @@ export class CadScene {
     this.renderer.domElement.addEventListener('contextmenu', this.preventContext)
     this.resizeObserver = new ResizeObserver(() => this.resize()); this.resizeObserver.observe(host); this.resize()
     const animate = () => { if (this.disposed) return; this.advanceView(); this.controls.update(); this.renderer.render(this.scene, this.camera); this.frame = requestAnimationFrame(animate) }; animate()
-    void loadJaw().then((geometry) => {
-      if (this.disposed) return
+    const actual=options.model;
+    let input:Promise<THREE.BufferGeometry>;
+    if(actual){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(actual.positions,3));geometry.setIndex(actual.indices);geometry.computeBoundingSphere();this.modelCenter.copy(geometry.boundingSphere!.center);geometry.translate(-this.modelCenter.x,-this.modelCenter.y,-this.modelCenter.z);geometry.computeVertexNormals();input=Promise.resolve(geometry)}else input=loadJaw();
+    void input.then((geometry) => {
+      if (this.disposed){if(actual)geometry.dispose();return}
+      if(actual)this.camera.up.set(0,0,1);
       const material = new THREE.MeshStandardMaterial({ color: '#dfd1b7', roughness: .85, metalness: 0, side: THREE.DoubleSide })
       this.jaw = new THREE.Mesh(geometry.clone(), material); this.jaw.userData.objectId = 'jaw'; this.reference.add(this.jaw)
       if (this.project) this.update(this.project, this.project.selectedId)
       this.fit(undefined, false); if (this.project?.camera) this.restoreCamera(this.project.camera)
-      this.options.onLoad(meshMetrics(geometry))
+      this.options.onLoad(meshMetrics(geometry));if(actual)geometry.dispose();this.updateReviewMarkers()
     }).catch(() => { if (!this.disposed) this.options.onError('下颌骨模型加载失败，请检查连接后重试。') })
   }
   private syncTheme = () => { this.renderer.setClearColor(getComputedStyle(this.host).getPropertyValue('--cad-viewport-bg').trim() || '#ffffff'); if (this.edges || this.boundary) this.applyEdges() }
   private createControls() {
     const controls = new OrbitControls(this.camera, this.renderer.domElement)
+    controls.enabled=!this.review?.placing;
     controls.enableDamping = true; controls.dampingFactor = .09; controls.minZoom = .25; controls.maxZoom = 8
     controls.enableRotate = !this.sketchPlane
     controls.mouseButtons.LEFT = this.navigation === '平移' ? THREE.MOUSE.PAN : this.navigation === '缩放' ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE
@@ -197,6 +207,7 @@ export class CadScene {
     this.options.onCamera(this.pose())
     const flip = new THREE.Matrix4().makeScale(1, -1, 1)
     const orientation = flip.clone().multiply(new THREE.Matrix4().makeRotationFromQuaternion(this.camera.quaternion.clone().invert())).multiply(flip)
+    this.updateReviewMarkers();
     this.options.onView({ projection: this.camera instanceof THREE.PerspectiveCamera ? 'perspective' : 'orthographic', edges: this.edges, hasPrevious: this.views.length > 0, cubeMatrix: `matrix3d(${orientation.elements.join(',')})`, cubeQuaternion: this.camera.quaternion.clone().invert().toArray() as [number, number, number, number], shading: this.shading, highQuality: this.highQuality, boundary: this.boundary, normalToSketch: this.normalToSketch })
   }
   private pick(clientX: number, clientY: number) {
@@ -211,6 +222,7 @@ export class CadScene {
     if (event.button === 2) { this.options.onContext(this.pick(event.clientX, event.clientY) ?? null, event.clientX, event.clientY); return }
     if (event.button !== 0) return
     const bounds = this.host.getBoundingClientRect(); this.raycaster.setFromCamera(new THREE.Vector2((event.clientX - bounds.left) / bounds.width * 2 - 1, -(event.clientY - bounds.top) / bounds.height * 2 + 1), this.camera)
+    if(this.review?.placing&&this.jaw){const hit=this.raycaster.intersectObject(this.jaw).find(hit=>!this.renderer.clippingPlanes.length||this.clipPlane.distanceToPoint(hit.point)>=0);if(hit?.face&&hit.faceIndex!=null){const position=this.jaw.geometry.getAttribute('position'),face=hit.face,bary=new THREE.Vector3();THREE.Triangle.getBarycoord(hit.point,new THREE.Vector3().fromBufferAttribute(position,face.a),new THREE.Vector3().fromBufferAttribute(position,face.b),new THREE.Vector3().fromBufferAttribute(position,face.c),bary);const pose=this.pose();this.review.onPick({kind:'model',face:hit.faceIndex,barycentric:bary.toArray() as Vec3,point:hit.point.clone().add(this.modelCenter).toArray() as Vec3,camera:pose.position,target:pose.target,cameraView:{projection:pose.projection!,zoom:pose.zoom,frustumHeight:pose.frustumHeight,up:pose.up}})}return}
     if (this.sketchPlane) {
       const normal = this.sketchPlane === 'XZ' ? new THREE.Vector3(0, 1, 0) : this.sketchPlane === 'YZ' ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1)
       const plane = new THREE.Plane(normal, this.sketchPlane === 'XY' ? -45 : 0); const point = this.raycaster.ray.intersectPlane(plane, new THREE.Vector3())
@@ -422,6 +434,9 @@ export class CadScene {
     const openSurface = object?.construction?.type==='填充' && !object.thickness
     return { bounds: bounds.toArray() as [number, number, number], area, volume: openSurface ? null : volume, triangles }
   }
+  setReview(review:SpatialReview){this.review=review;this.controls.enabled=!review.placing;this.updateReviewMarkers()}
+  focusReview(anchor:ReviewAnchor){if(anchor.kind!=='model')return;this.recallView({position:anchor.camera,target:anchor.target,zoom:anchor.cameraView?.zoom||1,projection:anchor.cameraView?.projection||'perspective',frustumHeight:anchor.cameraView?.frustumHeight,up:anchor.cameraView?.up||[0,0,1]});this.updateReviewMarkers()}
+  private updateReviewMarkers(){if(!this.review||!this.options.onReviewMarkers)return;const width=this.host.clientWidth,height=this.host.clientHeight;this.options.onReviewMarkers(this.review.marks.flatMap(mark=>{if(mark.anchor.kind!=='model'||!mark.anchor.point)return [];const p=new THREE.Vector3(...mark.anchor.point).sub(this.modelCenter).project(this.camera);return p.z>=-1&&p.z<=1&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1?[{id:mark.id,label:mark.label,x:(p.x+1)*width/2,y:(1-p.y)*height/2,selected:mark.id===this.review?.selectedId}]:[]}))}
   getScale() { return 20 * this.host.clientHeight / this.visibleHeight() }
   dispose() {
     this.disposed = true; cancelAnimationFrame(this.frame); this.resizeObserver.disconnect(); this.themeObserver.disconnect(); this.removeControls()

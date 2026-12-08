@@ -1,0 +1,328 @@
+[
+  {
+    "role": "sales",
+    "theme": "light",
+    "route": "sales/order/SO-83c79ca9",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(232, 245, 255)",
+        "border": "color(srgb 0.764235 0.856 0.908392)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(251, 240, 255)",
+        "border": "color(srgb 0.880784 0.800627 0.942902)"
+      },
+      {
+        "stage": "有限元分析",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(255, 245, 228)",
+        "border": "color(srgb 0.903373 0.852863 0.751059)"
+      },
+      {
+        "stage": "3D打印",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(255, 240, 246)",
+        "border": "color(srgb 0.920314 0.796863 0.869961)"
+      }
+    ]
+  },
+  {
+    "role": "sales",
+    "theme": "dark",
+    "route": "sales/order/SO-83c79ca9",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(0, 56, 80)",
+        "border": "color(srgb 0.083451 0.316863 0.423529)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(59, 0, 123)",
+        "border": "color(srgb 0.332392 0.119843 0.565176)"
+      },
+      {
+        "stage": "有限元分析",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(68, 48, 0)",
+        "border": "color(srgb 0.384 0.29051 0.0683922)"
+      },
+      {
+        "stage": "3D打印",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(97, 0, 70)",
+        "border": "color(srgb 0.479529 0.109176 0.368628)"
+      }
+    ]
+  },
+  {
+    "role": "designer",
+    "theme": "light",
+    "route": "project/PRJ-20cfddf0-7b75-4fa9-8356-e0c5049ff8f6",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(232, 245, 255)",
+        "border": "color(srgb 0.764235 0.856 0.908392)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(251, 240, 255)",
+        "border": "color(srgb 0.880784 0.800627 0.942902)"
+      }
+    ]
+  },
+  {
+    "role": "designer",
+    "theme": "dark",
+    "route": "project/PRJ-20cfddf0-7b75-4fa9-8356-e0c5049ff8f6",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(0, 56, 80)",
+        "border": "color(srgb 0.083451 0.316863 0.423529)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(59, 0, 123)",
+        "border": "color(srgb 0.332392 0.119843 0.565176)"
+      }
+    ]
+  },
+  {
+    "role": "doctor",
+    "theme": "light",
+    "route": "doctor/case/DEMO-LINK-20261123-08",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(232, 245, 255)",
+        "border": "color(srgb 0.764235 0.856 0.908392)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(251, 240, 255)",
+        "border": "color(srgb 0.880784 0.800627 0.942902)"
+      }
+    ]
+  },
+  {
+    "role": "doctor",
+    "theme": "dark",
+    "route": "doctor/case/DEMO-LINK-20261123-08",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(0, 56, 80)",
+        "border": "color(srgb 0.083451 0.316863 0.423529)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(59, 0, 123)",
+        "border": "color(srgb 0.332392 0.119843 0.565176)"
+      }
+    ]
+  },
+  {
+    "role": "leader",
+    "theme": "light",
+    "route": "leader/order/SO-83c79ca9",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(232, 245, 255)",
+        "border": "color(srgb 0.764235 0.856 0.908392)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(251, 240, 255)",
+        "border": "color(srgb 0.880784 0.800627 0.942902)"
+      },
+      {
+        "stage": "有限元分析",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(255, 245, 228)",
+        "border": "color(srgb 0.903373 0.852863 0.751059)"
+      },
+      {
+        "stage": "3D打印",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(255, 240, 246)",
+        "border": "color(srgb 0.920314 0.796863 0.869961)"
+      }
+    ]
+  },
+  {
+    "role": "leader",
+    "theme": "dark",
+    "route": "leader/order/SO-83c79ca9",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(0, 56, 80)",
+        "border": "color(srgb 0.083451 0.316863 0.423529)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(59, 0, 123)",
+        "border": "color(srgb 0.332392 0.119843 0.565176)"
+      },
+      {
+        "stage": "有限元分析",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(68, 48, 0)",
+        "border": "color(srgb 0.384 0.29051 0.0683922)"
+      },
+      {
+        "stage": "3D打印",
+        "height": 182,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(97, 0, 70)",
+        "border": "color(srgb 0.479529 0.109176 0.368628)"
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "theme": "light",
+    "route": "admin/order/SO-83c79ca9",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(232, 245, 255)",
+        "border": "color(srgb 0.764235 0.856 0.908392)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(251, 240, 255)",
+        "border": "color(srgb 0.880784 0.800627 0.942902)"
+      },
+      {
+        "stage": "有限元分析",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(255, 245, 228)",
+        "border": "color(srgb 0.903373 0.852863 0.751059)"
+      },
+      {
+        "stage": "3D打印",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(255, 240, 246)",
+        "border": "color(srgb 0.920314 0.796863 0.869961)"
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "theme": "dark",
+    "route": "admin/order/SO-83c79ca9",
+    "rows": [
+      {
+        "stage": "三维重建",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(0, 56, 80)",
+        "border": "color(srgb 0.083451 0.316863 0.423529)"
+      },
+      {
+        "stage": "CAD设计",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(59, 0, 123)",
+        "border": "color(srgb 0.332392 0.119843 0.565176)"
+      },
+      {
+        "stage": "有限元分析",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(68, 48, 0)",
+        "border": "color(srgb 0.384 0.29051 0.0683922)"
+      },
+      {
+        "stage": "3D打印",
+        "height": 134,
+        "padding": "20px",
+        "gap": "normal",
+        "bg": "rgb(97, 0, 70)",
+        "border": "color(srgb 0.479529 0.109176 0.368628)"
+      }
+    ]
+  }
+]

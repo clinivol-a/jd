@@ -1,0 +1,22 @@
+[
+  ".impeccable/surfaces/src-doctor-doctorworkspace-tsx.md",
+  "design-system/component-rules.md",
+  "design-system/ui-ux-consistency.md",
+  "docs/product/field-dictionary.md",
+  "server/doctor/service.mjs",
+  "server/unified/reviewCollaboration.mjs",
+  "src/App.tsx",
+  "src/cad/CadScene.ts",
+  "src/cad/CadWorkspace.tsx",
+  "src/doctor/DoctorCaseMaterials.tsx",
+  "src/doctor/DoctorHistoryDrawer.tsx",
+  "src/doctor/DoctorStageSummary.tsx",
+  "src/doctor/doctor.css",
+  "src/doctor/model.ts",
+  "src/doctors/DoctorDetails.tsx",
+  "src/review/ProfessionalReviewWorkspace.tsx",
+  "src/review/ReviewCommentsPanel.tsx",
+  "src/review/review.css",
+  "src/review/types.ts",
+  "tests/review-collaboration-20261204.test.mjs"
+]

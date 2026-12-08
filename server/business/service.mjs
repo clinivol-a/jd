@@ -13,7 +13,7 @@ export class BusinessFailure extends Error {
 const fail = (message, status = 400) => { throw new BusinessFailure(message, status); };
 const keyFields = ['patientName', 'sex', 'identityNumber', 'examNo', 'examDate', 'bodyPart', 'hospitalId'];
 export class BusinessService {
-    constructor({ state = { imports: {}, patients: {}, shares: {}, samples: {}, audit: [] }, key = randomBytes(32), image, now = () => new Date(), persist = async () => { }, resultImage, resultModel, sharedCatalog, linkedResultImage, demoShareCodes = false } = {}) { this.sharedCatalog=sharedCatalog; this.linkedResultImage=linkedResultImage; this.demoShareCodes = demoShareCodes === true && process.env.NODE_ENV !== 'production'; this.resultImage = resultImage; this.resultModel = resultModel; this.state = state; this.key = key; this.image = image; this.now = now; this.persist = persist; this.proofs = new InviteProof(); this.receipts = new Map(Object.entries(this.state.receipts || {})); this.projections = new Map(); this.state.orders ??= {}; this.scopes = new Map(); this.shareRecords=new ShareRecords(this); }
+    constructor({ state = { imports: {}, patients: {}, shares: {}, samples: {}, audit: [] }, key = randomBytes(32), image, now = () => new Date(), persist = async () => { }, resultImage, resultModel, sharedCatalog, linkedResultImage, fileResultPreview, demoShareCodes = false } = {}) { this.sharedCatalog=sharedCatalog; this.fileResultPreview=fileResultPreview; this.linkedResultImage=linkedResultImage; this.demoShareCodes = demoShareCodes === true && process.env.NODE_ENV !== 'production'; this.resultImage = resultImage; this.resultModel = resultModel; this.state = state; this.key = key; this.image = image; this.now = now; this.persist = persist; this.proofs = new InviteProof(); this.receipts = new Map(Object.entries(this.state.receipts || {})); this.projections = new Map(); this.state.orders ??= {}; this.scopes = new Map(); this.shareRecords=new ShareRecords(this); }
     sales(user) {
         if (!user || user.role !== 'sales' || user.status !== 'approved')
             fail('请使用已审核的销售账号。', 403);
@@ -130,20 +130,29 @@ export class BusinessService {
     }
     async sample(user) { this.permitted(user); const id = 'V31-ACCEPT-' + user.id.slice(0, 8); this.state.samples[id] ??= { id, owner: user.id, status: '已完成', completedAt: new Date(this.now().getFullYear(), this.now().getMonth(), 2, 10, 21).toISOString(), hospital: '隔离验收医院', patientName: '合成患者', sex: '女', identityNumber: '000000000000000000', surgery: '颌面数字模型展示', published: true, imageApproved: true, allowedPhones: ['13900000001'], dataOrigin: 'isolated-acceptance', artifact: { id: 'preview-' + id, name: '已批准的隔离展示图', stage: '三维重建', status: '审核通过', kind: 'image', version: '批准展示快照' } }; this.audit(user, 'sample-enabled', id); await this.persist(this.state); return this.list(user); }
     list(user) { this.sales(user); return Object.values(this.state.samples).filter(o => o.owner === user.id).map(({ identityNumber, allowedPhones, ...o }) => o); }
+    refreshSharedOrder(user,id){
+        if(!this.sharedCatalog)return;
+        const old=this.state.orders[id],catalog=this.sharedCatalog(user);
+        if(!catalog?.orders.some(o=>o.id===id)&&old?.dataOrigin!=='isolated-linked-share')return;
+        const linked=linkedShareOrder(this,user,id);
+        if(linked)this.state.orders[id]=linked;
+        else if(old)old.published=false;
+    }
     order(user, id) {
         this.sales(user);
+        this.refreshSharedOrder(user,id);
         const o = this.state.orders[id] || this.state.samples[id];
         if (!o || o.owner !== user.id || this.state.orders[id] && this.scopes.has(user.id) && !this.scopes.get(user.id).has(id))
             fail('无订单成果访问权限。', 403);
         return o;
     }
-    artifacts(user, id) { const o = this.state.orders[id] || this.state.samples[id]; if (!o)
-        return []; this.order(user, id); return (o.artifacts || [o.artifact]).filter(a => o.published && a && a.status === '审核通过' && (!a.reviewStatus||a.reviewStatus==='approved') && (!a.publishStatus || a.publishStatus === 'published') && this.previewAvailable(o,a)); }
-    previewAvailable(o,a){try{return !!this.imageFor(o,a)?.length&&(!a.previewKey||!!this.resultModel)}catch{return false}}
+    artifacts(user, id) { this.refreshSharedOrder(user,id); if (!(this.state.orders[id] || this.state.samples[id]))
+        return []; const o=this.order(user, id); return (o.artifacts || [o.artifact]).filter(a => o.published && a && a.status === '审核通过' && (!a.reviewStatus||a.reviewStatus==='approved') && (!a.publishStatus || a.publishStatus === 'published') && this.previewAvailable(o,a)); }
+    previewAvailable(o,a){try{if(a.fileId){const r=this.fileResultPreview?.(a);return !!r?.image?.length&&!!r.model?.indices?.length;}return !!this.imageFor(o,a)?.length&&(!a.previewKey||!!this.resultModel)}catch{return false}}
     artifact(o, id, version) { return (o.artifacts || [o.artifact]).find(a => a && (!id || a.id === id) && (!version || a.version === version)); }
-    imageFor(o, a) { return a?.previewKey && this.resultImage ? this.resultImage(a.previewKey) : this.image; }
+    imageFor(o, a) { return a?.fileId ? this.fileResultPreview?.(a)?.image : a?.previewKey && this.resultImage ? this.resultImage(a.previewKey) : this.image; }
     async share(user, body, origin) { const o = this.order(user, body.orderId), a = this.artifact(o, body.resultId, body.resultVersion); if (!a || body.stage && a.stage !== body.stage)
-        fail('阶段或成果版本不匹配。', 409); if (!this.artifacts(user, o.id).includes(a))
+        fail('阶段或成果版本不匹配。', 409); if (!this.artifacts(user, o.id).some(current=>current.id===a.id&&current.version===a.version))
         fail('暂无允许发布的成果。'); let r = Object.values(this.state.shares).find(s => s.orderId === o.id && s.resultId === a.id && s.resultVersion === a.version && s.owner === user.id && !s.revoked); if (!r) {
         const token = randomBytes(32).toString('hex');
         r = { id:randomUUID(), token, orderId: o.id, resultId: a.id, resultVersion: a.version, stage: a.stage, owner: user.id, createdAt: this.now().toISOString(), revoked: false };
@@ -161,7 +170,7 @@ export class BusinessService {
         await this.persist(this.state);
         return { ok: true };
     }
-    publicOrder(token) { const s = this.state.shares[token], o = s && (this.state.orders[s.orderId] || this.state.samples[s.orderId]), a = o && this.artifact(o, s.resultId, s.resultVersion); if (!s || s.revoked || !o?.published || !a || a.status !== '审核通过' || a.reviewStatus&&a.reviewStatus!=='approved' || a.publishStatus && a.publishStatus !== 'published'||!this.previewAvailable(o,a))
+    publicOrder(token) { const s = this.state.shares[token]; if(s)this.refreshSharedOrder({id:s.owner,role:'sales',status:'approved',demoBusiness:this.state.orders[s.orderId]?.artifacts?.some(a=>a.dataOrigin==='isolated-linked-share')},s.orderId); const o = s && (this.state.orders[s.orderId] || this.state.samples[s.orderId]), a = o && this.artifact(o, s.resultId, s.resultVersion); if (!s || s.revoked || o?.owner!==s.owner || !o?.published || !a || a.status !== '审核通过' || a.reviewStatus&&a.reviewStatus!=='approved' || a.publishStatus && a.publishStatus !== 'published'||!this.previewAvailable(o,a))
         fail('分享不可用或已撤销。', 403); return o; }
     async code(token, phone) { this.publicOrder(token); return this.proofs.send('share:' + token, phone, +this.now()); }
     async verify(token, phone, code, visitId) {
@@ -183,7 +192,7 @@ export class BusinessService {
             fail('无成果访问权限。', 403);
         const bytes=this.imageFor(o,this.artifact(o,this.state.shares[token].resultId,this.state.shares[token].resultVersion));if(bytes?.length)this.shareRecords.delivered(token,proof,'image');return bytes;
     }
-    publicModel(token, proof) { this.publicImage(token, proof); const o = this.publicOrder(token), a = this.artifact(o, this.state.shares[token].resultId, this.state.shares[token].resultVersion); if (!a?.previewKey || !this.resultModel)
+    publicModel(token, proof) { this.publicImage(token, proof); const o = this.publicOrder(token), a = this.artifact(o, this.state.shares[token].resultId, this.state.shares[token].resultVersion); if(a?.fileId){const model=this.fileResultPreview?.(a)?.model;if(!model?.indices?.length)fail('当前成果未提供三维预览。',404);this.shareRecords.delivered(token,proof,'model');return model;} if (!a?.previewKey || !this.resultModel)
         fail('当前成果未提供三维预览。', 404); const model=this.resultModel(a.previewKey);if(model?.positions?.length)this.shareRecords.delivered(token,proof,'model');return model; }
     async projection(user, rows) {
         this.sales(user);
@@ -215,7 +224,7 @@ export class BusinessService {
             continue;
         const a = this.artifacts(user, o.id)[0], identity = o.identityRecord ? this.unseal(o.identityRecord).identityNumber : o.identityNumber;
         const { identityNumber, identityRecord, allowedPhones, ...safe } = o;
-        map.set(o.id, { ...safe, maskedIdentity: identity ? identity.slice(0, 6) + '********' + identity.slice(-4) : '', image: a ? '/api/business-v31/image?orderId=' + encodeURIComponent(o.id) + '&resultId=' + encodeURIComponent(a.id) : '', resultId: a?.id, resultVersion: a?.version, issues: [...(!o.sex ? ['患者性别'] : []), ...(!identity ? ['身份证号'] : []), ...(!o.surgery ? ['手术项目名称'] : []), ...(!a || !o.imageApproved ? ['已审核成果图片'] : [])] });
+        map.set(o.id, { ...safe, maskedIdentity: identity ? identity.slice(0, 6) + '********' + identity.slice(-4) : '', image: a ? '/api/business-v31/image?orderId=' + encodeURIComponent(o.id) + '&resultId=' + encodeURIComponent(a.id) : '', resultId: a?.id, resultVersion: a?.version, issues: [...(!o.sex ? ['患者性别'] : []), ...(!identity ? ['身份证号'] : []), ...(!o.surgery ? ['项目名称'] : []), ...(!a || !o.imageApproved ? ['已审核成果图片'] : [])] });
     } return [...map.values()].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt)); }
     insuranceImage(user,id,resultId,resultVersion){this.permitted(user);const row=linkedInsuranceRows(this,user)?.find(o=>o.id===id&&o.resultId===resultId&&o.resultVersion===resultVersion);if(!row?.image?.length)fail('无已审核成果预览权限。',403);return row.image;}
     exportCode(user) { this.permitted(user); return this.proofs.send('export:' + user.id, user.phone, +this.now()); }

@@ -1,0 +1,39 @@
+{
+  "checks": [
+    "Order acceptance creates exactly the four requested stages with one unchanged project identity",
+    "Missing assignees retain the dialog and do not send or persist a partial allocation",
+    "A changed task version rolls back the complete request; manual reload preserves all pending inputs",
+    "One confirmation atomically allocates every stage with one batch ID; exact HTTP retry creates no duplicate events",
+    "Unstarted stage adjustment requires a reason and records the actual before/after values",
+    "Designer sees assigned identities; CAD remains blocked by formal upstream gate; starting reconstruction removes its reassignment entry without clearing downstream assignments",
+    "Leader scheduling shows 4/4; home pending queue excludes the completed allocation; sales/admin retain the same order and project IDs"
+  ],
+  "errors": [],
+  "mainBusinessUnchanged": true,
+  "assignmentStages": [
+    {
+      "stage": 0,
+      "assigned": true,
+      "status": "进行中",
+      "plannedDate": "2026-12-10"
+    },
+    {
+      "stage": 1,
+      "assigned": true,
+      "status": "未开始",
+      "plannedDate": "2026-12-16"
+    },
+    {
+      "stage": 2,
+      "assigned": true,
+      "status": "未开始",
+      "plannedDate": "2026-12-20"
+    },
+    {
+      "stage": 3,
+      "assigned": true,
+      "status": "未开始",
+      "plannedDate": "2026-12-25"
+    }
+  ]
+}

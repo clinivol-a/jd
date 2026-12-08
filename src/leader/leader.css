@@ -1,0 +1,89 @@
+/* Composition only: the established A tokens, Header, Menu, Card and Table remain authoritative. */
+.leader-app .leader-home-grid { grid-template-columns:minmax(0,1fr); align-items:stretch; }
+.leader-app .leader-home-grid .t-card__body { padding:0; }
+.leader-app .leader-home-grid .section-heading { padding:20px 24px 12px; margin:0; }
+.leader-app .leader-home-grid .admin-data-table { min-height:0; }
+.leader-app .leader-home-grid .t-table__empty { padding-block:32px; }
+.leader-app .leader-home-grid .dashboard-card { overflow:hidden; }
+.leader-app .leader-service-state { padding:80px 24px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+.leader-app .leader-task-rows { padding:16px 24px 24px; background:var(--td-bg-color-container); }
+.leader-app .leader-task-rows .admin-data-table { background:var(--td-bg-color-container); border:1px solid var(--td-border-level-1-color); border-radius:var(--td-radius-default); overflow:hidden; }
+.leader-app .admin-data-table .t-table .t-table__expanded-row > td { padding:0; background:var(--td-bg-color-container); }
+.leader-app .leader-task-rows .t-table tbody > tr:not(:hover) > td { background:var(--td-bg-color-container); }
+.leader-app :is(.admin-action-cell,.leader-order-assign-action) .t-button.t-button--variant-base.t-button--theme-primary { padding-inline:calc(var(--td-comp-paddingLR-l) - 1px); border-width:1px; justify-content:center; }
+.leader-app :is(.admin-action-cell,.leader-order-assign-action) .t-button.t-button--variant-base.t-button--theme-primary:not(:disabled):not(.t-is-disabled) { color:var(--td-text-color-anti); }
+.leader-app .leader-attachments > .t-card__body { padding-inline:0; padding-bottom:0; }
+.leader-app .leader-attachments .section-heading { padding-inline:24px; }
+.leader-app .leader-risk-alert { margin:0 24px 24px; }
+.leader-app .leader-stage-date { margin-left:20px; }
+.leader-app .leader-filters { gap:16px; }
+.leader-command .t-dialog__body { max-height:65vh; overflow-y:auto; }
+.leader-command-form .project-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; gap:20px 24px; }
+.leader-command-form .project-info-grid dt { color:var(--td-text-color-secondary); margin-bottom:4px; }
+.leader-command-form .project-info-grid dd { margin:0; }
+.leader-command-form em { color:var(--td-error-color); font-style:normal; }
+.leader-command-form .t-date-picker { width:100%; }
+.leader-command-footer { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
+.leader-task-drawer section + section { margin-top:32px; }
+.leader-task-drawer h2 { font:var(--td-font-title-medium); margin:0 0 20px; color:var(--td-text-color-primary); }
+.leader-task-drawer .t-drawer__body { overflow:auto; }
+.leader-task-drawer .project-info-grid { margin:0; }
+.leader-task-drawer .t-empty { padding-block:24px; }
+.leader-notices .section-heading { margin-bottom:16px; }
+.leader-notice { width:100%; display:grid; gap:6px; padding:16px; text-align:left; border:0; border-bottom:1px solid var(--td-border-level-1-color); background:var(--td-bg-color-container); color:var(--td-text-color-primary); font:inherit; cursor:pointer; }
+.leader-notice:hover { background:var(--td-bg-color-container-hover); }
+.leader-notice:focus-visible { outline:2px solid var(--td-brand-color-focus); outline-offset:-2px; }
+.leader-notice time,.leader-notice span,.leader-notice.is-read strong { color:var(--td-text-color-secondary); }
+/* Summary tables keep the full business width so their frozen columns leave useful scroll space. */
+.leader-app .project-info-card:not(.leader-attachments) > .t-card__body > .section-heading,
+.leader-app .project-flow-card > .t-card__body > .section-heading { padding:0; margin:0 0 24px; min-height:32px; border:0; }
+.leader-drawer-footer { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
+.leader-command .t-dialog__body { max-height:min(60vh,calc(100dvh - 280px)); }
+.leader-command-footer { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+.leader-command-buttons { display:flex; justify-content:flex-end; gap:var(--td-comp-margin-s); }
+.leader-command-feedback { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--td-error-color); font:var(--td-font-body-medium); text-align:left; }
+.leader-command-feedback > span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.leader-command-feedback .t-button { flex:none; padding-inline:0; }
+/* The leader's wider summaries freeze the identifier and actions, leaving a useful scrollable middle. */
+.leader-app .leader-home-grid .t-table { width:100%; }
+.leader-app .leader-accept-feedback { margin-bottom:24px; align-items:center; justify-content:flex-start; }
+.leader-app .leader-accept-feedback .t-alert__content { flex:0 1 auto; min-width:0; }
+.leader-app .leader-accept-feedback .t-alert__icon { align-self:center; margin-top:0; }
+.leader-app .leader-accept-message { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:8px; text-align:left; }
+.leader-app .leader-accept-message .t-button { height:22px; line-height:22px; padding:0; }
+.leader-app .admin-stage-progress .leader-unassigned-progress { color:var(--td-warning-color); }
+.leader-app .admin-order-page .project-info-card:not(.leader-attachments) .project-info-grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:24px 28px; }
+.leader-app .admin-order-page .project-info-grid dt { margin-bottom:8px; }
+.leader-app .admin-order-page .project-info-grid dd { margin-top:0; }
+
+.leader-app .leader-expand-button { width:24px; height:24px; padding:0; display:grid; place-items:center; color:var(--td-text-color-secondary); border:0; border-radius:var(--td-radius-default); background:transparent; cursor:pointer; }
+.leader-app .leader-expand-button:hover { background:var(--td-bg-color-container-hover); color:var(--td-text-color-primary); }
+.leader-app .leader-expand-button:focus-visible { outline:2px solid var(--td-brand-color-focus); outline-offset:2px; }
+/* Order identity and controls share one spacing rhythm in each leader command. */
+.leader-command-form { gap:24px; }
+.leader-command-form .project-info-grid { gap:24px; align-items:start; }
+.leader-command-form .project-info-grid > div { display:grid; grid-template-rows:22px auto; row-gap:8px; align-content:start; }
+.leader-command-form .project-info-grid dt { margin:0; line-height:22px; }
+.leader-command-form .project-info-grid dd { min-height:24px; display:flex; align-items:center; margin:0; line-height:22px; }
+.leader-command-form .project-stage-tags { margin:0; }
+.leader-command-form > label { gap:8px; }
+.leader-command-form > label > span { min-height:0; line-height:22px; }
+.leader-command-form > p { margin:0; }
+.leader-assignment-reminder { display:grid; gap:8px; padding-top:16px; border-top:1px solid var(--td-border-level-1-color); color:var(--td-text-color-primary); }
+.leader-assignment-reminder strong { font-weight:500; }
+.leader-assignment-reminder p { margin:0; line-height:22px; }
+.leader-assignment-reminder time { white-space:nowrap; }
+.leader-app .leader-order-assign-action { display:flex; justify-content:flex-end; margin-top:16px; }
+.leader-assignment-list { display:grid; grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr); gap:24px 16px; }
+.leader-order-assignment .t-dialog { max-width:calc(100vw - 48px); }
+.leader-assignment-row { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; column-gap:16px; align-items:start; }
+.leader-assignment-stage { display:flex; align-items:center; justify-content:flex-end; align-self:end; min-height:32px; }
+.leader-assignment-row > label { display:grid; gap:8px; min-width:0; }
+.leader-assignment-row > label > span:first-child { line-height:22px; }
+.leader-assignment-fixed { display:flex; align-items:center; min-height:32px; color:var(--td-text-color-primary); }
+@media(max-width:640px){.leader-assignment-list{grid-template-columns:minmax(0,1fr)}.leader-assignment-row{grid-template-columns:minmax(0,1fr);gap:16px}.leader-assignment-stage{justify-content:flex-start;min-height:24px}}
+/* Stage-card colors are shared in design-system/stageCards.css; keep leader layout. */
+.leader-stage-trial .project-stages{align-items:stretch}
+.leader-stage-trial .project-stage-title{align-items:center;gap:8px}
+.leader-stage-trial .project-stage-title h3{display:flex;align-items:center;gap:8px;min-width:0}
+.leader-stage-trial .project-stage-title h3 svg{width:20px;height:20px;flex:none}

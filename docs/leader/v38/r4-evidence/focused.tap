@@ -1,0 +1,28 @@
+✔ order preview reads the exact authorized attachment bytes; rejects foreign order/file, incomplete uploads, missing bytes and unauthorized roles (448.3735ms)
+✔ DICOM CT fixture has file meta, signed pixels, explicit encoding and bounded read-only decoding (4.306584ms)
+✔ both leaders have every visible order state; all sales states retain linked CT attachments and completion proof (1790.922042ms)
+✔ all prepared CT files are readable under existing exact-order authorization (1841.219458ms)
+✔ CT backfill is idempotent and preserves names, business identity, status, ownership and medical histories (1843.327792ms)
+✔ missing CT cannot be accepted, return has explicit correction reason and keeps the original number (1772.971042ms)
+✔ pending FIFO, stable identity ties and unassigned priority by actual due date (11.121167ms)
+✔ date-only, owner-only, combined and no-op assignments preserve exact audits, retries and identities (1920.248875ms)
+✔ filtered expansion keeps all true stages and older unfinished orders remain available outside default dates (1845.027292ms)
+✔ isolated doctor-return fixture has actual submission, exact artifact review and downstream remains blocked (1837.993875ms)
+✔ notifications select live conditions and latest relevant results without manufacturing business events (1782.672333ms)
+✔ real leader roles resolve from account, active organization and current configured regions, never body role (1768.938917ms)
+✔ return, edit/resubmit with same number, accept once, assign actual linked task, restart persistence (1966.7145ms)
+✔ assignment retry idempotence, stale conflicts, reasoned adjustment, and immutable executing assignment (1775.354916ms)
+✔ preassign downstream leaves state unstarted and real formal-lock gate rejects CAD start (1726.369125ms)
+✔ foreign/current owner, revoked region/permission, disabled accounts and engineers are denied server-side (1296.721292ms)
+✔ invalid date/qualification and changed acceptance cannot mutate data or consume a number (1317.355833ms)
+✔ additive seed never duplicates or overwrites edited fixtures, actor history, credentials or business numbers (1335.120792ms)
+✔ stat cohorts use exact shared counts with history-inclusive dates and grouped task rows (1257.163041ms)
+✔ real cookie HTTP leader entry excludes superadmin, arbitrary body roles, unowned attachments and legacy admin entry (1346.679291ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14166.098584

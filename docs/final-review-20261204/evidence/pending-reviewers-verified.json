@@ -1,0 +1,61 @@
+{
+  "pendingCount": 7,
+  "rows": [
+    {
+      "businessNo": "CV-2026-0009",
+      "orderId": "DEMO-LINK-20261123-07",
+      "resultId": "RESULT-418cc1a9-2767-41fe-949d-f57304c5c18c",
+      "version": "V01",
+      "fileId": "DEMO-RESULT-FILE-358c0c933604f06ce235e081",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "reviewerId": "DOCTOR-DEMO-05",
+      "caseGrantId": "b0769137-b55c-4e62-a8e1-d7794fa82e08"
+    },
+    {
+      "businessNo": "CV-2026-0010",
+      "orderId": "DEMO-LINK-20261123-08",
+      "resultId": "RESULT-81796eda-0303-4830-ad5d-c1e421a381c0",
+      "version": "V01",
+      "fileId": "DEMO-RESULT-FILE-b773c4a74a48e25515a82551",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "reviewerId": "DOCTOR-DEMO-05",
+      "caseGrantId": "66b1c4a2-975a-4db0-a185-f9e223aabe4e"
+    },
+    {
+      "businessNo": "CV-2026-0011",
+      "orderId": "DEMO-LINK-20261123-09",
+      "resultId": "RESULT-be368f83-f826-4543-98be-f0af8ea3066c",
+      "version": "V01",
+      "fileId": "DEMO-RESULT-FILE-0a78845a54a3db78950a91f8",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "reviewerId": "DOCTOR-DEMO-05",
+      "caseGrantId": "922a619f-3669-4006-8609-65ed2090882b"
+    },
+    {
+      "businessNo": "CV-2026-0038",
+      "orderId": "LEADER-V38-reviewing",
+      "resultId": "LEADER-RESULT-reviewing",
+      "version": "V01",
+      "fileId": "DEMO-RESULT-FILE-25ce8e654f3eb5f9205850c5",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "reviewerId": "DOCTOR-DEMO-05",
+      "caseGrantId": "e2fd957c-6fbf-4465-b51e-a3288fafcee3"
+    },
+    {
+      "businessNo": "CV-2026-0052",
+      "orderId": "LEADER-V38-north-reviewing",
+      "resultId": "LEADER-RESULT-north-reviewing",
+      "version": "V01",
+      "fileId": "DEMO-RESULT-FILE-1ddf2695ff35a7cc3808e7ea",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "reviewerId": "DOCTOR-DEMO-05",
+      "caseGrantId": "96ba1e06-8c2c-40ae-98f0-d28127f51d14"
+    }
+  ],
+  "checks": [
+    "same order number",
+    "qualified doctor can review",
+    "exact actual file preview matches SHA256",
+    "no decision created"
+  ]
+}

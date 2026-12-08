@@ -100,7 +100,7 @@ test("one case may serve multiple orders; acceptance remains isolated and assign
   );
   data = transition(
     data,
-    { type: "order-advance", target: order.id, value: "处理中" },
+    { type: "order-advance", target: order.id, value: "处理中", confirmedDeliveryDate: "2026-12-18" },
     true,
     now,
   );

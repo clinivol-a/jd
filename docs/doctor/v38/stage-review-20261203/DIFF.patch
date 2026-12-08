@@ -1,0 +1,857 @@
+--- a/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
++++ b/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
+@@ -15,7 +15,7 @@
+ 
+ ## Inherited visual authority
+ 
+-继承[现有A规范](../../design-system/ui-ux-consistency.md#医生端病例与成果审核2026-12-02)、[组件规则](../../design-system/component-rules.md#医生工作台组件边界2026-12-02)及运行Token。Logo、GlobalHeader、Sidebar、页面安全边距、Card与正文层级保持既有权威，不在此复制全局Token；品牌绿色不替代状态色。Light/Dark采用相同结构，医学切面保留深色视窗，模型沿用实际材质。
++继承[现有A规范](../../design-system/ui-ux-consistency.md#医生端病例与成果审核2026-12-03-阶段专项)、[组件规则](../../design-system/component-rules.md#医生工作台组件边界2026-12-03-阶段审核专项)及运行Token。Logo、GlobalHeader、Sidebar、页面安全边距、Card与正文层级保持既有权威，不在此复制全局Token；品牌绿色不替代状态色。Light/Dark采用相同结构，医学切面保留深色视窗，模型沿用实际材质。
+ 
+ 复用GlobalHeader、SettingsPage、PageBack、AdminTable、RangeControl、StageTypeIcon/StageLabel、NotificationCenter和原只读模型/影像预览。没有另建全局颜色、字体、阴影或控件体系；管理员医生档案审核Drawer的三个Section及状态机不套到此专业工作台。
+ 
+@@ -23,11 +23,11 @@
+ 
+ 首屏为欢迎区、三张等高等分统计卡、一张“我的病例”摘要表（待审核成果 / 全部病例）。统计依次为本人可审成果版本数、授权处理中Order去重数、本人本月实际通过及退回事件数；点击与统计使用同一集合。两种摘要各最多7条；待审与审核中心共用成果行，全部病例按订单展示，不足自然收缩、不分页、不补空行。
+ 
+-我的病例一笔授权订单一行，按稳定Order ID保留同名患者的不同订单。完整列表复用可见Label、真实“全部”、AND筛选、动态分页和列表Empty。病例/历史默认近三个月且支持合法过去日期；待审默认不强制日期，旧待办不能被截断。返回保存来源筛选、页码及滚动上下文。订单编号为中性正文，表格阶段仅Icon+Tooltip，详情用StageLabel；操作表头与首项操作文字同起点。
++我的病例一笔授权订单一行，按稳定Order ID保留同名患者的不同订单；“成果审核概况”按每个实际阶段当前提交各计一次，通过/待审/退回数量摘要及只读Popover展示，不以单个审核Tag概括订单。设计阶段与成果审核状态必须在同一stageSummary联合匹配。完整列表复用可见Label、真实“全部”、AND筛选、动态分页和列表Empty。病例/历史默认近三个月且支持合法过去日期；待审默认不强制日期，旧待办不能被截断。返回保存来源筛选、页码及滚动上下文。订单编号为中性正文，表格阶段仅Icon+Tooltip，详情用StageLabel；操作表头与首项操作文字同起点。
+ 
+-**本表面的关键交互：** 同一订单背景始终可识别，但“病例资料”与“本次提交版本”各有明确身份。病例详情三Card：基本信息、病例资料、设计成果及审核情况；资料Tab分别读取正式STL、源体MPR、病人报告真实字节。审核详情三Card：审核对象信息、审核资料、审核记录；精确待审核版不能被之前通过的正式模型代替。
++**本表面的关键交互：** 同一订单背景始终可识别，但“病例资料”与“本次提交版本”各有明确身份。病例详情三Card：病例基本信息、设计阶段及审核情况、病例资料；阶段覆盖全部实际申请任务；资料Tab按精确当前/正式成果读取授权STL、源体MPR、病人报告和非STL成果真实字节。审核详情三Card：审核对象信息、审核资料、审核记录；精确待审核版不能被之前通过的正式模型代替。
+ 
+-STL支持原只读旋转/缩放/平移、重置及隐藏；MPR复用实际索引、授权平面及SliceCanvas，支持三切面、Shift+滚轮/滑杆切片、联动定位、平移/缩放、窗宽窗位与复位。源体不是分割成果；单层/失败不伪造三维数据。报告是订单实际关联附件，PDF/图片/文本经受控栅格预览；无正式模型及无报告为紧凑Empty。
++STL支持原只读旋转/缩放/平移、重置及隐藏；MPR复用实际索引、授权平面及SliceCanvas，支持三切面、Shift+滚轮/滑杆切片、联动定位、平移/缩放、窗宽窗位与复位。源体不是分割成果；单层/失败不伪造三维数据。报告包括订单实际关联附件及授权阶段成果，PDF/图片/文本经受控栅格预览；其他格式显示授权信息和原权限下载，阶段按钮精确切到对应模型或报告；无正式模型及无报告为紧凑Empty。
+ 
+ ## Decisions, responsiveness and recovery
+ 
+@@ -71,8 +71,6 @@
+ 
+ 本轮无Push、部署或生产数据迁移。此为表面级扩展记录，未重写根PRODUCT.md、DESIGN.md、全局sidecar、Token或其他角色surface brief；不需生成新的设计身份sidecar。
+ 
+-## 2026-12-03 体验修订
++## 2026-12-03 阶段专项
+ 
+-以[最新交接](../../docs/doctor/v38/ux-20261203.md)及组件规则为当前布局依据。订单表头/详情共用orderPresentation；资料Tab有24px内边距、相同高度下限；普通滚轮穿过模型/MPR继续滚动主页面，模型通过按钮缩放、MPR以Shift+滚轮切片。审核记录使用共享时间格式，不混入指派事件。服务读取失败保留上下文；真实退回、重新提交与通过在隔离副本验证，主预览待审数据保留。原当日截图和finish review不扩展为本轮新布局的验收声明。
+-
+-本轮字段一致性修正：无成果审核状态显示`-`；我的病例按审核状态筛选；首页待审核成果与审核中心同表头同集合，审核状态紧跟订单状态。审核对象信息展示精确历史提交的实际审核意见，待审不借用旧意见。验证见`.local/doctor-consistency-20261203/browser-verification.json`。
++以[阶段专项交接](../../docs/doctor/v38/stage-review-20261203/HANDOFF.md)为当前规则和证据。病例表为Order级数量概况，详情先全阶段后资料；审核记录九列、Event级精确历史详情，待审仍为具体Artifact提交。stageSummaries只读共享状态，摘要不改变Order完成规则，也不授予文件/意见访问。Light/Dark及1366/1440/1920和1024×800横屏平板均核验，源码Diff、32项规则服务测试、25项实际隔离闭环和截图见交接。原2026-12-02的finish review仅属于当日证据，不扩展为本轮新布局审查结论。
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -52,18 +52,18 @@
+ 
+ 审核入口为单一“提交审核”按钮，无下拉与审核对象选择；对象由后台授权决定。审核意见A区默认全部展开，仍保留独立滚动与单条标题省略/展开。新增demo项目独立持久化，完整列表按实测高度动态分页；按状态开放现有工作区，演示展示资源不得冒充该患者真实成果。
+ 
+-### 医生工作台组件边界（2026-12-03 更新）
+-
+-- 医生端沿用GlobalHeader、SettingsPage、PageBack、AdminTable、RangeControl、StageTypeIcon/StageLabel及NotificationCenter；官方Card 6px、14/22正文、56px Header、224/64px Sidebar及24px安全边距不变。
+-- 工作台保留三张实际统计卡，下方合并为一张“我的病例”，内部“待审核成果 / 全部病例”切换，各最多7条，不分页、不补空行；待审核成果与审核中心共用同一待审成果集合、表头、阶段及查看详情操作，全部病例按订单展示。审核中心保留“待审核成果 / 审核记录”两个Tab，完整列表使用动态分页。
+-- 订单字段与详情共用`src/doctor/orderPresentation.tsx`：订单编号、手术项目名称、医院、科室、患者、设计阶段、订单状态、最近更新时间、创建时间、订单预计交付时间、操作。病例表、首页及审核中心待审表均在订单状态后显示审核状态；审核记录另有审核状态、意见、实际审核人及审核时间。最近更新时间读取Order.updated，不能将submittedAt更名冒用；具体成果提交/审核保留在事件记录。表格阶段仅Icon+Tooltip、详情使用StageLabel。
+-- 订单状态与成果审核状态分开。病例审核状态只取每项任务最近提交的实际成果：有待审则待审核，其次保留尚未解决的退回，其余已提交任务都通过则审核通过；无成果时审核状态显示`-`，不增加待提交状态。旧退回记录不会覆盖后续通过，历史不删除。
+-- 筛选使用与其他端相同的Label/Control横向布局、真实“全部”、AND筛选、日期范围与重置。病例/历史默认近三个月，待审默认无日期约束；病例筛选为审核状态（全部/待审核/审核通过/审核退回），使用成果审核状态而非订单状态，旧订单状态筛选值清理。“进行中病例”统计跳转保留独立可清除的进行中病例条件。返回保留筛选、页码、滚动位置。
+-- 病例详情为病例基本信息、病例资料、设计成果及审核情况；审核详情为审核对象信息、审核资料、审核记录。审核对象信息包含对应成果的审核状态和审核意见；意见只读取相同订单、Artifact ID及Version的实际通过/退回事件，待审或无意见显示`-`，不借用历史退回。审核资料将本次提交与源影像/报告放入同一卡片，Tab标题距卡边24px。所选提交按Artifact ID+Version精确读取，不能被此前通过的正式模型替换。医生UI不显示V01等技术序号；服务端原version/revision/hash、锁定与上下游解锁规则保留。
+-- 审核退回Outline次按钮、审核通过主按钮位于首卡右上方，净距8px。Dialog退回意见必填，取消不保存、失败保留输入、Loading防重复；成功取实际服务结果。读取快照失败时保留已加载资料，显示重试并禁用决定。
+-- 资料区统一最小高度620px；1100px以下1000px，720px以下1400px，适应MPR多行切面，避免较短Tab造成页面跳动，不固定整页高度。模型可拖动旋转/平移，缩放使用按钮；医生查看器普通滚轮滚动页面，不改其他角色的默认缩放。MPR普通滚轮滚动页面，Shift+滚轮或滑杆切片，保留联动定位、窗宽窗位、平移/缩放与复位。
+-- 审核Timeline仅提交、通过和退回事件，实际时间倒序，使用共享formatAuditTime、真实操作人及原意见；不显示版本，不混入任务分配。报告与销售协助专属Dialog保留Header/Footer、Body独立滚动、视口减48px的高度边界。
+-- 权限、本人认证与现场协助链路不变。最新核验证据与限制见[医生体验修订](../docs/doctor/v38/ux-20261203.md)。
++### 医生工作台组件边界（2026-12-03 阶段审核专项）
++
++- 医生端沿用GlobalHeader、SettingsPage、PageBack、AdminTable、RangeControl、StageTypeIcon/StageLabel及NotificationCenter；官方Card 6px、14/22正文、56px Header、224/64px Sidebar及24px安全边距不变。仅医生页面及必要只读投影调整，不修改其他角色布局、全局Token或专业工作区。
++- 工作台保留三张实际统计卡及“我的病例”摘要，内部待审核成果/全部病例各最多7条。病例是一笔Order一行；待审核成果是一份精确Artifact提交一行；本人审核记录是一次真实审核决定一行。不得按共同订单编号错误合并成果或审核事件。
++- 我的病例字段：订单编号、手术项目名称、医院、科室、患者、设计阶段、订单状态、成果审核概况、最近更新时间、创建时间、订单预计交付时间、操作。订单编号为主要文字色且具有足够列宽；阶段Icon-only；摘要文本如“1项通过 · 1项待审核”，不以单个审核Tag概括订单。点击摘要显示只读Popover，列出全部实际申请阶段的任务状态与成果审核状态，不含审核写操作。
++- 订单状态只读共享Order；任务状态读Task；成果审核状态只读该任务当前有效提交的待审核/审核通过/审核退回。无提交为`-`。服务投影stageSummaries覆盖全部实际申请阶段，未创建任务为null，不伪造未开始任务。每阶段最多计一次最新提交；未提交阶段不计入三个审核数量；无成果摘要为“暂无审核成果”。正式锁定引用与当前提交引用分别保留，旧退回/通过事件不删除。
++- 病例筛选Label为“成果审核状态”，选项全部/待审核/审核通过/审核退回。设计阶段与该状态必须同时匹配同一stageSummary；全部阶段时任一实际阶段符合即可。编号、医院、创建日期及可清除的进行中病例条件继续AND。病例/历史默认近三个月，待审默认无日期限制；切换筛选重置有效页，返回保留筛选、页码与滚动上下文。
++- 病例详情三卡依次为病例基本信息、设计阶段及审核情况、病例资料。阶段按三维重建→CAD设计→有限元分析→3D打印排列，只展示实际申请阶段；全部阶段包含未开始和无成果者。详情复用StageLabel/Tag，各阶段分别显示真实任务状态、成果审核状态、正式成果、当前提交、实际审核人/时间及有权查看的意见；待审指定人不能冒充实际审核人。无成果紧凑显示“暂无成果”，无文件权限不提供成果查看按钮。
++- 点击查看成果以Task ID及Artifact ID+Version精确定位资料区；模型切到三维重建Tab，非STL报告切到病人报告Tab。保留模型旋转/平移/按钮缩放/重置/隐藏，MPR读取源体、普通滚轮滚动主页面，Shift+滚轮或滑杆切片。Tab内边距24px及既有统一高度下限保留。PDF/图片/文本复用原栅格预览，其他格式显示实际授权文件信息及下载，不假造模型；读取、文件缺失和权限错误如实反馈并可重试。
++- 待审核成果保留具体成果身份字段、单阶段Icon及真实提交时间；与首页待审摘要共用同表头及成果行。审核记录严格为订单编号、手术项目名称、医院、患者、设计阶段、审核状态、审核意见、审核时间、操作九列；删除订单进度/创建/更新/交期和重复审核人列。意见省略及Tooltip遵循AdminTable；实际审核人保留在精确审核详情。
++- 审核详情仍为审核对象信息、审核资料、审核记录；通过/退回在首卡右上方，次/主按钮间距8px。历史路由同时保留Artifact ID/Version及Event ID，展示该次实际意见、时间、操作人，不替换为最新版本。Timeline仅真实提交/通过/退回，formatAuditTime倒序；并发revision、文件哈希、资格/指定/自审限制、锁定及下游门禁由原服务执行。
++- 订单只有实际申请的全部任务按既有完成条件结束后，才由统一服务进入已完成；医生摘要不能修改订单状态。病例可见仅授予必要阶段状态摘要，成果引用/文件/意见仍按原授权裁剪。无Git Push或部署。验收、Diff及当前限制见[专项交接](../docs/doctor/v38/stage-review-20261203/HANDOFF.md)。
+ 
+ ## 最新交互修订（本轮优先）
+ 
+--- a/design-system/ui-ux-consistency.md
++++ b/design-system/ui-ux-consistency.md
+@@ -150,15 +150,15 @@
+ 
+ 权限必须服务端校验，不能仅靠前端隐藏或URL；当前本地/隔离适配器不代表生产鉴权已就绪。真实失败如实反馈，不生成假操作结果。审核对象由授权配置，不固定医生；正式成果锁定、上下游解锁、唯一成果关联沿用已确认业务，不借规范整理改变状态。
+ 
+-### 医生端病例与成果审核（2026-12-03 更新）
+-
+-医生端继承现有A视觉身份、Logo、56px Header、224/64px Sidebar、24px安全边距、官方6px Card及14/22正文。一级菜单为工作台、我的病例、审核中心；审核中心保留待审核成果、审核记录。
+-
+-工作台三项统计保持实际口径，重复摘要合为“我的病例”，使用“待审核成果 / 全部病例”，每组最多7条；待审与审核中心共用精确成果行，全部病例按授权订单展示；完整列表动态分页。相同患者不同订单不合并。订单字段、详情顺序、阶段展示及交付时间复用[医生组件边界](component-rules.md#医生工作台组件边界2026-12-03-更新)及`orderPresentation.tsx`。订单状态与审核状态独立，待审表审核状态紧跟订单状态，病例筛选使用审核状态；审核状态仅聚合各任务最新提交，无成果显示`-`；技术版本仅用于内部精确关联。筛选Label横置，待审默认无日期限制，病例/历史默认近三个月。
+-
+-审核详情为审核对象信息、审核资料、审核记录三卡；动作在首卡右上方，资料Tab含精确提交成果、源MPR及报告，不展示重复需求套话。Tab安全边距24px，资料区统一高度下限，普通滚轮持续滚动页面；模型通过按钮缩放，MPR以Shift+滚轮或滑杆切片。审核记录仅真实提交/通过/退回，时间使用共享格式，无V01展示。完整规则、操作与本地证据见[本轮交接](../docs/doctor/v38/ux-20261203.md)。
+-
+-原访问控制、指定审核人、阶段资格、自审限制、Artifact ID/Version/revision/hash校验、正式成果锁定、下游条件及本人现场协助责任保留。显示精简不改变历史、不授予销售代审权、不代表生产跨设备实名或电子签名。原[2026-12-02交接](../docs/doctor/v38/HANDOFF.md)与截图仍作为当日证据，四卡/底栏等旧布局已由本轮规则取代。
++### 医生端病例与成果审核（2026-12-03 阶段专项）
++
++医生固定工作台、我的病例、审核中心；审核中心仅待审核成果/审核记录。沿用A现有Header/Sidebar、24px安全边距、官方6px Card及Light/Dark。病例一笔订单一行；待审一份成果一行；历史一次真实审核事件一行。不同阶段和提交不按订单编号去重。
++
++病例表使用“成果审核概况”数量摘要，例如1项通过、1项通过 · 1项待审核、暂无审核成果；Popover只读展示全部申请阶段。统计仅计每个阶段当前有效提交一次，未提交不计，正式锁定和新提交分别保留。订单状态、Task状态、Artifact审核状态独立，不以单阶段通过暗示整单完成。筛选“设计阶段＋成果审核状态”必须匹配同一阶段，其他编号/医院/时间/进行中条件继续AND。
++
++病例详情依次为病例基本信息、设计阶段及审核情况、病例资料。阶段包含实际申请的未开始与无成果项，复用StageLabel和语义Tag；当前/正式成果按稳定Task/Artifact/Version映射。查看成果准确选择模型或报告并定位资料区，不隐藏非STL阶段，暂不支持的文件显示授权元数据与下载。MPR/三维/报告的原视图、滚轮行为及稳定高度保留。
++
++审核记录九字段：订单编号、手术项目名称、医院、患者、设计阶段、审核状态、审核意见、审核时间、操作。不放订单状态/创建/更新/交期，个人记录不重复审核人列；详情保留实际人及时间。历史路由锁定原Event ID和提交身份，当前新提交不覆盖历史。成果文件与意见继续服务端授权，阶段摘要不扩大读取权。具体规则及证据见[组件边界](component-rules.md#医生工作台组件边界2026-12-03-阶段审核专项)和[本轮交接](../docs/doctor/v38/stage-review-20261203/HANDOFF.md)。
+ 
+ ## 14. UI验收与维护
+ 
+--- a/docs/DATA_AND_API_HANDOFF.md
++++ b/docs/DATA_AND_API_HANDOFF.md
+@@ -157,7 +157,7 @@
+ 
+ | 方法 / 入口 | 当前本地输入、输出与权限 |
+ |---|---|
+-| GET `doctor-desk` | `doctorSnapshot`按当前医生账号返回授权`cases/artifacts/events/asOf/canReview`；身份关联缺失时返回restricted及原因，不错误路由到销售。病例按稳定Order ID，成果按ID+Version。 |
++| GET `doctor-desk` | `doctorSnapshot`按当前医生账号返回授权`cases/artifacts/events/asOf/canReview`；身份关联缺失时返回restricted及原因，不错误路由到销售。病例按稳定Order ID，成果按ID+Version。cases[].stageSummaries返回全部实际申请阶段的最小只读任务/审核摘要；详情见下方投影规则。 |
+ | POST `doctor-access` | 管理员且有`people:manage`；`accountId/doctorId/reason/status/version`配置或撤销可信绑定，核对已批准医生账号、已审核档案和医院，保留实际管理员/时间/依据及并发历史；并非开放的前端自报身份。 |
+ | POST `doctor-case-grant` | 同一管理员权限；`accountId/doctorId/orderId/reason/expiresAt?/status/id?/version?`新增、调整或撤销单笔病例授权，日期须有效且在未来，保留历史。不自动授予专业审核资格。 |
+ | GET `doctor-report-preview?orderId=&fileId=&page=` | 当前合法医生病例关系或销售本人订单；只能读取该订单materials内实际附件。允许PDF、PNG/JPEG/WebP、text/plain；20MB在线上限，合法页码，返回image/png及`X-Preview-Pages`。无权限/不存在/过大/格式不支持/读取失败分别拒绝，不能改读其他订单文件。 |
+@@ -168,6 +168,10 @@
+ | POST `review-assistance-confirm` | 医生本人会话提交`id/token`；校验病例访问、指定医生、阶段资格、非自审、有效期、当前提交/哈希以及实际authenticationEventId。记录doctorId、sessionReference及confirmationEventId；未认证扫码不能确认。 |
+ | POST `review-result`（复用） | `id/resultVersion/version/result/reason/assistanceId?`仍由原reviewResult执行；只接受approved/returned，意见最长1000字、退回必填。医生直接审核要求有效绑定及认证事件；协助审核须匹配本人确认会话，决定后消耗确认。销售自身不能代审。 |
+ 
++医生stageSummaries从共享Order.plannedStages、Task、Artifact和Event只读计算，不写Order/Task状态：stage/taskId/taskStatus、当前reviewStatus/hasSubmission、hasFormalResult、授权裁剪的currentResult/formalResult{id,version}、实际可见reviewerName/reviewedAt/reviewNote。无Task为null；无提交审核状态为null。Task.review精确引用优先，兼容按真实submittedAt、版本和revision识别最新提交；正式引用仍用formalArtifact。状态摘要允许医生理解授权病例进度，不同时返回未经原成果访问规则允许的文件引用或意见。原resultAccess逐次校验Order授权、专业指派或本人历史/正式锁定及文件哈希，未增加文件读取授权。
++
++病例概况只计每个实际阶段的最新提交一次；联合筛选必须同一阶段匹配。历史保留Event ID及精确成果ID/Version，当前重提不替代过去意见。订单完成仍由原professionalReview统一服务在本单全部实际任务完成时处理，不由医生摘要计算写入。
++
+ 病例可见与成果可审严格分开：有效Account→Doctor→Hospital绑定后，直接订单医生关系、明确单笔grant或合资格的成果指派允许看该病例背景；同院、同名或手机号相同均不足以授权。专业决定继续由`eligibleReviewers/assignReviewer/reviewerSnapshot/reviewResult/resultAccess`校验权限、具体阶段、精确指派、非自审、最新提交、版本、revision及文件一致性。其他非医生专业审核人继续原ReviewerWorkspace，不因医生优先路由失去入口；管理员的成员/档案审核不等于医学成果审核。
+ 
+ 医生病例资料三种来源独立：已审核并锁定的本订单实际STL，Order→ImagingAsset→Study/Series授权索引及按需切面，原订单关联报告实际字节。审核详情始终显示本次提交ID+Version，不能用旧正式模型代替。MPR复用下节影像能力，完整体数据才开放三切面；单层、缺失、解析中/失败或源引用变化如实反馈。无正式模型/无报告保持空状态，不伪造成功。
+@@ -176,7 +180,7 @@
+ 
+ 责任字段`reviewResponsibility`及同一事件保留`reviewerAccountId/doctorId/reviewMethod/assistingSalesId/authenticationEventId/confirmationEventId`，并关联订单、任务、成果、版本、结果、意见和实际时间。直接医生审核无协助字段；非医生审核记录`professional-account`及真实账号。销售展示、复制入口和页面访问均不等于医生阅读或决定。此为受控本机身份流程，尚无生产跨设备身份保证或法律电子签名。
+ 
+-医生UI固定工作台/我的病例/审核中心三个菜单，后者两个Tab；三统计与两张最多7条摘要使用同一服务投影。完整列表沿用Table/RangeControl/动态分页/Empty/StageIcon：病例和本人历史默认近三个月、支持合法过去日期，待审默认不强制日期范围。字段与样式规则见[字段字典](product/field-dictionary.md#医生账号病例可见与专业审核2026-12-02)及[UI规范](../design-system/ui-ux-consistency.md#医生端病例与成果审核2026-12-02)。
++医生UI固定工作台/我的病例/审核中心三个菜单，后者两个Tab；三统计及待审核成果/全部病例两个最多7条摘要使用同一服务投影。病例是一笔订单一行，待审是一份具体成果一行，审核记录是一条实际决定一行。完整列表沿用Table/RangeControl/动态分页/Empty/StageIcon：病例和本人历史默认近三个月、支持合法过去日期，待审默认不强制日期范围。字段与样式规则见[字段字典](product/field-dictionary.md#医生账号病例可见与专业审核2026-12-03-阶段专项)及[UI规范](../design-system/ui-ux-consistency.md#医生端病例与成果审核2026-12-03-阶段专项)。
+ 
+ `prepareDoctorDemo`仅显式初始化来源`isolated-doctor-v38-20261202`的6笔合成关联病例，稳定ID判重且重复执行幂等；普通服务启动不自动补病例。医生账号`DOCTOR-DEMO-05`关联`DOCTOR-DEMO-RECORD-05`，仅本机受控入口选择；合成资质与verified绑定不证明真实执业资格。DICOM为128×128×48几何体模、STL复用既有真实展示文件、报告明确不含真实患者。原27账号及密码、67订单、88任务、20成果与8个未过期会话保留证据见[医生交接](doctor/v38/HANDOFF.md)及其evidence。数量是本次核验快照，不是固定产品值。
+ 
+--- a/docs/doctor/v38/HANDOFF.md
++++ b/docs/doctor/v38/HANDOFF.md
+@@ -2,13 +2,13 @@
+ 
+ 本轮在 A 方案现有源目录新增医生端，复用统一订单、任务、成果及专业审核服务。没有 Git Push、线上部署或生产数据迁移。
+ 
+-后续医生账号开通、首次短信激活及登录“复制账号”入口见[2026-12-02账号激活交接](account-activation/HANDOFF.md)。下文保留原医生端完成时的证据与数量快照。
++后续医生账号开通、首次短信激活及登录“复制账号”入口见[2026-12-02账号激活交接](account-activation/HANDOFF.md)。当前阶段汇总与交互验收以[2026-12-03阶段专项](stage-review-20261203/HANDOFF.md)为准；下文历史证据与数量明确保留原日期。
+ 
+ ## 体验入口
+ 
+ 本机预览：[http://127.0.0.1:5278/](http://127.0.0.1:5278/)。在右上角个人账户 → 切换个人账号 → 选择 **林知远（医生 · 13800000005）**。这是明确标记的本机合成演示账号，入口受 local、demoMode、testConsole、回环地址与私有开发代理校验限制；不是生产登录通道。已有账号切换流程及密码保持原状。
+ 
+-医生固定三个一级菜单：工作台、我的病例、审核中心。工作台统计分别按被指定且具备资格的待审核成果版本、授权范围内处理中订单去重数、本人本月实际通过/退回事件计数。两张摘要表最多7条，使用完整列表同一权限投影。
++医生固定三个一级菜单：工作台、我的病例、审核中心。工作台统计分别按被指定且具备资格的待审核成果版本、授权范围内处理中订单去重数、本人本月实际通过/退回事件计数。首页“我的病例”内待审核成果/全部病例分别最多7条，使用完整列表同一权限投影；病例按Order一行，待审按Artifact提交一行，本人记录按真实审核事件一行。
+ 
+ ## 关键代码与服务
+ 
+@@ -24,11 +24,11 @@
+ 
+ ## 资料与版本规则
+ 
+-病例详情分为基本信息、病例资料查看、相关成果及审核情况三张 Card。资料三个模式共用稳定订单上下文，读取各自实际数据：
++病例详情依次为病例基本信息、设计阶段及审核情况、病例资料三张Card。全部实际申请阶段从共享stageSummaries展示，包含未开始和无成果项；每阶段任务状态、当前审核状态、正式锁定及当前提交分别读取。病例列表只给数量概况，不使用一个审核通过Tag概括订单。病例筛选设计阶段与成果审核状态必须匹配同一阶段。资料三个模式共用稳定订单上下文，读取各自实际数据：
+ 
+-- **三维重建**：只显示该订单已通过且锁定的正式 STL；可选择实际重建/CAD模型、旋转、缩放、平移、重置、隐藏。待审核版本只通过精确审核入口查看，不冒充正式成果。
+-- **MPR**：读取 Order → ImagingAsset → Study/Series 的 CT/MR 体数据。支持轴/冠/矢三切面、滚轮/滑杆切片、联动定位、拖动平移/缩放、窗宽窗位、序列与复位。单层、解析中、失败或引用变化按实际服务状态反馈，不生成替代切片。
+-- **病人报告**：只读取原订单明确关联且已授权的真实附件字节。无报告显示紧凑 Empty。PDF、PNG/JPEG/WebP、文本使用原栅格预览器；当前在线报告/成果文档预览上限20MB，其他格式/过大/页码不可读返回实际错误。
++- **三维重建**：显示该订单有权查看的精确STL；阶段入口按Task/Artifact/Version定位、选择和滚动。正式锁定与当前提交分别标识，保留原旋转/缩放/平移/重置/隐藏，不冒充正式成果。
++- **MPR**：读取 Order → ImagingAsset → Study/Series 的 CT/MR 体数据。支持轴/冠/矢三切面、Shift+滚轮/滑杆切片、联动定位、拖动平移/缩放、窗宽窗位、序列与复位。单层、解析中、失败或引用变化按实际服务状态反馈，不生成替代切片。
++- **病人报告**：读取原订单明确关联且已授权的真实附件，以及专业阶段PDF/图片/文本等实际成果。无报告显示紧凑 Empty。PDF、PNG/JPEG/WebP、文本使用原栅格预览器；当前在线报告/成果文档预览上限20MB，不支持在线预览的授权成果仅提供真实文件信息及原权限下载；过大、页码不可读或文件缺失反馈实际错误。
+ 
+ 审核退回保留本轮成果与意见；设计师修改后提交新 Artifact/Version。审核通过锁定本次准确版本，原版本不可覆盖。下游仍经原正式成果门禁，开始时固定上游引用，没有额外“发布”步骤。重复相同决定幂等；过期版本和并发冲突拒绝写入。
+ 
+@@ -57,6 +57,8 @@
+ 
+ ## 验证及边界
+ 
++2026-12-03专项的32项规则/服务测试、Light/Dark多视口及0066–0070数据证据见[专项交付](stage-review-20261203/HANDOFF.md)。下段为原2026-12-02验收，不扩展为新布局的证明。
++
+ 定向服务测试覆盖身份、病例范围、无资格/未指派/自审、失效关系、文件及版本变化、空退回意见、重复请求、过期协助、本人会话、真实报告预览、正式锁定、原四阶段流转、重启与会话连续性。浏览器另验证首页口径、筛选/嵌套返回、真实STL/MPR/报告、退回失败保留输入、设计师文字意见、V02通过及CAD门禁、销售协助本人确认、只读医生、原四端页面与本机账号切换。1366/1440/1920桌面、横屏平板及Dark截图见 `SCREENSHOTS.md`。
+ 
+ 生产身份服务、医院PACS/DICOMweb接入、临床算法与诊断适用性验证、正式电子签署及跨设备身份保证未接入。服务端当前使用隔离本地持久化，不宣称生产数据库或不可篡改签名审计。空间批注写入不在本轮医生端能力内，既有设计师空间面板保留。
+--- a/docs/doctor/v38/ux-20261203.md
++++ b/docs/doctor/v38/ux-20261203.md
+@@ -1,15 +1,15 @@
+ # 医生工作台体验修订（2026-12-03）
+ 
+-本轮只修改本地方案A医生工作台及其查看器适配；没有部署。原账号、审核权限、历史成果和主预览待审核数据保留。
++当前阶段审核专项规则和完整验收见[阶段交接](stage-review-20261203/HANDOFF.md)。本轮只修改本地方案A医生工作台及其查看器适配；没有部署。原账号、审核权限、历史成果和主预览待审核数据保留。
+ 
+ ## 布局与字段
+ 
+-- 首页重复摘要合为“我的病例”，使用“待我审核 / 全部病例”。摘要一笔订单一行、最多7笔；待审统计按可审成果计，进入审核中心仍展示每笔精确提交。订单内多项待审按最早提交优先打开，处理后保留其余待办。
+-- 待审表按订单编号、手术项目名称、医院、科室、患者、设计阶段、订单状态、最近更新时间、创建时间、订单预计交付时间、操作排列。病例表增加审核状态。详情与表格共用`src/doctor/orderPresentation.tsx`，订单最近更新时间来自Order.updated；成果实际提交和审核时间保留在审计事件中。
+-- 病例审核状态聚合各任务最新提交，旧退回不会覆盖后续通过。同一时间戳按实际提交序号区分前后，不用审核后递增的revision覆盖较新提交；没有成果的业务订单显示待提交。
++- 首页重复摘要合为“我的病例”，使用“待审核成果 / 全部病例”。全部病例摘要一笔订单一行、待审摘要一份具体成果一行，均最多7条；待审统计和审核中心按实际可审成果计，不按订单去重。
++- 待审表按订单编号、手术项目名称、医院、科室、患者、设计阶段、提交时间、操作排列，每行保留精确成果身份。病例表保留既定订单字段，在订单状态后展示成果审核概况。详情与表格共用`src/doctor/orderPresentation.tsx`，订单最近更新时间来自Order.updated；成果实际提交和审核时间保留在审计事件中。
++- 病例成果审核概况按全部实际申请阶段的最新提交分别计数，未提交不计，不以单个审核Tag概括整单；旧退回不会覆盖后续提交。同一时间戳按实际提交序号区分前后，不用审核后递增的revision覆盖较新提交；没有成果的业务订单概况为暂无审核成果，阶段审核状态为`-`。
+ - 审核中心保留待审核成果、审核记录两个Tab，筛选Label横置，与其他业务端复用同一套筛选样式。待审默认无日期约束，病例/历史默认近三个月，重置、返回、分页继续使用原机制。
+-- 审核详情三卡：审核对象信息、审核资料、审核记录。首卡右上角放审核退回/审核通过；资料将本次成果、源MPR及病人报告合并。移除重复需求套话和可见的V01等序号，技术ID、version、revision、文件哈希继续用于实际读取和决定校验。
+-- 审核记录采用共享formatAuditTime、真实操作人和原始意见，仅显示提交/通过/退回，不混入指派事件。审核历史表保留实际审核人、意见和审核时间。
++- 病例详情三卡为病例基本信息、设计阶段及审核情况、病例资料，全部实际申请阶段在查看器前展示。审核详情三卡：审核对象信息、审核资料、审核记录。首卡右上角放审核退回/审核通过；资料将本次成果、源MPR及病人报告合并。移除重复需求套话和可见的V01等序号，技术ID、version、revision、文件哈希继续用于实际读取和决定校验。
++- 审核记录采用共享formatAuditTime、真实操作人和原始意见，仅显示提交/通过/退回，不混入指派事件。个人审核历史九列保留意见、时间及精确阶段，不再重复整单进度/日期/交期或审核人列；实际人可在精确事件详情查看。
+ 
+ ## 资料区与滚动
+ 
+@@ -19,7 +19,7 @@
+ 
+ 快照刷新失败时保留已加载内容，显示重新加载并禁用审核决定；提交失败保留Dialog和完整多行意见，不伪造通过/退回成功。
+ 
+-## 验证
++## 前两轮验收记录（历史）
+ 
+ - TypeScript构建及Vite生产构建通过；保留既有大chunk提示。
+ - 21项定向测试通过：新增病例审核状态聚合和既有专业审核/医生档案一致性。旧测试的无扩展名TS导入通过本地测试loader运行，没有为测试调整业务源码。
+@@ -31,8 +31,8 @@
+ 
+ ## 后续字段一致性修正
+ 
+-- 无成果的病例审核状态显示`-`，移除“待提交”；不伪造审核结果或改变源订单。
+-- 首页Tab改为“待审核成果”，直接复用审核中心待审表及成果集合，审核状态紧跟订单状态。全部病例仍按订单展示。
+-- 我的病例以审核状态筛选，选项为全部、待审核、审核通过、审核退回。状态来源为实际各任务最新成果，业务待审核订单不能误入专业待审集合。旧订单状态筛选缓存清理；进行中病例统计跳转保留可清除的独立条件。
++- 无成果病例成果审核概况为暂无审核成果，阶段审核状态显示`-`，移除“待提交”；不伪造审核结果或改变源订单。
++- 首页Tab改为“待审核成果”，直接复用审核中心待审表及成果集合，提交时间来自成果提交事实。全部病例仍按订单展示。
++- 我的病例以成果审核状态筛选，选项为全部、待审核、审核通过、审核退回。状态来源为同一实际阶段的最新成果，业务待审核订单不能误入专业待审集合，阶段与状态必须同阶段联合匹配。旧订单状态筛选缓存清理；进行中病例统计跳转保留可清除的独立条件。
+ - 审核对象信息包括审核状态、审核意见；原始多行意见按订单、成果ID和提交版本精确匹配通过/退回事件，待审显示`-`，保留全部历史。
+ - TypeScript、Vite构建及18项定向测试通过。浏览器证据：`.local/doctor-consistency-20261203/browser-verification.json`；截图：`.impeccable/review/doctor-consistency/`。只验证本地，没有部署或修改真实审核决定。
+--- a/docs/product/field-dictionary.md
++++ b/docs/product/field-dictionary.md
+@@ -31,7 +31,7 @@
+ 
+ 手机号唯一、档案去重和正式销售关联遵守服务端规则；姓名相同不等于同一人，手机验证也不等于完成执业资格或自然人实名认证。
+ 
+-### 医生账号、病例可见与专业审核（2026-12-02）
++### 医生账号、病例可见与专业审核（2026-12-03 阶段专项）
+ 
+ 医生端“我的病例”当前是一笔授权非草稿Order一行的业务投影，不新增或按姓名合并患者主索引。同名患者的不同订单保留独立Order ID；Account ID、Doctor ID、Hospital ID是三个独立身份。账号批准、医生档案资质审核、可信身份关联、病例访问和专业审核资格是不同事实。
+ 
+@@ -51,9 +51,18 @@
+ | 病例查看权限 | 有效医生身份后，直接`Order.doctorId+hospitalId`关系、有效单笔授权或具备资格的明确成果指派可读相关病例背景；有病例权限不表示可审该病例全部成果。 |
+ | 专业审核资格 | `professional:review`、有效人员、本阶段`reviewStages`、精确Artifact指定、非自审、当前待审核提交共同判断；管理角色或病例授权均不代替资格。医生无此资格仍进入医生端；非医生审核人继续原ReviewerWorkspace。 |
+ | 医生端统计 | 待审核成果=本人可审Artifact版本数；进行中病例=授权范围处理中Order去重数；本月已审核=本人当月实际`review-pass/review-return`事件数，不计提交或他人决定。 |
+-| 三维重建资料 | 该Order已通过且锁定的实际重建/CAD STL版本，只读；待审核版只通过审核详情查看，不冒充正式模型。 |
++| `cases[].stageSummaries` | 从共享Order/Task/Artifact/Event只读投影实际申请的全部专业阶段；按专业流程排序，不按有无成果删阶段。无Task时taskId/taskStatus为null，不新增第二套医生业务状态。 |
++| `stageSummaries[].taskId/stage/taskStatus` | 精确Task身份及真实执行进度；stage为0..3，任务状态仅未开始/进行中/待审核/审核退回/已完成，与Order.status、Artifact.reviewStatus独立。 |
++| `reviewStatus/hasSubmission` | 当前有效提交的三个审核状态或null；优先Task.review的精确提交引用，兼容真实提交时间、版本及revision排序。无提交不计审核数量。 |
++| `currentResult/formalResult` | 分别是当前提交、正式锁定成果的{id,version}或null；正式引用取现有formalArtifact规则，未经原成果授权的引用不返回。 |
++| `reviewerName/reviewedAt/reviewNote` | 仅实际发生且授权可见的该成果审核事实；待审指定人不作已审核人，意见按同Task/Artifact/Version精确匹配Event，未授权为null。 |
++| 成果审核概况 | 各实际阶段当前提交的通过/待审/退回数量，每任务只计一次；无成果为暂无审核成果，不使用单个审核通过Tag概括订单。 |
++| 病例联合筛选 | 先限定实际stage，再匹配同stage的成果审核状态；全部阶段表示任一阶段符合，所有其他条件AND；不使用订单审核概括去配另一阶段。 |
++| 医生审核记录 | 订单编号、手术项目名称、医院、患者、设计阶段、审核状态、审核意见、审核时间、操作；一份具体成果的一次实际决定一行，保留原Event ID、Task ID、Artifact ID及Version。 |
++
++| 三维重建资料 | 该Order有权查看的具体STL成果；正式锁定与当前提交分别标识，按Task ID及Artifact ID+Version切换，不把待审版冒充正式模型。 |
+ | MPR资料 | 同Order的ImagingAsset→Study/Series真实体数据及索引切面；单层不能作为三切面体数据成功展示，不自动分割或生成STL。 |
+-| 病人报告资料 | 同Order明确关联的非影像资料附件实际字节，保留fileId/来源/上传人/时间；当前支持受控PDF、PNG/JPEG/WebP、文本栅格预览，20MB上限。无报告不生成诊断内容。 |
++| 病人报告资料 | 同Order授权非影像附件及专业阶段非STL成果，保留原文件与精确成果引用；PDF、图片、文本走受控栅格预览，20MB上限；其他格式只给实际授权文件信息及下载，无资料不生成诊断内容。 |
+ | `Artifact.id / version / revision / fileId / fileHash` | `id+version`定位精确提交；revision为并发控制，fileId及sha256校验实际文件。正式锁定版本不覆盖，重提新Artifact/Version，旧记录保留。 |
+ | `reviewResponsibility` | 实际`reviewerAccountId/doctorId/reviewMethod/assistingSalesId/authenticationEventId/confirmationEventId`；直接医生决定不要求协助销售或确认事件。结果、意见、时间与Order/Task/Artifact/Version保存在同一审核事件，不能事后改写操作人。 |
+ | 现场协助记录 | `orderId/taskId/artifactId/resultVersion/resultRevision/fileHash/doctorAccountId/salesId/expiresAt/sessionReference`绑定15分钟受控入口；医生本人认证确认后决定，使用后消耗。销售打开/展示/复制入口不等于医生确认。 |
+@@ -131,7 +140,7 @@
+ | 已完成 | 只展示已确认发生的完成事实；保留正式成果及审计 |
+ | 已取消 | 正式取消，区别于删除草稿，不抹除已提交记录 |
+ 
+-不增加“订单待客户确认”等未经确认主状态；已有确认动作或附属字段不能自动上升为新主状态。**订单完成的自动判定条件仍待业务确认**，不得规定“四阶段完成即自动完结订单”。
++不增加“订单待客户确认”等未经确认主状态；已有确认动作或附属字段不能自动上升为新主状态。订单完成沿用统一专业审核服务的既有条件：本单实际申请的全部Task均完成，才将Order设为已完成；并非每单固定需要四阶段。医生端摘要仅做只读展示，不能据审核数量改写Order。
+ 
+ ### 专业任务状态
+ 
+--- a/server/doctor/service.mjs
++++ b/server/doctor/service.mjs
+@@ -4,6 +4,7 @@
+ import {renderDoctorPreview} from '../doctor-preview.mjs';
+ import {reviewerSnapshot,eligibleReviewers,resultAccess} from '../unified/professionalReview.mjs';
+ import {hasManagementPermission,isAdministrator} from '../../src/auth/memberAccess.mjs';
++import {doctorStageSummaries} from './stageSummaries.mjs';
+ 
+ const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
+ const copy=structuredClone;
+@@ -50,7 +51,8 @@
+  let assigned={artifacts:[],events:[]};if(actor.permissions?.includes('professional:review'))assigned=reviewerSnapshot(service,actor);
+  const ownDecisions=service.state.events.filter(e=>ids.has(e.orderId)&&e.actorId===actor.id&&['review-pass','review-return'].includes(e.type));
+  const artifacts=service.state.artifacts.filter(a=>ids.has(a.orderId)&&(a.locked&&a.reviewStatus==='审核通过'||assigned.artifacts.some(r=>r.id===a.id&&r.version===a.version)||ownDecisions.some(e=>e.resultId===a.id&&e.resultVersion===a.version)));
+- return {access:'granted',identities:identities.map(b=>({doctorId:b.doctorId,hospitalId:b.hospitalId,name:b.doctor.name,hospital:b.hospital.name})),canReview:!!actor.permissions?.includes('professional:review'),cases:orders.map(o=>({id:o.id,businessNo:o.businessNo,name:o.name,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',hospitalId:o.hospitalId,department:o.department,doctor:directory.doctors.find(d=>d.id===o.doctorId)?.name||'',doctorId:o.doctorId,patientName:o.patientName,status:o.status,created:o.created,updated:o.updated,confirmedDeliveryDate:o.confirmedDeliveryDate,plannedStages:copy(o.plannedStages||[]),requirements:o.designRequirements||o.clinicalRequirements||o.requirements||'',materials:copy(o.materials||[]),imaging:service.imaging?.summary(o)})),artifacts:artifacts.map(a=>{const t=service.state.tasks.find(t=>t.id===a.taskId),o=orders.find(o=>o.id===a.orderId);return {...copy(a),revision:a.revision||1,stage:t?.stage,taskStatus:t?.status,businessNo:o.businessNo,orderName:o.name,patientName:o.patientName,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',submitter:directory.people.find(p=>p.id===a.submittedBy)?.name||'-',canReview:assigned.artifacts.some(r=>r.id===a.id&&r.version===a.version)&&a.reviewStatus==='待审核'&&t?.status==='待审核'&&t?.review.at(-1)?.submissionId===a.id};}),events:copy([...new Map([...assigned.events,...ownDecisions].map(e=>[e.id,e])).values()]),asOf:new Date(service.now()).toISOString()};
++ const events=[...new Map([...assigned.events,...ownDecisions].map(e=>[e.id,e])).values()];
++ return {access:'granted',identities:identities.map(b=>({doctorId:b.doctorId,hospitalId:b.hospitalId,name:b.doctor.name,hospital:b.hospital.name})),canReview:!!actor.permissions?.includes('professional:review'),cases:orders.map(o=>({id:o.id,businessNo:o.businessNo,name:o.name,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',hospitalId:o.hospitalId,department:o.department,doctor:directory.doctors.find(d=>d.id===o.doctorId)?.name||'',doctorId:o.doctorId,patientName:o.patientName,status:o.status,created:o.created,updated:o.updated,confirmedDeliveryDate:o.confirmedDeliveryDate,plannedStages:copy(o.plannedStages||[]),stageSummaries:doctorStageSummaries(service.state,o,artifacts,events),requirements:o.designRequirements||o.clinicalRequirements||o.requirements||'',materials:copy(o.materials||[]),imaging:service.imaging?.summary(o)})),artifacts:artifacts.map(a=>{const t=service.state.tasks.find(t=>t.id===a.taskId),o=orders.find(o=>o.id===a.orderId);return {...copy(a),revision:a.revision||1,stage:t?.stage,taskStatus:t?.status,businessNo:o.businessNo,orderName:o.name,patientName:o.patientName,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',submitter:directory.people.find(p=>p.id===a.submittedBy)?.name||'-',canReview:assigned.artifacts.some(r=>r.id===a.id&&r.version===a.version)&&a.reviewStatus==='待审核'&&t?.status==='待审核'&&t?.review.at(-1)?.submissionId===a.id};}),events:copy(events),asOf:new Date(service.now()).toISOString()};
+ }
+ 
+ function pending(service,id,version){
+--- /dev/null
++++ b/server/doctor/stageSummaries.mjs
+@@ -0,0 +1,24 @@
++import {formalArtifact} from '../unified/formalResults.mjs';
++
++const stageNames=['三维重建','CAD设计','有限元分析','3D打印'];
++const normalized=value=>String(value).replaceAll(' ','');
++const time=value=>Number.isFinite(Date.parse(value))?Date.parse(value):0;
++export const compareSubmissions=(a,b)=>time(a.submittedAt)-time(b.submittedAt)||String(a.version).localeCompare(String(b.version),undefined,{numeric:true})||(a.revision||1)-(b.revision||1);
++const same=(a,b)=>a&&b&&a.id===b.id&&a.version===b.version;
++
++/** Read-only projection. Clinical-context visibility never grants a result/file or opinion. */
++export function doctorStageSummaries(state,order,visibleArtifacts,visibleEvents){
++ return stageNames.flatMap((name,stage)=>{
++  if(!order.plannedStages?.some(value=>normalized(value)===name))return [];
++  const task=state.tasks.find(t=>t.orderId===order.id&&t.projectId===order.projectId&&t.stage===stage);
++  const submitted=task?state.artifacts.filter(a=>a.orderId===order.id&&a.projectId===task.projectId&&a.taskId===task.id).sort(compareSubmissions):[];
++  const reference=task?.review?.at(-1);
++  const current=submitted.find(a=>a.id===reference?.submissionId&&a.version===reference?.version)||submitted.at(-1);
++  const formal=task&&formalArtifact(state,task);
++  const readable=a=>a&&visibleArtifacts.some(v=>same(a,v));
++  const ref=a=>readable(a)?{id:a.id,version:a.version}:null;
++  const decision=current&&readable(current)&&visibleEvents.filter(e=>e.orderId===order.id&&e.taskId===task.id&&e.resultId===current.id&&e.resultVersion===current.version&&['review-pass','review-return'].includes(e.type)).sort((a,b)=>time(b.at)-time(a.at))[0];
++  const decided=current&&current.reviewStatus!=='待审核'&&(current.reviewedAt||decision?.at);
++  return [{stage,taskId:task?.id||null,taskStatus:task?.status||null,reviewStatus:current?.reviewStatus||null,hasSubmission:!!current,hasFormalResult:!!formal,currentResult:ref(current),formalResult:ref(formal),reviewerName:decided&&readable(current)?current.reviewerName||decision?.actor||null:null,reviewedAt:decided&&readable(current)?current.reviewedAt||decision?.at||null:null,reviewNote:decision?.reason||null}];
++ });
++}
+--- /dev/null
++++ b/src/doctor/DoctorCaseMaterials.tsx
+@@ -0,0 +1,27 @@
++import {useEffect,useState} from 'react';
++import {Button,Empty,Select,Tabs,Tag} from 'tdesign-react';
++import {AdminTable} from '../admin/AdminTable';
++import {DoctorResultViewer} from './DoctorResultViewer';
++import {DoctorReportPreview} from './DoctorReportPreview';
++import {DoctorMpr} from './DoctorMpr';
++import {doctorResultKey,doctorStageResult,doctorStages} from './model';
++import {doctorStamp} from './orderPresentation';
++import type {DoctorArtifact,DoctorCase,DoctorResultRef} from './model';
++import type {Attachment} from '../sales/model';
++const {TabPanel}=Tabs;
++const isModel=(a:DoctorArtifact)=>/\.stl$/i.test(a.name);
++export type DoctorResultFocus=DoctorResultRef&{request:number};
++export function DoctorCaseMaterials({order,artifacts,selectedResult,assistanceId,focusResult}:{order:DoctorCase;artifacts:DoctorArtifact[];selectedResult?:DoctorArtifact;assistanceId?:string;focusResult?:DoctorResultFocus}){
++ const [mode,setMode]=useState('model'),[selected,setSelected]=useState(''),[documentKey,setDocumentKey]=useState(''),[file,setFile]=useState<Attachment|null>(null);
++ const permitted=(order.stageSummaries||[]).flatMap(s=>[doctorStageResult(artifacts,order,s,s.formalResult),doctorStageResult(artifacts,order,s,s.currentResult)]).filter((a):a is DoctorArtifact=>!!a);
++ const results=[...new Map([...(selectedResult?[selectedResult]:[]),...permitted].map(a=>[doctorResultKey(a),a])).values()];
++ const models=results.filter(a=>isModel(a)||selectedResult&&a===selectedResult),model=models.find(a=>doctorResultKey(a)===selected)||models[0];
++ const documents=results.filter(a=>!isModel(a)),document=documents.find(a=>doctorResultKey(a)===documentKey);
++ useEffect(()=>{if(!focusResult)return;const target=results.find(a=>doctorResultKey(a)===doctorResultKey(focusResult));if(!target)return;if(isModel(target)){setSelected(doctorResultKey(target));setMode('model')}else{setDocumentKey(doctorResultKey(target));setMode('reports')}},[focusResult?.id,focusResult?.version,focusResult?.request]);
++ const reports=order.materials.filter(f=>!(/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(f.name)||f.category==='imaging'));
++ const label=(a:DoctorArtifact)=>`${doctorStages[a.stage]} · ${order.stageSummaries?.some(s=>s.formalResult?.id===a.id&&s.formalResult.version===a.version)?'正式成果':a.reviewStatus==='审核退回'?'退回成果':'本次提交'}`;
++ const rows=[...reports.map(f=>({id:'file:'+f.id,name:f.name,source:f.uploadedByName||'-',at:f.uploadedAt,file:f,result:null as DoctorArtifact|null})),...documents.map(a=>({id:'result:'+doctorResultKey(a),name:a.name,source:doctorStages[a.stage],at:a.submittedAt,file:null,result:a}))];
++ return <><Tabs className="doctor-material-tabs" value={mode} onChange={v=>setMode(String(v))}><TabPanel value="model" label={selectedResult?'设计成果':'三维重建'}/><TabPanel value="mpr" label="MPR"/><TabPanel value="reports" label="病人报告"/></Tabs><div className="doctor-material-panel" aria-label="病例资料内容">
++ {mode==='model'?model?<><div className="doctor-view-toolbar">{models.length>1?<Select aria-label="查看设计成果" value={doctorResultKey(model)} options={models.map(a=>({value:doctorResultKey(a),label:label(a)}))} onChange={v=>setSelected(String(v))}/>:<span>{doctorStages[model.stage]}</span>}<Tag variant="light" theme={model.reviewStatus==='审核通过'?'success':model.reviewStatus==='审核退回'?'danger':'warning'}>{label(model).split(' · ')[1]}</Tag></div><DoctorResultViewer key={doctorResultKey(model)} result={model} assistanceId={model===selectedResult?assistanceId:undefined}/></>:<Empty title="暂无可查看的三维成果" description={null}/>:mode==='mpr'?<DoctorMpr orderId={order.id}/>:document?<><div className="doctor-view-toolbar"><Button variant="text" onClick={()=>setDocumentKey('')}>返回报告列表</Button><span>{doctorStages[document.stage]} · {document.name}</span></div><DoctorResultViewer key={doctorResultKey(document)} result={document}/></>:rows.length?<AdminTable rows={rows} paginate={false} fixedLeadingColumns={1} columns={[{key:'name',label:'报告名称',width:260,render:r=>r.name},{key:'format',label:'文件格式',width:100,render:r=>r.name.split('.').at(-1)?.toUpperCase()},{key:'source',label:'资料来源',width:150,render:r=>r.source},{key:'time',label:'上传时间',width:170,render:r=>doctorStamp(r.at)},{key:'actions',label:'操作',width:100,render:r=><Button theme="primary" variant="text" onClick={()=>r.result?setDocumentKey(doctorResultKey(r.result)):setFile(r.file)}>预览</Button>}]}/>:<Empty title="暂无报告" description={null}/>}
++ </div>{file&&<DoctorReportPreview orderId={order.id} file={file} onClose={()=>setFile(null)}/>}</>;
++}
+--- a/src/doctor/DoctorResultViewer.tsx
++++ b/src/doctor/DoctorResultViewer.tsx
+@@ -1,11 +1,19 @@
+ import {useEffect,useState} from 'react';
+ import {Alert,Button} from 'tdesign-react';
+ import {SharedResultContent,type ResultRef} from '../business/SharedResultPreview';
++import {unifiedRequest} from '../business/unifiedClient';
+ 
+ export function DoctorResultViewer({result,assistanceId}:{result:ResultRef;assistanceId?:string}){
+  const [reset,setReset]=useState(0),[visible,setVisible]=useState(true),[zoom,setZoom]=useState(1);
++ if(!/\.(stl|pdf|png|jpe?g|webp|txt)$/i.test(result.name||''))return <ResultFileInfo key={result.id+result.version} result={result} assistanceId={assistanceId}/>;
+  if(!/\.stl$/i.test(result.name||''))return <ResultDocument key={result.id+result.version} result={result} assistanceId={assistanceId}/>;
+  return <div className="doctor-result"><div className="doctor-view-toolbar"><Button variant="outline" disabled={!visible||zoom>=4} onClick={()=>setZoom(v=>Math.min(4,v*1.25))}>放大</Button><Button variant="outline" disabled={!visible||zoom<=.25} onClick={()=>setZoom(v=>Math.max(.25,v/1.25))}>缩小</Button><Button variant="outline" onClick={()=>{setZoom(1);setReset(v=>v+1)}}>重置视角</Button><Button variant="outline" aria-pressed={!visible} onClick={()=>setVisible(v=>!v)}>{visible?'隐藏模型':'显示模型'}</Button></div><div style={{visibility:visible?'visible':'hidden'}}><SharedResultContent key={result.id+result.version+reset} result={result} assistanceId={assistanceId} pageScrollWheel zoom={zoom}/></div></div>;
++}
++function ResultFileInfo({result,assistanceId}:{result:ResultRef;assistanceId?:string}){
++ const [meta,setMeta]=useState<{name:string;size:number;type:string}|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0),[busy,setBusy]=useState(false);
++ useEffect(()=>{let active=true;setError('');setMeta(null);const query=new URLSearchParams({resultId:result.id,version:result.version,...(assistanceId?{assistanceId}:{})});void unifiedRequest<{file:{name:string;size:number;type:string}}>((assistanceId?'review-assistance-preview?':'result-preview?')+query).then(data=>{if(active)setMeta(data.file)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[result.id,result.version,assistanceId,attempt]);
++ const download=async()=>{setBusy(true);setError('');try{const query=new URLSearchParams({resultId:result.id,version:result.version,...(assistanceId?{assistanceId}:{})}),response=await fetch('/api/admin/business/'+(assistanceId?'review-assistance-file?':'result-file?')+query,{credentials:'same-origin'});if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(data.error||'成果文件读取失败。')}const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');link.href=url;link.download=meta?.name||result.name||'成果文件';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
++ return <div className="doctor-result-file-info">{meta&&<><p>{meta.name}</p><p>{meta.type} · {Math.ceil(meta.size/1024)} KB</p><p>此格式暂不支持在线预览。</p><Button variant="outline" loading={busy} onClick={()=>void download()}>下载成果</Button></>}{error?<><Alert theme="error" message={error}/><Button variant="text" onClick={()=>setAttempt(v=>v+1)}>重新加载</Button></>:!meta&&<p role="status">正在读取成果信息…</p>}</div>;
+ }
+ function ResultDocument({result,assistanceId}:{result:ResultRef;assistanceId?:string}){
+  const [page,setPage]=useState(1),[pages,setPages]=useState(1),[url,setUrl]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[revision,setRevision]=useState(0);
+--- /dev/null
++++ b/src/doctor/DoctorStageSummary.tsx
+@@ -0,0 +1,23 @@
++import {Button,Card,Popup,Tag} from 'tdesign-react';
++import {StageLabel} from '../projects/ProjectPages';
++import {doctorReviewTag,doctorStamp} from './orderPresentation';
++import {doctorReviewOverview,doctorStageResult,doctorStages} from './model';
++import type {DoctorArtifact,DoctorCase} from './model';
++
++const taskTag=(status:string|null)=>status?<Tag variant="light" theme={status==='已完成'?'success':status==='待审核'?'warning':status==='审核退回'?'danger':'default'} className={status==='进行中'?'status-in-progress':undefined}>{status}</Tag>:'-';
++export function DoctorReviewOverview({order}:{order:DoctorCase}){
++ const {text}=doctorReviewOverview(order);
++ return <Popup trigger="click" placement="bottom-left" showArrow content={<section className="doctor-overview-popup" aria-label="各阶段成果审核情况"><h3>设计阶段及审核情况</h3><ul>{(order.stageSummaries||[]).map(s=><li key={s.stage}><StageLabel stage={doctorStages[s.stage]}/><span>{s.taskStatus||'暂无任务'} · {s.reviewStatus||'暂无审核结果'}</span></li>)}</ul></section>}><Button variant="text" className="doctor-overview-button" aria-label={'查看各阶段审核情况：'+text}>{text}</Button></Popup>;
++}
++export function DoctorStagePanel({order,artifacts,onView,onReview}:{order:DoctorCase;artifacts:DoctorArtifact[];onView:(a:DoctorArtifact)=>void;onReview:(a:DoctorArtifact)=>void}){
++ return <Card bordered={false} className="project-stages-card doctor-stages-card"><h2>设计阶段及审核情况</h2><div className="doctor-stage-list">{(order.stageSummaries||[]).map(s=>{
++  const current=doctorStageResult(artifacts,order,s,s.currentResult),formal=doctorStageResult(artifacts,order,s,s.formalResult),same=current&&formal&&current.id===formal.id&&current.version===formal.version;
++  return <section key={s.taskId||s.stage} className="doctor-stage-detail" aria-label={doctorStages[s.stage]+'阶段'} data-task-id={s.taskId||''} data-stage={s.stage}><header><StageLabel stage={doctorStages[s.stage]}/><dl><div><dt>任务状态</dt><dd>{taskTag(s.taskStatus)}</dd></div><div><dt>成果审核状态</dt><dd>{doctorReviewTag(s.reviewStatus||'')}</dd></div></dl></header>
++   {formal&&<div className="doctor-stage-result"><div><span className="doctor-stage-result-label">正式锁定成果</span><span>{formal.name}</span></div><Button variant="text" theme="primary" onClick={()=>onView(formal)}>查看成果</Button></div>}
++   {current&&!same&&<div className="doctor-stage-result"><div><span className="doctor-stage-result-label">当前提交成果</span><span>{current.name}</span></div><div className="doctor-stage-actions"><Button variant="text" theme="primary" onClick={()=>onView(current)}>查看成果</Button>{current.canReview&&<Button variant="text" theme="primary" onClick={()=>onReview(current)}>进入审核</Button>}</div></div>}
++   {!current&&!formal&&<p className="doctor-stage-empty">{s.hasSubmission||s.hasFormalResult?'无成果查看权限':'暂无成果'}</p>}
++   {(s.reviewerName||s.reviewedAt||s.reviewNote)&&<div className="doctor-stage-decision">{(s.reviewerName||s.reviewedAt)&&<span>{s.reviewerName||'-'} · {doctorStamp(s.reviewedAt||undefined)}</span>}{s.reviewNote&&<p>{s.reviewNote}</p>}</div>}
++   {(current||formal)&&<div className="doctor-stage-history"><Button variant="text" theme="primary" onClick={()=>onReview(current||formal!)}>查看审核记录</Button></div>}
++  </section>;
++ })}</div></Card>;
++}
+--- a/src/doctor/DoctorWorkspace.tsx
++++ b/src/doctor/DoctorWorkspace.tsx
+@@ -10,16 +10,14 @@
+ import {doctorOrderColumns,doctorOrderFields,doctorStamp as stamp,doctorReviewTag as reviewTag} from './orderPresentation';
+ import {RangeControl} from '../projects/RangeControl';
+ import {formatAuditTime,localDay} from '../dateTime';
+-import {DoctorResultViewer as DoctorResult} from './DoctorResultViewer';
+-import {DoctorReportPreview} from './DoctorReportPreview';
++import {DoctorCaseMaterials as CaseMaterials,type DoctorResultFocus} from './DoctorCaseMaterials';
++import {DoctorReviewOverview,DoctorStagePanel} from './DoctorStageSummary';
+ import {unifiedRequest} from '../business/unifiedClient';
+ import {subscribeBusinessChanges} from '../business/businessSync';
+ import {NotificationCenter} from '../notifications/NotificationCenter';
+ import {notificationCategory,notificationTone} from '../notifications/notificationModel.mjs';
+-import {DoctorMpr} from './DoctorMpr';
+-import {doctorStages,defaultDoctorFilter,inDoctorFilter,doctorCounts,doctorRecords,doctorCaseReviewState,doctorArtifactDecision,doctorReviewStates,normalizeDoctorCaseFilter} from './model';
++import {doctorStages,defaultDoctorFilter,inDoctorFilter,doctorCounts,doctorRecords,inDoctorCaseFilter,doctorArtifactDecision,doctorReviewStates,normalizeDoctorCaseFilter} from './model';
+ import type {DoctorArtifact,DoctorCase,DoctorData,DoctorEvent,DoctorFilter} from './model';
+-import type {Attachment} from '../sales/model';
+ import '../admin/admin.css';
+ import './doctor.css';
+ 
+@@ -38,8 +36,11 @@
+  const [reviewTab,setReviewTab]=useState(storage.getItem('doctor-review-tab')||'pending'),[preferences,setPreferences]=useState({taskAssigned:true,reviewResult:true,doctorComments:true,systemMessages:true});
+  const [decision,setDecision]=useState<'approved'|'returned'|null>(null),[note,setNote]=useState(''),[decisionError,setDecisionError]=useState(''),[busy,setBusy]=useState(false),[assistance,setAssistance]=useState<{id:string;artifactId:string;resultVersion:string}|null>(null),[assistanceError,setAssistanceError]=useState('');
+  const caseOrigin=useRef(storage.getItem('doctor-case-origin')||'cases');
++ const materialsRef=useRef<HTMLDivElement>(null);
+  const main=useRef<HTMLElement>(null),positions=useRef<Record<string,number>>({}),origin=useRef(storage.getItem('doctor-detail-origin')||'home'),mounted=useRef(true),sequence=useRef(0),flight=useRef(false);
+  const section=route.split('/')[0],detailId=decodeURIComponent(route.split('/')[1]||''),version=decodeURIComponent(route.split('/')[2]||'');
++ const historyEventId=decodeURIComponent(route.split('/')[3]||'');
++ const [focusResult,setFocusResult]=useState<DoctorResultFocus>();
+  const settings=['profile','security','preferences'].includes(section);
+  const refresh=useCallback(async()=>{const n=++sequence.current;try{const next=await unifiedRequest<DoctorData>('doctor-desk');if(mounted.current&&n===sequence.current){setData(next);setError('');}return next;}catch(e){if(mounted.current&&n===sequence.current){setError((e as Error).message);}throw e;}finally{if(mounted.current&&n===sequence.current)setLoading(false)}},[]);
+  useEffect(()=>{mounted.current=true;const reload=()=>void refresh().catch(()=>{});reload();const timer=setInterval(()=>{if(!document.hidden)reload()},8000),unsub=subscribeBusinessChanges(reload),hash=()=>{setRoute(routeValue());setDecision(null)};window.addEventListener('hashchange',hash);window.addEventListener('focus',reload);return()=>{mounted.current=false;sequence.current++;clearInterval(timer);unsub();window.removeEventListener('hashchange',hash);window.removeEventListener('focus',reload)}},[refresh]);
+@@ -47,24 +48,25 @@
+  useLayoutEffect(()=>{const frame=requestAnimationFrame(()=>main.current?.scrollTo({top:positions.current[route]||0,left:0}));return()=>cancelAnimationFrame(frame)},[route,loading]);
+  const go=(next:string)=>{positions.current[route]=main.current?.scrollTop||0;location.hash='doctor/'+next;};
+  const open=(next:string)=>{if(next.startsWith('case/')){caseOrigin.current=route;storage.setItem('doctor-case-origin',route)}origin.current=route;storage.setItem('doctor-detail-origin',route);go(next)};
+- const openReview=(a:DoctorArtifact)=>open('review/'+encodeURIComponent(a.id)+'/'+encodeURIComponent(a.version));
++ const openReview=(a:DoctorArtifact,event?:DoctorEvent)=>open('review/'+encodeURIComponent(a.id)+'/'+encodeURIComponent(a.version)+(event?'/'+encodeURIComponent(event.id):''));
++ const viewCaseResult=(a:DoctorArtifact)=>{setFocusResult(previous=>({id:a.id,version:a.version,request:(previous?.request||0)+1}));requestAnimationFrame(()=>materialsRef.current?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))};
+  const theme=(value:'light'|'dark'|'system')=>{const d=value==='dark'||value==='system'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.setAttribute('theme-mode',d?'dark':'light');document.documentElement.dataset.theme=d?'dark':'light';localStorage.setItem('clinivol-theme-preference',value);setDark(d)};
+  const setTab=(value:string)=>{setReviewTab(value);storage.setItem('doctor-review-tab',value);window.dispatchEvent(new Event('clinivol-admin-reset-pages'))};
+  const markRead=(ids:string[])=>setReadIds(current=>{const next=[...new Set([...current,...ids])];storage.setItem('doctor-read-events',JSON.stringify(next));return next});
+  const update=(key:string,patch:Partial<DoctorFilter>)=>{setFilters(current=>({...current,[key]:{...current[key],...patch}}));window.dispatchEvent(new Event('clinivol-admin-reset-pages'))};
+  useEffect(()=>{if(section!=='assisted')return;let active=true;setAssistanceError('');void unifiedRequest<{id:string;artifactId:string;resultVersion:string}>('review-assistance-confirm',{id:detailId,token:version}).then(v=>{if(active){setAssistance(v);sessionStorage.removeItem('clinivol-doctor-assistance-route');location.hash='doctor/review/'+encodeURIComponent(v.artifactId)+'/'+encodeURIComponent(v.resultVersion);void refresh().catch(()=>{});}}).catch(e=>{if(active)setAssistanceError(e.message)});return()=>{active=false}},[section,detailId,version,refresh]);
+  const chosen=data?.artifacts.find(a=>a.id===detailId&&a.version===version),currentCase=data?.cases.find(o=>o.id===(section==='case'?detailId:chosen?.orderId));
+- const chosenDecision=chosen?doctorArtifactDecision(data?.events||[],chosen):undefined;
++ const chosenDecision=chosen?(historyEventId?data?.events.find(e=>e.id===historyEventId&&e.orderId===chosen.orderId&&e.resultId===chosen.id&&e.resultVersion===chosen.version&&['review-pass','review-return'].includes(e.type)):doctorArtifactDecision(data?.events||[],chosen)):undefined;
+  const commit=async()=>{if(!chosen?.canReview||!decision||flight.current)return;if(decision==='returned'&&!note.trim()){setDecisionError('请填写退回意见。');return;}flight.current=true;setBusy(true);setDecisionError('');try{await unifiedRequest('review-result',{id:chosen.id,resultVersion:chosen.version,version:chosen.revision,result:decision,reason:note,...(assistance?.artifactId===chosen.id&&assistance.resultVersion===chosen.version?{assistanceId:assistance.id}:{})});setDecision(null);setAssistance(null);void MessagePlugin.success(decision==='approved'?'审核通过。':'审核退回，意见已同步设计师。');await refresh();}catch(e){setDecisionError((e as Error).message);if(!decision)void MessagePlugin.error((e as Error).message);}finally{flight.current=false;setBusy(false)}};
+  const pending=(data?.artifacts||[]).filter(a=>a.canReview).sort((a,b)=>Date.parse(a.submittedAt)-Date.parse(b.submittedAt));
+  const records=data?doctorRecords(data,account.id):[];
+  const counts=data?doctorCounts(data,account.id):{pending:0,processing:0,reviewed:0};
+  const orderOf=(artifact:DoctorArtifact)=>data?.cases.find(o=>o.id===artifact.orderId);
+- const caseColumns:Column<DoctorCase>[]=[...doctorOrderColumns<DoctorCase>(o=>o,undefined,o=>doctorCaseReviewState(data?.artifacts||[],o.id)),{key:'actions',label:'操作',width:110,render:o=><Button theme="primary" variant="text" onClick={()=>open('case/'+encodeURIComponent(o.id))}>查看详情</Button>}];
+- const pendingColumns:Column<DoctorArtifact>[]=[...doctorOrderColumns<DoctorArtifact>(orderOf,a=>[doctorStages[a.stage]],a=>a.reviewStatus),{key:'actions',label:'操作',width:110,render:a=><Button theme="primary" variant="text" onClick={()=>openReview(a)}>查看详情</Button>}];
++ const caseColumns:Column<DoctorCase>[]=[...doctorOrderColumns<DoctorCase>(o=>o,undefined,{key:'reviewOverview',label:'成果审核概况',width:204,render:o=><DoctorReviewOverview order={o}/>}),{key:'actions',label:'操作',width:110,render:o=><Button theme="primary" variant="text" onClick={()=>open('case/'+encodeURIComponent(o.id))}>查看详情</Button>}];
++ const pendingColumns:Column<DoctorArtifact>[]=[{key:'number',label:'订单编号',width:160,render:a=>a.businessNo},{key:'name',label:'手术项目名称',width:180,render:a=>a.orderName},{key:'hospital',label:'医院',width:200,render:a=>a.hospital},{key:'department',label:'科室',width:128,render:a=>orderOf(a)?.department},{key:'patient',label:'患者',width:90,render:a=>a.patientName},{key:'stage',label:'设计阶段',width:96,render:a=><StageTypeIcon stage={doctorStages[a.stage]}/>},{key:'submitted',label:'提交时间',width:170,render:a=>stamp(a.submittedAt)},{key:'actions',label:'操作',width:110,render:a=><Button theme="primary" variant="text" onClick={()=>openReview(a)}>查看详情</Button>}];
+  const recordRows=records.map(r=>({id:r.event.id,...r}));
+- const historyColumns:Column<(typeof recordRows)[number]>[]=[...doctorOrderColumns<(typeof recordRows)[number]>(r=>data?.cases.find(o=>o.id===r.event.orderId),r=>r.artifact?[doctorStages[r.artifact.stage]]:[]),{key:'reviewStatus',label:'审核状态',width:110,render:r=>reviewTag(r.event.type==='review-pass'?'审核通过':'审核退回')},{key:'note',label:'审核意见',width:230,render:r=>r.event.reason||'-'},{key:'reviewer',label:'审核人',width:100,render:r=>r.event.actor},{key:'time',label:'审核时间',width:180,render:r=>stamp(r.event.at)},{key:'actions',label:'操作',width:110,render:r=>r.artifact?<Button theme="primary" variant="text" onClick={()=>openReview(r.artifact!)}>查看详情</Button>:null}];
+- const filterBar=(key:string)=>{const f=filters[key],dateLabel=key==='cases'?'订单创建时间':key==='history'?'审核时间':'最近更新时间';return <div className="project-filters admin-filters admin-order-filters doctor-filters"><label><span>订单编号</span><Input aria-label="搜索订单编号" placeholder="搜索订单编号" value={f.number} onChange={number=>update(key,{number})}/></label><div className="project-filter-date"><span>{dateLabel}</span><RangeControl ariaLabel={dateLabel+'范围'} period={f.period} range={f.range} onChange={(period,range)=>update(key,{period,range,dateEnabled:true})}/></div>{key==='cases'&&<label><span>医院</span><Select aria-label="医院" value={f.hospital} options={[{label:'全部',value:'all'},...Array.from(new Map(data?.cases.map(o=>[o.hospitalId,{label:o.hospital,value:o.hospitalId}])).values())]} onChange={v=>update(key,{hospital:String(v)})}/></label>}<label><span>设计阶段</span><Select aria-label="设计阶段" value={f.stage} options={[{label:'全部',value:'all'},...doctorStages.map((label,i)=>({label,value:String(i)}))]} onChange={v=>update(key,{stage:String(v)})}/></label>{key!=='pending'&&<label><span>审核状态</span><Select aria-label="审核状态" value={f.status} options={[{label:'全部',value:'all'},...(key==='cases'?doctorReviewStates:['审核通过','审核退回']).map(value=>({value,label:value}))]} onChange={v=>update(key,{status:String(v)})}/></label>}{key==='cases'&&f.processingOnly&&<Tag closable variant="light" onClose={()=>update('cases',{processingOnly:false})}>进行中病例</Tag>}<Button variant="outline" onClick={()=>{setFilters(v=>({...v,[key]:key==='pending'?{...defaultDoctorFilter(true),range:['','']}:defaultDoctorFilter()}));window.dispatchEvent(new Event('clinivol-admin-reset-pages'))}}>重置筛选</Button></div>};
++ const historyColumns:Column<(typeof recordRows)[number]>[]=[{key:'number',label:'订单编号',width:160,render:r=>r.artifact?.businessNo||data?.cases.find(o=>o.id===r.event.orderId)?.businessNo},{key:'name',label:'手术项目名称',width:180,render:r=>r.artifact?.orderName},{key:'hospital',label:'医院',width:200,render:r=>r.artifact?.hospital},{key:'patient',label:'患者',width:90,render:r=>r.artifact?.patientName},{key:'stage',label:'设计阶段',width:96,render:r=>r.artifact?<StageTypeIcon stage={doctorStages[r.artifact.stage]}/>:null},{key:'reviewStatus',label:'审核状态',width:110,render:r=>reviewTag(r.event.type==='review-pass'?'审核通过':'审核退回')},{key:'note',label:'审核意见',width:220,render:r=>r.event.reason||'-'},{key:'time',label:'审核时间',width:170,render:r=>stamp(r.event.at)},{key:'actions',label:'操作',width:110,render:r=>r.artifact?<Button theme="primary" variant="text" onClick={()=>openReview(r.artifact!,r.event)}>查看详情</Button>:null}];
++ const filterBar=(key:string)=>{const f=filters[key],dateLabel=key==='cases'?'订单创建时间':key==='history'?'审核时间':'提交时间';return <div className="project-filters admin-filters admin-order-filters doctor-filters"><label><span>订单编号</span><Input aria-label="搜索订单编号" placeholder="搜索订单编号" value={f.number} onChange={number=>update(key,{number})}/></label><div className="project-filter-date"><span>{dateLabel}</span><RangeControl ariaLabel={dateLabel+'范围'} period={f.period} range={f.range} onChange={(period,range)=>update(key,{period,range,dateEnabled:true})}/></div>{key==='cases'&&<label><span>医院</span><Select aria-label="医院" value={f.hospital} options={[{label:'全部',value:'all'},...Array.from(new Map(data?.cases.map(o=>[o.hospitalId,{label:o.hospital,value:o.hospitalId}])).values())]} onChange={v=>update(key,{hospital:String(v)})}/></label>}<label><span>设计阶段</span><Select aria-label="设计阶段" value={f.stage} options={[{label:'全部',value:'all'},...doctorStages.map((label,i)=>({label,value:String(i)}))]} onChange={v=>update(key,{stage:String(v)})}/></label>{key!=='pending'&&<label><span>{key==='cases'?'成果审核状态':'审核状态'}</span><Select aria-label={key==='cases'?'成果审核状态':'审核状态'} value={f.status} options={[{label:'全部',value:'all'},...(key==='cases'?doctorReviewStates:['审核通过','审核退回']).map(value=>({value,label:value}))]} onChange={v=>update(key,{status:String(v)})}/></label>}{key==='cases'&&f.processingOnly&&<Tag closable variant="light" onClose={()=>update('cases',{processingOnly:false})}>进行中病例</Tag>}<Button variant="outline" onClick={()=>{setFilters(v=>({...v,[key]:key==='pending'?{...defaultDoctorFilter(true),range:['','']}:defaultDoctorFilter()}));window.dispatchEvent(new Event('clinivol-admin-reset-pages'))}}>重置筛选</Button></div>};
+  const recentCases=[...(data?.cases||[])].sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated));
+  const noticesData=(data?.events||[]).filter(e=>['reviewer-assigned','review-submit','review-pass','review-return'].includes(e.type));
+  const notifications=noticesData.map(e=>({id:e.id,title:e.title,description:e.reason,reference:[data?.cases.find(o=>o.id===e.orderId)?.businessNo,doctorStages[data?.artifacts.find(a=>a.id===e.resultId&&a.version===e.resultVersion)?.stage??-1]].filter(Boolean).join(' · '),actor:e.actor,at:e.at,category:notificationCategory(e.title,e.type),tone:notificationTone(e.title),read:readIds.includes(e.id),actionable:!!data?.artifacts.some(a=>a.id===e.resultId&&a.version===e.resultVersion)}));
+@@ -72,22 +74,15 @@
+  if(settings)content=<SettingsPage section={section as 'profile'|'security'|'preferences'} onSectionChange={go} onBack={()=>go('home')} returnLabel="返回工作台" user={user} onUserChange={v=>auth.updateProfile({name:v.name,email:v.email,avatar:v.avatar})} themePreference={dark?'dark':'light'} onThemePreferenceChange={theme} notificationPreferences={preferences} onNotificationPreferencesChange={setPreferences} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/>;
+  else if(!data||data.access==='restricted')content=<Card bordered={false}><div className="doctor-service-state">{error?<Alert theme="error" message={error} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>:<Empty title={loading?'正在载入医生工作台…':data?.restriction||'暂无可访问资料'} description={null}/>}</div></Card>;
+  else if(section==='home')content=<><section className="dashboard-welcome"><div><h1>你好，{account.name}</h1><p>查看关联病例，处理专业成果审核。</p></div></section><section className="stat-grid doctor-stats">{[{label:'待审核成果',count:counts.pending,note:'待本人审核的设计成果',Icon:TaskFilledIcon,open:()=>{setTab('pending');update('pending',{dateEnabled:false,range:['','']});go('reviews')}},{label:'进行中病例',count:counts.processing,note:'正在处理的关联病例',Icon:TimeFilledIcon,open:()=>{const oldest=data.cases.reduce((at,o)=>o.created.slice(0,10)<at?o.created.slice(0,10):at,localDay(new Date(data.asOf)));update('cases',{...defaultDoctorFilter(),range:[oldest,localDay(new Date(data.asOf))],period:'custom',processingOnly:true});go('cases')}},{label:'本月已审核',count:counts.reviewed,note:'本人本月通过及退回的审核记录',Icon:TaskCheckedFilledIcon,open:()=>{const today=localDay(new Date(data.asOf));setTab('history');update('history',{...defaultDoctorFilter(),period:'custom',range:[today.slice(0,7)+'-01',today]});go('reviews')}}].map(s=><Card key={s.label} bordered={false} className={'stat-card '+(s.label==='待审核成果'?'stat-review':s.label==='进行中病例'?'stat-progress':'stat-complete')}><button type="button" className="project-stat-action" aria-label={`${s.label} ${s.count}`} onClick={s.open}><div className="stat-card-head"><span>{s.label}</span><i><s.Icon size={20}/></i></div><strong>{s.count}</strong><small>{s.note}</small></button></Card>)}</section><section className="doctor-home-tables"><Card bordered={false} className="dashboard-card table-card"><div className="section-heading"><h2>我的病例</h2><Button className="view-all-button" theme="primary" variant="text" onClick={()=>homeTab==='pending'?(setTab('pending'),update('pending',{dateEnabled:false,range:['','']}),go('reviews')):go('cases')}><span>查看全部</span><ChevronRightIcon size={16}/></Button></div><Tabs value={homeTab} onChange={v=>{setHomeTab(String(v));storage.setItem('doctor-home-tab',String(v))}}><TabPanel value="pending" label="待审核成果"/><TabPanel value="all" label="全部病例"/></Tabs>{homeTab==='pending'?<AdminTable rows={pending.slice(0,7)} columns={pendingColumns} paginate={false}/>:<AdminTable rows={recentCases.slice(0,7)} columns={caseColumns} paginate={false}/>}</Card></section></>;
+- else if(section==='cases')content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>我的病例</h1></div>{filterBar('cases')}<AdminTable rows={data.cases.filter(o=>inDoctorFilter({...o,reviewStatus:doctorCaseReviewState(data.artifacts,o.id)},o.created,filters.cases)).sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated))} columns={caseColumns}/></Card>;
+- else if(section==='reviews')content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>审核中心</h1></div><Tabs value={reviewTab} onChange={v=>setTab(String(v))}><TabPanel value="pending" label="待审核成果"/><TabPanel value="history" label="审核记录"/></Tabs>{!data.canReview&&<Alert theme="info" message="当前账号未配置专业审核资格，可继续查看已授权病例。"/>}{filterBar(reviewTab)}{reviewTab==='pending'?<AdminTable rows={pending.filter(a=>inDoctorFilter(a,orderOf(a)?.updated||'',filters.pending))} columns={pendingColumns}/>:<AdminTable rows={recordRows.filter(r=>inDoctorFilter({businessNo:r.artifact?.businessNo||'',stage:r.artifact?.stage,reviewStatus:r.event.type==='review-pass'?'审核通过':'审核退回'},r.event.at,filters.history))} columns={historyColumns}/>}</Card>;
+- else if(section==='case'&&currentCase)content=<><PageBack label={caseOrigin.current==='home'?'返回工作台':'返回我的病例'} onBack={()=>go(caseOrigin.current)}/><CaseInfo order={currentCase} reviewStatus={doctorCaseReviewState(data.artifacts,currentCase.id)}/><Card bordered={false} className="project-stages-card doctor-materials-card"><h2>病例资料</h2><CaseMaterials key={currentCase.id} order={currentCase} artifacts={data.artifacts}/></Card><Card bordered={false} className="project-stages-card"><h2>设计成果及审核情况</h2><AdminTable rows={data.artifacts.filter(a=>a.orderId===currentCase.id).sort((a,b)=>Date.parse(b.submittedAt)-Date.parse(a.submittedAt))} columns={[{key:'stage',label:'设计阶段',width:130,render:a=><StageTypeIcon stage={doctorStages[a.stage]}/>},{key:'name',label:'成果名称',width:220,render:a=>a.name},{key:'status',label:'审核状态',width:130,render:a=>reviewTag(a.reviewStatus)},{key:'submitter',label:'提交人',width:110,render:a=>a.submitter},{key:'updated',label:'最近更新时间',width:180,render:a=>stamp(a.reviewedAt||a.submittedAt)},{key:'actions',label:'操作',width:110,render:a=><Button theme="primary" variant="text" onClick={()=>openReview(a)}>查看详情</Button>}]} paginate={false}/></Card></>;
+- else if(section==='review'&&chosen&&currentCase)content=<><PageBack label={origin.current.startsWith('case/')?'返回病例详情':origin.current==='home'?'返回工作台':'返回审核中心'} onBack={()=>go(origin.current)}/><Card bordered={false} className="project-info-card"><div className="section-heading doctor-review-heading"><h2>审核对象信息</h2>{chosen.canReview&&<div className="admin-actions"><Button variant="outline" disabled={busy||!!error} onClick={()=>{setDecision('returned');setNote('');setDecisionError('')}}>审核退回</Button><Button theme="primary" disabled={busy||!!error} onClick={()=>{setDecision('approved');setNote('');setDecisionError('')}}>审核通过</Button></div>}</div><DoctorFields items={[...doctorOrderFields(currentCase,[doctorStages[chosen.stage]],true,chosen.reviewStatus),['提交人',chosen.submitter],['审核意见',chosenDecision?.reason||'-']]}/></Card><Card bordered={false} className="project-stages-card doctor-materials-card"><h2>审核资料</h2><CaseMaterials key={chosen.id+chosen.version} order={currentCase} artifacts={data.artifacts} selectedResult={chosen} assistanceId={assistance?.artifactId===chosen.id&&assistance.resultVersion===chosen.version?assistance.id:undefined}/></Card><Card bordered={false} className="project-flow-card"><h2>审核记录</h2><DoctorTimeline events={data.events.filter(e=>e.taskId===chosen.taskId&&e.orderId===chosen.orderId&&['review-submit','review-pass','review-return'].includes(e.type))}/></Card></>;
++ else if(section==='cases')content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>我的病例</h1></div>{filterBar('cases')}<AdminTable rows={data.cases.filter(o=>inDoctorCaseFilter(o,filters.cases)).sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated))} columns={caseColumns}/></Card>;
++ else if(section==='reviews')content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>审核中心</h1></div><Tabs value={reviewTab} onChange={v=>setTab(String(v))}><TabPanel value="pending" label="待审核成果"/><TabPanel value="history" label="审核记录"/></Tabs>{!data.canReview&&<Alert theme="info" message="当前账号未配置专业审核资格，可继续查看已授权病例。"/>}{filterBar(reviewTab)}{reviewTab==='pending'?<AdminTable rows={pending.filter(a=>inDoctorFilter(a,a.submittedAt,filters.pending))} columns={pendingColumns}/>:<AdminTable rows={recordRows.filter(r=>inDoctorFilter({businessNo:r.artifact?.businessNo||'',stage:r.artifact?.stage,reviewStatus:r.event.type==='review-pass'?'审核通过':'审核退回'},r.event.at,filters.history))} columns={historyColumns}/>}</Card>;
++ else if(section==='case'&&currentCase)content=<><PageBack label={caseOrigin.current==='home'?'返回工作台':'返回我的病例'} onBack={()=>go(caseOrigin.current)}/><CaseInfo order={currentCase}/><DoctorStagePanel order={currentCase} artifacts={data.artifacts} onView={viewCaseResult} onReview={openReview}/><Card bordered={false} className="project-stages-card doctor-materials-card" ref={materialsRef}><h2>病例资料</h2><CaseMaterials key={currentCase.id} order={currentCase} artifacts={data.artifacts} focusResult={focusResult}/></Card></>;
++ else if(section==='review'&&chosen&&currentCase&&(!historyEventId||chosenDecision))content=<><PageBack label={origin.current.startsWith('case/')?'返回病例详情':origin.current==='home'?'返回工作台':'返回审核中心'} onBack={()=>go(origin.current)}/><Card bordered={false} className="project-info-card"><div className="section-heading doctor-review-heading"><h2>审核对象信息</h2>{chosen.canReview&&!historyEventId&&<div className="admin-actions"><Button variant="outline" disabled={busy||!!error} onClick={()=>{setDecision('returned');setNote('');setDecisionError('')}}>审核退回</Button><Button theme="primary" disabled={busy||!!error} onClick={()=>{setDecision('approved');setNote('');setDecisionError('')}}>审核通过</Button></div>}</div><DoctorFields items={[...doctorOrderFields(currentCase,[doctorStages[chosen.stage]],true,chosen.reviewStatus),['提交人',chosen.submitter],['审核人',chosen.reviewStatus==='待审核'?'-':chosenDecision?.actor||chosen.reviewerName||'-'],['审核时间',stamp(chosenDecision?.at||chosen.reviewedAt)],['审核意见',chosenDecision?.reason||'-']]}/></Card><Card bordered={false} className="project-stages-card doctor-materials-card"><h2>审核资料</h2><CaseMaterials key={chosen.id+chosen.version} order={currentCase} artifacts={data.artifacts} selectedResult={chosen} assistanceId={assistance?.artifactId===chosen.id&&assistance.resultVersion===chosen.version?assistance.id:undefined}/></Card><Card bordered={false} className="project-flow-card"><h2>审核记录</h2><DoctorTimeline events={data.events.filter(e=>e.taskId===chosen.taskId&&e.orderId===chosen.orderId&&['review-submit','review-pass','review-return'].includes(e.type))}/></Card></>;
+ 
+  else content=<><PageBack label="返回工作台" onBack={()=>go('home')}/><Card bordered={false}>{section==='assisted'?assistanceError?<Alert theme="error" message={assistanceError}/>:<p role="status">正在核对医生身份与审核权限…</p>:<Empty title="资料不存在或无访问权限" description={null}/>}</Card></>;
+  return <div className="app admin-app doctor-app" style={{'--layout-sidebar-width':'224px','--layout-sidebar-collapsed-width':'64px'} as CSSProperties}><GlobalHeader showTaskTabs={false} screen={{kind:'home'}} openTabs={[]} tasks={[]} user={user} theme={dark?'dark':'light'} goHome={()=>go('home')} openWorkspace={()=>{}} closeTab={()=>{}} unreadCount={notifications.filter(n=>!n.read).length} onThemeToggle={()=>theme(dark?'light':'dark')} onNotifications={()=>setNotices(true)} onLock={()=>void auth.lock()} onOpenSettings={go} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/><div className="content-stage"><div className={`platform-shell${collapsed?' nav-collapsed':''}`}><aside className={`business-nav${collapsed?' is-collapsed':''}`}><Menu value={section==='case'?'cases':section==='review'?'reviews':section} collapsed={collapsed} width={[224,64]}>{menus.map(([value,label,Icon])=><Menu.MenuItem key={value} value={value} icon={<Icon size={20}/>} onClick={()=>go(value)}>{label}</Menu.MenuItem>)}</Menu><Tooltip content={collapsed?'展开导航':'收起导航'}><button className="nav-collapse" aria-label={collapsed?'展开导航':'收起导航'} onClick={()=>{storage.setItem('doctor-collapsed',collapsed?'0':'1');setCollapsed(!collapsed)}}><ViewListIcon size={20}/></button></Tooltip></aside><main className="platform-main" ref={main}>{settings?content:<div className={`page admin-page doctor-page ${section==='home'?'dashboard-page':'project-page'}${['case','review'].includes(section)?' project-detail-page':''}`}>{error&&data&&<Alert theme="error" message={error} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>} {content}</div>}</main></div></div><NotificationCenter visible={notices} items={notifications} onClose={()=>setNotices(false)} onRead={markRead} onOpen={id=>{const e=noticesData.find(n=>n.id===id),a=data?.artifacts.find(a=>a.id===e?.resultId&&a.version===e?.resultVersion);if(a){setNotices(false);openReview(a)}}}/><Dialog {...{role:'dialog','aria-modal':true,'aria-label':decision==='approved'?'确认审核通过':'审核退回'}} visible={!!decision} header={decision==='approved'?'确认审核通过':'审核退回'} confirmBtn={{content:decision==='approved'?'确认通过':'确认退回',loading:busy,disabled:busy}} cancelBtn={{content:'取消',disabled:busy}} onClose={()=>{if(!busy)setDecision(null)}} onConfirm={()=>void commit()}><div className="doctor-decision-form"><p>{chosen?.businessNo} · {doctorStages[chosen?.stage??0]}</p><p>{decision==='approved'?'确认通过该设计成果？通过后将用于后续设计阶段。':'请说明需要修改的内容，退回意见将同步给设计师。'}</p><label><span>{decision==='returned'?'退回意见（必填）':'审核备注（选填）'}</span><Textarea aria-label="审核意见" value={note} maxlength={1000} autosize={{minRows:3,maxRows:6}} status={decisionError?'error':undefined} onChange={v=>{setNote(v);setDecisionError('')}}/></label>{decisionError&&<p className="doctor-field-error" role="alert">{decisionError}</p>}</div></Dialog></div>;
+ }
+ 
+ function DoctorFields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} className={label==='审核意见'?'doctor-field-wide':undefined}><dt>{label}</dt><dd>{value===null||value===undefined||value===''?'-':value}</dd></div>)}</dl>}
+-function CaseInfo({order,reviewStatus}:{order:DoctorCase;reviewStatus:string}){return <Card bordered={false} className="project-info-card"><h2>病例基本信息</h2><DoctorFields items={[...doctorOrderFields(order,order.plannedStages,true,reviewStatus)]}/></Card>}
+-function CaseMaterials({order,artifacts,selectedResult,assistanceId}:{order:DoctorCase;artifacts:DoctorArtifact[];selectedResult?:DoctorArtifact;assistanceId?:string}){
+- const [mode,setMode]=useState('model'),[selected,setSelected]=useState(''),[file,setFile]=useState<Attachment|null>(null);
+- const formal=artifacts.filter(a=>a.orderId===order.id&&a.locked&&a.reviewStatus==='审核通过'&&a.stage<=1&&/\.stl$/i.test(a.name)&&!(a.id===selectedResult?.id&&a.version===selectedResult.version));
+- const models=selectedResult?[selectedResult,...formal]:formal,identity=(a:DoctorArtifact)=>JSON.stringify([a.id,a.version]);
+- const model=models.find(a=>identity(a)===selected)||models[0],reports=order.materials.filter(f=>!(/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(f.name)||f.category==='imaging'));
+- return <><Tabs className="doctor-material-tabs" value={mode} onChange={v=>setMode(String(v))}><TabPanel value="model" label={selectedResult?'设计成果':'三维重建'}/><TabPanel value="mpr" label="MPR"/><TabPanel value="reports" label="病人报告"/></Tabs><div className="doctor-material-panel" aria-label="病例资料内容">{mode==='model'?model?<><div className="doctor-view-toolbar">{models.length>1?<Select aria-label="查看设计成果" value={identity(model)} options={models.map(a=>({value:identity(a),label:`${doctorStages[a.stage]} · ${a===selectedResult?'本次提交':'已通过成果'}`}))} onChange={v=>setSelected(String(v))}/>:<span>{doctorStages[model.stage]}</span>}<Tag theme={model.reviewStatus==='审核通过'?'success':model.reviewStatus==='审核退回'?'danger':'warning'} variant="light">{model===selectedResult?'本次提交':'已通过成果'}</Tag></div><DoctorResult key={identity(model)} result={model} assistanceId={model===selectedResult?assistanceId:undefined}/></>:<Empty title="暂无可查看的三维成果" description={null}/>:mode==='mpr'?<DoctorMpr orderId={order.id}/>:reports.length?<AdminTable rows={reports} paginate={false} fixedLeadingColumns={1} columns={[{key:'name',label:'报告名称',width:260,render:f=>f.name},{key:'format',label:'文件格式',width:110,render:f=>f.name.split('.').at(-1)?.toUpperCase()},{key:'source',label:'资料来源',width:150,render:f=>f.uploadedByName||'-'},{key:'time',label:'上传时间',width:180,render:f=>stamp(f.uploadedAt)},{key:'actions',label:'操作',width:100,render:f=><Button theme="primary" variant="text" onClick={()=>setFile(f)}>预览</Button>}]}/>:<Empty title="暂无报告" description={null}/>}</div>{file&&<DoctorReportPreview orderId={order.id} file={file} onClose={()=>setFile(null)}/>}</>;
+-}
++function CaseInfo({order}:{order:DoctorCase}){const fields=doctorOrderFields(order,order.plannedStages,true);fields.splice(7,0,['成果审核概况',<DoctorReviewOverview order={order}/>]);return <Card bordered={false} className="project-info-card"><h2>病例基本信息</h2><DoctorFields items={fields}/></Card>}
+ function DoctorTimeline({events}:{events:DoctorEvent[]}){return events.length?<ol className="timeline">{[...events].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).map(e=><li key={e.id} className="timeline-item"><i/><div><strong>{e.title}</strong><p><span className="timeline-meta">{formatAuditTime(e.at)} · {e.actor||'-'}</span>{e.reason&&<span className="timeline-note">{e.reason}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}
+--- a/src/doctor/doctor.css
++++ b/src/doctor/doctor.css
+@@ -66,3 +66,24 @@
+ @media(max-width:1366px){.doctor-mpr-canvas{--doctor-mpr-height:280px}}
+ @media(max-width:1100px){.doctor-material-panel{min-height:1000px}.doctor-mpr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doctor-mpr-view:last-child{grid-column:1/-1}.doctor-page .project-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doctor-result .business-model-viewer{height:360px}}
+ @media(max-width:720px){.doctor-app .doctor-stats{grid-template-columns:1fr}.doctor-page .project-info-grid{grid-template-columns:1fr}.doctor-mpr-grid{grid-template-columns:1fr}.doctor-mpr-view:last-child{grid-column:auto}.doctor-material-panel{min-height:1400px}.doctor-page .doctor-filters{gap:16px}.doctor-review-heading .admin-actions{margin-left:auto}}
++.doctor-page .doctor-overview-button{height:auto;min-height:22px;padding:0;border:0;color:var(--td-text-color-primary);font:var(--td-font-body-medium);white-space:nowrap}
++.doctor-overview-popup{max-width:min(540px,calc(100vw - 48px));padding:8px}
++.doctor-overview-popup h3{font:var(--td-font-title-medium);margin:0 0 16px}
++.doctor-overview-popup ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
++.doctor-overview-popup li{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
++.doctor-stage-list{padding:8px 24px 24px;display:grid;gap:0}
++.doctor-stage-detail{padding:20px 0;border-bottom:1px solid var(--td-component-stroke);min-width:0}
++.doctor-stage-detail:first-child{padding-top:0}.doctor-stage-detail:last-child{border-bottom:0;padding-bottom:0}
++.doctor-stage-detail>header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
++.doctor-stage-detail dl{display:flex;align-items:center;gap:24px;margin:0;flex-wrap:wrap}
++.doctor-stage-detail dl>div{display:flex;align-items:center;gap:8px}.doctor-stage-detail dt,.doctor-stage-result-label,.doctor-stage-decision>span{color:var(--td-text-color-secondary)}
++.doctor-stage-detail dd{margin:0;min-width:24px}
++.doctor-stage-result{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}
++.doctor-stage-result>div:first-child{display:flex;gap:12px;min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
++.doctor-stage-actions{display:flex;gap:8px;flex-shrink:0}
++.doctor-stage-empty{color:var(--td-text-color-secondary);margin:12px 0 0}
++.doctor-stage-decision{margin-top:12px}.doctor-stage-decision p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
++.doctor-stage-history{margin-top:8px}
++.doctor-stage-detail .t-button{padding-inline:4px;border-inline-width:0}.doctor-stage-history .t-button{margin-left:-4px}
++.doctor-page .doctor-field-wide dd{white-space:pre-wrap}
++@media(max-width:1100px){.doctor-stage-detail>header{align-items:flex-start}.doctor-stage-detail dl{gap:12px}.doctor-stage-result{align-items:flex-start}}
+--- a/src/doctor/model.ts
++++ b/src/doctor/model.ts
+@@ -5,7 +5,9 @@
+ 
+ export const doctorStages=['三维重建','CAD 设计','有限元分析','3D 打印'] as const;
+ export const doctorReviewStates=['待审核','审核通过','审核退回'] as const;
+-export type DoctorCase={id:string;businessNo:string;name:string;hospital:string;hospitalId:string;department:string;doctor:string;doctorId:string;patientName:string;status:string;created:string;updated:string;confirmedDeliveryDate?:string;plannedStages:string[];requirements:string;materials:Attachment[]};
++export type DoctorResultRef={id:string;version:string};
++export type DoctorStageSummary={stage:number;taskId:string|null;taskStatus:string|null;reviewStatus:string|null;hasSubmission:boolean;hasFormalResult:boolean;currentResult:DoctorResultRef|null;formalResult:DoctorResultRef|null;reviewerName:string|null;reviewedAt:string|null;reviewNote:string|null};
++export type DoctorCase={id:string;businessNo:string;name:string;hospital:string;hospitalId:string;department:string;doctor:string;doctorId:string;patientName:string;status:string;created:string;updated:string;confirmedDeliveryDate?:string;plannedStages:string[];stageSummaries:DoctorStageSummary[];requirements:string;materials:Attachment[]};
+ export type DoctorArtifact={id:string;version:string;revision:number;orderId:string;taskId:string;stage:number;name:string;reviewStatus:string;locked?:boolean;canReview:boolean;businessNo:string;orderName:string;hospital:string;patientName:string;submitter:string;submittedAt:string;reviewedAt?:string;reviewerId?:string;reviewerName?:string;reviewResponsibility?:{doctorId?:string;reviewMethod?:string;assistingSalesId?:string}};
+ export type DoctorEvent={id:string;orderId:string;taskId?:string;resultId?:string;resultVersion?:string;actorId:string;actor:string;title:string;type:string;at:string;reason?:string;doctorId?:string;reviewMethod?:string;authenticationEventId?:string};
+ export type DoctorData={access:'restricted'|'granted';restriction?:string;canReview?:boolean;cases:DoctorCase[];artifacts:DoctorArtifact[];events:DoctorEvent[];asOf:string};
+@@ -32,12 +34,19 @@
+  for(const artifact of [...artifacts].filter(a=>a.orderId===orderId).sort((a,b)=>Date.parse(a.submittedAt)-Date.parse(b.submittedAt)||a.version.localeCompare(b.version,undefined,{numeric:true})||a.revision-b.revision))latest.set(artifact.taskId,artifact);
+  return [...latest.values()];
+ }
+-export function doctorCaseReviewState(artifacts:DoctorArtifact[],orderId:string){
+- const current=currentDoctorArtifacts(artifacts,orderId);
+- if(current.some(a=>a.canReview||a.reviewStatus==='待审核'))return '待审核';
+- if(current.some(a=>a.reviewStatus==='审核退回'))return '审核退回';
+- if(current.length&&current.every(a=>a.reviewStatus==='审核通过'))return '审核通过';
+- return '';
++export function doctorReviewOverview(order:Pick<DoctorCase,'stageSummaries'>){
++ const stages=order.stageSummaries||[],passed=stages.filter(s=>s.reviewStatus==='审核通过').length,pending=stages.filter(s=>s.reviewStatus==='待审核').length,returned=stages.filter(s=>s.reviewStatus==='审核退回').length;
++ const text=[passed?`${passed}项通过`:'',pending?`${pending}项待审核`:'',returned?`${returned}项审核退回`:''].filter(Boolean).join(' · ');
++ return {passed,pending,returned,text:text||'暂无审核成果'};
++}
++export function inDoctorCaseFilter(order:DoctorCase,filter:DoctorFilter){
++ if(!inDoctorFilter(order,order.created,{...filter,stage:'all',status:'all'}))return false;
++ if(filter.stage==='all'&&filter.status==='all')return true;
++ return (order.stageSummaries||[]).some(stage=>(filter.stage==='all'||stage.stage===Number(filter.stage))&&(filter.status==='all'||stage.reviewStatus===filter.status));
++}
++export const doctorResultKey=(ref:DoctorResultRef)=>JSON.stringify([ref.id,ref.version]);
++export function doctorStageResult(artifacts:DoctorArtifact[],order:DoctorCase,stage:DoctorStageSummary,ref:DoctorResultRef|null){
++ return ref?artifacts.find(a=>a.orderId===order.id&&a.taskId===stage.taskId&&a.id===ref.id&&a.version===ref.version):undefined;
+ }
+ 
+ export function doctorArtifactDecision(events:DoctorEvent[],artifact:DoctorArtifact){
+--- a/src/doctor/orderPresentation.tsx
++++ b/src/doctor/orderPresentation.tsx
+@@ -18,11 +18,11 @@
+  if(reviewStatus!==undefined)fields.splice(7,0,['审核状态',doctorReviewTag(reviewStatus)]);
+  return fields;
+ }
+-export function doctorOrderColumns<T>(orderOf:(row:T)=>DoctorCase|undefined,stagesOf?:(row:T)=>string[],reviewStateOf?:(row:T)=>string):Column<T>[] {
++export function doctorOrderColumns<T>(orderOf:(row:T)=>DoctorCase|undefined,stagesOf?:(row:T)=>string[],reviewColumn?:Column<T>):Column<T>[] {
+  const labels=['订单编号','手术项目名称','医院','科室','患者','设计阶段','订单状态','最近更新时间','创建时间','订单预计交付时间'];
+  const keys=['number','name','hospital','department','patient','stage','status','updated','created','due'];
+- const widths=[150,210,240,150,100,140,110,180,180,170];
++ const widths=[160,168,180,112,84,96,88,166,166,164];
+  const columns:Column<T>[]=labels.map((label,i)=>({key:keys[i],label,width:widths[i],render:row=>{const order=orderOf(row);return order?doctorOrderFields(order,stagesOf?.(row))[i][1]:'-';}}));
+- if(reviewStateOf)columns.splice(7,0,{key:'reviewStatus',label:'审核状态',width:110,render:row=>doctorReviewTag(reviewStateOf(row))});
++ if(reviewColumn)columns.splice(7,0,reviewColumn);
+  return columns;
+ }
+--- a/tests/doctor-case-review-state-20261203.test.mjs
++++ b/tests/doctor-case-review-state-20261203.test.mjs
+@@ -1,48 +1,4 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import {build} from 'esbuild';
+-const compiled=await build({entryPoints:['src/doctor/model.ts'],bundle:true,write:false,platform:'node',format:'esm'});
+-const {doctorCaseReviewState,currentDoctorArtifacts,doctorCounts,doctorArtifactDecision,defaultDoctorFilter,inDoctorFilter,normalizeDoctorCaseFilter}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+-const artifact=(patch={})=>({id:'result-1',orderId:'order-1',taskId:'task-1',version:'V01',revision:1,submittedAt:'2026-12-02T01:00:00Z',reviewStatus:'审核退回',canReview:false,...patch});
+-test('a new passing submission replaces an earlier return in the current case state without deleting history',()=>{
+- const artifacts=[artifact(),artifact({id:'result-2',version:'V02',submittedAt:'2026-12-02T02:00:00Z',reviewStatus:'审核通过'})];
+- assert.equal(doctorCaseReviewState(artifacts,'order-1'),'审核通过');assert.equal(currentDoctorArtifacts(artifacts,'order-1').length,1);assert.equal(artifacts.length,2);
+-});
+-test('pending work takes precedence across tasks and is restricted to its own order',()=>{
+- const artifacts=[artifact(),artifact({id:'result-2',taskId:'task-2',reviewStatus:'待审核',canReview:true}),artifact({id:'other',orderId:'order-2',reviewStatus:'审核通过'})];
+- assert.equal(doctorCaseReviewState(artifacts,'order-1'),'待审核');assert.equal(doctorCaseReviewState(artifacts,'order-2'),'审核通过');
+-});
+-test('an order without a professional result has no invented review state',()=>assert.equal(doctorCaseReviewState([],'business-pending-order'),''));
+-test('a resubmission at the same timestamp supersedes the returned result even when its revision is smaller',()=>{
+- const artifacts=[artifact({revision:2}),artifact({id:'result-2',version:'V02',revision:1,reviewStatus:'待审核',canReview:true})];
+- assert.equal(doctorCaseReviewState(artifacts,'order-1'),'待审核');assert.equal(currentDoctorArtifacts(artifacts,'order-1')[0].id,'result-2');
+-});
+-test('separate tasks retain unresolved returns, and pending counts are actual artifacts rather than case rows',()=>{
+- const artifacts=[artifact(),artifact({id:'result-2',taskId:'task-2',reviewStatus:'审核通过'})];
+- assert.equal(doctorCaseReviewState(artifacts,'order-1'),'审核退回');
+- const data={artifacts:artifacts.map(a=>({...a,canReview:true})),cases:[],events:[],asOf:'2026-12-03T00:00:00Z'};
+- assert.equal(doctorCounts(data,'doctor').pending,2);
+-});
+-
+-test('review filters never mistake a pending business order for a pending professional result',()=>{
+- const filter={...defaultDoctorFilter(true),status:'待审核'};
+- assert.equal(inDoctorFilter({businessNo:'CV-1',status:'待审核',reviewStatus:''},'',filter),false);
+- assert.equal(inDoctorFilter({businessNo:'CV-1',status:'处理中',reviewStatus:'待审核'},'',filter),true);
+- assert.equal(inDoctorFilter({businessNo:'CV-1',status:'处理中',reviewStatus:'审核通过'},'',{...filter,status:'审核通过'}),true);
+-});
+-test('old order-status filters are cleared while valid review filters and metric context remain independent',()=>{
+- assert.equal(normalizeDoctorCaseFilter({...defaultDoctorFilter(),status:'处理中'}).status,'all');
+- assert.equal(normalizeDoctorCaseFilter({...defaultDoctorFilter(),status:'审核通过'}).status,'审核通过');
+- const filter={...defaultDoctorFilter(true),status:'审核通过',processingOnly:true};
+- assert.equal(inDoctorFilter({businessNo:'CV-1',status:'处理中',reviewStatus:'审核通过'},'',filter),true);
+- assert.equal(inDoctorFilter({businessNo:'CV-1',status:'已完成',reviewStatus:'审核通过'},'',filter),false);
+-});
+-test('review opinions are matched to the exact order, artifact and submission without leaking an earlier return',()=>{
+- const first=artifact(),next=artifact({id:'result-2',version:'V02',canReview:true,reviewStatus:'待审核'});
+- const returned={id:'event-1',orderId:'order-1',resultId:first.id,resultVersion:first.version,type:'review-return',at:'2026-12-02T02:00:00Z',reason:'旧提交的退回意见'};
+- const passed={...returned,id:'event-2',resultId:next.id,resultVersion:next.version,type:'review-pass',at:'2026-12-02T03:00:00Z',reason:'已核对定位区域。'};
+- assert.equal(doctorArtifactDecision([returned,passed],first)?.reason,returned.reason);
+- assert.equal(doctorArtifactDecision([returned,passed],next),undefined);
+- assert.equal(doctorArtifactDecision([returned,passed],{...next,canReview:false,reviewStatus:'审核通过'})?.reason,passed.reason);
+- assert.equal(doctorArtifactDecision([{...returned,orderId:'other'}],first),undefined);
+-});
++import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';
++const compiled=await build({entryPoints:['src/doctor/model.ts'],bundle:true,write:false,platform:'node',format:'esm'}),model=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
++test('old order status selection is cleared while genuine result review statuses remain',()=>{assert.equal(model.normalizeDoctorCaseFilter({...model.defaultDoctorFilter(),status:'处理中'}).status,'all');assert.equal(model.normalizeDoctorCaseFilter({...model.defaultDoctorFilter(),status:'审核通过'}).status,'审核通过')});
++test('latest readable artifact utility uses the later submission at the same time',()=>{const a={id:'old',orderId:'o',taskId:'t',version:'V01',revision:2,submittedAt:'2026-12-02T01:00:00Z'},b={...a,id:'new',version:'V02',revision:1};assert.equal(model.currentDoctorArtifacts([a,b],'o')[0].id,'new')});
+--- /dev/null
++++ b/tests/doctor-stage-summary-20261203.test.mjs
+@@ -0,0 +1,27 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {doctorStageSummaries} from '../server/doctor/stageSummaries.mjs';
++import {build} from 'esbuild';
++const compiled=await build({entryPoints:['src/doctor/model.ts'],bundle:true,write:false,platform:'node',format:'esm'});
++const model=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
++const stages=['三维重建','CAD设计','有限元分析','3D打印'];
++function setup(n=4){const order={id:'o',projectId:'p',businessNo:'CV-2026-0001',status:'处理中',created:'2026-12-02T01:00:00Z',hospitalId:'h',plannedStages:stages.slice(0,n)},state={tasks:stages.slice(0,n).map((_,stage)=>({id:'t'+stage,orderId:'o',projectId:'p',stage,status:stage?'未开始':'进行中',review:[]})),artifacts:[],events:[]};
++ const add=(stage,status,version='V01',at='2026-12-02T02:00:00Z')=>{const t=state.tasks[stage],a={id:'a'+stage+version,orderId:'o',projectId:'p',taskId:t.id,stage,version,revision:status==='待审核'?1:2,submittedAt:at,reviewStatus:status};state.artifacts.push(a);t.review.push({submissionId:a.id,version});t.status=status==='审核通过'?'已完成':status;if(status==='审核通过'){Object.assign(a,{locked:true,lockedAt:at,reviewedAt:at,reviewerName:'真实审核人'});t.approvedModel={id:a.id,version}}if(status!=='待审核')state.events.push({id:'event'+a.id,orderId:'o',taskId:t.id,resultId:a.id,resultVersion:version,type:status==='审核通过'?'review-pass':'review-return',at,actor:'真实审核人',reason:status+'实际意见'});return a;};
++ const project=(visible=state.artifacts,events=state.events)=>({...order,stageSummaries:doctorStageSummaries(state,order,visible,events)});return{order,state,add,project};}
++test('single-stage order with a passing result counts one stage without rewriting order status',()=>{const x=setup(1);x.add(0,'审核通过');const before=structuredClone(x.state),order=x.project();assert.equal(model.doctorReviewOverview(order).text,'1项通过');assert.equal(order.status,'处理中');assert.deepEqual(x.state,before)});
++test('two-stage order keeps an unstarted stage when only reconstruction passed',()=>{const x=setup(2);x.add(0,'审核通过');const order=x.project();assert.equal(order.stageSummaries.length,2);assert.equal(order.stageSummaries[1].taskStatus,'未开始');assert.equal(order.stageSummaries[1].reviewStatus,null);assert.equal(model.doctorReviewOverview(order).text,'1项通过')});
++test('four actual stages produce one pass and one pending, not a whole-order approval',()=>{const x=setup();x.add(0,'审核通过');x.add(1,'待审核');assert.equal(model.doctorReviewOverview(x.project()).text,'1项通过 · 1项待审核');assert.deepEqual(x.project().stageSummaries.map(s=>s.taskStatus),['已完成','待审核','未开始','未开始'])});
++test('all three approved stages remain separate formal result references',()=>{const x=setup(3);for(let i=0;i<3;i++)x.add(i,'审核通过');const order=x.project();assert.equal(model.doctorReviewOverview(order).text,'3项通过');assert.equal(new Set(order.stageSummaries.map(s=>s.formalResult.id)).size,3)});
++test('return then resubmit counts only the current pending submission, preserving old events',()=>{const x=setup(2),old=x.add(0,'审核退回'),newer=x.add(0,'待审核','V02','2026-12-02T03:00:00Z');const order=x.project();assert.equal(model.doctorReviewOverview(order).text,'1项待审核');assert.equal(order.stageSummaries[0].currentResult.id,newer.id);assert.equal(x.state.events[0].resultId,old.id)});
++test('ongoing task without a result produces no invented review status',()=>{const x=setup(2),order=x.project();assert.equal(order.stageSummaries[0].taskStatus,'进行中');assert.equal(order.stageSummaries[0].reviewStatus,null);assert.equal(model.doctorReviewOverview(order).text,'暂无审核成果')});
++test('planned stages remain visible before the shared service has created any tasks',()=>{const x=setup(2);x.state.tasks=[];const s=x.project().stageSummaries;assert.equal(s.length,2);assert(s.every(v=>v.taskId===null&&v.taskStatus===null&&!v.currentResult))});
++test('actual task reference disambiguates same-time submissions and does not pick an old higher revision',()=>{const x=setup(1);x.add(0,'审核退回');const a=x.add(0,'待审核','V02');assert.equal(x.project().stageSummaries[0].currentResult.id,a.id)});
++test('locked formal result and a distinct current submission are projected separately',()=>{const x=setup(1),formal=x.add(0,'审核通过'),current=x.add(0,'待审核','V02','2026-12-02T04:00:00Z');const s=x.project().stageSummaries[0];assert.equal(s.formalResult.id,formal.id);assert.equal(s.currentResult.id,current.id);assert.equal(s.reviewStatus,'待审核');assert.equal(s.reviewNote,null)});
++test('case visibility returns only state metadata for an unauthorized submission, without its reference or opinion',()=>{const x=setup(1),a=x.add(0,'审核退回');const s=x.project([],[]).stageSummaries[0];assert.equal(s.reviewStatus,'审核退回');assert.equal(s.currentResult,null);assert.equal(s.reviewNote,null);assert.equal(s.reviewerName,null);assert(!JSON.stringify(s).includes(a.id))});
++test('stage projection ignores unrequested and cross-order or cross-project artifacts',()=>{const x=setup(1);x.add(0,'审核通过');x.state.artifacts.push({id:'foreign',taskId:'t0',orderId:'other',projectId:'p',version:'V99',submittedAt:'2026-12-03T00:00:00Z',reviewStatus:'待审核'});assert.equal(x.project().stageSummaries.length,1);assert.equal(x.project().stageSummaries[0].reviewStatus,'审核通过')});
++test('opinion only comes from an authorized event for the exact task and submission',()=>{const x=setup(1),a=x.add(0,'审核退回');assert.equal(x.project().stageSummaries[0].reviewNote,'审核退回实际意见');assert.equal(x.project(x.state.artifacts,[]).stageSummaries[0].reviewNote,null);assert.equal(x.project(x.state.artifacts,[{...x.state.events[0],taskId:'other'}]).stageSummaries[0].reviewNote,null);assert.equal(model.doctorArtifactDecision(x.state.events,a).resultId,a.id)});
++test('joint filters require the same stage, preventing passed reconstruction plus pending CAD cross-match',()=>{const x=setup(2);x.add(0,'审核通过');x.add(1,'待审核');const order=x.project(),f={...model.defaultDoctorFilter(true),stage:'0',status:'待审核'};assert.equal(model.inDoctorCaseFilter(order,f),false);assert.equal(model.inDoctorCaseFilter(order,{...f,stage:'1'}),true);assert.equal(model.inDoctorCaseFilter(order,{...f,status:'审核通过'}),true);assert.equal(model.inDoctorCaseFilter(order,{...f,stage:'all'}),true)});
++test('all number, hospital, date and metric cohort conditions remain AND filters',()=>{const x=setup(2);x.add(0,'审核通过');const order=x.project(),f={...model.defaultDoctorFilter(true),status:'审核通过',processingOnly:true};assert(model.inDoctorCaseFilter(order,f));assert(!model.inDoctorCaseFilter(order,{...f,hospital:'other'}));assert(!model.inDoctorCaseFilter(order,{...f,number:'not-present'}));assert(!model.inDoctorCaseFilter({...order,status:'已完成'},f));assert(!model.inDoctorCaseFilter(order,{...f,dateEnabled:true,range:['2026-11-01','2026-11-30']}))});
++test('review records retain separate event identities and exact old/new submission results',()=>{const x=setup(1),old=x.add(0,'审核退回'),newer=x.add(0,'审核通过','V02','2026-12-02T03:00:00Z');x.state.events.forEach(e=>e.actorId='doctor');const data={...x.state,cases:[x.project()],asOf:'2026-12-03T00:00:00Z'};assert.deepEqual(model.doctorRecords(data,'doctor').map(r=>r.artifact.id),[newer.id,old.id]);assert.equal(model.doctorArtifactDecision(data.events,old).type,'review-return')});
++test('stable task and artifact IDs are required when locating a stage result',()=>{const x=setup(2);const a=x.add(0,'审核通过'),order=x.project();assert.equal(model.doctorStageResult([a],order,order.stageSummaries[0],{id:a.id,version:a.version})?.id,a.id);assert.equal(model.doctorStageResult([a],order,order.stageSummaries[1],{id:a.id,version:a.version}),undefined)});
++test('business-pending orders with no actual result do not match professional pending results',()=>{const x=setup(1);x.order.status='待审核';assert(!model.inDoctorCaseFilter(x.project(),{...model.defaultDoctorFilter(true),status:'待审核'}))});
++test('assigned pending reviewer is not projected as an already completed review',()=>{const x=setup(1),a=x.add(0,'待审核');a.reviewerName='已指定审核人';const s=x.project().stageSummaries[0];assert.equal(s.reviewerName,null);assert.equal(s.reviewedAt,null);assert.equal(s.reviewNote,null)});
+--- a/tests/doctor-workflow-20261202.test.mjs
++++ b/tests/doctor-workflow-20261202.test.mjs
+@@ -150,3 +150,14 @@
+  assert.equal((await resultDocumentPreview(x.service,x.doctor,params)).pages,1);
+  await assert.rejects(resultDocumentPreview(x.service,x.sales,params),e=>e.status===403);
+ });
++
++
++test('single requested task completes its order only through actual professional approval',t=>{
++ const x=setup(t);x.service.transaction(()=>{x.service.state.tasks=x.service.state.tasks.filter(t=>t.id==='t1');x.service.state.projects[0].taskIds=['t1'];x.service.state.orders[0].plannedStages=['三维重建'];});
++ const a=x.submit();assert.equal(x.service.state.orders[0].status,'处理中');reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'approved'},x.authentication);assert.equal(x.service.state.orders[0].status,'已完成');assert.equal(doctorSnapshot(x.service,x.doctor).cases[0].stageSummaries.length,1);
++});
++
++test('read-only doctor stage context does not grant access to another reviewers pending file or review opinion',t=>{
++ const x=setup(t),a=x.submit();x.service.transaction(()=>{const result=x.service.state.artifacts.find(r=>r.id===a.id);result.reviewerId=x.professional.id;x.service.state.tasks[0].reviewerId=x.professional.id;});
++ const snapshot=doctorSnapshot(x.service,x.doctor),stage=snapshot.cases.find(o=>o.id==='o1').stageSummaries[0];assert.equal(stage.reviewStatus,'待审核');assert.equal(stage.currentResult,null);assert.equal(stage.reviewNote,null);assert(!snapshot.artifacts.some(r=>r.id===a.id));rejects(()=>resultAccess(x.service,x.doctor,a.id,a.version),403);
++});
+--- /dev/null
++++ b/docs/doctor/v38/stage-review-20261203/HANDOFF.md
+@@ -0,0 +1,82 @@
++# 医生端病例、阶段及成果审核专项交付
++
++日期：2026-12-03。工作目录：`clinivol-a-v38-sales-designer`，A方案最新有效源码。本轮仅本地修改、测试和预览，没有Git Push或线上部署。
++
++## 结果与入口
++
++本机预览：[http://127.0.0.1:5278/#doctor/home](http://127.0.0.1:5278/#doctor/home)，切换林知远（医生，13800000005）。本机地址不能供其他电脑公开访问。
++
++- 我的病例仍为一笔Order一行，单个审核Tag改为成果审核概况。摘要按每个实际申请阶段的最新有效提交最多计一次；无提交阶段不计入审核数量。点击摘要只读展示全部阶段。
++- 病例详情依次为病例基本信息、设计阶段及审核情况、病例资料。包含未开始、进行中和无成果的全部实际申请阶段；分别展示任务状态、成果审核状态、正式成果与当前提交，待审指定人不冒充实际审核人。
++- 查看成果按Order/Task/Artifact/Version精确关联，选择并滚动到原资料区。原三维重建、MPR、病人报告模式保留。PDF等受支持文件读取真实内容；ZIP等不支持在线预览的格式展示真实文件信息及授权下载。
++- 审核中心仍以待审核成果和审核记录区分待办与已办。待审每行是具体成果提交，使用真实提交时间。个人审核历史严格九列，以具体Event与版本打开详情，旧意见、时间、操作人保持原事实。
++- 病例的设计阶段与成果审核状态匹配同一阶段，其他条件继续AND；筛选、动态分页、返回来源上下文和失败重试保留。
++- 服务端新增只读stageSummaries，从共享Order、Task、Artifact、Review投影；阶段摘要不授予文件或意见权限，也不修改原审核及订单完成条件。
++
++## 主预览五笔订单
++
++本表为主预览的实际投影，不是下文隔离闭环操作后的状态。稳定ID和逐阶段引用见[evidence/representative-orders.json](evidence/representative-orders.json)。
++
++| 订单 | 实际阶段状态 | 订单状态 | 成果审核概况 |
++| --- | --- | --- | --- |
++| CV-2026-0066 | 三维重建已完成/通过；CAD待审核；有限元、打印未开始 | 处理中 | 1项通过 · 1项待审核 |
++| CV-2026-0067 | 三维重建已完成/通过；CAD未开始 | 处理中 | 1项通过 |
++| CV-2026-0068 | 三维重建V01退回、V02待审核；CAD未开始，旧退回事件仍独立可读 | 处理中 | 1项待审核 |
++| CV-2026-0069 | 三维重建进行中且无提交；CAD未开始 | 处理中 | 暂无审核成果 |
++| CV-2026-0070 | 三维重建、CAD均已完成/通过，保留两条独立审核决定 | 已完成 | 2项通过 |
++
++订单状态只读共享Order。只有该单实际要求的全部专业任务满足原服务的完成条件后，统一服务才能结束整单；病例摘要不能通过数量反向写订单状态。
++
++## 最终交付索引
++
++| 用户要求 | 实际交付 |
++| --- | --- |
++| 1. 本轮文件与Diff | [CHANGES.md](CHANGES.md)、[DIFF.patch](DIFF.patch)，按本轮开始前快照生成，不含早前其他改动 |
++| 2. 病例列表修改前后 | [REVIEW.html](REVIEW.html)首组对比，before-cases / light-1440-cases |
++| 3. 详情Card顺序 | 同页面第二组对比；light-1440-detail-top、all-stages；浏览器实际检查三个Card标题顺序 |
++| 4. 全部阶段展示 | 0066四阶段、0067两阶段、0069无成果，Light/Dark各四档视口 |
++| 5. 五笔实际订单 | 上表、代表订单JSON、56项浏览器检查 |
++| 6. 多阶段状态计算 | 32项规则/服务测试，覆盖单/双/三/四阶段、无成果、正式与新提交分离及版本选择 |
++| 7. 联合筛选 | 同阶段联合匹配测试；joint-filter截图；三维重建待审不会误选只有CAD待审的0066 |
++| 8. 审核记录精简 | 九列DOM断言；light-1440-history截图，保留精确审核时间列及横向滚动 |
++| 9. 不同成果查看 | 0066-stage-0/1-result；有限元PDF、打印ZIP、无权限及缺失文件的实际操作截图 |
++| 10. 跨角色回归 | 25项隔离闭环；销售、组长、设计师、管理员均读取相同稳定ID和完成事实 |
++| 11. 多视口 | Light/Dark × 1366×900、1440×1000、1920×1080、1024×800横屏平板，40张核心页面截图 |
++| 12. MD规范 | 下节列明7份权威/交接文件及本轮交付文档，冲突旧条款在原位置改写 |
++| 13. 未完成与原因 | 本轮规定范围内无未完成项。格式及现有系统边界见文末，不将其写成已接入能力 |
++
++## 验证
++
++- 32项规则及真实服务测试通过，0失败：[tests.tap](evidence/tests.tap)。覆盖原审核闭环、病例与文件权限分离、多版本和任务完成条件等。
++- TypeScript与Vite生产构建通过：[build.log](evidence/build.log)。保留既有大chunk提醒，未为压缩构建产物改动无关模块。
++- 主预览56项浏览器检查通过，0页面脚本错误：[browser-verification.json](evidence/browser-verification.json)。包括精确成果请求、真实模型/MPR/报告、上下文恢复、Loading/Error重试。
++- 25项隔离跨角色闭环通过：[flow-verification.json](evidence/flow-verification.json)。使用现有0066和0069的写时复制数据副本，实际提交、退回、多行意见、重提、逐阶段通过、下游解锁与整单完成。没有新增互不关联的静态订单。
++- 三个阶段均通过及四阶段最终完成截图属于上述隔离测试；主预览0066仍为1项通过和1项待审。所有`qa-*`图片明确归为隔离证据。
++- 实际PDF内容、ZIP授权下载、文件真实缺失404、只读医生文件403、匿名401均已验证。失败测试不返回伪成功或模型。
++- 原主数据、账号、密码及29个有效会话保留：[main-preservation.json](evidence/main-preservation.json)。207份其他角色源码及共享状态机与交付基准一致：[scope-regression.json](evidence/scope-regression.json)。
++
++复查命令（使用项目已有Node和依赖）：
++
++```sh
++node --test tests/doctor-stage-summary-20261203.test.mjs tests/doctor-case-review-state-20261203.test.mjs tests/doctor-workflow-20261202.test.mjs
++node node_modules/typescript/bin/tsc -b
++node node_modules/vite/bin/vite.js build
++```
++
++## MD规范修改摘要
++
++| 文件 | 本轮原文修订 |
++| --- | --- |
++| design-system/component-rules.md | 医生表格粒度、摘要Popover、三卡顺序、九列历史、待审时间、查看权限 |
++| design-system/ui-ux-consistency.md | 三层状态、全阶段展示、精确成果定位、同阶段筛选及返回上下文 |
++| docs/product/field-dictionary.md | stageSummaries读模型、当前/正式引用、摘要口径、历史事件及原服务完成规则 |
++| .impeccable/surfaces/src-doctor-doctorworkspace-tsx.md | 当前医生界面契约和本轮验证入口，历史证据不冒充新界面验收 |
++| docs/doctor/v38/HANDOFF.md | 最新交付入口、资料权限、阶段及成果粒度、历史验收日期区分 |
++| docs/doctor/v38/ux-20261203.md | 删除旧待审冗余订单列及旧标签描述，更新当前阶段/提交/历史语义 |
++| docs/DATA_AND_API_HANDOFF.md | 只读阶段投影API与权限裁剪；不另造医生业务状态 |
++
++## 当前能力边界
++
++本轮未重新设计医学查看器、登录或其他角色。在线预览仅支持现有格式；其他授权成果提供文件信息及下载。原PACS/生产身份接入、临床算法及正式电子签署不属于本轮接入范围；原始合成演示文件和历史意见保持原身份，不改成真实临床数据。未部署、未Push。
++
++[逐项验收](ACCEPTANCE.md) · [截图索引](SCREENSHOTS.md) · [离线对比及画廊](REVIEW.html)
+--- /dev/null
++++ b/docs/doctor/v38/stage-review-20261203/ACCEPTANCE.md
+@@ -0,0 +1,34 @@
++# 逐项验收
++
++本轮32项规则/服务测试、56项主预览浏览器检查、25项隔离闭环检查全部通过。原始结果见[evidence](evidence/)。
++
++| 必测场景 | 实际验证 |
++| --- | --- |
++| 1. 单阶段订单 | 单阶段通过计数只读测试；原服务单任务通过后结束整单 |
++| 2. 两阶段订单 | 0067；一个阶段通过、另一个未开始，整单处理中 |
++| 3. 四阶段订单 | 0066全四阶段；浏览器与服务测试 |
++| 4. 多阶段全部通过 | 0070主预览双阶段；隔离0066三阶段及四阶段真实通过 |
++| 5. 只有一阶段通过 | 0067摘要1项通过且CAD阶段保留 |
++| 6. 存在待审核阶段 | 0066 CAD；0065、0068三维待审按成果粒度 |
++| 7. 存在审核退回 | 0068原V01退回历史、真实意见和精确事件详情 |
++| 8. 退回后重提 | 0068 V02当前待审；隔离0069实际退回→重提→通过 |
++| 9. 进行中且无成果 | 0069三维进行中，无审核结果 |
++| 10. 已创建但未开始 | 0066有限元与打印、0067 CAD保持未开始且无伪审核状态 |
++| 11. 同阶段多个版本 | 任务实际当前提交引用优先；V01/V02和revision选择测试 |
++| 12. 同订单多个事件 | 0070两条决定、0069隔离旧退回与新通过并存 |
++| 13. 阶段/审核联合筛选 | 三维通过+CAD待审不会匹配三维待审；浏览器joint-filter |
++| 14. 订单与任务状态不同 | 0066单任务完成但整单处理中；阶段只读不改Order |
++| 15. 病例只读无审核权 | 隔离case-only医生看阶段摘要，不出现审核操作 |
++| 16. 成果文件无权限 | 隔离pending文件403、匿名401；服务身份/责任/资格测试 |
++| 17. 成果文件缺失 | 隔离仅移除副本内ZIP归档文件，真实404，UI显示错误 |
++| 18. 切换阶段成果 | 0066三维/CAD精确ID及版本请求；有限元真实PDF；打印真实ZIP |
++| 19. 返回恢复筛选 | 浏览器病例筛选、进入CAD审核返回、第二页恢复原行 |
++| 20. 四角色数据一致 | 隔离销售Order、组长Task、设计师Project、管理端Asset及订单同源 |
++
++## 视觉与交互
++
++Light/Dark四档宽度均截图检查病例、0066基本信息/全阶段、待审、历史五个核心画面。病例Card按基本信息→阶段→资料；无成果紧凑呈现。保留14/22正文、原品牌/Header/Sidebar/Token、Icon-only列表、StageLabel详情及操作左对齐。宽表使用原横向滚动，未缩字/缩行挤列。
++
++0067只读Popover含未开始CAD；0068旧事件不被当前V02覆盖；0070保持两条历史记录。真实STL切换、MPR三平面、报告栅格均可用；普通滚轮滚动页面，文件错误可重试。筛选无匹配使用原Empty，加载/故障有实际截图。
++
++主预览待审未通过QA被消费。`qa-*`为隔离副本真实服务操作后的证据，不表示主预览状态已被改成全部完成。
+--- /dev/null
++++ b/docs/doctor/v38/stage-review-20261203/SCREENSHOTS.md
+@@ -0,0 +1,67 @@
++# 截图索引
++
++共61张去重截图。before为本轮修改前；Light/Dark矩阵和编号场景为主预览；qa为隔离副本实际操作验证。
++
++| 截图 | 场景 |
++| --- | --- |
++| [before-cases.png](screenshots/before-cases.png) | 修改前：我的病例 |
++| [before-0066.png](screenshots/before-0066.png) | 修改前：0066病例详情 |
++| [light-1366-cases.png](screenshots/light-1366-cases.png) | Light 1366px：我的病例 |
++| [light-1366-detail-top.png](screenshots/light-1366-detail-top.png) | Light 1366px：0066基本信息及阶段卡顺序 |
++| [light-1366-all-stages.png](screenshots/light-1366-all-stages.png) | Light 1366px：0066四个实际申请阶段 |
++| [light-1366-pending.png](screenshots/light-1366-pending.png) | Light 1366px：待审核成果 |
++| [light-1366-history.png](screenshots/light-1366-history.png) | Light 1366px：九列审核记录 |
++| [light-1440-cases.png](screenshots/light-1440-cases.png) | Light 1440px：我的病例 |
++| [light-1440-detail-top.png](screenshots/light-1440-detail-top.png) | Light 1440px：0066基本信息及阶段卡顺序 |
++| [light-1440-all-stages.png](screenshots/light-1440-all-stages.png) | Light 1440px：0066四个实际申请阶段 |
++| [light-1440-pending.png](screenshots/light-1440-pending.png) | Light 1440px：待审核成果 |
++| [light-1440-history.png](screenshots/light-1440-history.png) | Light 1440px：九列审核记录 |
++| [light-1920-cases.png](screenshots/light-1920-cases.png) | Light 1920px：我的病例 |
++| [light-1920-detail-top.png](screenshots/light-1920-detail-top.png) | Light 1920px：0066基本信息及阶段卡顺序 |
++| [light-1920-all-stages.png](screenshots/light-1920-all-stages.png) | Light 1920px：0066四个实际申请阶段 |
++| [light-1920-pending.png](screenshots/light-1920-pending.png) | Light 1920px：待审核成果 |
++| [light-1920-history.png](screenshots/light-1920-history.png) | Light 1920px：九列审核记录 |
++| [light-1024-cases.png](screenshots/light-1024-cases.png) | Light 1024px：我的病例 |
++| [light-1024-detail-top.png](screenshots/light-1024-detail-top.png) | Light 1024px：0066基本信息及阶段卡顺序 |
++| [light-1024-all-stages.png](screenshots/light-1024-all-stages.png) | Light 1024px：0066四个实际申请阶段 |
++| [light-1024-pending.png](screenshots/light-1024-pending.png) | Light 1024px：待审核成果 |
++| [light-1024-history.png](screenshots/light-1024-history.png) | Light 1024px：九列审核记录 |
++| [dark-1366-cases.png](screenshots/dark-1366-cases.png) | Dark 1366px：我的病例 |
++| [dark-1366-detail-top.png](screenshots/dark-1366-detail-top.png) | Dark 1366px：0066基本信息及阶段卡顺序 |
++| [dark-1366-all-stages.png](screenshots/dark-1366-all-stages.png) | Dark 1366px：0066四个实际申请阶段 |
++| [dark-1366-pending.png](screenshots/dark-1366-pending.png) | Dark 1366px：待审核成果 |
++| [dark-1366-history.png](screenshots/dark-1366-history.png) | Dark 1366px：九列审核记录 |
++| [dark-1440-cases.png](screenshots/dark-1440-cases.png) | Dark 1440px：我的病例 |
++| [dark-1440-detail-top.png](screenshots/dark-1440-detail-top.png) | Dark 1440px：0066基本信息及阶段卡顺序 |
++| [dark-1440-all-stages.png](screenshots/dark-1440-all-stages.png) | Dark 1440px：0066四个实际申请阶段 |
++| [dark-1440-pending.png](screenshots/dark-1440-pending.png) | Dark 1440px：待审核成果 |
++| [dark-1440-history.png](screenshots/dark-1440-history.png) | Dark 1440px：九列审核记录 |
++| [dark-1920-cases.png](screenshots/dark-1920-cases.png) | Dark 1920px：我的病例 |
++| [dark-1920-detail-top.png](screenshots/dark-1920-detail-top.png) | Dark 1920px：0066基本信息及阶段卡顺序 |
++| [dark-1920-all-stages.png](screenshots/dark-1920-all-stages.png) | Dark 1920px：0066四个实际申请阶段 |
++| [dark-1920-pending.png](screenshots/dark-1920-pending.png) | Dark 1920px：待审核成果 |
++| [dark-1920-history.png](screenshots/dark-1920-history.png) | Dark 1920px：九列审核记录 |
++| [dark-1024-cases.png](screenshots/dark-1024-cases.png) | Dark 1024px：我的病例 |
++| [dark-1024-detail-top.png](screenshots/dark-1024-detail-top.png) | Dark 1024px：0066基本信息及阶段卡顺序 |
++| [dark-1024-all-stages.png](screenshots/dark-1024-all-stages.png) | Dark 1024px：0066四个实际申请阶段 |
++| [dark-1024-pending.png](screenshots/dark-1024-pending.png) | Dark 1024px：待审核成果 |
++| [dark-1024-history.png](screenshots/dark-1024-history.png) | Dark 1024px：九列审核记录 |
++| [0067-summary-popover.png](screenshots/0067-summary-popover.png) | 主预览：0067只读全阶段Popover |
++| [0067-list.png](screenshots/0067-list.png) | 主预览：0067单阶段通过摘要 |
++| [joint-filter.png](screenshots/joint-filter.png) | 同阶段联合筛选 |
++| [empty-list.png](screenshots/empty-list.png) | 联合筛选无匹配 |
++| [0066-stage-0-result.png](screenshots/0066-stage-0-result.png) | 0066精确三维重建成果 |
++| [0066-stage-1-result.png](screenshots/0066-stage-1-result.png) | 0066精确CAD成果 |
++| [0068-history.png](screenshots/0068-history.png) | 0068旧退回事件详情 |
++| [0069-no-result.png](screenshots/0069-no-result.png) | 0069进行中/未开始且无成果 |
++| [0070-completed.png](screenshots/0070-completed.png) | 0070主预览全部完成 |
++| [result-loading.png](screenshots/result-loading.png) | 真实请求等待中的Loading |
++| [result-error.png](screenshots/result-error.png) | 读取503及重试 |
++| [mpr.png](screenshots/mpr.png) | 原MPR三平面 |
++| [report.png](screenshots/report.png) | 原病人报告栅格 |
++| [qa-analysis-pdf.png](screenshots/qa-analysis-pdf.png) | 隔离闭环：有限元实际PDF |
++| [qa-three-stages-passed.png](screenshots/qa-three-stages-passed.png) | 隔离闭环：三个独立正式成果 |
++| [qa-readonly-stage.png](screenshots/qa-readonly-stage.png) | 隔离闭环：病例可见但无文件/审核权 |
++| [qa-missing-file.png](screenshots/qa-missing-file.png) | 隔离闭环：真实归档文件缺失 |
++| [qa-unsupported-file.png](screenshots/qa-unsupported-file.png) | 隔离闭环：ZIP文件信息及授权下载 |
++| [qa-all-four-completed.png](screenshots/qa-all-four-completed.png) | 隔离闭环：四实际任务完成后整单完成 |
+--- /dev/null
++++ b/docs/doctor/v38/stage-review-20261203/REVIEW.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CliniVol 医生端阶段审核专项对比</title><style>body{margin:0;background:#f5f6f7;color:#24272a;font:15px/1.65 system-ui,-apple-system,sans-serif}main{max-width:1600px;margin:auto;padding:32px 24px}h1{font-size:28px;margin:0 0 12px}h2{font-size:20px;margin-top:40px}a{color:#0d7a5d}nav{display:flex;gap:24px;flex-wrap:wrap}.pair,.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}figure{margin:0;background:#fff;border:1px solid #ddd;border-radius:6px;overflow:hidden}img{display:block;width:100%;height:auto}figcaption{padding:10px 14px}p{max-width:1000px}@media(max-width:850px){.pair,.gallery{grid-template-columns:1fr}}</style><main><h1>医生端病例、专业阶段及成果审核</h1><p>2026-12-03 本地A方案。病例按订单展示，阶段与成果各有独立状态。32项规则/服务测试、56项主预览浏览器检查、25项隔离闭环检查通过。点击图片可看原尺寸。</p><nav><a href="HANDOFF.md">交付说明</a><a href="CHANGES.md">修改文件</a><a href="DIFF.patch">本轮Diff</a><a href="ACCEPTANCE.md">逐项验收</a><a href="SCREENSHOTS.md">截图索引</a></nav><h2>病例列表：修改前与修改后</h2><div class="pair"><figure><a href="screenshots/before-cases.png"><img loading="lazy" src="screenshots/before-cases.png" alt="修改前：我的病例"></a><figcaption>修改前：我的病例</figcaption></figure><figure><a href="screenshots/light-1440-cases.png"><img loading="lazy" src="screenshots/light-1440-cases.png" alt="Light 1440px：我的病例"></a><figcaption>Light 1440px：我的病例</figcaption></figure></div><h2>0066详情：先全阶段，再资料</h2><div class="pair"><figure><a href="screenshots/before-0066.png"><img loading="lazy" src="screenshots/before-0066.png" alt="修改前：0066病例详情"></a><figcaption>修改前：0066病例详情</figcaption></figure><figure><a href="screenshots/light-1440-all-stages.png"><img loading="lazy" src="screenshots/light-1440-all-stages.png" alt="Light 1440px：0066四个实际申请阶段"></a><figcaption>Light 1440px：0066四个实际申请阶段</figcaption></figure></div><h2>主预览逐笔与查看交互</h2><div class="gallery"><figure><a href="screenshots/0067-summary-popover.png"><img loading="lazy" src="screenshots/0067-summary-popover.png" alt="主预览：0067只读全阶段Popover"></a><figcaption>主预览：0067只读全阶段Popover</figcaption></figure><figure><a href="screenshots/0067-list.png"><img loading="lazy" src="screenshots/0067-list.png" alt="主预览：0067单阶段通过摘要"></a><figcaption>主预览：0067单阶段通过摘要</figcaption></figure><figure><a href="screenshots/joint-filter.png"><img loading="lazy" src="screenshots/joint-filter.png" alt="同阶段联合筛选"></a><figcaption>同阶段联合筛选</figcaption></figure><figure><a href="screenshots/empty-list.png"><img loading="lazy" src="screenshots/empty-list.png" alt="联合筛选无匹配"></a><figcaption>联合筛选无匹配</figcaption></figure><figure><a href="screenshots/0066-stage-0-result.png"><img loading="lazy" src="screenshots/0066-stage-0-result.png" alt="0066精确三维重建成果"></a><figcaption>0066精确三维重建成果</figcaption></figure><figure><a href="screenshots/0066-stage-1-result.png"><img loading="lazy" src="screenshots/0066-stage-1-result.png" alt="0066精确CAD成果"></a><figcaption>0066精确CAD成果</figcaption></figure><figure><a href="screenshots/0068-history.png"><img loading="lazy" src="screenshots/0068-history.png" alt="0068旧退回事件详情"></a><figcaption>0068旧退回事件详情</figcaption></figure><figure><a href="screenshots/0069-no-result.png"><img loading="lazy" src="screenshots/0069-no-result.png" alt="0069进行中/未开始且无成果"></a><figcaption>0069进行中/未开始且无成果</figcaption></figure><figure><a href="screenshots/0070-completed.png"><img loading="lazy" src="screenshots/0070-completed.png" alt="0070主预览全部完成"></a><figcaption>0070主预览全部完成</figcaption></figure><figure><a href="screenshots/result-loading.png"><img loading="lazy" src="screenshots/result-loading.png" alt="真实请求等待中的Loading"></a><figcaption>真实请求等待中的Loading</figcaption></figure><figure><a href="screenshots/result-error.png"><img loading="lazy" src="screenshots/result-error.png" alt="读取503及重试"></a><figcaption>读取503及重试</figcaption></figure><figure><a href="screenshots/mpr.png"><img loading="lazy" src="screenshots/mpr.png" alt="原MPR三平面"></a><figcaption>原MPR三平面</figcaption></figure><figure><a href="screenshots/report.png"><img loading="lazy" src="screenshots/report.png" alt="原病人报告栅格"></a><figcaption>原病人报告栅格</figcaption></figure></div><h2>Light四档视口</h2><div class="gallery"><figure><a href="screenshots/light-1366-cases.png"><img loading="lazy" src="screenshots/light-1366-cases.png" alt="Light 1366px：我的病例"></a><figcaption>Light 1366px：我的病例</figcaption></figure><figure><a href="screenshots/light-1366-detail-top.png"><img loading="lazy" src="screenshots/light-1366-detail-top.png" alt="Light 1366px：0066基本信息及阶段卡顺序"></a><figcaption>Light 1366px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/light-1366-all-stages.png"><img loading="lazy" src="screenshots/light-1366-all-stages.png" alt="Light 1366px：0066四个实际申请阶段"></a><figcaption>Light 1366px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/light-1366-pending.png"><img loading="lazy" src="screenshots/light-1366-pending.png" alt="Light 1366px：待审核成果"></a><figcaption>Light 1366px：待审核成果</figcaption></figure><figure><a href="screenshots/light-1366-history.png"><img loading="lazy" src="screenshots/light-1366-history.png" alt="Light 1366px：九列审核记录"></a><figcaption>Light 1366px：九列审核记录</figcaption></figure><figure><a href="screenshots/light-1440-cases.png"><img loading="lazy" src="screenshots/light-1440-cases.png" alt="Light 1440px：我的病例"></a><figcaption>Light 1440px：我的病例</figcaption></figure><figure><a href="screenshots/light-1440-detail-top.png"><img loading="lazy" src="screenshots/light-1440-detail-top.png" alt="Light 1440px：0066基本信息及阶段卡顺序"></a><figcaption>Light 1440px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/light-1440-all-stages.png"><img loading="lazy" src="screenshots/light-1440-all-stages.png" alt="Light 1440px：0066四个实际申请阶段"></a><figcaption>Light 1440px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/light-1440-pending.png"><img loading="lazy" src="screenshots/light-1440-pending.png" alt="Light 1440px：待审核成果"></a><figcaption>Light 1440px：待审核成果</figcaption></figure><figure><a href="screenshots/light-1440-history.png"><img loading="lazy" src="screenshots/light-1440-history.png" alt="Light 1440px：九列审核记录"></a><figcaption>Light 1440px：九列审核记录</figcaption></figure><figure><a href="screenshots/light-1920-cases.png"><img loading="lazy" src="screenshots/light-1920-cases.png" alt="Light 1920px：我的病例"></a><figcaption>Light 1920px：我的病例</figcaption></figure><figure><a href="screenshots/light-1920-detail-top.png"><img loading="lazy" src="screenshots/light-1920-detail-top.png" alt="Light 1920px：0066基本信息及阶段卡顺序"></a><figcaption>Light 1920px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/light-1920-all-stages.png"><img loading="lazy" src="screenshots/light-1920-all-stages.png" alt="Light 1920px：0066四个实际申请阶段"></a><figcaption>Light 1920px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/light-1920-pending.png"><img loading="lazy" src="screenshots/light-1920-pending.png" alt="Light 1920px：待审核成果"></a><figcaption>Light 1920px：待审核成果</figcaption></figure><figure><a href="screenshots/light-1920-history.png"><img loading="lazy" src="screenshots/light-1920-history.png" alt="Light 1920px：九列审核记录"></a><figcaption>Light 1920px：九列审核记录</figcaption></figure><figure><a href="screenshots/light-1024-cases.png"><img loading="lazy" src="screenshots/light-1024-cases.png" alt="Light 1024px：我的病例"></a><figcaption>Light 1024px：我的病例</figcaption></figure><figure><a href="screenshots/light-1024-detail-top.png"><img loading="lazy" src="screenshots/light-1024-detail-top.png" alt="Light 1024px：0066基本信息及阶段卡顺序"></a><figcaption>Light 1024px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/light-1024-all-stages.png"><img loading="lazy" src="screenshots/light-1024-all-stages.png" alt="Light 1024px：0066四个实际申请阶段"></a><figcaption>Light 1024px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/light-1024-pending.png"><img loading="lazy" src="screenshots/light-1024-pending.png" alt="Light 1024px：待审核成果"></a><figcaption>Light 1024px：待审核成果</figcaption></figure><figure><a href="screenshots/light-1024-history.png"><img loading="lazy" src="screenshots/light-1024-history.png" alt="Light 1024px：九列审核记录"></a><figcaption>Light 1024px：九列审核记录</figcaption></figure></div><h2>Dark四档视口</h2><div class="gallery"><figure><a href="screenshots/dark-1366-cases.png"><img loading="lazy" src="screenshots/dark-1366-cases.png" alt="Dark 1366px：我的病例"></a><figcaption>Dark 1366px：我的病例</figcaption></figure><figure><a href="screenshots/dark-1366-detail-top.png"><img loading="lazy" src="screenshots/dark-1366-detail-top.png" alt="Dark 1366px：0066基本信息及阶段卡顺序"></a><figcaption>Dark 1366px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/dark-1366-all-stages.png"><img loading="lazy" src="screenshots/dark-1366-all-stages.png" alt="Dark 1366px：0066四个实际申请阶段"></a><figcaption>Dark 1366px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/dark-1366-pending.png"><img loading="lazy" src="screenshots/dark-1366-pending.png" alt="Dark 1366px：待审核成果"></a><figcaption>Dark 1366px：待审核成果</figcaption></figure><figure><a href="screenshots/dark-1366-history.png"><img loading="lazy" src="screenshots/dark-1366-history.png" alt="Dark 1366px：九列审核记录"></a><figcaption>Dark 1366px：九列审核记录</figcaption></figure><figure><a href="screenshots/dark-1440-cases.png"><img loading="lazy" src="screenshots/dark-1440-cases.png" alt="Dark 1440px：我的病例"></a><figcaption>Dark 1440px：我的病例</figcaption></figure><figure><a href="screenshots/dark-1440-detail-top.png"><img loading="lazy" src="screenshots/dark-1440-detail-top.png" alt="Dark 1440px：0066基本信息及阶段卡顺序"></a><figcaption>Dark 1440px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/dark-1440-all-stages.png"><img loading="lazy" src="screenshots/dark-1440-all-stages.png" alt="Dark 1440px：0066四个实际申请阶段"></a><figcaption>Dark 1440px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/dark-1440-pending.png"><img loading="lazy" src="screenshots/dark-1440-pending.png" alt="Dark 1440px：待审核成果"></a><figcaption>Dark 1440px：待审核成果</figcaption></figure><figure><a href="screenshots/dark-1440-history.png"><img loading="lazy" src="screenshots/dark-1440-history.png" alt="Dark 1440px：九列审核记录"></a><figcaption>Dark 1440px：九列审核记录</figcaption></figure><figure><a href="screenshots/dark-1920-cases.png"><img loading="lazy" src="screenshots/dark-1920-cases.png" alt="Dark 1920px：我的病例"></a><figcaption>Dark 1920px：我的病例</figcaption></figure><figure><a href="screenshots/dark-1920-detail-top.png"><img loading="lazy" src="screenshots/dark-1920-detail-top.png" alt="Dark 1920px：0066基本信息及阶段卡顺序"></a><figcaption>Dark 1920px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/dark-1920-all-stages.png"><img loading="lazy" src="screenshots/dark-1920-all-stages.png" alt="Dark 1920px：0066四个实际申请阶段"></a><figcaption>Dark 1920px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/dark-1920-pending.png"><img loading="lazy" src="screenshots/dark-1920-pending.png" alt="Dark 1920px：待审核成果"></a><figcaption>Dark 1920px：待审核成果</figcaption></figure><figure><a href="screenshots/dark-1920-history.png"><img loading="lazy" src="screenshots/dark-1920-history.png" alt="Dark 1920px：九列审核记录"></a><figcaption>Dark 1920px：九列审核记录</figcaption></figure><figure><a href="screenshots/dark-1024-cases.png"><img loading="lazy" src="screenshots/dark-1024-cases.png" alt="Dark 1024px：我的病例"></a><figcaption>Dark 1024px：我的病例</figcaption></figure><figure><a href="screenshots/dark-1024-detail-top.png"><img loading="lazy" src="screenshots/dark-1024-detail-top.png" alt="Dark 1024px：0066基本信息及阶段卡顺序"></a><figcaption>Dark 1024px：0066基本信息及阶段卡顺序</figcaption></figure><figure><a href="screenshots/dark-1024-all-stages.png"><img loading="lazy" src="screenshots/dark-1024-all-stages.png" alt="Dark 1024px：0066四个实际申请阶段"></a><figcaption>Dark 1024px：0066四个实际申请阶段</figcaption></figure><figure><a href="screenshots/dark-1024-pending.png"><img loading="lazy" src="screenshots/dark-1024-pending.png" alt="Dark 1024px：待审核成果"></a><figcaption>Dark 1024px：待审核成果</figcaption></figure><figure><a href="screenshots/dark-1024-history.png"><img loading="lazy" src="screenshots/dark-1024-history.png" alt="Dark 1024px：九列审核记录"></a><figcaption>Dark 1024px：九列审核记录</figcaption></figure></div><h2>隔离副本真实闭环（主预览数据未改动）</h2><div class="gallery"><figure><a href="screenshots/qa-analysis-pdf.png"><img loading="lazy" src="screenshots/qa-analysis-pdf.png" alt="隔离闭环：有限元实际PDF"></a><figcaption>隔离闭环：有限元实际PDF</figcaption></figure><figure><a href="screenshots/qa-three-stages-passed.png"><img loading="lazy" src="screenshots/qa-three-stages-passed.png" alt="隔离闭环：三个独立正式成果"></a><figcaption>隔离闭环：三个独立正式成果</figcaption></figure><figure><a href="screenshots/qa-readonly-stage.png"><img loading="lazy" src="screenshots/qa-readonly-stage.png" alt="隔离闭环：病例可见但无文件/审核权"></a><figcaption>隔离闭环：病例可见但无文件/审核权</figcaption></figure><figure><a href="screenshots/qa-missing-file.png"><img loading="lazy" src="screenshots/qa-missing-file.png" alt="隔离闭环：真实归档文件缺失"></a><figcaption>隔离闭环：真实归档文件缺失</figcaption></figure><figure><a href="screenshots/qa-unsupported-file.png"><img loading="lazy" src="screenshots/qa-unsupported-file.png" alt="隔离闭环：ZIP文件信息及授权下载"></a><figcaption>隔离闭环：ZIP文件信息及授权下载</figcaption></figure><figure><a href="screenshots/qa-all-four-completed.png"><img loading="lazy" src="screenshots/qa-all-four-completed.png" alt="隔离闭环：四实际任务完成后整单完成"></a><figcaption>隔离闭环：四实际任务完成后整单完成</figcaption></figure></div></main></html>

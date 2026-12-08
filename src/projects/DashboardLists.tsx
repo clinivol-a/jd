@@ -14,7 +14,7 @@ export function RecentProjectList({projects,events,onProject,onBack}:{projects:P
   const paging=useViewportPagination(rows.length,rows.map(row=>row.project.id).join('|'))
   const columns:PrimaryTableCol<(typeof rows)[number]>[]=[
     {colKey:'number',fixed:'left',title:'项目编号',width:160,ellipsis:true,cell:({row})=>projectNumber(row.project)},
-    {colKey:'name',fixed:'left',title:'手术项目名称',width:240,ellipsis:true,cell:({row})=><span className="project-table-bounded-text">{row.project.name}</span>},
+    {colKey:'name',fixed:'left',title:'项目名称',width:240,ellipsis:true,cell:({row})=><span className="project-table-bounded-text">{row.project.name}</span>},
     {colKey:'hospital',fixed:'left',title:'医院',width:260,ellipsis:true,cell:({row})=><span className="project-table-bounded-text">{row.project.hospital}</span>},
     {colKey:'at',title:'最近操作',width:170,cell:({row})=><Tooltip content={formatDateTime(row.at)}><time>{formatNoticeTime(row.at)}</time></Tooltip>},
     {colKey:'actions',fixed:'right',title:'操作',width:110,align:'left',className:'business-action-cell',cell:({row})=><Button variant="text" theme="primary" onClick={()=>onProject(row.project.id)}>查看详情</Button>},
@@ -29,7 +29,7 @@ export function ProjectNoticeList({notices,events,projects,onNotice,onBack}:{not
   const columns:PrimaryTableCol<Notice>[]=[
     {colKey:'title',fixed:'left',title:'审核通知',width:210,ellipsis:true,cell:({row})=>{const Icon=row.tone==='warning'?AssignmentErrorIcon:row.tone==='success'?TaskCheckedIcon:NotificationIcon;return <span className="notice-kind"><i className={`notice-symbol notice-symbol-${row.tone}${row.unread?' notice-symbol-unread':''}`}><Icon size={16}/></i><strong>{row.title}</strong></span>}},
     {colKey:'number',fixed:'left',title:'项目编号',width:160,ellipsis:true,cell:({row})=>projectNoticeFields(row,projects,events).number},
-    {colKey:'name',fixed:'left',title:'手术项目名称',width:240,ellipsis:true,cell:({row})=><span className="project-table-bounded-text">{projectNoticeFields(row,projects,events).name}</span>},
+    {colKey:'name',fixed:'left',title:'项目名称',width:240,ellipsis:true,cell:({row})=><span className="project-table-bounded-text">{projectNoticeFields(row,projects,events).name}</span>},
     {colKey:'hospital',title:'医院',width:260,ellipsis:true,cell:({row})=><span className="project-table-bounded-text">{projectNoticeFields(row,projects,events).hospital}</span>},
     {colKey:'at',title:'时间',width:170,cell:({row})=><Tooltip content={formatDateTime(noticeTimestamp(row,events))}><time>{formatNoticeTime(noticeTimestamp(row,events))}</time></Tooltip>},
     {colKey:'unread',title:'状态',width:90,cell:({row})=>row.unread?'未读':'已读'},

@@ -1,0 +1,31 @@
+$ tsc -b && vite build
+vite v6.4.4 building for production...
+transforming...
+✓ 5649 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                  1.69 kB │ gzip:   0.94 kB
+dist/assets/hashWorker-D-83Lbta.js               5.93 kB
+dist/assets/pdf.worker.min-CIqJB0yW.mjs      1,271.92 kB
+dist/assets/AdminWorkspace-DcZ9WFJz.css          3.82 kB │ gzip:   0.99 kB
+dist/assets/LeaderWorkspace-BjXIbcs5.css         7.19 kB │ gzip:   1.69 kB
+dist/assets/admin-Cz9auoz3.css                  11.19 kB │ gzip:   2.52 kB
+dist/assets/CadWorkspace-CNs-zBIb.css           23.60 kB │ gzip:   4.67 kB
+dist/assets/index-DRgLQvtr.css                 568.56 kB │ gzip:  71.01 kB
+dist/assets/SharedCadWorkspace-Baq9vfBa.js       1.91 kB │ gzip:   1.06 kB
+dist/assets/STLLoader-CwJwU1Ex.js                2.94 kB │ gzip:   1.44 kB
+dist/assets/SourceVolumePreview-GA1MH95Y.js      4.22 kB │ gzip:   2.14 kB
+dist/assets/orderRules-BQeEUoEe.js               8.19 kB │ gzip:   3.76 kB
+dist/assets/ReviewerWorkspace-DDT01RqE.js        8.69 kB │ gzip:   3.58 kB
+dist/assets/DoctorWorkspace-jcwYm7aV.js         27.44 kB │ gzip:   9.81 kB
+dist/assets/LeaderWorkspace-Dj87RAqm.js         49.21 kB │ gzip:  15.77 kB
+dist/assets/CadWorkspace-Bn_kbuB1.js           117.08 kB │ gzip:  38.81 kB
+dist/assets/AdminWorkspace-CL3dEhoT.js         154.39 kB │ gzip:  44.43 kB
+dist/assets/pdf-AVAxhmeW.js                    501.34 kB │ gzip: 150.11 kB
+dist/assets/index-CpiPhVr4.js                2,257.92 kB │ gzip: 638.58 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.81s

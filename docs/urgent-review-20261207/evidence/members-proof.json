@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-07",
+  "directory": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/.local/urgent-review-20261207/runtime-1796613331380",
+  "checks": [
+    "Gu current drawer shows exactly one active permission",
+    "Gu stored grant is the exact one shown",
+    "ordinary member save never expands limited admin rights",
+    "explicit grant change lists additions and requires a reason",
+    "draft switches are not live grants",
+    "full effective administrator scope is explicit",
+    "role filter contains all six real unique roles plus a clickable all",
+    "role filter matches only 管理员",
+    "role filter matches only 业务组长",
+    "role filter matches only 销售经理",
+    "doctor has no employee role selector or fourteen management switches",
+    "doctor hospital is derived from actual verified identity",
+    "revoked doctor still sees authorized cases but has no actionable pending results",
+    "revoked pending allocations are explicitly marked",
+    "doctor grant and stage range persist through the authorized HTTP command",
+    "unverified demo doctor is not silently converted into an internal company member",
+    "archived legacy login is not projected as a second live member",
+    "all member names remain real names without ID suffixes",
+    "no uncaught browser errors"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "accountId": "super-admin",
+      "path": "/api/admin/command",
+      "body": {
+        "action": "member-access-save",
+        "id": "ADM-M01",
+        "version": 4,
+        "positionId": "none",
+        "accessRoles": [
+          "administrator"
+        ],
+        "uiRole": "administrator",
+        "preserveComposite": false,
+        "regions": [],
+        "managementPermissions": [
+          "doctors:review"
+        ],
+        "regionConfigurationVersion": 2,
+        "confirmRoleNormalization": true,
+        "confirmAuthorization": false,
+        "authorizationReason": ""
+      }
+    },
+    {
+      "accountId": "super-admin",
+      "path": "/api/admin/command",
+      "body": {
+        "action": "doctor-review-grant",
+        "id": "DOCTOR-DEMO-05",
+        "version": 1,
+        "accountVersion": 1,
+        "enabled": false,
+        "reviewStages": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "reason": "隔离浏览器验收：关闭专业审核，核对病例与历史保留。"
+      }
+    },
+    {
+      "accountId": "super-admin",
+      "path": "/api/admin/command",
+      "body": {
+        "action": "doctor-review-grant",
+        "id": "DOCTOR-DEMO-05",
+        "version": 2,
+        "accountVersion": 2,
+        "enabled": true,
+        "reviewStages": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "reason": "隔离浏览器验收：明确恢复已核验医生四阶段专业审核资格。"
+      }
+    }
+  ],
+  "outcome": "passed"
+}

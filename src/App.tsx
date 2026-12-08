@@ -1,3 +1,11 @@
+import {commitReconstructionDrafts,discardReconstructionDrafts,reconstructionDraft,stageReconstructionDraft} from './reconstruction/workspaceDraft'
+import {NotificationCenter} from './notifications/NotificationCenter';
+import {notificationCategory} from './notifications/notificationModel.mjs';
+import {SharedResultContent,SharedResultPreview,type ResultRef} from './business/SharedResultPreview'
+import {useSourceImaging} from './reconstruction/useSourceImaging'
+import {SourceImagingViews} from './reconstruction/SourceImagingViews'
+import {SharedTaskWorkspace} from './business/SharedTaskWorkspace'
+import {SharedSubmissionDialog} from './business/SharedSubmissionDialog'
 import {linkedDesignerCache} from './business/linkedCatalog'
 import {useViewportPagination} from './tables/useViewportPagination';
 import {unifiedRequest} from './business/unifiedClient'
@@ -25,6 +33,7 @@ import WorkspaceTaskActions from './WorkspaceTaskActions'
 import ReconstructionStatistics from './ReconstructionStatistics'
 import { cadAsset } from './cad/cadProject'
 import ObjectStateIcon from './ObjectStateIcon'
+const SharedCadWorkspace=lazy(()=>import('./review/SharedCadWorkspace'))
 const CadWorkspace = lazy(() => import('./cad/CadWorkspace'))
 const engineerText = (value: string) => value.replace(/CAD\s+设计/g,'CAD设计').replace(/3D\s+打印/g,'3D打印').replace(/工作版本\s*V\d+/g, '当前成果').replace(/版本\s*V\d+/g, '成果').replace(/(^|\s)V\d+\b/g, '$1').replace(/\s{2,}/g, ' ').replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'$1')
 import { Button, Card, Dialog, Drawer, Dropdown, Input, Pagination, Select, Empty, Menu as TMenu, MessagePlugin, Popup, Switch, Table, Tag, Textarea, Tooltip } from 'tdesign-react'
@@ -50,20 +59,17 @@ import {
 export type TaskStatus = '未开始' | '进行中' | '待审核' | '审核退回' | '已完成'
 export type TaskType = '三维重建' | 'CAD 设计' | '有限元分析' | '3D 打印'
 const taskStageOrder: Record<TaskType, number> = { 三维重建: 0, 'CAD 设计': 1, 有限元分析: 2, '3D 打印': 3 }
-type WorkspaceMode = 'ai' | 'view' | 'image' | 'segment'
+export type WorkspaceMode = 'ai' | 'view' | 'image' | 'segment'
 type WorkspaceTool = { label: string; icon: typeof Eye; options?: string[]; persistent?: boolean; available?: boolean; unavailableReason?: string }
-type ReviewCommentStatus = '待修改' | '已修改 · 待复核' | '审核通过'
-type ReviewView = 'Axial' | 'Coronal' | 'Sagittal' | '3D View'
-type ReviewActorRole = 'doctor' | 'designer'
-type ReviewReply = { id: string; author: string; role: ReviewActorRole; time: string; content: string }
-type ReviewComment = {
-  id: string; taskId: string; round: number; version: string; author: string; time: string
-  title: string; content: string; status: ReviewCommentStatus; unread: boolean; submitted: boolean; view: ReviewView; seriesId: string
-  position: { x: number; y: number }; slice?: number; camera?: string
-  replies: ReviewReply[]
-}
-type ImagingSeries = {
-  id: string; name: string; modality: 'CT' | 'MR'; format: 'DICOM'
+type ReviewActorRole='doctor'|'designer';
+import type {ReviewComment,ReviewCommentStatus,ReviewView,ReviewReply} from './review/types'
+import {useReviewCollaboration} from './review/useReviewCollaboration';
+import type {SpatialReview,ReviewPresentation} from './review/types';
+import './review/review.css';
+import {ReviewCommentsPanel} from './review/ReviewCommentsPanel'
+import {SeriesPanel} from './review/SeriesPanel'
+export type ImagingSeries = {
+  id: string; name: string; modality: string; format: 'DICOM' | 'NIfTI'
   slices: number; thickness: string; studyId: string; studyName: string; studyDate: string
   description: string; downloadUrl?: string
 }
@@ -74,15 +80,16 @@ type ApprovedModel = {
 export type FlowEvent = { id: string; orderNo: string; taskId: string; type: string; name: string; at: string; actor: string; role: string; description: string; version?: string; commentCount?: number; modelId?: string; relatedTaskId?: string; actorId?: string; submissionId?: string; source?:string; orderId?:string; projectId?:string; resultId?:string }
 type UpstreamFeedback = { id: string; cadTaskId: string; upstreamTaskId: string; modelId: string; modelVersion: string; description: string; createdAt: string; actor: string; recipient: string }
 export type Task = {
+  inputArtifact?:{id:string;version:string;taskId:string;projectId:string;orderId:string};materials?:import("./sales/model").Attachment[];workNotes?:string;submissions?:{id:string;version:string;name?:string;reviewStatus:string;submittedAt:string;fileId?:string}[];
   designDemandContent?: import("./sales/clinicalContent.mjs").ClinicalContent; designDemandOwnerId?:string;
-  sharedBusiness?:boolean;projectStatus?:TaskStatus;accessible?:boolean;assigneeId?:string;businessNo?:string;orderId?:string;projectId?:string;projectCreatedAt?:string;orderCreatedAt?:string;agreedDueAt?:string;upstreamApproved?:boolean;version?:number;
+  simulationSubmission?:boolean;workOpenedAt?:string;assignmentActivated?:boolean;imaging?:import('./sales/model').ImagingSummary;sharedBusiness?:boolean;orderAssignmentReady?:boolean;projectStatus?:TaskStatus;accessible?:boolean;assigneeId?:string;businessNo?:string;orderId?:string;projectId?:string;projectCreatedAt?:string;orderCreatedAt?:string;agreedDueAt?:string;upstreamApproved?:boolean;version?:number;
   id: string; title: string; patient: string; patientName?: string; orderNo: string; surgery: string; taskType: TaskType
   status: TaskStatus; owner: string; updated: string; deadline: string
   series: ImagingSeries[]; source: string
   upstreamTaskId?: string; approvedModel?: ApprovedModel; cadRequirement?: string
   catalogDemo?: boolean; catalogCreatedAt?:string; hospital?: string; dataOrigin?: 'demo' | 'production'
-  reviewer?: { id?: string; name: string; role: string }
-  review: { time: string; actor: string; status: ReviewStatus; note: string; version?: string; round?: number; commentCount?: number; reviewerIdentity?: ReviewerIdentity; submissionId?: string }[]
+  reviewer?: { id?: string; name: string; role: string }; savedResultFileId?:string; workspaceModel?:{fileId:string;name:string;key:string}
+  review: { time: string; actor: string; status: ReviewStatus; note: string; version?: string; round?: number; commentCount?: number; reviewerIdentity?: ReviewerIdentity; submissionId?: string; reviewId?:string; orderId?:string; taskId?:string }[]
 }
 type SettingsSection = 'profile' | 'security' | 'preferences'
 type ThemePreference = 'light' | 'dark' | 'system'
@@ -120,7 +127,7 @@ const initialReviewComments: ReviewComment[] = [
 ]
 
 const initialNotices: Notice[] = [
-  { id: 1, title: '收到新的三维重建任务', detail: '任务 001 已分配，请在预计交付时间前完成。', time: '09:20', eventId:'001-assigned', unread: true, taskId: '001', tone: 'info' },
+  { id: 1, title: '收到新的三维重建任务', detail: '任务 001 已分配，请在任务预计交付时间前完成。', time: '09:20', eventId:'001-assigned', unread: true, taskId: '001', tone: 'info' },
   { id: 2, title: '医生审核通过', detail: '任务 015 的成果已通过审核。', time: '昨天', unread: false, tone: 'success' },
   { id: 3, title: '医生审核退回', detail: '任务 002 有新的修改意见。', time: '08:42', eventId:'002-review-1', unread: true, taskId: '002', tone: 'warning' },
   { id: 4, title: 'CAD 任务已具备开始条件', detail: '任务 007 已关联审核通过的上游模型。', time: '今天', eventId:'007-model-linked', unread: false, taskId: '007', tone: 'neutral' },
@@ -178,7 +185,7 @@ const initialProfessionalObjects: ProfessionalObject[] = [
 ]
 const statusTheme: Record<TaskStatus, 'default' | 'primary' | 'warning' | 'danger' | 'success'> = { 未开始: 'default', 进行中: 'primary', 审核退回: 'danger', 待审核: 'warning', 已完成: 'success' }
 const layout = { sidebar: 224, sidebarCollapsed: 64 } as const
-const initialUserProfile: UserProfile = { name: '陈屿', employeeId: 'CV-DS-028', role: '三维重建设计师', department: '数字医学设计中心', avatar: '/assets/avatar-chen-yu.png', phone: '', email: '' }
+const initialUserProfile: UserProfile = { name: '陈屿', employeeId: 'CV-DS-028', role: '三维重建设计师', department: '', avatar: '/assets/avatar-chen-yu.png', phone: '', email: '' }
 const initialNotificationPreferences: NotificationPreferences = { taskAssigned: true, reviewResult: true, doctorComments: true, systemMessages: false }
 
 function getStoredThemePreference(): ThemePreference {
@@ -245,7 +252,7 @@ function getStoredFlowEvents(storage: Storage = localStorage) {
 function getStoredFeedback(storage: Storage = localStorage) { try { return JSON.parse(storage.getItem('clinivol-upstream-feedback') ?? '[]') as UpstreamFeedback[] } catch { return [] as UpstreamFeedback[] } }
 
 function isCadTaskUnlocked(task: Task, tasks: Task[]) {
-  if(task.sharedBusiness)return !!task.upstreamApproved
+  if(task.sharedBusiness)return !task.upstreamTaskId||task.upstreamApproved===true;
   if (task.taskType !== 'CAD 设计' || !task.upstreamTaskId) return task.taskType !== 'CAD 设计'
   const upstream = tasks.find((item) => item.id === task.upstreamTaskId)
   return upstream?.status === '已完成' && Boolean(upstream.approvedModel)
@@ -387,6 +394,12 @@ function App() {
   const [activeSeries, setActiveSeries] = useState<Record<string, string>>(storedWorkspaceState.activeSeries ?? {})
   const [submitTask, setSubmitTask] = useState<string | null>(null)
   const [submitTarget, setSubmitTarget] = useState<'doctor' | 'salesperson'>('doctor')
+  const beginReviewSubmission=(taskId:string)=>{
+    const task=tasks.find(item=>item.id===taskId)
+    if(!task||['待审核','已完成'].includes(task.status))return
+    setSubmitTarget('doctor');setSubmitTask(taskId)
+  }
+
   const [guardAction, setGuardAction] = useState<(() => void) | null>(null)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notices, setNotices] = useState(()=>{if(auth.user?.id!=='chen-yu')return [] as Notice[];try{return JSON.parse(storage.getItem('clinivol-notices')||'null') as Notice[] || initialNotices}catch{return initialNotices}})
@@ -413,7 +426,7 @@ function App() {
       return changed ? synchronized : current
     })
   }, [tasks])
-  useEffect(() => storage.setItem('clinivol-workspace-state', JSON.stringify({ savedAt, mode: workspaceMode, activeSeries })), [savedAt, workspaceMode, activeSeries])
+
   useEffect(() => storage.setItem('clinivol-review-comments', JSON.stringify(reviewComments)), [reviewComments])
   useEffect(() => {if(!linkedDesignerCache(storage))storage.setItem('clinivol-task-flow-events', JSON.stringify(flowEvents.filter(e=>e.source!=='isolated-shared')))}, [flowEvents])
   useEffect(() => storage.setItem('clinivol-upstream-feedback', JSON.stringify(upstreamFeedback)), [upstreamFeedback])
@@ -437,7 +450,7 @@ function App() {
   const currentTask = currentWorkspaceId ? tasks.find((task) => task.id === currentWorkspaceId) : undefined
   const projects=useMemo(()=>auth.user?.id==='chen-yu'?withDemoProjects(projectsFor(tasks,flowEvents)):projectsFor(tasks,flowEvents),[tasks,flowEvents,auth.user?.id])
   const unreadCount = notices.filter((notice) => !notice.dismissed && notice.unread).length
-  const runWithGuard = (action: () => void) => { if (currentWorkspaceId && dirty[currentWorkspaceId]) setGuardAction(() => action); else action() }
+  const runWithGuard = (action: () => void) => { if(currentTask?.taskType==='CAD 设计'){const checks:boolean[]=[];window.dispatchEvent(new CustomEvent('clinivol-cad-before-leave',{detail:{checks}}));if(checks.some(ok=>!ok)){void MessagePlugin.error('CAD工程保存失败，请重试后再离开。');return}}if (currentWorkspaceId && dirty[currentWorkspaceId]) setGuardAction(() => action); else action() }
   useEffect(()=>{ const onHash=()=>runWithGuard(()=>rawSetScreen(validateRoute(readProjectRoute(),tasks)));window.addEventListener('popstate',onHash);window.addEventListener('hashchange',onHash);return ()=>{window.removeEventListener('popstate',onHash);window.removeEventListener('hashchange',onHash)} },[tasks,dirty,currentWorkspaceId])
   const [projectNavigationKey,setProjectNavigationKey]=useState(0)
   const openProject=(projectId:string,target?:ProjectTarget)=>runWithGuard(()=>{
@@ -457,7 +470,8 @@ function App() {
       let task = tasks.find((item) => item.id === taskId)
       if (!task) return
       if(!canEnter(task,tasks))return
-      if(task.sharedBusiness&&task.status==='未开始'){try{await unifiedRequest('task',{id:task.id,action:'start',version:task.version});const next=await refreshShared();task=next.tasks.find(t=>t.id===taskId);if(!task)return}catch(error){void MessagePlugin.error((error as Error).message);return}}
+      if(task.sharedBusiness&&(task.status==='未开始'||task.status==='进行中'&&task.assignmentActivated&&!task.workOpenedAt)){try{await unifiedRequest('task',{id:task.id,action:'start',version:task.version});const next=await refreshShared();task=next.tasks.find(t=>t.id===taskId);if(!task)return}catch(error){void MessagePlugin.error((error as Error).message);return}}
+      if(task.sharedBusiness&&!['三维重建','CAD 设计'].includes(task.taskType)&&!task.series.length){setOpenTabs(tabs=>tabs.includes(taskId)?tabs:[...tabs,taskId]);setScreen({kind:'workspace',taskId});return;}
       if(!['三维重建','CAD 设计'].includes(task.taskType)){setStagePreview(task);return}
       if (task.taskType === 'CAD 设计') {
         if (!isCadTaskUnlocked(task, tasks) && !['已完成','待审核'].includes(task.status)) {
@@ -473,8 +487,8 @@ function App() {
       if (task && !activeSeries[taskId]) setActiveSeries((value) => ({ ...value, [taskId]: task.series[0]?.id ?? '' }))
       setOpenTabs((tabs) => tabs.includes(taskId) ? tabs : [...tabs, taskId]); setScreen({ kind: 'workspace', taskId }); setNotificationsOpen(false)
       setReviewFocus(options?.openComments ? { taskId, commentId: options.commentId } : null)
-      if (task?.series.length) void MessagePlugin.success(`任务 ${taskId}：已自动加载 ${task.series.length} 组关联序列${savedAt[taskId] ? '并恢复已保存工作状态' : ''}`)
-      else if (task) void MessagePlugin.error('关联影像暂不可用，请稍后重试')
+      if (!task.sharedBusiness && task?.series.length) void MessagePlugin.success(`任务 ${taskId}：已自动加载 ${task.series.length} 组关联序列${savedAt[taskId] ? '并恢复已保存工作状态' : ''}`)
+      else if (task && !task.sharedBusiness) void MessagePlugin.error('关联影像暂不可用，请稍后重试')
     }
     if (currentWorkspaceId !== taskId) runWithGuard(action); else action()
   }
@@ -485,15 +499,15 @@ function App() {
   }
   const saveTask = (taskId: string, announce = true) => {
     const now = new Date().toISOString()
-    try { storage.setItem('clinivol-workspace-state', JSON.stringify({ savedAt: { ...savedAt, [taskId]: now }, mode: workspaceMode, activeSeries })) }
-    catch { return false }
+    try { const previous=JSON.parse(storage.getItem('clinivol-workspace-state')||'{}');const saved={savedAt:{...previous.savedAt,[taskId]:now},mode:{...previous.mode,[taskId]:workspaceMode[taskId]},activeSeries:{...previous.activeSeries,[taskId]:activeSeries[taskId]}};commitReconstructionDrafts(storage,auth.user!.id,taskId,{'clinivol-workspace-state':JSON.stringify(saved)}) }
+    catch { void MessagePlugin.error('工程保存失败，请重试后再离开。');return false }
     setDirty((value) => ({ ...value, [taskId]: false })); setSavedAt((value) => ({ ...value, [taskId]: now })); setTasks((items) => items.map((task) => task.id === taskId ? { ...task, updated: now } : task))
     if (announce) void MessagePlugin.success(`任务 ${taskId} 已保存`)
     return true
   }
   const continueGuard = (saveFirst: boolean) => {
     if (currentWorkspaceId && saveFirst && !saveTask(currentWorkspaceId, false)) return
-    if (currentWorkspaceId && !saveFirst) setDirty((value) => ({ ...value, [currentWorkspaceId]: false }))
+    if (currentWorkspaceId && !saveFirst) {try{discardReconstructionDrafts(storage,auth.user!.id,currentWorkspaceId);const saved=JSON.parse(storage.getItem('clinivol-workspace-state')||'{}');setWorkspaceMode(value=>({...value,[currentWorkspaceId]:saved.mode?.[currentWorkspaceId]||'view'}));setActiveSeries(value=>({...value,[currentWorkspaceId]:saved.activeSeries?.[currentWorkspaceId]||''}));setDirty(value=>({...value,[currentWorkspaceId]:false}))}catch{void MessagePlugin.error('未能放弃当前修改，请重试。');return}}
     const action = guardAction; setGuardAction(null); action?.()
   }
   const submitReview = async (taskId: string) => {
@@ -512,14 +526,16 @@ function App() {
     setTasks((items) => items.map((task) => task.id === taskId ? { ...task, status: '待审核', updated: stamp, review: [...task.review, { time: stamp, actor: '陈屿', status: '已提交审核', note, ...(current.taskType === 'CAD 设计' ? { version } : {}) }] } : task))
     setFlowEvents((events) => [...events, { id: `${taskId}-review-${crypto.randomUUID()}`, orderNo: current.orderNo, taskId, type: 'review-submit', name: '已提交审核', at: stamp, actor: '陈屿', role: '工程师', description: note, version }])
     setReviewComments((items) => items.map((comment) => comment.taskId === taskId ? { ...comment, submitted: comment.status === '已修改 · 待复核' } : comment))
-    setDirty((value) => ({ ...value, [taskId]: false })); setSubmitTask(null); void MessagePlugin.success(`任务 ${taskId} 已提交，成果已锁定`)
+    setDirty((value) => ({ ...value, [taskId]: false })); setSubmitTask(null); void MessagePlugin.success(`任务 ${taskId} 已提交审核`)
   }
   const openNotice = (notice: Notice) => {
     setNotices((items) => items.map((item) => item.id === notice.id ? { ...item, unread: false } : item))
     const target=noticeProjectTarget(notice,projects,flowEvents)
     if(target) {
       setNotificationsOpen(false)
-      openProject(target.projectId,target)
+      const event=flowEvents.find(e=>e.id===notice.eventId)
+      if(notice.taskId&&event?.type.startsWith('review-comment-'))openWorkspace(notice.taskId,{openComments:true})
+      else openProject(target.projectId,target)
     } else {
       // Unlinked notices remain readable in the existing notification center.
       setNotificationsOpen(true)
@@ -562,7 +578,7 @@ function App() {
   return <div className="app" style={{ '--layout-sidebar-width': `${layout.sidebar}px`, '--layout-sidebar-collapsed-width': `${layout.sidebarCollapsed}px` } as React.CSSProperties}>
     <GlobalHeader screen={screen} openTabs={openTabs} tasks={tasks} user={userProfile} theme={resolvedTheme} goHome={() => goPlatform('home')} openWorkspace={openWorkspace} closeTab={closeTab} unreadCount={unreadCount} onThemeToggle={() => setThemePreference(resolvedTheme === 'light' ? 'dark' : 'light')} onNotifications={() => setNotificationsOpen(true)} onLock={()=>void auth.lock()} beforeAccountChange={runWithGuard} onOpenSettings={openSettings} onLogout={requestLogout} />
     <div className="content-stage">
-      {screen.kind === 'workspace' && currentTask ? <Workspace task={currentTask} dirty={Boolean(dirty[currentTask.id])} savedAt={savedAt[currentTask.id]} mode={workspaceMode[currentTask.id] ?? 'view'} activeSeriesId={activeSeries[currentTask.id] ?? currentTask.series[0]?.id ?? ''} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} reviewFocus={reviewFocus?.taskId === currentTask.id ? reviewFocus : null} reviewResetEnabled={reviewResetEnabled} onReviewFocusConsumed={() => setReviewFocus(null)} onUpdateComment={updateReviewComment} onResetReview={() => resetReviewDemo(currentTask.id)} onSeriesChange={(seriesId) => setActiveSeries((value) => ({ ...value, [currentTask.id]: seriesId }))} onModeChange={(mode) => setWorkspaceMode((value) => ({ ...value, [currentTask.id]: mode }))} onDirty={() => setDirty((value) => ({ ...value, [currentTask.id]: true }))} onSave={(announce = true) => saveTask(currentTask.id, announce)} onSubmit={() => { setSubmitTarget('doctor'); setSubmitTask(currentTask.id) }} onSubmitSalesperson={() => { setSubmitTarget('salesperson'); setSubmitTask(currentTask.id) }} /> : screen.kind === 'cad-workspace' && currentTask && canEnter(currentTask, tasks) ? <Suspense fallback={<div className="panel-empty">正在打开 CAD 工作区…</div>}><CadWorkspace reviewFocus={reviewFocus?.taskId === currentTask.id ? reviewFocus : null} onReviewFocusConsumed={() => setReviewFocus(null)} key={currentTask.id} task={currentTask} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} onBack={() => openProject(currentTask.orderNo,{projectId:currentTask.orderNo,taskId:currentTask.id})} onSubmit={() => { setSubmitTarget('doctor'); setSubmitTask(currentTask.id) }} onSubmitSalesperson={() => { setSubmitTarget('salesperson'); setSubmitTask(currentTask.id) }} renderReviewPanel={(bridge) => <ReviewCommentsPanel comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} selectedCommentId={bridge.selectedId} readOnly={currentTask.status === '待审核' || currentTask.status === '已完成'} syncState={bridge.syncState} syncedAt={bridge.syncedAt} resetEnabled={false} onSelect={(comment) => { bridge.onSelect(comment.id); if (comment.unread) updateReviewComment(comment.id, { unread: false }) }} onClose={bridge.onClose} onUpdate={updateReviewComment} onQueueSync={bridge.onQueueSync} onReset={() => {}} onSubmit={bridge.onSubmit} />} /></Suspense> :
+      {(screen.kind==='workspace'||screen.kind==='cad-workspace')&&currentTask?.sharedBusiness&&!currentTask.accessible?<div className="panel-empty" role="alert">未获该设计阶段的专业设计权限，请联系管理员。</div>:(screen.kind==='workspace'||screen.kind==='cad-workspace')&&currentTask?.sharedBusiness&&!['三维重建','CAD 设计'].includes(currentTask.taskType)&&!currentTask.series.length?<SharedTaskWorkspace task={currentTask} onBack={()=>openProject(currentTask.orderNo,{projectId:currentTask.orderNo,taskId:currentTask.id})} onSubmit={()=>beginReviewSubmission(currentTask.id)}/>:screen.kind === 'workspace' && currentTask ? <Workspace key={currentTask.id} task={currentTask} dirty={Boolean(dirty[currentTask.id])} savedAt={savedAt[currentTask.id]} mode={workspaceMode[currentTask.id] ?? 'view'} activeSeriesId={activeSeries[currentTask.id] ?? currentTask.series[0]?.id ?? ''} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} reviewFocus={reviewFocus?.taskId === currentTask.id ? reviewFocus : null} reviewResetEnabled={reviewResetEnabled} onReviewFocusConsumed={() => setReviewFocus(null)} onUpdateComment={updateReviewComment} onResetReview={() => resetReviewDemo(currentTask.id)} onSeriesChange={(seriesId) => setActiveSeries((value) => ({ ...value, [currentTask.id]: seriesId }))} onModeChange={(mode) => setWorkspaceMode((value) => ({ ...value, [currentTask.id]: mode }))} onDirty={() => setDirty((value) => ({ ...value, [currentTask.id]: true }))} onSave={(announce = true) => saveTask(currentTask.id, announce)} onSubmit={() => beginReviewSubmission(currentTask.id)} onSubmitSalesperson={() => { setSubmitTarget('salesperson'); setSubmitTask(currentTask.id) }} /> : screen.kind === 'cad-workspace' && currentTask && canEnter(currentTask, tasks) ? <Suspense fallback={<div className="panel-empty">正在打开 CAD 工作区…</div>}>{currentTask.sharedBusiness?<SharedCadWorkspace task={currentTask} onBack={()=>openProject(currentTask.orderNo,{projectId:currentTask.orderNo,taskId:currentTask.id})} onSubmit={()=>beginReviewSubmission(currentTask.id)}/>:<CadWorkspace reviewAvailable={currentTask.sharedBusiness&&currentTask.review.some(r=>r.status==='审核退回'&&!!r.note)} reviewFocus={reviewFocus?.taskId === currentTask.id ? reviewFocus : null} onReviewFocusConsumed={() => setReviewFocus(null)} key={currentTask.id} task={currentTask} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} onBack={() => openProject(currentTask.orderNo,{projectId:currentTask.orderNo,taskId:currentTask.id})} onSubmit={() => beginReviewSubmission(currentTask.id)} onSubmitSalesperson={() => { setSubmitTarget('salesperson'); setSubmitTask(currentTask.id) }} renderReviewPanel={(bridge) => <ReviewCommentsPanel textReviews={currentTask.sharedBusiness?currentTask.review.filter(r=>r.status==='审核退回'&&!!r.note):[]} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} selectedCommentId={bridge.selectedId} readOnly={currentTask.status === '待审核' || currentTask.status === '已完成'} syncState={bridge.syncState} syncedAt={bridge.syncedAt} resetEnabled={false} onSelect={(comment) => { bridge.onSelect(comment.id); if (comment.unread) updateReviewComment(comment.id, { unread: false }) }} onClose={bridge.onClose} onUpdate={updateReviewComment} onQueueSync={bridge.onQueueSync} onReset={() => {}} onSubmit={bridge.onSubmit} />} />}</Suspense> :
         <PlatformShell screen={screen} goPlatform={goPlatform} collapsed={navCollapsed} onCollapsedChange={setNavCollapsed}>
           {screen.kind === 'home' && <ProjectDashboard projects={projects} tasks={tasks} events={flowEvents} notices={notices} userName={userProfile.name} homeFilter={homeFilter} onHomeFilter={setHomeFilter} onProject={openProject} onNotice={openNotice} onDismiss={dismissNotice} onStat={openStat} onAllRecent={()=>runWithGuard(()=>setScreen({kind:'recent-projects'}))} onAllNotices={()=>runWithGuard(()=>setScreen({kind:'notices'}))} onAll={()=>{setProjectFilters({...defaultFilters(),period:homeFilter.period,range:homeFilter.range});goPlatform('tasks')}} />}
           {screen.kind === 'tasks' && <ProjectList projects={projects} tasks={tasks} events={flowEvents} filters={projectFilters} onFilters={setProjectFilters} onProject={openProject} onOpen={openWorkspace} />}
@@ -574,15 +590,14 @@ function App() {
           {screen.kind === 'settings' && <SettingsPage section={screen.section} onSectionChange={(section) => setScreen({ kind: 'settings', section })} onBack={closeSettings} returnLabel={settingsReturnLabel} user={userProfile} onUserChange={async(profile)=>{await auth.updateProfile({name:profile.name,email:profile.email,avatar:profile.avatar.startsWith('data:')?profile.avatar:undefined});setUserProfile({...profile,phone:auth.user!.phone,role:roleName(auth.user!)})}} themePreference={themePreference} onThemePreferenceChange={setThemePreference} notificationPreferences={notificationPreferences} onNotificationPreferencesChange={setNotificationPreferences} onLogout={requestLogout} />}
         </PlatformShell>}
     </div>
-    <Drawer visible={notificationsOpen} placement="right" size="400px" header={<div className="drawer-title"><span>通知中心</span><Tag theme="primary" variant="light">{unreadCount} 条未读</Tag></div>} footer={false} onClose={() => setNotificationsOpen(false)}>
-      <div className="notice-list">{!notices.some(notice=>!notice.dismissed)&&<div className="notice-empty">暂无通知</div>}{notices.filter((notice) => !notice.dismissed).map((notice) => <div key={notice.id} className={`notice-item notice-${notice.tone} ${notice.unread ? 'notice-unread' : ''}`}><button className="notice-item-main" onClick={() => openNotice(notice)}><NoticeSymbol notice={notice} /><span><strong>{notice.title}</strong>{notice.detail && !/^[-—]$/.test(notice.detail.trim()) && <small>{notice.tone === 'warning' ? '查看意见并修改' : notice.detail}</small>}{formatNoticeTime(noticeTimestamp(notice,flowEvents)) && <em>{formatNoticeTime(noticeTimestamp(notice,flowEvents))}</em>}</span>{(notice.projectId||notice.taskId||notice.eventId) && <ChevronRightIcon size={16} />}</button>{notice.tone === 'warning' && <button className="notice-item-close" aria-label={`关闭${notice.title}`} onClick={() => dismissNotice(notice.id)}><CloseIcon size={14} /></button>}</div>)}</div>
-      <Button variant="outline" block onClick={() => setNotices((items) => items.map((item) => ({ ...item, unread: false })))}>全部标记为已读</Button>
-    </Drawer>
-    <Dialog visible={Boolean(submitTask)} header={submitTarget === 'doctor' ? '提交审核' : '提交业务员审核'} theme="warning" placement="center" width={520} confirmBtn={submitTarget === 'doctor' ? '确认提交审核' : '关闭'} cancelBtn={submitTarget === 'doctor' ? '取消' : null} onClose={() => setSubmitTask(null)} onConfirm={() => { if (!submitTask) return; if (submitTarget === 'doctor') submitReview(submitTask); else setSubmitTask(null) }}>
-      {submitTarget === 'doctor' ? <div className="dialog-copy"><p>确认提交任务 {submitTask} 的当前成果？</p><span>提交后将锁定本次正式成果。等待审核期间不能直接覆盖该版本；若审核退回，可基于已提交版本继续修改。</span><div><UserSafetyIcon size={17} />当前未保存修改将一并保存后提交。</div></div> : <div className="dialog-copy"><p>当前无法提交至业务员审核</p><span>该审核方式暂不可用，请稍后重试或联系管理员。</span></div>}
+    <NotificationCenter visible={notificationsOpen} items={notices.filter(n=>!n.dismissed).map(n=>{const target=noticeProjectTarget(n,projects,flowEvents),project=projects.find(p=>p.id===target?.projectId);return {id:String(n.id),title:n.title,description:n.detail&&!/^[-—]$/.test(n.detail.trim())?n.detail:undefined,reference:[project?.businessNo,tasks.find(t=>t.id===(n.taskId||target?.taskId))?.taskType].filter(Boolean).join(' · '),at:noticeTimestamp(n,flowEvents),category:notificationCategory(n.title,flowEvents.find(e=>e.id===n.eventId)?.type),tone:n.tone,read:!n.unread,actionable:!!target};})} onClose={()=>setNotificationsOpen(false)} onRead={ids=>setNotices(items=>items.map(n=>ids.includes(String(n.id))?{...n,unread:false}:n))} onOpen={id=>{const notice=notices.find(n=>String(n.id)===id);if(notice)openNotice(notice)}}/>
+
+    {submitTask&&tasks.find(t=>t.id===submitTask)?.sharedBusiness?<SharedSubmissionDialog key={submitTask} task={tasks.find(t=>t.id===submitTask)!} onClose={()=>setSubmitTask(null)} onSaved={async submitted=>{if(submitted)setTasks(items=>items.map(task=>task.id===submitted.id&&task.version===submitted.version?{...task,status:'待审核'}:task));await refreshShared()}} beforeSubmit={()=>{if(tasks.find(t=>t.id===submitTask)?.taskType==='CAD 设计'&&tasks.find(t=>t.id===submitTask)?.series.length)snapshotCadSubmission(submitTask,storage)}}/>:null}
+    <Dialog visible={Boolean(submitTask)&&!tasks.find(t=>t.id===submitTask)?.sharedBusiness} header={submitTarget === 'doctor' ? '提交审核' : '提交业务员审核'} theme="warning" placement="center" width={520} confirmBtn={submitTarget === 'doctor' ? '确认提交审核' : '关闭'} cancelBtn={submitTarget === 'doctor' ? '取消' : null} onClose={() => setSubmitTask(null)} onConfirm={() => { if (!submitTask) return; if (submitTarget === 'doctor') submitReview(submitTask); else setSubmitTask(null) }}>
+      {submitTarget === 'doctor' ? <div className="dialog-copy"><p>确认提交任务 {submitTask} 的当前成果？</p><span>提交后进入待审核，本次提交版本不可覆盖；审核退回后可修改并提交新版本。</span><div><UserSafetyIcon size={17} />当前未保存修改将一并保存后提交。</div></div> : <div className="dialog-copy"><p>当前无法提交至业务员审核</p><span>该审核方式暂不可用，请稍后重试或联系管理员。</span></div>}
     </Dialog>
     <Dialog visible={Boolean(guardAction)} header="存在未保存修改" theme="warning" placement="center" width={560} footer={<div className="guard-actions"><Button theme="danger" variant="text" onClick={() => continueGuard(false)}>放弃修改</Button><span /><Button variant="outline" onClick={() => setGuardAction(null)}>继续编辑</Button><Button theme="primary" onClick={() => continueGuard(true)}>保存并离开</Button></div>} onClose={() => setGuardAction(null)}>
-      <div className="dialog-copy"><p>离开前要保存当前工作吗？</p><span>任务 {currentWorkspaceId} 包含尚未保存的对象或视图调整。</span></div>
+      <div className="dialog-copy"><p>当前工作有未保存的修改。</p></div>
     </Dialog>
     <Dialog visible={!!stagePreview} header={stagePreview?`${stagePreview.taskType} · ${stagePreview.status}`:''} footer={false} onClose={()=>setStagePreview(null)}><p>{stagePreview?.title}</p><p>负责人：{stagePreview?.owner}</p><p>{stagePreview?.status==='已完成'?'成果已确认，可查看关联的项目记录。':'当前阶段信息'}</p><p>当前尚无关联的分析或打印成果文件。</p></Dialog>
   </div>
@@ -596,7 +611,7 @@ function BrandLogo({ compact = false }: { compact?: boolean }) {
 export function GlobalHeader({ showTaskTabs = true, beforeAccountChange, screen, openTabs, tasks, user, theme, goHome, openWorkspace, closeTab, unreadCount, onThemeToggle, onNotifications, onLock, onOpenSettings, onLogout }: { showTaskTabs?: boolean; screen: Screen; openTabs: string[]; tasks: Task[]; user: UserProfile; theme: ResolvedTheme; goHome: () => void; openWorkspace: (id: string) => void; closeTab: (id: string) => void; unreadCount: number; onThemeToggle: () => void; onNotifications: () => void; onLock: () => void; onOpenSettings: (section: SettingsSection) => void; onLogout: () => void; beforeAccountChange?: (action:()=>void)=>void }) {
   return <header className="global-header">
     <BrandLogo />
-    {showTaskTabs && <nav className="global-tabs" aria-label="打开的任务"><button className={screen.kind !== 'workspace' && screen.kind !== 'cad-workspace' ? 'global-tab global-tab-active global-home' : 'global-tab global-home'} onClick={goHome}><HomeIcon size={16} /><span>Home</span></button><div className="task-tabs-scroll">{openTabs.map((id) => { const task = tasks.find((item) => item.id === id); const label = task ? `任务${task.id} · ${task.title}` : `任务${id}`; const active = (screen.kind === 'workspace' || screen.kind === 'cad-workspace') && screen.taskId === id; return <div className={active ? 'global-tab global-tab-active' : 'global-tab'} key={id}><Tooltip content={label}><button className="global-tab-main" onClick={() => openWorkspace(id)}>{label}</button></Tooltip><button className="global-tab-close" aria-label={`关闭任务 ${id} 标签`} onClick={() => closeTab(id)}><CloseIcon size={14} /></button></div> })}</div></nav>}
+    {showTaskTabs && <nav className="global-tabs" aria-label="打开的任务"><button className={screen.kind !== 'workspace' && screen.kind !== 'cad-workspace' ? 'global-tab global-tab-active global-home' : 'global-tab global-home'} onClick={goHome}><HomeIcon size={16} /><span>Home</span></button><div className="task-tabs-scroll">{openTabs.map((id) => { const task = tasks.find((item) => item.id === id); const label = task ? `${task.businessNo || (task.orderId ? '—' : task.orderNo)} · ${task.title}` : '任务'; const active = (screen.kind === 'workspace' || screen.kind === 'cad-workspace') && screen.taskId === id; return <div className={active ? 'global-tab global-tab-active' : 'global-tab'} key={id}><Tooltip content={label}><button className="global-tab-main" onClick={() => openWorkspace(id)}>{label}</button></Tooltip><button className="global-tab-close" aria-label={`关闭 ${label} 标签`} onClick={() => closeTab(id)}><CloseIcon size={14} /></button></div> })}</div></nav>}
     <div className="global-actions"><Tooltip content={theme === 'light' ? '切换至深色模式' : '切换至浅色模式'}><button className="header-icon" aria-label={theme === 'light' ? '切换至深色模式' : '切换至浅色模式'} onClick={onThemeToggle}>{theme === 'light' ? <MoonIcon size={19} /> : <SunnyIcon size={19} />}</button></Tooltip><Tooltip content="通知中心"><button className="header-icon" aria-label={`通知中心，${unreadCount} 条未读`} onClick={onNotifications}><NotificationIcon size={19} />{unreadCount > 0 && <b>{unreadCount}</b>}</button></Tooltip><HeaderHelp onManageAccount={() => onOpenSettings('security')} /><Tooltip content="锁定屏幕"><button className="header-icon" aria-label="锁定屏幕" onClick={onLock}><LockOnIcon size={18} /></button></Tooltip><AccountMenu onSettings={onOpenSettings} beforeChange={beforeAccountChange}/></div>
   </header>
 }
@@ -618,8 +633,8 @@ function HomeDashboard({ userName, tasks, notices, onNotice, onDismissNotice, on
   const reviewCount = tasks.filter((task) => task.status === '待审核').length
   const stats = [
     { label: '待处理任务', value: actionableCount, note: '含退回修改', icon: TaskFilledIcon, tone: 'pending' }, { label: '进行中任务', value: tasks.filter((task) => task.status === '进行中').length, note: '当前工作项', icon: WorkFilledIcon, tone: 'progress' },
-    { label: '待审核任务', value: reviewCount, note: '成果已锁定', icon: TimeFilledIcon, tone: 'review' }, { label: '审核退回任务', value: tasks.filter((task) => task.status === '审核退回').length, note: '需要修改', icon: AssignmentErrorFilledIcon, tone: 'returned' },
-    { label: '已完成任务', value: tasks.filter((task) => task.status === '已完成').length + 12, note: '本月累计', icon: TaskCheckedFilledIcon, tone: 'complete' },
+    { label: '待审核任务', value: reviewCount, note: '已提交审核', icon: TimeFilledIcon, tone: 'review' }, { label: '审核退回任务', value: tasks.filter((task) => task.status === '审核退回').length, note: '需要修改', icon: AssignmentErrorFilledIcon, tone: 'returned' },
+    { label: '已完成任务', value: tasks.filter((task) => task.status === '已完成').length, note: '本月累计', icon: TaskCheckedFilledIcon, tone: 'complete' },
   ]
   const dashboardNotices = notices.filter((notice) => !notice.dismissed && (noticeFilter === '全部' || (noticeFilter === '未读' ? notice.unread : !notice.unread))).slice(0, 7)
   return <div className="page dashboard-page"><section className="dashboard-welcome"><div className="dashboard-welcome-copy"><h1>{greeting}，{userName}</h1><p>今天有 {actionableCount} 项任务需要处理，{reviewCount} 项成果等待医生审核。</p></div><time className="dashboard-date-text" dateTime={new Date().toISOString()}>{todayText}</time></section><section className="stat-grid" aria-label="任务统计">{stats.map(({ label, value, note, icon: Icon, tone }) => <Card key={label} className={`stat-card stat-${tone}`} bordered={false}><div className="stat-card-head"><span>{label}</span><i><Icon size={20} /></i></div><strong>{value}</strong><small>{note}</small></Card>)}</section><section className="dashboard-grid"><Card className="dashboard-card task-card table-card" bordered={false}><div className="section-heading"><h2>我的任务</h2><Button className="view-all-button" variant="text" theme="primary" onClick={onAll}><span>查看全部</span><ChevronRightIcon size={15} /></Button></div><TaskTable tasks={tasks} onDetail={onDetail} onOpen={onOpen} /></Card><div className="dashboard-aside"><Card className="dashboard-card recent-card" bordered={false}><div className="section-heading"><h2>最近任务</h2></div><div className="recent-table" role="table" aria-label="最近任务"><div className="recent-table-head" role="row"><span>任务名称</span><span>任务编号</span><span>最近操作</span><span aria-hidden="true" /></div>{tasks.slice(-3).reverse().map((task) => <button className="recent-item" key={task.id} onClick={() => onDetail(task.id)} role="row"><Tooltip content={task.title}><strong>{task.title}</strong></Tooltip><span>任务 {task.id}</span><Tooltip content={task.updated}><time>{formatNoticeTime(legacyTimestamp(task.updated))}</time></Tooltip><ChevronRightIcon size={16} /></button>)}</div></Card><Card className="dashboard-card attention-card" bordered={false}><div className="section-heading notice-heading"><h2>重要通知</h2><div className="notice-filters" aria-label="通知筛选">{(['全部', '未读', '已读'] as const).map((filter) => <Button key={filter} size="small" variant="text" theme={noticeFilter === filter ? 'primary' : 'default'} className={noticeFilter === filter ? 'notice-filter-active' : ''} onClick={() => setNoticeFilter(filter)}>{filter}</Button>)}</div></div><div className="dashboard-notice-table" role="table" aria-label={`${noticeFilter}通知`}><div className="dashboard-notice-head" role="row"><span>通知类型</span><span>内容</span><span>时间</span><span>状态</span><span aria-hidden="true" /></div>{dashboardNotices.length > 0 ? dashboardNotices.map((notice) => { return <div className={notice.unread ? 'dashboard-notice-row dashboard-notice-unread' : 'dashboard-notice-row'} key={notice.id} role="row"><button className="dashboard-notice-main" onClick={() => onNotice(notice)}><span className="notice-kind"><NoticeSymbol notice={notice} /><Tooltip content={notice.title}><strong>{notice.title}</strong></Tooltip></span><Tooltip content={notice.tone === 'warning' ? '查看意见并修改' : notice.detail}><span className="notice-summary">{notice.tone === 'warning' ? '查看意见并修改' : notice.detail}</span></Tooltip><time>{formatNoticeTime(noticeTimestamp(notice))}</time><em>{notice.unread ? '未读' : '已读'}</em><ChevronRightIcon size={16} /></button>{notice.tone === 'warning' && <Tooltip content="关闭通知"><button className="notice-dismiss" aria-label={`关闭${notice.title}`} onClick={() => onDismissNotice(notice.id)}><CloseIcon size={13} /></button></Tooltip>}</div> }) : <div className="notice-empty">暂无{noticeFilter}通知</div>}</div></Card></div></section></div>
@@ -638,7 +653,7 @@ function TaskTable({ tasks, allTasks = tasks, onDetail, onOpen }: { tasks: Task[
     { colKey: 'id', title: '任务编号', width: 95, cell: ({ row }) => `任务 ${row.id}` },
     { colKey: 'title', title: '任务名称', ellipsis: true },
     { colKey: 'patient', title: '患者', width: 145, cell: ({ row }) => patientDisplayName(row) },
-    { colKey: 'status', title: '状态', width: 95, cell: ({ row }) => <StatusTag status={row.status} /> }, { colKey: 'deadline', title: '预计交付时间', width: 145 }, { colKey: 'updated', title: '最后更新', width: 125 },
+    { colKey: 'status', title: '状态', width: 95, cell: ({ row }) => <StatusTag status={row.status} /> }, { colKey: 'deadline', title: '任务预计交付时间', width: 160 }, { colKey: 'updated', title: '最后更新', width: 125 },
     { colKey: 'operation', title: '操作', width: 190, cell: ({ row }) => { const lockedCad = row.taskType === 'CAD 设计' && !isCadTaskUnlocked(row, allTasks); if (lockedCad) return <div className="table-actions"><Tooltip content={CAD_LOCKED_REASON}><span className="disabled-action-wrap"><Button size="small" variant="text" disabled>查看详情</Button></span></Tooltip></div>; return <div className="table-actions"><Button size="small" variant="text" theme="primary" onClick={() => onDetail(row.id)}>查看详情</Button><Button size="small" theme="primary" variant="text" onClick={() => onOpen(row.id)}>{row.taskType === 'CAD 设计' ? '继续设计' : row.status === '审核退回' ? '进入修改' : row.status === '待审核' || row.status === '已完成' ? '查看成果' : '继续设计'}</Button></div> } },
   ], [allTasks, onDetail, onOpen, tasks])
   return <Table className="app-table" rowKey="id" data={tasks} columns={columns} size="small" hover bordered={false} tableLayout="fixed" empty="当前筛选条件下没有任务" />
@@ -699,7 +714,7 @@ function ReconstructionTaskDetail({ task, tasks, events, comments, onBack, onOpe
       </InfoSection>
       <TaskFlow task={task} tasks={tasks} events={events} comments={comments} onOpen={onOpen} />
     </div><aside className="detail-aside">
-      <Card className="source-guide-card" bordered={false}><h3>数据来源与使用说明</h3><dl className="source-summary"><div><dt>资料来源</dt><dd>{task.source}</dd></div><div><dt>关联资料数量</dt><dd>{imagingStudies.length} 项检查 · {task.series.length} 个序列 · {totalSlices.toLocaleString('zh-CN')} 张图像</dd></div><div><dt>数据就绪状态</dt><dd><Tag theme="success" variant="light" size="small"><CloudIcon size={14} />已就绪</Tag></dd></div></dl><div className="source-guide-instructions"><span>使用说明</span><ul><li>进入专业工作区时自动加载关联影像及已保存进度，无需提前下载导入</li><li>再次进入会恢复最近保存的工作状态和当前序列</li><li>提交审核后成果版本将被锁定</li></ul></div></Card>
+      <Card className="source-guide-card" bordered={false}><h3>数据来源与使用说明</h3><dl className="source-summary"><div><dt>资料来源</dt><dd>{task.source}</dd></div><div><dt>关联资料数量</dt><dd>{imagingStudies.length} 项检查 · {task.series.length} 个序列 · {totalSlices.toLocaleString('zh-CN')} 张图像</dd></div><div><dt>数据就绪状态</dt><dd><Tag theme="success" variant="light" size="small"><CloudIcon size={14} />已就绪</Tag></dd></div></dl><div className="source-guide-instructions"><span>使用说明</span><ul><li>进入专业工作区时自动加载关联影像及已保存进度，无需提前下载导入</li><li>再次进入会恢复最近保存的工作状态和当前序列</li><li>提交审核后本次版本不可覆盖，审核通过后正式锁定</li></ul></div></Card>
     </aside></section>
     <Dialog visible={Boolean(metadataSeries)} header="影像资料信息" width={520} footer={<Button theme="primary" onClick={() => setMetadataSeries(null)}>关闭</Button>} onClose={() => setMetadataSeries(null)}>
       {metadataSeries && <dl className="metadata-grid"><div><dt>序列名称</dt><dd>{metadataSeries.name}</dd></div><div><dt>检查资料包</dt><dd>{metadataSeries.studyName}</dd></div><div><dt>影像类型</dt><dd>{metadataSeries.modality}</dd></div><div><dt>影像格式</dt><dd>{metadataSeries.format}</dd></div><div><dt>切片数量</dt><dd>{metadataSeries.slices} 张</dd></div><div><dt>层厚</dt><dd>{metadataSeries.thickness}</dd></div><div><dt>检查日期</dt><dd>{metadataSeries.studyDate}</dd></div><div><dt>Study 标识</dt><dd>{metadataSeries.studyId}</dd></div><div className="metadata-wide"><dt>任务关联</dt><dd>任务 {task.id} · {patientDisplayName(task)}</dd></div></dl>}
@@ -741,7 +756,7 @@ function Reviews({ tasks, events, onDetail }: { tasks: Task[]; events: FlowEvent
   const change=(patch:Partial<typeof filters>)=>setFilters(previous=>({...previous,...patch,page:1}))
   const columns: PrimaryTableCol<(typeof records)[number]>[] = [
     {colKey:'projectNumber',title:'项目编号',width:150,fixed:'left',ellipsis:true},
-    {colKey:'taskName',title:'手术项目名称',width:220,fixed:'left',ellipsis:true,cell:({row})=>row.task.title},
+    {colKey:'taskName',title:'项目名称',width:220,fixed:'left',ellipsis:true,cell:({row})=>row.task.title},
     {colKey:'hospital',title:'医院',width:210,fixed:'left',ellipsis:true},
     {colKey:'patientName',title:'患者',width:110,ellipsis:true},
     { colKey: 'taskType', title: '设计阶段', width: 130, cell: ({ row }) => <StageTypeIcon stage={row.task.taskType}/> },
@@ -754,7 +769,13 @@ function Reviews({ tasks, events, onDetail }: { tasks: Task[]; events: FlowEvent
   return <div className="page project-page designer-list-page"><Card className="project-list-card review-card" bordered={false}><div className="project-page-heading"><h1>审核记录</h1></div><div className="project-filters"><label><span>项目编号</span><Input clearable value={filters.project} placeholder="搜索项目编号" onChange={project=>change({project:String(project)})}/></label><label><span>设计阶段</span><Select value={filters.stage} options={[{label:'全部',value:''},...['三维重建','CAD 设计','有限元分析','3D 打印'].map(value=>({value,label:engineerText(value)}))]} onChange={stage=>change({stage:String(stage)})}/></label><label><span>审核状态</span><Select value={filters.status} options={[{label:'全部',value:''},...Array.from(new Set(records.map(r=>r.status))).map(value=>({value,label:value}))]} onChange={status=>change({status:String(status)})}/></label><Button variant="outline" onClick={()=>setFilters({project:'',stage:'',status:'',page:1})}>重置筛选</Button></div><div className="viewport-table" ref={paging.ref}><Table className="app-table project-data-table designer-review-table" rowKey="recordId" data={matched.slice(paging.start,paging.end)} columns={columns} size="medium" hover bordered={false} tableLayout="fixed" empty={<Empty description="暂无符合条件的审核记录"/>}/>{paging.showPagination&&<div className="project-pagination" data-viewport-pagination><Pagination current={paging.page} pageSize={paging.pageSize} total={matched.length} showPageSize={false} showJumper={false} onCurrentChange={paging.setPage}/></div>}</div></Card></div>
 }
 
-function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, reviewFocus, reviewResetEnabled, onReviewFocusConsumed, onUpdateComment, onResetReview, onSeriesChange, onModeChange, onDirty, onSave, onSubmit, onSubmitSalesperson }: { task: Task; dirty: boolean; savedAt?: string; mode: WorkspaceMode; activeSeriesId: string; comments: ReviewComment[]; reviewFocus: { taskId: string; commentId?: string } | null; reviewResetEnabled: boolean; onReviewFocusConsumed: () => void; onUpdateComment: (commentId: string, changes: Partial<Pick<ReviewComment, 'status' | 'replies' | 'unread' | 'submitted'>>) => void; onResetReview: () => void; onSeriesChange: (seriesId: string) => void; onModeChange: (mode: WorkspaceMode) => void; onDirty: () => void; onSave: (announce?: boolean) => boolean; onSubmit: () => void; onSubmitSalesperson: () => void }) {
+export function Workspace({ reviewPresentation,task:inputTask, dirty, savedAt, mode, activeSeriesId, comments:localComments, reviewFocus, reviewResetEnabled, onReviewFocusConsumed, onUpdateComment, onResetReview, onSeriesChange, onModeChange, onDirty, onSave, onSubmit, onSubmitSalesperson }: { task: Task; dirty: boolean; savedAt?: string; mode: WorkspaceMode; activeSeriesId: string; comments: ReviewComment[]; reviewFocus: { taskId: string; commentId?: string } | null; reviewResetEnabled: boolean; onReviewFocusConsumed: () => void; onUpdateComment: (commentId: string, changes: Partial<Pick<ReviewComment, 'status' | 'replies' | 'unread' | 'submitted'>>) => void; onResetReview: () => void; onSeriesChange: (seriesId: string) => void; onModeChange: (mode: WorkspaceMode) => void; onDirty: () => void; onSave: (announce?: boolean) => boolean; onSubmit: () => void; onSubmitSalesperson: () => void;reviewPresentation?:ReviewPresentation }) {
+  const latestResult=reviewPresentation?.result||(inputTask.sharedBusiness?inputTask.submissions?.at(-1):undefined)
+  const sharedReview=useReviewCollaboration(reviewPresentation?undefined:latestResult,inputTask.id)
+  const comments=reviewPresentation?.comments||(inputTask.sharedBusiness?sharedReview.comments:localComments)
+  const [reviewFocusRequest,setReviewFocusRequest]=useState(0)
+  const source=useSourceImaging(inputTask)
+  const task=source.enabled?{...inputTask,series:source.series}:inputTask
   const [statisticsOpen,setStatisticsOpen]=useState(false)
   const [hiddenModels,setHiddenModels]=useState<string[]>([])
   const [activeObject, setActiveObject] = useState('mask-bone'); const [tool, setTool] = useState((toolsets[mode].find(definition=>definition.available!==false)?.label ?? '—')); const [toolAction, setToolAction] = useState((toolsets[mode].find(definition=>definition.available!==false)?.label ?? '—'))
@@ -772,14 +793,15 @@ function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, revie
   onSaveRef.current = onSave
   const [reviewSyncedAt, setReviewSyncedAt] = useState(savedAt ?? '')
   const reviewSyncTimer = useRef<number | null>(null)
-  const readOnly = task.status === '待审核' || task.status === '已完成'
+  const readOnly = !!reviewPresentation || task.status === '待审核' || task.status === '已完成'
   const reviewPending = task.status === '待审核'
   useEffect(() => {
-    if (!dirty || readOnly) { setEngineeringSaveState('saved'); return }
-    setEngineeringSaveState('saving')
-    const timer = window.setTimeout(() => setEngineeringSaveState(onSaveRef.current(false) ? 'saved' : 'failed'), 1000)
-    return () => window.clearTimeout(timer)
-  }, [dirty, readOnly, task.id])
+    if(readOnly)return;
+    if(!dirty){setEngineeringSaveState('saved');return}
+    setEngineeringSaveState('saving');
+    const timer=window.setTimeout(()=>setEngineeringSaveState(onSaveRef.current(false)?'saved':'failed'),650);
+    return()=>window.clearTimeout(timer)
+  }, [dirty, readOnly, task.id, toolRevision])
   useEffect(() => {
     const defaultTool = (toolsets[mode].find(definition=>definition.available!==false)?.label ?? '—')
     setTool(defaultTool)
@@ -800,18 +822,19 @@ function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, revie
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return
       event.preventDefault()
       if (readOnly) void MessagePlugin.warning('当前成果已提交或锁定，暂不可保存')
-      else onSave()
+      else setEngineeringSaveState(onSave()?'saved':'failed')
     }
     window.addEventListener('keydown', saveShortcut)
     return () => window.removeEventListener('keydown', saveShortcut)
   }, [onSave, readOnly])
   useEffect(() => {
-    if (!reviewFocus) return
+    if (!reviewFocus || inputTask.sharedBusiness&&!sharedReview.loaded) return
+    if(inputTask.sharedBusiness&&!sharedReview.canView){onReviewFocusConsumed();return}
     const nextCommentId = reviewFocus.commentId ?? comments[0]?.id ?? null
     setCommentsOpen(true)
     setSelectedCommentId(nextCommentId)
     const focused = comments.find((comment) => comment.id === nextCommentId)
-    if (focused?.unread) onUpdateComment(focused.id, { unread: false })
+    if (focused){if(focused.seriesId)onSeriesChange(focused.seriesId);setReviewFocusRequest(n=>n+1);if(focused.unread){if(inputTask.sharedBusiness){if(!sharedReview.busy)void sharedReview.read(focused.id).catch(()=>{})}else onUpdateComment(focused.id, { unread: false })}}
     onReviewFocusConsumed()
   }, [comments, onReviewFocusConsumed, onUpdateComment, reviewFocus])
   const [aiCommand,setAiCommand]=useState<string|null>(null)
@@ -819,11 +842,11 @@ function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, revie
   const chooseTool = (label: string) => {
     const definition=toolsets[mode].find(item=>item.label===label)
     if(definition?.available===false)return
-    if(mode==='ai'){setAiCommand(label);return}
+    if(mode==='ai'){if(!reviewPresentation)setAiCommand(label);return}
     if(label==='STL属性统计'){if(task.approvedModel?.id===cadAsset.modelId)setStatisticsOpen(true);return}
     if (label === '保存项目') {
       if (readOnly) void MessagePlugin.warning('当前成果已提交或锁定，暂不可保存')
-      else onSave()
+      else setEngineeringSaveState(onSave()?'saved':'failed')
       return
     }
     const isMutation = mode === 'segment' || ['测量距离', '测量角度', '图像高级预处理'].includes(label)
@@ -831,13 +854,14 @@ function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, revie
       void MessagePlugin.warning('当前成果待审核，暂不可修改')
       return
     }
+    if(source.enabled&&isMutation){void MessagePlugin.info('当前未连接影像计算服务，未修改源影像或生成重建结果');return}
     setToolAction(label)
     const selectedDefinition = toolsets[mode].find((definition) => definition.label === label || definition.options?.includes(label))
     if (selectedDefinition?.persistent) setTool(label)
     setToolRevision((value) => value + 1)
     const implementedViewAction = ['三位四窗', '四角信息显隐', '十字线显隐', '移动图像', '缩放', '窗宽窗位调整'].includes(label)
     const algorithmPrototypeAction = mode === 'segment' || ['图像高级预处理', '顺时针90', '逆时针90', '旋转180'].includes(label)
-    if (algorithmPrototypeAction) void MessagePlugin.info(`${label}为交互原型入口，专业处理能力待接入`)
+    if (algorithmPrototypeAction && !source.enabled) void MessagePlugin.info(`${label}为交互原型入口，专业处理能力待接入`)
     if (!readOnly && isMutation && !implementedViewAction) onDirty()
   }
   const currentMode = workspaceModes.find((item) => item.key === mode) ?? workspaceModes[0]
@@ -845,14 +869,22 @@ function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, revie
   const setPanelOpen = panels.toggle
   const changeMode = onModeChange
   const selectedSeries = task.series.find((series) => series.id === activeSeriesId) ?? task.series[0]
+  const selectedSource = source.items.find(item=>item.id===selectedSeries?.id)
   const selectedComment = comments.find((comment) => comment.id === selectedCommentId)
   const unreadReviewCount = comments.filter((comment) => comment.unread).length
+  const textReviews = task.sharedBusiness?sharedReview.textReviews:[]
+  const reviewOpinionCount = comments.length
   const locateComment = (comment: ReviewComment) => {
-    setSelectedCommentId(comment.id)
-    onSeriesChange(comment.seriesId)
-    if (comment.unread) onUpdateComment(comment.id, { unread: false })
+    if(reviewPresentation){reviewPresentation.onSelect(comment);return}
+    setSelectedCommentId(comment.id);setReviewFocusRequest(n=>n+1)
+    if(comment.seriesId)onSeriesChange(comment.seriesId)
+    if (comment.unread) {if(task.sharedBusiness){if(!sharedReview.busy)void sharedReview.read(comment.id).catch(()=>{})}else onUpdateComment(comment.id, { unread: false })}
   }
+  const feedbackResult=reviewPresentation?.result||(selectedComment?.anchor&&selectedComment.resultId?{id:selectedComment.resultId,version:selectedComment.resultVersion!}:latestResult)
+  const spatialReview:SpatialReview={placing:false,marks:comments.flatMap((c,i)=>c.anchor&&c.resultId===feedbackResult?.id&&c.resultVersion===feedbackResult?.version?[{id:c.id,label:String.fromCharCode(65+i),status:c.status,anchor:c.anchor}]:[]),selectedId:selectedCommentId,focusRequest:reviewFocusRequest,onPick:()=>{},onSelect:id=>{const c=comments.find(c=>c.id===id);if(c){locateComment(c);setCommentsOpen(true)}}}
+  useEffect(()=>{if(task.sharedBusiness&&sharedReview.loaded&&!sharedReview.canView){setCommentsOpen(false);setSelectedCommentId(null)}},[task.id,sharedReview.loaded,sharedReview.canView,task.sharedBusiness])
   const openCommentsPanel = (commentId?: string) => {
+    if(task.sharedBusiness&&!sharedReview.canView)return;
     const nextComment = comments.find((comment) => comment.id === commentId) ?? selectedComment ?? comments[0]
     if (nextComment) locateComment(nextComment)
     setCommentsOpen(true)
@@ -884,15 +916,16 @@ function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, revie
     onResetReview()
   }
   const requestReviewSubmit = () => {
-    if (dirty || engineeringSaveState !== 'saved') { void MessagePlugin.warning(engineeringSaveState === 'failed' ? '工程保存失败，暂不可提交' : '工程正在自动保存，请稍候'); return }
+    if ((dirty || engineeringSaveState !== 'saved')&&!onSaveRef.current(false)) {setEngineeringSaveState('failed');void MessagePlugin.warning('工程保存失败，暂不可提交');return}
     if (comments.length > 0) {
       const pendingCount = comments.filter((comment) => comment.status === '待修改').length
       const modifiedCount = comments.filter((comment) => comment.status === '已修改 · 待复核').length
       if (reviewSyncState === 'syncing') { void MessagePlugin.warning('云端正在同步，请稍候再提交'); return }
       if (reviewSyncState === 'failed') { void MessagePlugin.error('云端同步失败，恢复同步后才能提交'); return }
       if (pendingCount > 0) { void MessagePlugin.warning(`仍有 ${pendingCount} 条问题未标记已修改`); return }
-      if (modifiedCount === 0) { void MessagePlugin.warning('当前没有待提交的修改问题'); return }
+      if (modifiedCount === 0&&!task.sharedBusiness) { void MessagePlugin.warning('当前没有待提交的修改问题'); return }
     }
+    if(task.sharedBusiness&&task.workspaceModel)setSelectedCommentId(null)
     onSubmit()
   }
   const workspaceStyle = { '--series-panel-width': `${panels.leftWidth}px`, '--object-panel-width': `${panels.rightWidth}px` } as React.CSSProperties
@@ -902,14 +935,14 @@ function Workspace({ task, dirty, savedAt, mode, activeSeriesId, comments, revie
         {workspaceModes.map(({ key, label, icon: Icon }) => <button type="button" key={key} className={mode === key ? 'workspace-mode-button workspace-mode-button-active' : 'workspace-mode-button'} aria-pressed={mode === key} onClick={() => changeMode(key)}><Icon size={18} /><span>{label}</span></button>)}
       </div>
       <span className="toolbar-module-divider" aria-hidden="true" />
-      <div className="context-tools" aria-label={`${currentMode.label}工具`}>{visibleTools.map((definition) => { const mutationTool = mode === 'segment' || ['测量距离', '测量角度', '图像高级预处理'].includes(definition.label); return <ToolControl key={definition.label} definition={definition} activeTool={tool} disabled={definition.available===false || (definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId) || readOnly && mutationTool} disabledReason={definition.available===false?definition.unavailableReason??'当前操作不可用':definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId?'当前任务没有可读取的 STL 文件':reviewPending?'当前成果待审核，暂不可修改':'当前成果已锁定，暂不可修改'} onChoose={chooseTool} /> })}</div>
+      <div className="context-tools" aria-label={`${currentMode.label}工具`}>{visibleTools.map((definition) => { const mutationTool = mode === 'segment' || ['测量距离', '测量角度', '图像高级预处理'].includes(definition.label); return <ToolControl key={definition.label} definition={definition} activeTool={tool} disabled={definition.available===false || (definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId) || readOnly && mutationTool || !!reviewPresentation&&mode==='ai'} disabledReason={definition.available===false?definition.unavailableReason??'当前操作不可用':definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId?'当前任务没有可读取的 STL 文件':reviewPending?'当前成果待审核，暂不可修改':'当前成果已锁定，暂不可修改'} onChoose={chooseTool} /> })}</div>
 
 
-      <div className="workspace-task-actions">{comments.length > 0 && <Button className={commentsOpen ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} size="small" variant="text" theme="primary" aria-expanded={commentsOpen} onClick={toggleCommentsPanel}><span className="review-opinion-icon"><ListDemandIcon size={16} />{unreadReviewCount > 0 && <i aria-label={`${unreadReviewCount} 条未读审核意见`} />}</span>审核意见 {comments.length}</Button>}<WorkspaceTaskActions saveState={engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty || engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={readOnly ? '当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : ''} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} /></div>
+      <div className="workspace-task-actions">{!reviewPresentation&&<>{(task.sharedBusiness?sharedReview.canView:reviewOpinionCount>0) && <Button className={commentsOpen ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} size="small" variant="text" theme="primary" aria-expanded={commentsOpen} onClick={toggleCommentsPanel}><span className="review-opinion-icon"><ListDemandIcon size={16} />{unreadReviewCount > 0 && <i aria-label={`${unreadReviewCount} 条未读审核意见`} />}</span>审核意见 {reviewOpinionCount}</Button>}<WorkspaceTaskActions saveState={engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty?'saving':engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : ''} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} /></>}</div>
     </section>
-    <div className="workspace-banner-slot">{task.status === '审核退回' && returnAlertVisible && <ReturnedReviewAlert onClose={() => setReturnAlertVisible(false)} />}{readOnly && <div className="locked-banner"><LockKeyhole size={17} /><span>{reviewPending ? '当前成果正在审核：影像浏览与视图操作可用，分割、模型及测量修改已锁定。' : '当前成果版本已锁定，仅可查看。'}</span></div>}</div>
-    <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像序列" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像序列" onClick={() => setPanelOpen('left', true)}><ChevronRight size={15} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel task={task} activeSeriesId={selectedSeries?.id ?? ''} onSeriesChange={onSeriesChange} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div><ViewGrid hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} /><div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}><ProfessionalPanel onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={setProfessionalTab} readOnly={readOnly} onDirty={onDirty} /></div>{!rightOpen && <Tooltip content="展开对象面板" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象面板" onClick={() => setPanelOpen('right', true)}><ChevronLeft size={15} /></button></Tooltip>}{commentsOpen && <ReviewCommentsPanel comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={() => setCommentsOpen(false)} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
-    <footer className="workspace-status"><span>当前序列：{selectedSeries ? `${selectedSeries.modality} · ${selectedSeries.name}` : '无'}</span><span>{selectedSeries ? `层厚 ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>视图联动：开启</span><span /><span>当前工具：{tool}</span></footer><Dialog visible={!!aiCommand} header={aiCommand??''} confirmBtn='确认范围' cancelBtn='取消' onClose={()=>setAiCommand(null)} onConfirm={()=>{void MessagePlugin.info('处理范围已确认；当前未连接影像计算服务，未生成重建结果');setAiCommand(null)}}><p>影像序列：{selectedSeries?.name??'无关联序列'}</p><Input aria-label="处理范围" value={aiRegion} onChange={setAiRegion} placeholder='处理范围'/><p>确认前可检查当前序列与处理范围。</p></Dialog><ReconstructionStatistics visible={statisticsOpen} onClose={()=>setStatisticsOpen(false)}/>
+    <div className="workspace-banner-slot">{!reviewPresentation&&<>{task.status === '审核退回' && returnAlertVisible && <ReturnedReviewAlert onClose={() => setReturnAlertVisible(false)} />}{readOnly && <div className="locked-banner"><LockKeyhole size={17} /><span>{reviewPending ? '当前成果正在审核：影像浏览与视图操作可用，分割、模型及测量修改已锁定。' : '当前成果版本已锁定，仅可查看。'}</span></div>}</>}</div>
+    <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像序列" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像序列" onClick={() => setPanelOpen('left', true)}><ChevronRight size={15} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel source={source.enabled?{loading:source.loading,retry:source.retry,errors:source.items.filter(item=>item.error).length}:undefined} task={task} activeSeriesId={selectedSeries?.id ?? ''} onSeriesChange={onSeriesChange} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div>{source.enabled?<SourceImagingViews editable={!readOnly} taskId={task.id} item={selectedSource} loading={source.loading} retry={source.retry} workingModel={!reviewPresentation&&!selectedComment&&!readOnly?task.workspaceModel:undefined} result={feedbackResult} review={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} tool={toolAction} toolRevision={toolRevision} onDirty={()=>{if(!readOnly)onDirty()}}/>:<ViewGrid result={task.sharedBusiness?feedbackResult:undefined} spatial={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} />}<div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}><ProfessionalPanel onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={setProfessionalTab} readOnly={readOnly} onDirty={onDirty} /></div>{!rightOpen && <Tooltip content="展开对象面板" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象面板" onClick={() => setPanelOpen('right', true)}><ChevronLeft size={15} /></button></Tooltip>}{reviewPresentation?reviewPresentation.panel:commentsOpen && <ReviewCommentsPanel collaboration={task.sharedBusiness?sharedReview.collaboration:undefined} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} textReviews={textReviews} comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={() => setCommentsOpen(false)} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
+    <footer className="workspace-status"><span>当前序列：{selectedSeries ? `${selectedSeries.modality} · ${selectedSeries.name}` : '无'}</span><span>{selectedSeries ? `层厚 ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>{source.enabled?'订单源影像':'视图联动：开启'}</span><span /><span>当前工具：{tool}</span></footer><Dialog visible={!!aiCommand} header={aiCommand??''} confirmBtn='确认范围' cancelBtn='取消' onClose={()=>setAiCommand(null)} onConfirm={()=>{void MessagePlugin.info('处理范围已确认；当前未连接影像计算服务，未生成重建结果');setAiCommand(null)}}><p>影像序列：{selectedSeries?.name??'无关联序列'}</p><Input aria-label="处理范围" value={aiRegion} onChange={setAiRegion} placeholder='处理范围'/><p>确认前可检查当前序列与处理范围。</p></Dialog><ReconstructionStatistics visible={statisticsOpen} onClose={()=>setStatisticsOpen(false)}/>
   </main>
 }
 
@@ -921,118 +954,19 @@ function ToolControl({ definition, activeTool, disabled, disabledReason, onChoos
   return <Dropdown trigger="click" placement="bottom-left" minColumnWidth={196} options={definition.options.map((option) => ({ content: <span className="toolbar-dropdown-option">{option}</span>, value: option }))} onClick={(item) => onChoose(String(item.value))}>{control}</Dropdown>
 }
 
-type SpeechRecognitionResultLike = { isFinal: boolean; 0: { transcript: string } }
-type SpeechRecognitionEventLike = { resultIndex: number; results: { length: number; [index: number]: SpeechRecognitionResultLike } }
-type BrowserSpeechRecognition = {
-  continuous: boolean; interimResults: boolean; lang: string
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null
-  onerror: ((event: { error: string }) => void) | null
-  onend: (() => void) | null
-  start: () => void; stop: () => void; abort: () => void
-}
-type BrowserSpeechRecognitionConstructor = new () => BrowserSpeechRecognition
-
-function ReviewCommentsPanel({ comments, selectedCommentId, readOnly, syncState, syncedAt, resetEnabled, onSelect, onClose, onUpdate, onQueueSync, onReset, onSubmit }: { comments: ReviewComment[]; selectedCommentId: string | null; readOnly: boolean; syncState: 'synced' | 'syncing' | 'failed'; syncedAt: string; resetEnabled: boolean; onSelect: (comment: ReviewComment) => void; onClose: () => void; onUpdate: (commentId: string, changes: Partial<Pick<ReviewComment, 'status' | 'replies' | 'unread' | 'submitted'>>) => void; onQueueSync: () => void; onReset: () => void; onSubmit: () => void }) {
-  const [reply, setReply] = useState('')
-  const [expanded, setExpanded] = useState(true)
-  const [expandedTitleId, setExpandedTitleId] = useState<string | null>(null)
-  const [listening, setListening] = useState(false)
-  const [resetVisible, setResetVisible] = useState(false)
-  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null)
-  const user = useMemo(getStoredUserProfile, [])
-  const selected = comments.find((comment) => comment.id === selectedCommentId) ?? comments[0]
-  const selectedIndex = Math.max(0, comments.findIndex((comment) => comment.id === selected?.id))
-  const selectedKey = String.fromCharCode(65 + selectedIndex)
-  const pendingCount = comments.filter((comment) => comment.status === '待修改').length
-  const modifiedCount = comments.filter((comment) => comment.status === '已修改 · 待复核').length
-  const visibleComments = expanded ? comments : selected ? [selected] : []
-  const statusThemeFor = (status: ReviewCommentStatus) => status === '审核通过' ? 'success' : status === '已修改 · 待复核' ? 'warning' : 'danger'
-  const locationFor = (comment: ReviewComment) => comment.camera ?? `${comment.view}${comment.slice ? ` · 第 ${comment.slice} 层` : ''}`
-  useEffect(() => setReply(''), [selectedCommentId])
-  useEffect(() => () => recognitionRef.current?.abort(), [])
-  const toggleIssueTitle = (commentId: string) => {
-    setExpandedTitleId((current) => current === commentId ? null : commentId)
-  }
-  const submitReply = () => {
-    const content = reply.trim()
-    if (!selected || !content || readOnly) return
-    const now = new Date().toISOString()
-    onUpdate(selected.id, { replies: [...selected.replies, { id: `${selected.id}-${Date.now()}`, author: user.name, role: 'designer', time: now, content }] })
-    setReply('')
-    onQueueSync()
-    void MessagePlugin.success('回复已添加到当前问题讨论')
-  }
-  const toggleSpeech = () => {
-    if (listening) {
-      recognitionRef.current?.stop()
-      setListening(false)
-      return
-    }
-    const speechWindow = window as typeof window & { SpeechRecognition?: BrowserSpeechRecognitionConstructor; webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor }
-    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition
-    if (!Recognition) { void MessagePlugin.warning('当前浏览器不支持语音识别，请使用文字输入'); return }
-    const recognition = new Recognition()
-    const original = reply.trimEnd()
-    recognition.lang = 'zh-CN'
-    recognition.continuous = false
-    recognition.interimResults = true
-    recognition.onresult = (event) => {
-      let transcript = ''
-      for (let index = event.resultIndex; index < event.results.length; index += 1) transcript += event.results[index][0].transcript
-      setReply(`${original}${original && transcript ? ' ' : ''}${transcript}`.slice(0, 240))
-    }
-    recognition.onerror = (event) => {
-      setListening(false)
-      void MessagePlugin.error(event.error === 'not-allowed' || event.error === 'service-not-allowed' ? '未获得麦克风权限，请检查浏览器设置' : '语音识别失败，请稍后重试')
-    }
-    recognition.onend = () => setListening(false)
-    recognitionRef.current = recognition
-    try {
-      recognition.start()
-      setListening(true)
-    } catch {
-      setListening(false)
-      void MessagePlugin.error('无法启动语音识别，请稍后重试')
-    }
-  }
-  const markModified = () => {
-    if (!selected || readOnly || selected.status !== '待修改') return
-    onUpdate(selected.id, { status: '已修改 · 待复核', submitted: false })
-    onQueueSync()
-    void MessagePlugin.success(`问题 ${selectedKey} 已标记为已修改，尚未通知医生`)
-  }
-  return <aside className="review-comments-panel" aria-label="审核意见">
-    <header className="review-panel-header"><div><strong>审核意见</strong><Tag size="small" variant="outline">{comments.length} 条</Tag></div><span>{resetEnabled && <Button className="review-reset-button" variant="text" size="small" icon={<RefreshIcon size={15} />} onClick={() => setResetVisible(true)}>重置示例数据</Button>}<Tooltip content={expanded ? '收起问题列表' : '展开全部问题'}><button type="button" aria-label={expanded ? '收起问题列表' : '展开全部问题'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button></Tooltip><Tooltip content="关闭审核意见"><button type="button" aria-label="关闭审核意见" onClick={onClose}><CloseIcon size={16} /></button></Tooltip></span></header>
-    {comments.length === 0 ? <div className="review-comments-empty">当前任务暂无空间定位意见</div> : <>
-      <div className={expanded ? 'review-issue-list review-issue-list-expanded' : 'review-issue-list review-issue-list-collapsed'}>{visibleComments.map((comment) => { const index = comments.findIndex((item) => item.id === comment.id); const issueKey = String.fromCharCode(65 + index); const titleExpanded = expanded && expandedTitleId === comment.id; return <div key={comment.id} className={comment.id === selected?.id ? 'review-issue-item review-issue-active' : 'review-issue-item'}><button type="button" className="review-issue-select" aria-pressed={comment.id === selected?.id} onClick={() => onSelect(comment)}><i>{issueKey}</i><span className="review-issue-copy"><strong className={titleExpanded ? 'review-issue-title-expanded' : ''} title={titleExpanded ? undefined : comment.title}>{comment.title}</strong><small>{locationFor(comment)}</small></span><Tag className="review-issue-status" size="small" variant="light" theme={statusThemeFor(comment.status)}>{comment.status}</Tag></button>{expanded && <Tooltip content={titleExpanded ? '收起问题标题' : '展开完整标题'}><button type="button" className="review-issue-title-toggle" aria-label={titleExpanded ? `收起问题 ${issueKey} 标题` : `展开问题 ${issueKey} 完整标题`} aria-expanded={titleExpanded} onClick={(event) => { event.stopPropagation(); toggleIssueTitle(comment.id) }}>{titleExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button></Tooltip>}</div> })}</div>
-      {selected && <section className="review-thread"><header><strong>问题 {selectedKey} · 讨论</strong><span>{selected.replies.length + 1} 条消息</span></header><div className="review-thread-messages" aria-live="polite"><article className="review-thread-message review-thread-doctor"><span className="review-thread-avatar">{selected.author.slice(0, 1)}</span><div><header><strong>{selected.author}</strong><Tag size="small" variant="light">医生</Tag><time>{formatAuditTime(legacyTimestamp(selected.time))}</time></header><p>{selected.content}</p></div></article>{selected.replies.map((item) => <article className={`review-thread-message review-thread-${item.role}`} key={item.id}>{item.role === 'designer' ? <img className="review-thread-avatar" src={user.avatar} alt="" /> : <span className="review-thread-avatar">{item.author.slice(0, 1)}</span>}<div><header><strong>{item.author}</strong><Tag size="small" variant="light">{item.role === 'doctor' ? '医生' : '设计师'}</Tag><time>{formatAuditTime(legacyTimestamp(item.time))}</time></header><p>{item.content}</p></div></article>)}</div><div className="review-composer"><Textarea className="review-composer-input" value={reply} onChange={(value) => setReply(String(value))} placeholder={readOnly ? '当前成果为只读状态' : '回复医生，说明修改位置或处理方式…'} maxlength={240} count={false} autosize={{ minRows: 2, maxRows: 4 }} disabled={readOnly} /><div className="review-composer-actions"><span>{reply.length}/240</span><Tooltip content={listening ? '停止语音识别' : '语音输入'}><button type="button" className={listening ? 'review-voice-button review-voice-active' : 'review-voice-button'} aria-label={listening ? '停止语音识别' : '开始语音输入'} aria-pressed={listening} disabled={readOnly} onClick={toggleSpeech}><Microphone1Icon size={18} /></button></Tooltip><Tooltip content="发送回复"><Button shape="circle" theme="primary" aria-label="发送回复" icon={<TSendIcon size={17} />} disabled={readOnly || !reply.trim()} onClick={submitReply} /></Tooltip></div>{listening && <span className="review-listening-state" role="status">正在识别中文，点击麦克风可停止</span>}</div></section>}
-      <footer className="review-action-dock"><div className={`review-sync-status review-sync-${syncState}`}><span><CloudIcon size={16} />{syncState === 'syncing' ? '云端同步中…' : syncState === 'failed' ? '云端同步失败' : `云端已同步 · ${syncedAt}`}</span><strong>待提交 {modifiedCount}/{comments.length}</strong></div><Button block size="large" variant="outline" disabled={readOnly || !selected || selected.status !== '待修改' || syncState === 'syncing'} onClick={markModified}>{selected?.status === '审核通过' ? '当前问题已通过' : selected?.status === '已修改 · 待复核' ? '当前问题已标记修改' : '标记当前问题已修改'}</Button><Button block size="large" theme="primary" loading={syncState === 'syncing'} disabled={readOnly || syncState !== 'synced' || pendingCount > 0 || modifiedCount === 0} onClick={onSubmit}>{readOnly ? '已提交 · 等待医生复核' : '提交审核'}</Button></footer>
-    </>}
-    <Dialog visible={resetVisible} header="重置示例数据" theme="warning" placement="center" width={460} confirmBtn="确认重置" cancelBtn="取消" onClose={() => setResetVisible(false)} onConfirm={() => { setResetVisible(false); setExpanded(false); setExpandedTitleId(null); setReply(''); onReset() }}><div className="dialog-copy"><p>确定重置当前任务的审核示例数据吗？</p><span>问题状态、评论回复、已读与提交状态将恢复为医生首次提出 3 条问题时的初始状态。其他任务和个人设置不会受到影响。</span></div></Dialog>
-  </aside>
-}
-
-
-function SeriesPanel({ task, activeSeriesId, onSeriesChange, loadNoticeVisible, onCloseLoadNotice }: { task: Task; activeSeriesId: string; onSeriesChange: (seriesId: string) => void; loadNoticeVisible: boolean; onCloseLoadNotice: () => void }) {
-  const [open, setOpen] = useState({ patient: true, study: true, series: true })
-  const [patientInfoOpen, setPatientInfoOpen] = useState(false)
-  const primaryStudy = task.series[0]
-  const studies = Array.from(new Map(task.series.map((series) => [series.studyId, series])).values())
-  const totalImages = task.series.reduce((total, series) => total + series.slices, 0)
-  useEffect(() => setPatientInfoOpen(false), [task.id])
-  const patientInfo = <div className="patient-info-popover" role="group" aria-label="患者信息"><h3>患者信息</h3><dl><div><dt>患者</dt><dd>{patientDisplayName(task)}</dd></div><div><dt>关联订单</dt><dd>{task.businessNo||task.orderNo}</dd></div><div><dt>检查资料</dt><dd>{studies.map((study) => study.studyName).join('、') || '未关联'}</dd></div><div><dt>检查日期</dt><dd>{studies.map((study) => study.studyDate).filter(Boolean).join('、') || '未提供'}</dd></div><div><dt>关联数据</dt><dd>{studies.length} 项检查 · {task.series.length} 组序列 · {totalImages} 张图像</dd></div></dl></div>
-  const patientAction = <Popup visible={patientInfoOpen} content={patientInfo} trigger="hover" delay={[80, 160]} placement="right-top" showArrow overlayInnerClassName="patient-info-popover-surface" onVisibleChange={(visible) => setPatientInfoOpen(visible)}><button type="button" className="patient-info-trigger" aria-label="查看患者信息" aria-haspopup="dialog" aria-expanded={patientInfoOpen} onFocus={() => setPatientInfoOpen(true)} onBlur={() => setPatientInfoOpen(false)} onClick={(event) => event.stopPropagation()}><Info size={14} /></button></Popup>
-  return <aside className="series-panel"><div className="professional-panel-head"><span>影像序列</span><div><button aria-label="查看关联影像加载状态" onClick={() => task.series.length ? void MessagePlugin.success(`已加载任务 ${task.id} 的 ${task.series.length} 组关联序列`) : void MessagePlugin.error('关联影像暂不可用，请稍后重试')}><FolderOpen size={16} /></button><button aria-label="搜索序列" onClick={() => void MessagePlugin.info('序列搜索已就绪')}><Search size={16} /></button></div></div>{loadNoticeVisible && (task.series.length ? <div className="series-load-state" role="status"><CloudIcon size={14} /><span>任务数据已自动加载</span><button type="button" className="series-load-close" aria-label="关闭数据加载提示" onClick={onCloseLoadNotice}><CloseIcon size={13} /></button></div> : <div className="series-load-error" role="alert"><AssignmentErrorIcon size={14} /><span>关联影像暂不可用</span><Button size="small" variant="text" theme="danger" onClick={() => void MessagePlugin.info('正在重新请求关联影像，请稍后重试')}>重试</Button></div>)}<div className="series-tree"><TreeRow level={0} open={open.patient} icon={<CircleUserRound size={15} />} label={`患者 · ${patientDisplayName(task)}`} endAction={patientAction} onClick={() => setOpen((value) => ({ ...value, patient: !value.patient }))} />{open.patient && <><TreeRow level={1} open={open.study} icon={<Database size={15} />} label={`Study · ${primaryStudy?.studyId ?? '未关联'}`} onClick={() => setOpen((value) => ({ ...value, study: !value.study }))} />{open.study && <><TreeRow level={2} open={open.series} icon={<ImageIcon size={15} />} label={`Series · ${task.series.length} 组`} onClick={() => setOpen((value) => ({ ...value, series: !value.series }))} />{open.series && <div className="series-options">{task.series.map((series, index) => <button key={series.id} aria-pressed={activeSeriesId === series.id} className={activeSeriesId === series.id ? 'series-selected' : ''} onClick={() => onSeriesChange(series.id)}><span>{index + 1}</span><strong>{series.modality} · {series.name}</strong><small>{series.slices}</small></button>)}</div>}</>}</>}</div></aside>
-}
-function TreeRow({ level, open, icon, label, endAction, onClick }: { level: number; open: boolean; icon: React.ReactNode; label: string; endAction?: React.ReactNode; onClick: () => void }) { return <div className="tree-row" style={{ paddingLeft: 12 + level * 15 }}><button type="button" className="tree-row-main" aria-expanded={open} onClick={onClick}>{open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}{icon}<span>{label}</span></button>{endAction}</div> }
-
 function ProfessionalPanel({ task, savedAt, activeObject, setActiveObject, tab, onTabChange, readOnly, onDirty, onViewVisibility }: { task: Task; savedAt?: string; activeObject: string; setActiveObject: (value: string) => void; tab: ProfessionalTab; onTabChange: (value: ProfessionalTab) => void; readOnly: boolean; onDirty: () => void; onViewVisibility:(id:string,hidden:boolean)=>void }) {
-  const [objects, setObjects] = useState(initialProfessionalObjects)
+  const actualSource=Boolean(task.sharedBusiness&&!task.catalogDemo)
+  const storage=useWorkspaceStorage(),{user}=useAuth(),owner=user?.id||'',objectKey='clinivol-reconstruction-source:'+task.id+':objects';
+  const initial=useRef((()=>{try{return JSON.parse(reconstructionDraft(storage,owner,objectKey)||storage.getItem(objectKey)||'null')}catch{return null}})());
+  const [objects, setObjects] = useState<ProfessionalObject[]>(actualSource?[]:initial.current?.objects||initialProfessionalObjects)
   const [expanded, setExpanded] = useState<string[]>(['mask-bone'])
-  const [hidden, setHidden] = useState<string[]>([])
-  const [locked, setLocked] = useState<string[]>(['mask-bone'])
+  const [hidden, setHidden] = useState<string[]>(initial.current?.hidden||[])
+  const [locked, setLocked] = useState<string[]>(initial.current?.locked||['mask-bone'])
   const [deleteTarget, setDeleteTarget] = useState<ProfessionalObject | null>(null)
-  const [opacity, setOpacity] = useState<Record<string, number>>({ 'model-skull': 80, 'model-teeth': 80 })
+  const [opacity, setOpacity] = useState<Record<string, number>>(initial.current?.opacity||{ 'model-skull': 80, 'model-teeth': 80 })
+  const objectContent=JSON.stringify({objects,hidden,locked,opacity}),previousObjects=useRef(objectContent);
+  useEffect(()=>{if(actualSource||readOnly)return;if(reconstructionDraft(storage,owner,objectKey)!==null)onDirty();for(const id of hidden)onViewVisibility(id,true)},[task.id]);
+  useEffect(()=>{if(actualSource||readOnly||previousObjects.current===objectContent)return;previousObjects.current=objectContent;onDirty();try{stageReconstructionDraft(storage,owner,objectKey,objectContent)}catch{void MessagePlugin.warning('当前修改尚未保存，请保存工程。')}},[objectContent,actualSource,readOnly]);
   const selectedObject = objects.find((item) => item.id === activeObject) ?? objects[0]
   const selectObject = (object: ProfessionalObject) => { setActiveObject(object.id); if (object.tab !== tab) onTabChange(object.tab) }
   const selectTab = (nextTab: ProfessionalTab) => {
@@ -1049,7 +983,7 @@ function ProfessionalPanel({ task, savedAt, activeObject, setActiveObject, tab, 
     if (activeObject === deleteTarget.id) setActiveObject(remaining.find((object) => object.tab === deleteTarget.tab)?.id ?? remaining[0]?.id ?? '')
     setDeleteTarget(null); onDirty(); void MessagePlugin.success(`${deleteTarget.name} 已从当前工程移除`)
   }
-  return <aside className="professional-panel"><div className="professional-tabs" role="tablist" aria-label="专业对象面板">{([['mask', '蒙版'], ['model', '对象'], ['measure', '测量'], ['property', '属性']] as const).map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'professional-tab-active' : ''} onClick={() => selectTab(key)}>{label}</button>)}</div><div className="professional-content">{tab !== 'property' && <ObjectTabContent tab={tab} objects={objects.filter((object) => object.tab === tab)} activeObject={activeObject} expanded={expanded} hidden={hidden} locked={locked} opacity={opacity} readOnly={readOnly} onSelect={selectObject} onExpand={(id) => setExpanded((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id])} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} onLock={(id) => { setLocked((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onDirty() }} onOpacity={(id, value) => { setOpacity((items) => ({ ...items, [id]: value })); onDirty() }} onDelete={setDeleteTarget} />}{tab === 'property' && selectedObject && <PropertiesContent task={task} savedAt={savedAt} activeObject={selectedObject} hidden={hidden.includes(selectedObject.id)} readOnly={readOnly} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} />}</div><Dialog visible={Boolean(deleteTarget)} header="删除专业对象" theme="danger" confirmBtn="确认删除" cancelBtn="取消" onClose={() => setDeleteTarget(null)} onConfirm={confirmDelete}><div className="dialog-copy"><p>确认删除“{deleteTarget?.name}”吗？</p><span>该操作只影响当前工程中的对象，不会删除原始医学影像资料。</span></div></Dialog></aside>
+  return <aside className="professional-panel"><div className="professional-tabs" role="tablist" aria-label="专业对象面板">{([['mask', '蒙版'], ['model', '对象'], ['measure', '测量'], ['property', '属性']] as const).map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'professional-tab-active' : ''} onClick={() => selectTab(key)}>{label}</button>)}</div><div className="professional-content">{actualSource&&<div className="source-object-empty">{tab==='property'?`当前任务：${task.businessNo||task.orderNo} · ${task.taskType}`:tab==='mask'?'尚无蒙版':tab==='model'?'尚无重建对象':'尚无测量结果'}</div>}{!actualSource&&tab !== 'property' && <ObjectTabContent tab={tab} objects={objects.filter((object) => object.tab === tab)} activeObject={activeObject} expanded={expanded} hidden={hidden} locked={locked} opacity={opacity} readOnly={readOnly} onSelect={selectObject} onExpand={(id) => setExpanded((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id])} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} onLock={(id) => { setLocked((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onDirty() }} onOpacity={(id, value) => { setOpacity((items) => ({ ...items, [id]: value })); onDirty() }} onDelete={setDeleteTarget} />}{tab === 'property' && selectedObject && <PropertiesContent task={task} savedAt={savedAt} activeObject={selectedObject} hidden={hidden.includes(selectedObject.id)} readOnly={readOnly} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} />}</div><Dialog visible={Boolean(deleteTarget)} header="删除专业对象" theme="danger" confirmBtn="确认删除" cancelBtn="取消" onClose={() => setDeleteTarget(null)} onConfirm={confirmDelete}><div className="dialog-copy"><p>确认删除“{deleteTarget?.name}”吗？</p><span>该操作只影响当前工程中的对象，不会删除原始医学影像资料。</span></div></Dialog></aside>
 }
 
 function ObjectTabContent({ tab, objects, activeObject, expanded, hidden, locked, opacity, readOnly, onSelect, onExpand, onVisibility, onLock, onOpacity, onDelete }: { tab: Exclude<ProfessionalTab, 'property'>; objects: ProfessionalObject[]; activeObject: string; expanded: string[]; hidden: string[]; locked: string[]; opacity: Record<string, number>; readOnly: boolean; onSelect: (object: ProfessionalObject) => void; onExpand: (id: string) => void; onVisibility: (id: string) => void; onLock: (id: string) => void; onOpacity: (id: string, value: number) => void; onDelete: (object: ProfessionalObject) => void }) {
@@ -1086,7 +1020,7 @@ function ObjectTabContent({ tab, objects, activeObject, expanded, hidden, locked
 
 function PropertiesContent({ task, savedAt, activeObject, hidden, readOnly, onVisibility }: { task: Task; savedAt?: string; activeObject: ProfessionalObject; hidden: boolean; readOnly: boolean; onVisibility: (id: string) => void }) { const history = [['创建下颌骨蒙版', '14:32', '陈屿'], ['调整窗宽窗位', '14:20', '陈屿'], ['生成三维模型', '13:56', '陈屿'], ['导入 CT 数据', '11:03', '系统']].map(([action, clock, actor]) => ({ action, actor, at: clock })).sort((a,b) => { const rawMinutes = (value: string) => { const [hour,minute] = value.split(':').map(Number); return hour*60+minute }; return rawMinutes(b.at)-rawMinutes(a.at) }); return <div className="properties-content"><div className="selected-object"><i style={{ background: activeObject.color }} /><span><strong>{activeObject.name}</strong><small>{activeObject.tab === 'mask' ? '蒙版对象' : activeObject.tab === 'model' ? '三维模型' : '测量对象'} · {hidden ? '已隐藏' : '可见'}</small></span></div><section className="property-section"><h3><Info size={14} />当前对象属性</h3><dl><div><dt>对象类型</dt><dd>{activeObject.tab === 'mask' ? '蒙版' : activeObject.tab === 'model' ? '模型' : '测量'}</dd></div>{activeObject.details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><label><span>当前显示</span><input key={activeObject.id} type="checkbox" checked={!hidden} disabled={readOnly&&activeObject.tab!=='model'} onChange={() => onVisibility(activeObject.id)} /></label></section><section className="property-section"><h3><Info size={14} />任务信息</h3><dl><div><dt>任务</dt><dd>三维重建 · {task.id}</dd></div><div><dt>患者</dt><dd>{patientDisplayName(task)}</dd></div><div><dt>订单编号</dt><dd>{task.businessNo||task.orderNo}</dd></div><div><dt>任务状态</dt><dd>{task.status}</dd></div><div><dt>最后保存</dt><dd>{formatSavedTime(savedAt) || '—'}</dd></div></dl></section><section className="property-section activity-section"><h3><Activity size={14} />操作记录</h3>{history.map(({action, at, actor}) => <div className="history-item" key={`${action}-${at}`}><strong>{action}</strong><small>{formatOperation(at,actor)}</small></div>)}</section></div> }
 
-function ViewGrid({ hiddenModels, taskId, series, tool, toolRevision, activeObject, comments, selectedComment, onSelectComment, onChooseTool }: { hiddenModels: string[]; taskId: string; series?: ImagingSeries; tool: string; toolRevision: number; activeObject: string; comments: ReviewComment[]; selectedComment?: ReviewComment; onSelectComment: (comment: ReviewComment) => void; onChooseTool: (label: string) => void }) {
+function ViewGrid({ result,spatial,hiddenModels, taskId, series, tool, toolRevision, activeObject, comments, selectedComment, onSelectComment, onChooseTool }: { result?:ResultRef;spatial?:SpatialReview;hiddenModels: string[]; taskId: string; series?: ImagingSeries; tool: string; toolRevision: number; activeObject: string; comments: ReviewComment[]; selectedComment?: ReviewComment; onSelectComment: (comment: ReviewComment) => void; onChooseTool: (label: string) => void }) {
   const [focusedView, setFocusedView] = useState<number | null>(null)
   const [locatedView, setLocatedView] = useState<number | null>(null)
   const [showCrosshair, setShowCrosshair] = useState(true)
@@ -1189,7 +1123,7 @@ function ViewGrid({ hiddenModels, taskId, series, tool, toolRevision, activeObje
     else void MessagePlugin.info(`${label}为交互原型入口，文件服务待接入`)
   }
   return <section className="view-area" ref={viewAreaRef}>
-    <div className={focusedView === null ? 'view-grid' : 'view-grid view-grid-focused'}>{views.map((view, index) => <div className={`medical-view view-${index}${index===3&&hiddenModels.includes('model-skull')?' result-hide-skull':''}${index===3&&hiddenModels.includes('model-teeth')?' result-hide-teeth':''}${index === 3 && dark3DBackground ? ' view-3-dark' : ''}${focusedView !== null && focusedView !== index ? ' medical-view-hidden' : ''}${locatedView === index ? ' medical-view-comment-target' : ''}`} key={view.name} onPointerDown={beginRightDrag} onPointerMove={updateRightDrag} onPointerUp={endRightDrag} onPointerCancel={() => { rightDragRef.current = null }} onContextMenu={(event) => openContextMenu(event, index)}><div className="view-label"><span>{view.name} <b>{view.cn}</b></span><button aria-label={focusedView === index ? `恢复${view.name}四视图` : `放大${view.name}`} aria-pressed={focusedView === index} onClick={() => toggleFocusedView(index)}>{focusedView === index ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button></div><MedicalGraphic kind={index} taskId={taskId} />{index < 3 && <>{showDirections && <><span className="dir dir-top">{view.dirs[0]}</span><span className="dir dir-left">{view.dirs[1]}</span><span className="dir dir-right">{view.dirs[2]}</span><span className="dir dir-bottom">{view.dirs[3]}</span></>}{showCrosshair && <><div className="crosshair crosshair-h" /><div className="crosshair crosshair-v" /></>}</>}{comments.filter((comment) => comment.view === view.name && comment.seriesId === series?.id).map((comment) => { const markerIndex = comments.findIndex((item) => item.id === comment.id); const markerKey = String.fromCharCode(65 + markerIndex); const statusClass = comment.status === '审核通过' ? 'review-marker-approved' : comment.status === '已修改 · 待复核' ? 'review-marker-modified' : 'review-marker-pending'; return <button key={comment.id} className={`review-marker ${statusClass}${comment.id === selectedComment?.id ? ' review-marker-active' : ''}`} style={{ left: `${comment.position.x}%`, top: `${comment.position.y}%` }} aria-label={`定位审核意见 ${markerKey}`} onClick={(event) => { event.stopPropagation(); onSelectComment(comment) }}>{markerKey}</button> })}{activeObject === 'measure-distance' && index === 0 && <div className="measurement-overlay measurement-distance"><span /><b>32.6 mm</b></div>}{activeObject === 'measure-angle' && index === 1 && <div className="measurement-overlay measurement-angle"><span /><span /><b>76.5°</b></div>}<div className="view-info">{view.info.map((item) => <span key={item}>{item}</span>)}</div><small className="simulation-label">图像预览</small>{index === 3 && <><div className="view-3-toolbar" role="toolbar" aria-label="三维视图快捷工具">{quick3DTools.map(({ label, icon: Icon }) => { const active = label === active3DTool || (label === '体渲染开关' && volumeRendering) || (label === '陀螺仪显隐' && showGyroscope) || (label === '背景黑白切换' && dark3DBackground); return <Tooltip key={label} content={label} placement="left"><button type="button" className={active ? 'view-3-tool view-3-tool-active' : 'view-3-tool'} aria-label={label} aria-pressed={['选择视角', '体渲染开关', '陀螺仪显隐', '背景黑白切换'].includes(label) ? active : undefined} onClick={(event) => { event.stopPropagation(); run3DQuickAction(label) }}><Icon size={16} /></button></Tooltip> })}</div>{showGyroscope && <div className="axis-cube"><b>S</b><span>R</span><small>A</small></div>}{activeObject.startsWith('model-') && <div className="viewport-selection">已选：{initialProfessionalObjects.find((object) => object.id === activeObject)?.name}</div>}</>}</div>)}</div>
+    <div className={focusedView === null ? 'view-grid' : 'view-grid view-grid-focused'}>{views.map((view, index) => <div className={`medical-view view-${index}${index===3&&hiddenModels.includes('model-skull')?' result-hide-skull':''}${index===3&&hiddenModels.includes('model-teeth')?' result-hide-teeth':''}${index === 3 && dark3DBackground ? ' view-3-dark' : ''}${focusedView !== null && focusedView !== index ? ' medical-view-hidden' : ''}${locatedView === index ? ' medical-view-comment-target' : ''}`} key={view.name} onPointerDown={beginRightDrag} onPointerMove={updateRightDrag} onPointerUp={endRightDrag} onPointerCancel={() => { rightDragRef.current = null }} onContextMenu={(event) => openContextMenu(event, index)}><div className="view-label"><span>{view.name} <b>{view.cn}</b></span><button aria-label={focusedView === index ? `恢复${view.name}四视图` : `放大${view.name}`} aria-pressed={focusedView === index} onClick={() => toggleFocusedView(index)}>{focusedView === index ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button></div><>{index===3&&result?<div className="review-submitted-result"><SharedResultContent result={result} review={spatial}/></div>:<MedicalGraphic kind={index} taskId={taskId}/>}</>{index < 3 && <>{showDirections && <><span className="dir dir-top">{view.dirs[0]}</span><span className="dir dir-left">{view.dirs[1]}</span><span className="dir dir-right">{view.dirs[2]}</span><span className="dir dir-bottom">{view.dirs[3]}</span></>}{showCrosshair && <><div className="crosshair crosshair-h" /><div className="crosshair crosshair-v" /></>}</>}{comments.filter((comment) => !comment.anchor && comment.view === view.name && comment.seriesId === series?.id).map((comment) => { const markerIndex = comments.findIndex((item) => item.id === comment.id); const markerKey = String.fromCharCode(65 + markerIndex); const statusClass = comment.status === '审核通过' ? 'review-marker-approved' : comment.status === '已修改 · 待复核' ? 'review-marker-modified' : 'review-marker-pending'; return <button key={comment.id} className={`review-marker ${statusClass}${comment.id === selectedComment?.id ? ' review-marker-active' : ''}`} style={{ left: `${comment.position.x}%`, top: `${comment.position.y}%` }} aria-label={`定位审核意见 ${markerKey}`} onClick={(event) => { event.stopPropagation(); onSelectComment(comment) }}>{markerKey}</button> })}{activeObject === 'measure-distance' && index === 0 && <div className="measurement-overlay measurement-distance"><span /><b>32.6 mm</b></div>}{activeObject === 'measure-angle' && index === 1 && <div className="measurement-overlay measurement-angle"><span /><span /><b>76.5°</b></div>}<div className="view-info">{view.info.map((item) => <span key={item}>{item}</span>)}</div><small className="simulation-label">图像预览</small>{index === 3 && <><div className="view-3-toolbar" role="toolbar" aria-label="三维视图快捷工具">{quick3DTools.map(({ label, icon: Icon }) => { const active = label === active3DTool || (label === '体渲染开关' && volumeRendering) || (label === '陀螺仪显隐' && showGyroscope) || (label === '背景黑白切换' && dark3DBackground); return <Tooltip key={label} content={label} placement="left"><button type="button" className={active ? 'view-3-tool view-3-tool-active' : 'view-3-tool'} aria-label={label} aria-pressed={['选择视角', '体渲染开关', '陀螺仪显隐', '背景黑白切换'].includes(label) ? active : undefined} onClick={(event) => { event.stopPropagation(); run3DQuickAction(label) }}><Icon size={16} /></button></Tooltip> })}</div>{showGyroscope && <div className="axis-cube"><b>S</b><span>R</span><small>A</small></div>}{activeObject.startsWith('model-') && <div className="viewport-selection">已选：{initialProfessionalObjects.find((object) => object.id === activeObject)?.name}</div>}</>}</div>)}</div>
     {contextMenu && <div ref={contextMenuRef} className="viewport-context-menu" role="menu" aria-label={`${contextMenu.viewIndex === 3 ? '三维视图' : `${views[contextMenu.viewIndex].cn}视图`}快捷操作`} style={{ left: contextMenu.x, top: contextMenu.y }} onContextMenu={(event) => event.preventDefault()}>{contextActions.map(({ label, icon: Icon }) => <button key={label} type="button" role="menuitem" onClick={() => runContextAction(label)}><Icon size={15} /><span>{label}</span></button>)}</div>}
     <div className="floating-tool"><MousePointer2 size={14} />{tool}</div>
   </section>
@@ -1201,6 +1135,9 @@ function MedicalGraphic({ kind, taskId }: { kind: number; taskId: string }) {
 }
 
 export function SettingsPage({ section, onSectionChange, onBack, returnLabel, user, onUserChange, themePreference, onThemePreferenceChange, notificationPreferences, onNotificationPreferencesChange, onLogout }: { section: SettingsSection; onSectionChange: (section: SettingsSection) => void; onBack: () => void; returnLabel: string; user: UserProfile; onUserChange: (user: UserProfile) => Promise<void>; themePreference: ThemePreference; onThemePreferenceChange: (theme: ThemePreference) => void; notificationPreferences: NotificationPreferences; onNotificationPreferencesChange: (preferences: NotificationPreferences) => void; onLogout: () => void }) {
+  const {user:account}=useAuth()
+  const profileRole=account?.role==='designer'&&!['业务组长','管理员'].includes(user.role)?'工程设计师':user.role
+  const profilePosition=account?.role==='designer'||account?.role==='sales'?'普通员工':account?.role==='doctor'?'医生':'无专业岗位'
   const [editing, setEditing] = useState(false)
   const [profileDraft, setProfileDraft] = useState(user)
   const [profileError, setProfileError] = useState('')
@@ -1259,7 +1196,7 @@ export function SettingsPage({ section, onSectionChange, onBack, returnLabel, us
     { key: 'preferences', label: '偏好设置', icon: <SettingIcon size={18} /> },
   ]
   return <div className="page settings-page"><PageBack label={returnLabel} onBack={onBack}/><div className="settings-layout"><nav className="settings-nav" aria-label="账户设置导航">{navigation.map((item) => <button key={item.key} className={section === item.key ? 'settings-nav-item settings-nav-active' : 'settings-nav-item'} onClick={() => onSectionChange(item.key)}>{item.icon}<span>{item.label}</span></button>)}</nav><main className="settings-content">
-    {section === 'profile' && <section className="settings-section"><header><h2>个人资料</h2>{editing ? <div className="settings-actions"><Button variant="outline" onClick={() => { setProfileDraft(user); setProfileError(''); setEditing(false) }}>取消</Button><Button theme="primary" onClick={saveProfile}>保存</Button></div> : <Button theme="primary" variant="outline" onClick={() => setEditing(true)}>编辑资料</Button>}</header><div className="profile-overview"><div className="profile-avatar-control"><img src={user.avatar} alt={`${user.name}头像`} /><Button variant="text" theme="primary" onClick={openAvatar}>更换头像</Button></div><div><strong>{user.name}</strong><span>{user.role} · {user.department}</span></div></div><div className="settings-form-grid"><SettingField label="姓名" value={profileDraft.name} editable={editing} onChange={(value) => setProfileDraft((draft) => ({ ...draft, name: value }))} /><SettingField label="账号" value={user.employeeId} /><SettingField label="所属部门" value={user.department} /><SettingField label="岗位 / 角色" value={user.role} /><SettingField label="手机号码" value={user.phone} hint="在账户安全中验证后修改" /><SettingField label="电子邮箱" value={profileDraft.email} editable={editing} onChange={(value) => setProfileDraft((draft) => ({ ...draft, email: value }))} /></div>{profileError && <p className="settings-error" role="alert">{profileError}</p>}</section>}
+    {section === 'profile' && <section className="settings-section"><header><h2>个人资料</h2>{editing ? <div className="settings-actions"><Button variant="outline" onClick={() => { setProfileDraft(user); setProfileError(''); setEditing(false) }}>取消</Button><Button theme="primary" onClick={saveProfile}>保存</Button></div> : <Button theme="primary" variant="outline" onClick={() => setEditing(true)}>编辑资料</Button>}</header><div className="profile-overview"><div className="profile-avatar-control"><img src={user.avatar} alt={`${user.name}头像`} /><Button variant="text" theme="primary" onClick={openAvatar}>更换头像</Button></div><div><strong>{user.name}</strong><span>{profileRole}</span></div></div><div className="settings-form-grid"><SettingField label="姓名" value={profileDraft.name} editable={editing} onChange={(value) => setProfileDraft((draft) => ({ ...draft, name: value }))} /><SettingField label="所属组织" value={account?.organizationName||'-'} /><SettingField label="岗位 / 角色" value={`${profilePosition} / ${profileRole}`} /><SettingField label="手机号码" value={user.phone} /><SettingField label="电子邮箱" value={profileDraft.email} editable={editing} onChange={(value) => setProfileDraft((draft) => ({ ...draft, email: value }))} /></div>{profileError && <p className="settings-error" role="alert">{profileError}</p>}</section>}
     {section === 'security' && <section className="settings-section"><header><h2>账户安全</h2></header><AccountSecurity/></section>}
     {section === 'preferences' && <section className="settings-section"><header><h2>偏好设置</h2></header><div className="settings-group"><h3>外观设置</h3><div className="theme-options" role="group" aria-label="外观主题">{([{ key: 'light', label: '浅色模式', icon: <SunnyIcon size={18} /> }, { key: 'dark', label: '深色模式', icon: <MoonIcon size={18} /> }, { key: 'system', label: '跟随系统', icon: <SettingIcon size={18} /> }] as const).map((item) => <button key={item.key} className={themePreference === item.key ? 'theme-option theme-option-active' : 'theme-option'} aria-pressed={themePreference === item.key} onClick={() => onThemePreferenceChange(item.key)}>{item.icon}<span>{item.label}</span></button>)}</div></div><div className="settings-group"><h3>语言设置</h3><div className="language-setting"><span>界面语言</span><strong>简体中文</strong><small>当前仅支持简体中文</small></div></div><div className="settings-group"><h3>通知偏好</h3><div className="preference-list">{([{ key: 'taskAssigned', label: '任务分配通知' }, { key: 'reviewResult', label: '审核结果通知' }, { key: 'doctorComments', label: '医生评论与回复通知' }, { key: 'systemMessages', label: '系统消息通知' }] as const).map((item) => <label key={item.key}><span>{item.label}</span><Switch value={notificationPreferences[item.key]} aria-checked={notificationPreferences[item.key]} onChange={(value) => onNotificationPreferencesChange({ ...notificationPreferences, [item.key]: value })} /></label>)}</div></div></section>}
   </main></div>

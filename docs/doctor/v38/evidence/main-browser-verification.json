@@ -1,0 +1,13 @@
+{
+  "frontendStatus": 200,
+  "phone": "13800000005",
+  "role": "医生",
+  "switcherVisible": true,
+  "switchFromExistingSalesSucceeded": true,
+  "oldSalesPasswordWorks": true,
+  "defaultDoctorHome": true,
+  "cases": 6,
+  "pending": 3,
+  "pageErrors": [],
+  "localOnly": true
+}

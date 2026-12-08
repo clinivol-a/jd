@@ -1,0 +1,1950 @@
+{
+  "outcome": "passed",
+  "matrix": [
+    {
+      "role": "sales",
+      "path": "sales/home",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-home-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，李明",
+        "近期订单",
+        "我的待办",
+        "我的业务范围"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/orders",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-list-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/order/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-detail-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/home",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-home-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，李明",
+        "近期订单",
+        "我的待办",
+        "我的业务范围"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/orders",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-list-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/order/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-detail-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/home",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-home-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，李明",
+        "近期订单",
+        "我的待办",
+        "我的业务范围"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/orders",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-list-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/order/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-detail-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/home",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-home-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，李明",
+        "近期订单",
+        "我的待办",
+        "我的业务范围"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/orders",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-list-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/order/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-detail-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/home",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-home-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，李明",
+        "近期订单",
+        "我的待办",
+        "我的业务范围"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/orders",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-list-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/order/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "sales-detail-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/home",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-home-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，李明",
+        "近期订单",
+        "我的待办",
+        "我的业务范围"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/orders",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-list-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "sales",
+      "path": "sales/order/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "sales-detail-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/home",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-home-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，赵启明",
+        "待审核订单",
+        "待分配任务"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/orders",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-list-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/order/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-detail-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/home",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-home-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，赵启明",
+        "待审核订单",
+        "待分配任务"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/orders",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-list-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/order/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-detail-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/home",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-home-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，赵启明",
+        "待审核订单",
+        "待分配任务"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/orders",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-list-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/order/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-detail-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/home",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-home-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，赵启明",
+        "待审核订单",
+        "待分配任务"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/orders",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-list-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/order/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-detail-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/home",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-home-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，赵启明",
+        "待审核订单",
+        "待分配任务"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/orders",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-list-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/order/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "leader-detail-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/home",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-home-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，赵启明",
+        "待审核订单",
+        "待分配任务"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/orders",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-list-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "leader",
+      "path": "leader/order/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "leader-detail-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "home",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-home-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，陈屿",
+        "我的项目",
+        "最近项目",
+        "重要通知"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "projects",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-list-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "我的项目"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "project/PRJ-aa9beca6-b100-4d32-9d76-90f9ebb07216",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-detail-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "项目基本信息",
+        "设计阶段",
+        "项目流转记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "home",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-home-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，陈屿",
+        "我的项目",
+        "最近项目",
+        "重要通知"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "projects",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-list-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "我的项目"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "project/PRJ-aa9beca6-b100-4d32-9d76-90f9ebb07216",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-detail-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "项目基本信息",
+        "设计阶段",
+        "项目流转记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "home",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-home-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，陈屿",
+        "我的项目",
+        "最近项目",
+        "重要通知"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "projects",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-list-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "我的项目"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "project/PRJ-aa9beca6-b100-4d32-9d76-90f9ebb07216",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-detail-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "项目基本信息",
+        "设计阶段",
+        "项目流转记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "home",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-home-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，陈屿",
+        "我的项目",
+        "最近项目",
+        "重要通知"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "projects",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-list-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "我的项目"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "project/PRJ-aa9beca6-b100-4d32-9d76-90f9ebb07216",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-detail-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "项目基本信息",
+        "设计阶段",
+        "项目流转记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "home",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-home-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，陈屿",
+        "我的项目",
+        "最近项目",
+        "重要通知"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "projects",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-list-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "我的项目"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "project/PRJ-aa9beca6-b100-4d32-9d76-90f9ebb07216",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "designer-detail-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "项目基本信息",
+        "设计阶段",
+        "项目流转记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "home",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-home-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，陈屿",
+        "我的项目",
+        "最近项目",
+        "重要通知"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "projects",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-list-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "我的项目"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "designer",
+      "path": "project/PRJ-aa9beca6-b100-4d32-9d76-90f9ebb07216",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "designer-detail-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "项目基本信息",
+        "设计阶段",
+        "项目流转记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/home",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-home-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "你好，林知远",
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/cases",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-list-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/case/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-detail-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "病例基本信息",
+        "设计阶段及审核情况",
+        "病例资料"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/home",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-home-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "你好，林知远",
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/cases",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-list-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/case/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-detail-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "病例基本信息",
+        "设计阶段及审核情况",
+        "病例资料"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/home",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-home-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "你好，林知远",
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/cases",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-list-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/case/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-detail-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "病例基本信息",
+        "设计阶段及审核情况",
+        "病例资料"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/home",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-home-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "你好，林知远",
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/cases",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-list-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/case/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-detail-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "病例基本信息",
+        "设计阶段及审核情况",
+        "病例资料"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/home",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-home-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "你好，林知远",
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/cases",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-list-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/case/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "doctor-detail-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "病例基本信息",
+        "设计阶段及审核情况",
+        "病例资料"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/home",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-home-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "你好，林知远",
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/cases",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-list-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "我的病例"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "doctor",
+      "path": "doctor/case/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "doctor-detail-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "病例基本信息",
+        "设计阶段及审核情况",
+        "病例资料"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/home",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-home-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，周景明",
+        "订单管理",
+        "待审核事项"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/orders",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-list-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/order/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-detail-1366-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/home",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-home-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "上午好，周景明",
+        "订单管理",
+        "待审核事项"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/orders",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-list-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/order/SO-ff910dcc",
+      "width": 1366,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-detail-1366-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1366,
+      "viewport": 1366,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/home",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-home-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，周景明",
+        "订单管理",
+        "待审核事项"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/orders",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-list-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/order/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-detail-1440-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/home",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-home-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "上午好，周景明",
+        "订单管理",
+        "待审核事项"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/orders",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-list-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/order/SO-ff910dcc",
+      "width": 1440,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-detail-1440-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1440,
+      "viewport": 1440,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/home",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-home-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，周景明",
+        "订单管理",
+        "待审核事项"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/orders",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-list-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/order/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(245, 247, 249)",
+      "file": "admin-detail-1920-light.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/home",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-home-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "上午好，周景明",
+        "订单管理",
+        "待审核事项"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/orders",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-list-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单管理"
+      ],
+      "alerts": []
+    },
+    {
+      "role": "admin",
+      "path": "admin/order/SO-ff910dcc",
+      "width": 1920,
+      "theme": "rgb(24, 24, 24)",
+      "file": "admin-detail-1920-dark.png",
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 56
+      },
+      "sidebar": null,
+      "documentWidth": 1920,
+      "viewport": 1920,
+      "heading": [
+        "订单概览",
+        "资料附件",
+        "设计阶段",
+        "操作记录"
+      ],
+      "alerts": []
+    }
+  ],
+  "errors": []
+}

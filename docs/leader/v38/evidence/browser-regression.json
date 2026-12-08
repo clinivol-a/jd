@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "name": "实际服务进程重启后，浏览器同号同Order/Project/Task身份保持",
+      "passed": true,
+      "orderId": "SO-8e6bb8d4",
+      "businessNo": "CV-2026-0053",
+      "projectId": "PRJ-e58ca530-7096-4df8-a1f4-9214036d84e9",
+      "taskIds": [
+        "TASK-c652c6fb-3968-4fec-b047-0a1c87b30484",
+        "TASK-c7388094-f727-47b0-91c8-1a91f51751bc"
+      ]
+    },
+    {
+      "name": "销售订单列表实际渲染",
+      "passed": true
+    },
+    {
+      "name": "管理员机构成员编辑及固定Footer正常",
+      "passed": true
+    },
+    {
+      "name": "工程设计师端共用项目列表和分配任务正常",
+      "passed": true,
+      "reconstructionTask": "TASK-b77a6fab-5234-4b85-b0ca-dda5ec20dd78"
+    }
+  ],
+  "errors": []
+}

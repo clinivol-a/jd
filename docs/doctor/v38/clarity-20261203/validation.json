@@ -1,0 +1,9 @@
+{
+  "tests": 33,
+  "passed": 33,
+  "failed": 0,
+  "typescriptBuild": "passed",
+  "viteBuild": "passed",
+  "browserChecks": 17,
+  "businessDataUnchanged": true
+}

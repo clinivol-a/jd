@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "name": "doctor title is the normal business value",
+      "pass": true
+    },
+    {
+      "name": "historical doctor is pending before their own first login",
+      "pass": true
+    },
+    {
+      "name": "no fixture suffix in detail or tooltip text",
+      "pass": true
+    },
+    {
+      "name": "no manual account command on main preview",
+      "pass": true
+    },
+    {
+      "name": "old manual account endpoint retired",
+      "pass": true
+    },
+    {
+      "name": "no main browser errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "07-main-normal-doctor-title.png",
+    "08-main-automatic-status-list.png",
+    "09-main-pending-without-button.png"
+  ],
+  "accountCounts": {
+    "待激活": 9,
+    "已激活": 1,
+    "待核对": 5,
+    "未开通": 3
+  },
+  "issues": [
+    {
+      "id": "ADM-D01",
+      "reason": "手机号不完整，请补充完整手机号。"
+    },
+    {
+      "id": "ADM-D02",
+      "reason": "手机号不完整，请补充完整手机号。"
+    },
+    {
+      "id": "ADM-D03",
+      "reason": "手机号不完整，请补充完整手机号。"
+    },
+    {
+      "id": "D-1",
+      "reason": "同一手机号关联多份医生档案，请先核对档案归属。"
+    },
+    {
+      "id": "D-QA-DIRECTORY-20261124",
+      "reason": "同一手机号关联多份医生档案，请先核对档案归属。"
+    }
+  ]
+}

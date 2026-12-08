@@ -1,3 +1,11 @@
+import {orderTimeFields,requestedDisplay} from '../business/orderTimes.mjs';
+import {NotificationCenter} from '../notifications/NotificationCenter';
+import {notificationCategory,notificationTone} from '../notifications/notificationModel.mjs';
+import {Alert} from 'tdesign-react';
+import {subscribeBusinessChanges} from '../business/businessSync';
+import {archiveOrderFiles} from '../business/orderFiles';
+import {deliveryEventTitle} from '../deliveryTerminology.mjs';
+import {SalesTeamCard} from './SalesTeamCard';
 import {useViewportPagination} from '../tables/useViewportPagination';
 import {orderNumber,matchesBusinessKeyword} from './orderNumber.mjs';
 import {archiveDoctorFiles} from '../business/doctorDirectoryFiles';
@@ -153,7 +161,7 @@ function Grid({
       actions: orderMode ? 150 : 110,
       created: orderMode ? 180 : 130,
       updated: orderMode ? 180 : 140,
-      due: 130,
+      due: 160,
     })[key] || 120;
   return (
     <div className={`sales-table-scroll${fixedPageSize?" sales-embedded-table":" viewport-table"}`} ref={paging.ref} data-page-size={pageSize} data-total={rows.length}>
@@ -212,8 +220,9 @@ export default function SalesWorkspace() {
   const [inviteCodes, setInviteCodes] = useState<
     { phone: string; code: string; expiresAt: string }[]
   >([]);
-  const [notificationsOpen, setNotificationsOpen] = useState(false),
-    [noticeFilter, setNoticeFilter] = useState("全部");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const sharedSyncSeq=useRef(0);
+  const [sharedReady,setSharedReady]=useState(false),[sharedError,setSharedError]=useState('');
   const [data, setData] = useState<SalesData>(() => {
     try {
       const d = JSON.parse(storage.getItem("sales-v1") || "null");
@@ -238,9 +247,9 @@ export default function SalesWorkspace() {
   );
   useEffect(()=>{
     let alive=true;
-    let failureShown=false;const sync=async()=>{if(document.hidden)return;try{const [shared,directory]=await Promise.all([unifiedRequest<SharedSales>('sales'),unifiedRequest<SalesDirectory>('directory')]);failureShown=false;if(alive)setData(current=>{const next=mergeSalesDirectory(mergeSharedSales(current,shared),directory);if(JSON.stringify(next)===JSON.stringify(current))return current;storage.setItem('sales-v1',JSON.stringify(next));return next})}catch(error){if(alive&&!failureShown){failureShown=true;void MessagePlugin.error((error as Error).message||'业务数据同步失败，请稍后重试。')}}};
-    void sync();const timer=window.setInterval(sync,8000);window.addEventListener('focus',sync);
-    return()=>{alive=false;window.clearInterval(timer);window.removeEventListener('focus',sync)};
+    let failureShown=false;const sync=async()=>{if(document.hidden)return;const version=++sharedSyncSeq.current;try{const [shared,directory]=await Promise.all([unifiedRequest<SharedSales>('sales'),unifiedRequest<SalesDirectory>('directory')]);failureShown=false;if(alive&&version===sharedSyncSeq.current){setSharedReady(true);setSharedError('');setData(current=>{const next=mergeSalesDirectory(mergeSharedSales(current,shared),directory);if(JSON.stringify(next)===JSON.stringify(current))return current;storage.setItem('sales-v1',JSON.stringify(next));return next})}}catch(error){if(alive&&version===sharedSyncSeq.current)setSharedError((error as Error).message);if(alive&&!failureShown){failureShown=true;void MessagePlugin.error((error as Error).message||'业务数据同步失败，请稍后重试。')}}};
+    void sync();const unsubscribe=subscribeBusinessChanges(sync),timer=window.setInterval(sync,8000);window.addEventListener('focus',sync);
+    return()=>{alive=false;unsubscribe();window.clearInterval(timer);window.removeEventListener('focus',sync)};
   },[account.id,storage]);
   const [collapsed, setCollapsed] = useState(
       () => storage.getItem("sales-collapsed") === "1",
@@ -600,8 +609,8 @@ export default function SalesWorkspace() {
         key,
     );
   };
-  const openEvent = (event: { id?: unknown; target: unknown }) => {
-    if (event.id) commit({ type: "read", target: String(event.id) });
+  const openEvent = (event: { id?: unknown; target: unknown },mark=true) => {
+    if (mark&&event.id) commit({ type: "read", target: String(event.id) });
     const key = eventTarget(event.target);
     const order = data.orders.find((o) => o.id === key);
     if (!order && data.events.some(e=>e.target===key&&e.title==="订单草稿已删除")) { void MessagePlugin.info("订单草稿已删除，操作记录已保留。"); return; }
@@ -617,7 +626,7 @@ export default function SalesWorkspace() {
   };
   const orderFields = [
     { key: "id", label: "订单编号", render: (r: Row) => orderNumber(r) },
-    { key: "name", label: "手术项目名称" },
+    { key: "name", label: "项目名称" },
     {
       key: "hospitalId",
       label: "医院",
@@ -648,18 +657,14 @@ export default function SalesWorkspace() {
       render: (r: Row) => <Status value={String(r.status)} />,
     },
     {
-      key: "updated",
-      label: "最近更新时间",
-      render: (r: Row) => formatDateTime(String(r.updated)),
-    },
-    {
       key: "created",
       label: "创建时间",
       render: (r: Row) => formatDateTime(String(r.created)),
     },
+    {key:"requestedDueDate",label:"期望完成时间",width:160,render:(r:Row)=>requestedDisplay(r,formatDate)},
     {
       key: "due",
-      label: "预计交付时间",
+      label: "订单预计交付时间",
       render: (r: Row) => deliveryDisplay(r,formatDate),
     },
     {
@@ -710,7 +715,8 @@ export default function SalesWorkspace() {
     {key:"hospital",label:"医院",width:210},
     {key:"object",label:"业务对象",width:200},
     {key:"status",label:"当前状态",width:115,render:(r:Row)=><Status value={String(r.status)}/>},
-    {key:"at",label:"最近更新时间",width:140,render:(r:Row)=>r.at?formatDynamicTime(String(r.at)):"暂无记录"},
+    {key:"at",label:"资料更新时间",width:140,render:(r:Row)=>r.kind==='order'?'-':r.at?formatDynamicTime(String(r.at)):"暂无记录"},
+    ...['created','requestedDueDate','due'].map((key,i)=>({key,label:['创建时间','期望完成时间','订单预计交付时间'][i],width:i===0?180:160,render:(r:Row)=>r.kind==='order'?orderTimeFields(r,formatDateTime,formatDate)[i][1]:'-'})),
     {key:"actions",label:"操作",render:(r:Row)=><Button className="sales-order-link" theme="primary" variant="text" onClick={()=>openTodo(r)}>{r.category==="需要处理"?"去处理":"继续编辑"}</Button>},
   ];
   const resetOrders = () => {
@@ -822,7 +828,7 @@ export default function SalesWorkspace() {
         <li className="timeline-item" key={e.id}>
           <i />
           <div>
-            <strong>{data.doctors.some(d=>d.id===tid)?doctorEvent(e).title:e.title}</strong>
+            <strong>{data.doctors.some(d=>d.id===tid)?doctorEvent(e).title:deliveryEventTitle(e.title)}</strong>
             <p data-note-source={data.doctors.some(d=>d.id===tid)?doctorEvent(e).noteSource:undefined}>
               {data.doctors.some(d=>d.id===tid)?formatDateTime(e.at):formatAuditTime(e.at)} ·{" "}
               {e.actor === "管理员（隔离测试）" ? "管理员" : e.actor}{data.doctors.some(d=>d.id===tid)?doctorEvent(e).noteSource!=="system-default"&&doctorEvent(e).detail&&<>　{doctorEvent(e).detail.replace(/^退回原因[:：]\s*/,"")}</>:<> {e.detail}</>}
@@ -837,7 +843,8 @@ export default function SalesWorkspace() {
     </div>
   );
   let content: React.ReactNode;
-  if (settings.includes(section as (typeof settings)[number]))
+  if(!sharedReady&&!settings.includes(section as (typeof settings)[number]))content=<Card bordered={false}>{sharedError?<><Alert theme="error" message={sharedError}/><Button variant="text" onClick={()=>window.dispatchEvent(new Event('focus'))}>重新加载</Button></>:<p role="status">正在载入业务记录…</p>}</Card>;
+  else if (settings.includes(section as (typeof settings)[number]))
     content = (
       <SettingsPage
         section={section as (typeof settings)[number]}
@@ -910,6 +917,8 @@ export default function SalesWorkspace() {
             {`${new Date().getFullYear()} 年 ${new Date().getMonth() + 1} 月 ${new Date().getDate()} 日 · ${new Intl.DateTimeFormat("zh-CN", { weekday: "long" }).format(new Date())}`}
           </time>
         </section>
+        {account.salesTeam&&account.salesTeam.role!=='seller'&&<SalesTeamCard revision={JSON.stringify([account.id,account.salesTeam])}/>}
+
         <section className="stat-grid" aria-label="销售订单统计">
           {stats.map(({ label, rows, route, note, Icon, tone }) => (
             <Card
@@ -1016,7 +1025,7 @@ export default function SalesWorkspace() {
         <label><span>关键词</span><Input clearable value={itemSearch} onChange={setItemSearch} placeholder="搜索订单编号、业务对象或医院"/></label>
         <label><span>业务类型</span><Select value={itemType||"__all__"} onChange={v=>setItemType(allFilterValue(v))} options={[{value:"__all__",label:"全部"},...['订单','医生档案'].map(value=>({value,label:value}))]}/></label>
         <label><span>当前状态</span><Select value={itemStatus||"__all__"} onChange={v=>setItemStatus(allFilterValue(v))} options={[{value:"__all__",label:"全部"},...['审核退回','草稿'].map(value=>({value,label:value}))]}/></label>
-        <label><span>最近更新时间范围</span><DateRangePicker value={[itemFrom,itemTo]} onChange={v=>{setItemFrom(String(v[0]||""));setItemTo(String(v[1]||""));}} clearable/></label>
+        <label><span>业务活动时间范围</span><DateRangePicker value={[itemFrom,itemTo]} onChange={v=>{setItemFrom(String(v[0]||""));setItemTo(String(v[1]||""));}} clearable/></label>
         <Button variant="outline" onClick={resetItems}>重置筛选</Button>
       </div>
       <Grid key={[itemCategory,itemKeyword,itemType,itemStatus,itemFrom,itemTo].join("|")} orderMode rows={itemRows} fields={todoFields}/>
@@ -1254,7 +1263,7 @@ export default function SalesWorkspace() {
     );
   else if (section === "insurance") content=<InsuranceSummary data={data} cancel={()=>go("orders")}/>;
   else if (section === "order-new" || section === "order-import")
-    content = (
+    content = section === "order-new" && detail && !data.doctors.some(d=>d.id===detail) && (!sharedReady || !data.orders.some(o=>o.id===detail&&canReadOrder(data,o)&&["草稿","审核退回"].includes(o.status))) ? <Card bordered={false}><p role="status">{sharedReady?"当前订单不可编辑，请返回订单详情查看最新状态。":"正在载入订单…"}</p></Card> : (
       <OrderCreation
         mode={section==="order-import" ? (detail==="pacs"?"pacs":"report") : "manual"}
         key={section+detail || "new"}
@@ -1304,7 +1313,8 @@ export default function SalesWorkspace() {
             const previous=data.orders.find(item=>item.id===o.id);
             const legacySubmitted=!!previous&&previous.source!=='isolated-shared'&&previous.status!=='草稿';
             next.events=data.events; // Original history is retained; new activity comes from the server.
-            await unifiedRequest<Order>(submit?'submit':'save',{order:next.orders.find(item=>item.id===o.id),version:previous?.version,legacy:legacySubmitted});
+            const archivedOrder=await archiveOrderFiles(account.id,next.orders.find(item=>item.id===o.id)!);
+            await unifiedRequest<Order>(submit?'submit':'save',{order:archivedOrder,version:previous?.version,legacy:legacySubmitted});
             next=mergeSharedSales(next,await unifiedRequest<SharedSales>('sales'));
             storage.setItem("sales-v1", JSON.stringify(next));
             setData(next);
@@ -1667,93 +1677,8 @@ export default function SalesWorkspace() {
           )}
         </main>
       </div>
-      <Drawer
-        visible={notificationsOpen}
-        placement="right"
-        size="400px"
-        header={
-          <div className="drawer-title">
-            <span>通知中心</span>
-            <Tag variant="light" theme="primary">
-              {data.events.filter((e) => !e.read).length} 条未读
-            </Tag>
-          </div>
-        }
-        footer={false}
-        onClose={() => setNotificationsOpen(false)}
-      >
-        <div className="notice-filters">
-          {["全部", "未读", "已读"].map((f) => (
-            <Button
-              key={f}
-              variant="text"
-              className={noticeFilter === f ? "notice-filter-active" : ""}
-              onClick={() => setNoticeFilter(f)}
-            >
-              {f}
-            </Button>
-          ))}
-        </div>
-        <div className="notice-list">
-          {!data.events.some(
-            (e) =>
-              noticeFilter === "全部" ||
-              (noticeFilter === "未读" ? !e.read : e.read),
-          ) && (
-            <Empty
-              description={
-                noticeFilter === "未读"
-                  ? "暂无未读通知"
-                  : noticeFilter === "已读"
-                    ? "暂无已读通知"
-                    : "暂无通知"
-              }
-            />
-          )}
-          {data.events
-            .filter(
-              (e) =>
-                noticeFilter === "全部" ||
-                (noticeFilter === "未读" ? !e.read : e.read),
-            )
-            .map((e) => (
-              <div
-                key={e.id}
-                className={"notice-item " + (!e.read ? "notice-unread" : "")}
-              >
-                <button
-                  className="notice-item-main"
-                  onClick={() => {
-                    setNotificationsOpen(false);
-                    openEvent(e);
-                  }}
-                >
-                  <NotificationIcon size={20} />
-                  <span>
-                    <strong>{e.title}</strong>
-                    <small>{eventSummary(e)}</small>
-                    <em>{formatDynamicTime(e.at)}</em>
-                  </span>
-                  <ChevronRightIcon size={16} />
-                </button>
-              </div>
-            ))}
-        </div>
-        <Button
-          variant="outline"
-          block
-          onClick={() => {
-            const next = {
-              ...data,
-              events: data.events.map((e) => ({ ...e, read: true })),
-            };
-            storage.setItem("sales-v1", JSON.stringify(next));
-            setData(next);
-          }}
-        >
-          全部标记为已读
-        </Button>
-      </Drawer>
+      <NotificationCenter visible={notificationsOpen} items={data.events.map(e=>{const key=eventTarget(e.target),order=data.orders.find(o=>o.id===key),doctor=data.doctors.find(d=>d.id===key);return {id:e.id,title:deliveryEventTitle(e.title),description:eventSummary(e)===key?undefined:eventSummary(e),reference:[order?orderNumber(order):doctor?.name,e.stage||order?.stages.find(s=>s.taskId===e.taskId)?.name].filter(Boolean).join(' · '),actor:e.actor,at:e.at,category:notificationCategory(e.title),tone:notificationTone(e.title),read:e.read,actionable:!!(order||doctor||data.requests.some(r=>r.target===key))};})} onClose={()=>setNotificationsOpen(false)} onRead={ids=>setData(current=>{const next={...current,events:current.events.map(e=>ids.includes(e.id)?{...e,read:true}:e)};storage.setItem('sales-v1',JSON.stringify(next));return next;})} onOpen={id=>{const e=data.events.find(e=>e.id===id);if(e){setNotificationsOpen(false);openEvent(e,false)}}}/>
+
       <Dialog visible={!!deleteDoctorId} header="删除医生档案草稿？" confirmBtn={{content:"删除",theme:"danger"}} cancelBtn={{content:"取消",theme:"default",variant:"outline"}} onClose={()=>setDeleteDoctorId("")} onConfirm={()=>{if(commit({type:"doctor-delete",target:deleteDoctorId}))setDeleteDoctorId("");}}>删除后，该草稿将无法恢复，请确认是否继续。</Dialog>
       <Dialog visible={!!deleteOrderId} header="删除订单草稿？" confirmBtn={{content:"删除",theme:"danger"}} cancelBtn={{content:"取消",theme:"default",variant:"outline"}} onClose={()=>setDeleteOrderId("")} onConfirm={async()=>{const order=data.orders.find(o=>o.id===deleteOrderId);if(order?.source==='isolated-shared'){try{await unifiedRequest('delete',{id:order.id,version:order.version});const next=mergeSharedSales(data,await unifiedRequest<SharedSales>('sales'));storage.setItem('sales-v1',JSON.stringify(next));setData(next);setDeleteOrderId('')}catch(e){void MessagePlugin.error((e as Error).message)}}else if(commit({type:"order-delete",target:deleteOrderId})){setDeleteOrderId("");}}}>删除后，该订单草稿将无法恢复，请确认是否继续。</Dialog>
       {import.meta.env.DEV && <Dialog visible={scenarioConfirm} header="载入销售订单演示场景？" onClose={()=>setScenarioConfirm(false)} onConfirm={()=>{try {const next=addOrderScenario(data);storage.setItem("sales-v1",JSON.stringify(next));setData(next);setScenarioConfirm(false);setTestOpen(false);resetOrders();go("home");void MessagePlugin.success("演示场景已载入，原有订单和病例保留");}catch(e){void MessagePlugin.error((e as Error).message);}}}>增加具有完整状态记录的合成订单及病例。保留现有医生、订单、病例、文件及账号数据，不重复覆盖已载入场景。</Dialog>}

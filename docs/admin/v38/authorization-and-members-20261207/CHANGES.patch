@@ -1,0 +1,165 @@
+--- a/src/admin/MemberAccessForm.tsx
++++ b/src/admin/MemberAccessForm.tsx
+@@ -70,7 +70,7 @@
+   if(management==='administrator')parts.push(p.managementScopeGlobal||proposed&&(normalizing||management!==initialRole)?'全部管理范围':(p.scope||[]).map(id=>data.hospitals.find(h=>h.id===id)?.name||'-').join('、'));
+   if(management==='leader')parts.push(areas.map(regionText).join('、'));
+   if(position==='designer'&&management==='employee')return (p.scope||[]).map(id=>data.hospitals.find(h=>h.id===id)?.name||'-').join('、')||'-';
+-  return parts.filter(Boolean).join('；')||(position===NO_POSITION||!position?'未配置业务权限':'本人业务范围');
++  return parts.filter(Boolean).join('；')||(p.scope||[]).map(id=>data.hospitals.find(h=>h.id===id)?.name||'-').join('、')||'-';
+  };
+  const save=async()=>{
+   if(busy)return;
+@@ -114,8 +114,24 @@
+    {!archived&&<Button theme="primary" loading={busy} disabled={!editable} onClick={requestSave}>保存</Button>}
+   </div>,footerTarget)}
+  </div>
+- <Dialog className="member-authorization-dialog" width={640} visible={confirm} header={job==='doctor'?'确认医生审核授权':authorizationChanged?'确认调整成员授权':'确认成员配置'} confirmBtn={{content:'确认保存',loading:busy,disabled:busy||((job==='doctor'||authorizationChanged)&&!authorizationReason.trim())}} cancelBtn="取消" onConfirm={()=>void save()} onClose={()=>{if(!busy)setConfirm(false)}}>
+-  {job==='doctor'?renderFields([['医生',p.name],['所属医院',p.organization],['专业成果审核',`${p.permissions.includes('professional:review')?'已开启':'已关闭'} → ${reviewEnabled?'开启':'关闭'}`],['审核阶段',reviewStages.map(i=>['三维重建','CAD 设计','有限元分析','3D 打印'][i]).join('、')||'-']]):renderFields([['成员',p.name],['原岗位与角色',`${p.role} · ${roleName(p.positionId||NO_POSITION,initialRole,p.salesTeam?.role||'seller')}${p.positionId==='sales'&&accessRoles(p).length?' · '+accessRoles(p).map(r=>managementNames[r]).join('、'):''}`],['调整后岗位与角色',`${data.applicationRoles.find(r=>r.id===job)?.name||'无专业岗位'} · ${roleName(job,role,salesTeam.role)}`],['原授权范围',scopeText(p.positionId||NO_POSITION,initialRole,p.salesTeam||regularSales,p.regions||[])],['调整后授权范围',scopeText(job,role,salesTeam,regions,true)]])}{(p.positionId==='designer'||job==='designer')&&renderFields([['原专业设计权限',designPermissionLabel(p)],['调整后专业设计权限',designPermissionLabel({designPermissions:nextDesign})]])}{job!=='doctor'&&authorizationChanged&&renderFields([['新增权限',[...delta.added.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalAdded.includes(p.id)).map(p=>p.name)].join('、')||'无'],['撤销权限',[...delta.removed.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalRemoved.includes(p.id)).map(p=>p.name)].join('、')||'无']])}{(job==='doctor'||authorizationChanged)&&<Form labelAlign="top"><Form.FormItem label="授权调整原因" requiredMark><Textarea aria-label="授权调整原因" value={authorizationReason} onChange={setAuthorizationReason} placeholder="填写本次授权调整的原因"/></Form.FormItem></Form>}
+-  {error&&<p className="admin-error" role="alert">{error}</p>}
++ <Dialog className="member-authorization-dialog" placement="center" width={640} visible={confirm} header={job==='doctor'?'确认医生审核授权':authorizationChanged?'确认调整成员授权':'确认成员配置'} confirmBtn={{content:'确认保存',loading:busy,disabled:busy||((job==='doctor'||authorizationChanged)&&!authorizationReason.trim())}} cancelBtn="取消" onConfirm={()=>void save()} onClose={()=>{if(!busy)setConfirm(false)}}>
++  <div className="member-authorization-content">
++   {job==='doctor'?renderFields([['医生',p.name],['所属医院',p.organization],['专业成果审核',`${p.permissions.includes('professional:review')?'已开启':'已关闭'} → ${reviewEnabled?'开启':'关闭'}`],['审核阶段',reviewStages.map(i=>designPermissionCatalog.find(permission=>permission.stage===i)?.name||'-').join('、')||'-']]):<>
++    <div className="member-authorization-identity">{renderFields([['成员',p.name]])}</div>
++    {renderFields([
++     ['原岗位与角色',`${p.role} · ${roleName(p.positionId||NO_POSITION,initialRole,p.salesTeam?.role||'seller')}${p.positionId==='sales'&&accessRoles(p).length?' · '+accessRoles(p).map(r=>managementNames[r]).join('、'):''}`],
++     ['调整后岗位与角色',`${data.applicationRoles.find(r=>r.id===job)?.name||'无专业岗位'} · ${roleName(job,role,salesTeam.role)}`],
++     ['原授权范围',scopeText(p.positionId||NO_POSITION,initialRole,p.salesTeam||regularSales,p.regions||[])],
++     ['调整后授权范围',scopeText(job,role,salesTeam,regions,true)],
++    ])}
++   </>}
++   {(p.positionId==='designer'||job==='designer')&&renderFields([['原专业设计权限',designPermissionLabel(p)],['调整后专业设计权限',designPermissionLabel({designPermissions:nextDesign})]])}
++   {job!=='doctor'&&authorizationChanged&&renderFields([
++    ['新增权限',[...delta.added.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalAdded.includes(p.id)).map(p=>p.name)].join('、')||'无'],
++    ['撤销权限',[...delta.removed.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalRemoved.includes(p.id)).map(p=>p.name)].join('、')||'无'],
++   ])}
++   {(job==='doctor'||authorizationChanged)&&<Form labelAlign="top"><Form.FormItem label="授权调整原因" requiredMark><Textarea aria-label="授权调整原因" value={authorizationReason} onChange={setAuthorizationReason} placeholder="填写本次授权调整的原因"/></Form.FormItem></Form>}
++   {error&&<p className="admin-error" role="alert">{error}</p>}
++  </div>
+  </Dialog></>;
+ }
+--- a/src/admin/admin.css
++++ b/src/admin/admin.css
+@@ -229,7 +229,15 @@
+ 
+ .doctor-account-command .admin-command-summary>p{margin:16px 0 0;color:var(--td-text-color-secondary)}
+ 
+-.member-authorization-dialog .project-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 24px; margin:0; }
+-.member-authorization-dialog .project-info-grid + .project-info-grid,
+-.member-authorization-dialog .project-info-grid + .t-form { margin-top:24px; }
+-.member-authorization-dialog .project-info-grid dd { overflow-wrap:anywhere; }
++.member-authorization-dialog .t-dialog { display:flex!important; flex-direction:column; max-height:calc(100dvh - 48px); max-width:calc(100vw - 48px); }
++.member-authorization-dialog .t-dialog__position { padding:24px 0; }
++.member-authorization-dialog .t-dialog__header,
++.member-authorization-dialog .t-dialog__footer { flex-shrink:0; }
++.member-authorization-dialog .t-dialog__body { min-height:0; overflow:auto; }
++.member-authorization-content { display:flex; flex-direction:column; gap:24px; }
++.member-authorization-dialog .project-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 24px; margin:0; align-items:start; }
++.member-authorization-dialog .project-info-grid dt { margin:0 0 8px; }
++.member-authorization-dialog .project-info-grid dd { min-height:24px; margin:0; overflow-wrap:anywhere; white-space:normal; }
++.member-authorization-identity .project-info-grid { grid-template-columns:minmax(0,1fr); }
++.member-authorization-content > .t-form { margin:0; }
++.member-authorization-dialog .t-form__label--top { min-height:0; height:auto; line-height:var(--td-line-height-body-medium); padding:0 0 8px; }
+--- a/server/admin/demoCatalog.mjs
++++ b/server/admin/demoCatalog.mjs
+@@ -69,10 +69,7 @@
+   for(const row of [suspended,suspendedMember]){row.permissions=['sales:landing'];row.positionPermissions=['sales:landing'];}
+   accountsChanged=true;
+  }
+- // A directory-only doctor demonstrates management-role restrictions, without opening a new workspace.
+- if(!service.state.people.some(p=>p.id==='DEMO-R3-doctor')){
+-  service.state.people.push({id:'DEMO-R3-doctor',name:'唐景和',role:'医生',positionId:'doctor',organizationId:'org-ahmu',accessRoles:[],status:'已启用',permissions:['professional:review'],scope:['H-A'],regions:[],stages:[],version:1,source:demoSource});
+- }
++ // Unverified directory-only doctor presets are no longer generated.
+  if(Object.keys(newScopes).length)service.institutions.transaction(()=>{
+   for(const [id,scope] of Object.entries(newScopes))if(!Object.hasOwn(service.institutions.state.salesScopes,id))service.institutions.state.salesScopes[id]=scope;
+  });
+--- a/server/unified/workflowDemo.mjs
++++ b/server/unified/workflowDemo.mjs
+@@ -3,20 +3,15 @@
+ import {randomBytes} from 'node:crypto';
+ import {join} from 'node:path';
+ import {writeFileSync} from 'node:fs';
+-/** An explicit local acceptance identity. Does not grant professional rights to any existing person. */
++/** Prepare the existing engineer login and archived responsibility without adding a reviewer identity. */
+ export function supplementWorkflowReviewer(service){
+- const auth=service.authService,id='WORKFLOW-REVIEWER-01';
++ const auth=service.authService;
+  if(auth?.mode!=='local'||!auth.demoMode||auth.publicOrigin||process.env.NODE_ENV==='production'||process.env.VERCEL)return;
+  alignClosedDemoResponsibility(service);
+  const engineer=service.state.people.find(p=>p.id==='ADM-E02'&&p.status==='已启用');
+  if(engineer&&!auth.accounts.some(a=>a.id===engineer.id||a.phone==='19900008109')){const secret=randomBytes(18).toString('base64url')+'8a',account={id:engineer.id,name:engineer.name,phone:'19900008109',role:'designer',requestedRole:'designer',positionId:'designer',accessRoles:[],permissions:[...engineer.permissions,...engineer.stages.map(i=>['reconstruction','cad','fea','print3d'][i])],status:'approved',organizationId:engineer.organizationId||'demo-clinivol',stages:[...engineer.stages],source:'isolated-workflow-20261201'};auth.setPassword(account,secret);auth.accounts.push(account);auth.persist();if(auth.directory)writeFileSync(join(auth.directory,'workflow-engineer-credentials.json'),JSON.stringify({phone:account.phone,password:secret}),{mode:0o600});}
+- if(auth.accounts.some(a=>a.id===id))return;
+- const source='isolated-workflow-20261201',password=randomBytes(18).toString('base64url')+'8a';
+- const account={id,name:'顾之衡',phone:'19900008108',role:'doctor',requestedRole:'doctor',positionId:'doctor',accessRoles:[],permissions:[],positionPermissions:[],reviewStages:[],status:'approved',department:'',authorizationVersion:1,source};
+- if(auth.accounts.some(a=>a.phone===account.phone))return;
+- auth.setPassword(account,password);auth.accounts.push(account);
+- service.state.people.push({id,name:account.name,role:'医生',positionId:'doctor',accessRoles:[],permissions:account.permissions,reviewStages:account.reviewStages,organizationId:account.organizationId,status:'已启用',scope:[],stages:[],version:1,source});
+- auth.persist();service.persist();if(auth.directory)writeFileSync(join(auth.directory,'reviewer-credentials.json'),JSON.stringify({phone:account.phone,password}),{mode:0o600});
++ // A reviewer must come from a verified doctor identity; do not create an unbound account.
++
+ }
+ 
+ // Current responsibility is separate from the original acceptance/review actor.
+--- a/server/admin/service.mjs
++++ b/server/admin/service.mjs
+@@ -1,3 +1,4 @@
++import {removeUnverifiedPresetMembers} from './removeUnverifiedPresetMembers.mjs';
+ import {localSimulationConfigured} from '../unified/simulation.mjs';
+ import {doctorAccountDirectory} from '../doctor/legacyDemoPhones.mjs';
+ import {doctorAccountCommand,doctorAccountSummary,installDoctorActivation,ensureApprovedDoctorAccounts} from '../doctor/accounts.mjs';
+@@ -40,7 +41,7 @@
+ const requireText=(v,label)=>{if(typeof v!=='string'||!v.trim()||v.length>1000)throw new AdminFailure(`请填写${label}。`);return v.trim()};
+ const actions={takeover:'orders:review','reopen-doctor-review':'doctors:review','reopen-permission-review':'permissions:grant',reassign:'hospitals:manage','review-order':'orders:review','assign-task':'tasks:assign','hospital-leader':'hospitals:manage','review-doctor':'doctors:review','doctor-status':'doctors:review','review-account':'accounts:approve','approve-permission':'permissions:grant','request-permission':'permissions:grant','revoke-permission':'permissions:grant','person-status':'people:manage','assign-reviewer':'tasks:assign','export-metadata':'assets:export-metadata','revoke-share':'shares:manage'};
+ export class AdminService {
+- constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,simulationMode:()=>localSimulationConfigured(this.authService,this.directory),directoryProvider:()=>doctorAccountDirectory(this)});if(this.authService){this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;this.authService.organizationDirectory.medicalIdentityProvider=account=>{const identity=medicalMemberIdentity(this,account);return identity?.verified?{id:identity.hospitalIds.length===1?'hospital:'+identity.hospitalIds[0]:undefined,name:identity.hospitalNames.join('、')}:undefined};this.authService.organizationDirectory.memberOrganizationIdProvider=id=>this.state.people.find(p=>p.id===id)?.organizationId||(this.authService.mode==='local'&&this.authService.demoMode&&companyMembers.has(id)?'demo-clinivol':undefined);}supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}installDoctorActivation(this);ensureApprovedDoctorAccounts(this);this.persist()}
++ constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,simulationMode:()=>localSimulationConfigured(this.authService,this.directory),directoryProvider:()=>doctorAccountDirectory(this)});if(this.authService){this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;this.authService.organizationDirectory.medicalIdentityProvider=account=>{const identity=medicalMemberIdentity(this,account);return identity?.verified?{id:identity.hospitalIds.length===1?'hospital:'+identity.hospitalIds[0]:undefined,name:identity.hospitalNames.join('、')}:undefined};this.authService.organizationDirectory.memberOrganizationIdProvider=id=>this.state.people.find(p=>p.id===id)?.organizationId||(this.authService.mode==='local'&&this.authService.demoMode&&companyMembers.has(id)?'demo-clinivol':undefined);}supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}installDoctorActivation(this);ensureApprovedDoctorAccounts(this);removeUnverifiedPresetMembers(this);this.persist()}
+  persist(){if(!this.directory)return;const f=join(this.directory,'state.json');writeFileSync(f+'.tmp',JSON.stringify(this.state,null,2),{mode:0o600});renameSync(f+'.tmp',f)}
+  authorize(actor,permission){if(!actor||!['super_admin','admin','leader'].includes(actor.role)||actor.status!=='approved'||!hasManagementPermission(actor,permission))throw new AdminFailure('当前账号无此管理权限。',403)}
+  scope(actor,hospitalId){if(actor.role!=='super_admin'&&!actor.hospitalIds?.includes(hospitalId))throw new AdminFailure('当前账号无权访问该医院范围。',403)}
+--- /dev/null
++++ b/server/admin/removeUnverifiedPresetMembers.mjs
+@@ -0,0 +1,34 @@
++import {existsSync,mkdirSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
++import {join} from 'node:path';
++const presets=[{id:'DEMO-R3-doctor',source:'isolated-review-r3'},{id:'WORKFLOW-REVIEWER-01',source:'isolated-workflow-20261201'}];
++const references=(value,id)=>value===id||!!value&&typeof value==='object'&&Object.values(value).some(item=>references(item,id));
++/** User-requested removal of two known, unverified local presets. Never matches by name. */
++export function removeUnverifiedPresetMembers(service){
++ const auth=service.authService;if(auth?.mode!=='local'||!auth.demoMode||auth.publicOrigin||process.env.NODE_ENV==='production')return {removed:[],blocked:[]};
++ service.shared.reload();const removed=[],blocked=[],rows=[];
++ for(const spec of presets){
++  const account=auth.accounts.find(a=>a.id===spec.id),person=service.state.people.find(p=>p.id===spec.id);if(!account&&!person)continue;
++  if([account,person].filter(Boolean).some(row=>row.source!==spec.source)){blocked.push(spec.id);continue}
++  const shared=service.shared.state,admin=service.state,directory=service.institutions.state;
++  const business=[shared.orders,shared.tasks,shared.projects,shared.artifacts,shared.doctorBindings,shared.files,admin.orders,admin.tasks,admin.assets,admin.approvals,admin.shares,directory.doctors,directory.hospitals];
++  if(business.some(value=>references(value,spec.id))){blocked.push(spec.id);continue}
++  rows.push({id:spec.id,source:spec.source,account,person});
++ }
++ if(!rows.length)return {removed,blocked};
++ const before=structuredClone(service.state),accounts=structuredClone(auth.accounts),devices=structuredClone(auth.devices),at=new Date(service.now()).toISOString();
++ const maintenance=service.directory&&join(service.directory,'../maintenance'),backup=maintenance&&join(maintenance,'removed-unverified-members-20261207.json');
++ if(maintenance){mkdirSync(maintenance,{recursive:true,mode:0o700});if(!existsSync(backup))writeFileSync(backup,JSON.stringify({at,reason:'user-requested-removal-of-unverified-presets',rows},null,2),{mode:0o600,flag:'wx'})}
++ const credentialsPath=auth.directory&&join(auth.directory,'reviewer-credentials.json');let credentials;
++ if(credentialsPath&&existsSync(credentialsPath)){const bytes=readFileSync(credentialsPath);try{if(JSON.parse(bytes).phone===rows.find(row=>row.id==='WORKFLOW-REVIEWER-01')?.account?.phone)credentials=bytes}catch{}}
++ try{
++  for(const row of rows){
++   auth.accounts=auth.accounts.filter(a=>a.id!==row.id);service.state.people=service.state.people.filter(p=>p.id!==row.id);
++   for(const device of auth.devices.values()){delete device.sessions?.[row.id];delete device.locked?.[row.id];delete device.sessionSources?.[row.id];if(device.activeId===row.id)device.activeId=null;if(device.candidateId===row.id)device.candidateId=null}
++   (service.state.removedPreconfiguredMembers||=[]).push({id:row.id,name:row.person?.name||row.account?.name,source:row.source,removedAt:at,reason:'用户要求移除未关联有效医院身份的预置成员'});
++   service.event({id:'system',name:'系统',role:'system'},'未核验预置成员已移除','机构与成员',row.id,{id:row.id,name:row.person?.name||row.account?.name,source:row.source},null,'根据用户要求移除未关联有效医院身份的预置成员。',{type:'unverified-preset-removed'});removed.push(row.id);
++  }
++  auth.persist();service.persist();
++  if(credentials&&maintenance){const archived=join(maintenance,'removed-reviewer-credentials-20261207.json');if(!existsSync(archived))writeFileSync(archived,credentials,{mode:0o600,flag:'wx'});unlinkSync(credentialsPath)}
++  return {removed,blocked};
++ }catch(error){service.state=before;auth.accounts=accounts;auth.devices=devices;auth.persist();service.persist();if(credentials&&credentialsPath&&!existsSync(credentialsPath))writeFileSync(credentialsPath,credentials,{mode:0o600});throw error}
++}
+--- /dev/null
++++ b/tests/remove-unverified-presets-20261207.test.mjs
+@@ -0,0 +1,7 @@
++import test from 'node:test';import assert from 'node:assert/strict';import{mkdtempSync,readFileSync,rmSync}from'node:fs';import{tmpdir}from'node:os';import{join}from'node:path';
++import{AuthService}from'../server/auth/service.mjs';import{AdminService}from'../server/admin/service.mjs';import{seedSuperAdmin}from'../server/admin/seedAccount.mjs';import{removeUnverifiedPresetMembers}from'../server/admin/removeUnverifiedPresetMembers.mjs';import{supplementDemoCatalog}from'../server/admin/demoCatalog.mjs';import{supplementWorkflowReviewer}from'../server/unified/workflowDemo.mjs';
++function setup(t){const root=mkdtempSync(join(tmpdir(),'cv-remove-presets-'));t.after(()=>rmSync(root,{recursive:true,force:true}));const auth=new AuthService({directory:join(root,'auth'),mode:'local',demoMode:true});auth.seedLocal();seedSuperAdmin(auth,{enabled:true});const admin=new AdminService({directory:join(root,'admin'),authService:auth,leaderExamples:true});return{root,auth,admin}}
++function seed(x){const account={id:'WORKFLOW-REVIEWER-01',name:'顾之衡',role:'doctor',status:'approved',source:'isolated-workflow-20261201',permissions:[],reviewStages:[]};x.auth.accounts.push(account);x.admin.state.people.push({...account,status:'已启用',scope:[],stages:[],version:1},{id:'DEMO-R3-doctor',name:'唐景和',role:'医生',status:'已离职',source:'isolated-review-r3',permissions:[],scope:[],stages:[],version:1});x.auth.persist();x.admin.persist();return account}
++test('exact unverified presets are removed with private backup while other sessions and business history remain intact',t=>{const x=setup(t);seed(x);const d=x.auth.device('unit-device');d.sessions={'chen-yu':Date.now()+360000,'WORKFLOW-REVIEWER-01':Date.now()+360000};d.activeId='chen-yu';d.locked={'chen-yu':false};const source=structuredClone(x.admin.shared.state),other=x.auth.accounts.filter(a=>a.id!=='WORKFLOW-REVIEWER-01'),events=structuredClone(x.admin.state.events);const result=removeUnverifiedPresetMembers(x.admin);assert.deepEqual(result.removed,['DEMO-R3-doctor','WORKFLOW-REVIEWER-01']);assert.equal(d.activeId,'chen-yu');assert(d.sessions['chen-yu']);assert(!d.sessions['WORKFLOW-REVIEWER-01']);assert.deepEqual(x.auth.accounts,other);assert.deepEqual(x.admin.shared.state,source);for(const e of events)assert.deepEqual(x.admin.state.events.find(a=>a.id===e.id),e);assert.equal(JSON.parse(readFileSync(join(x.root,'maintenance/removed-unverified-members-20261207.json'))).rows.length,2);const count=x.admin.state.events.length;assert.deepEqual(removeUnverifiedPresetMembers(x.admin).removed,[]);assert.equal(x.admin.state.events.length,count)});
++test('normal startup and supplemental seeding do not regenerate the two removed presets',t=>{const x=setup(t);seed(x);removeUnverifiedPresetMembers(x.admin);supplementDemoCatalog(x.admin);supplementWorkflowReviewer(x.admin);const auth=new AuthService({directory:join(x.root,'auth'),mode:'local',demoMode:true}),reloaded=new AdminService({directory:join(x.root,'admin'),authService:auth,leaderExamples:true});for(const id of ['DEMO-R3-doctor','WORKFLOW-REVIEWER-01']){assert(!auth.accounts.some(a=>a.id===id));assert(!reloaded.state.people.some(a=>a.id===id))}x.admin.shared.imaging.close();reloaded.shared.imaging.close()});
++test('a real business reference or a different provenance prevents automatic removal',t=>{const x=setup(t),a=seed(x);x.admin.shared.transaction(()=>{(x.admin.shared.state.doctorBindings||=[]).push({id:'preserved-binding',accountId:a.id,doctorId:'record',hospitalId:'H-A',status:'verified'})});x.admin.state.people.find(p=>p.id==='DEMO-R3-doctor').source='verified-registration';const before=structuredClone(x.auth.accounts),people=structuredClone(x.admin.state.people);const result=removeUnverifiedPresetMembers(x.admin);assert.equal(result.removed.length,0);assert.equal(result.blocked.length,2);assert.deepEqual(x.auth.accounts,before);assert.deepEqual(x.admin.state.people,people);x.admin.shared.imaging.close()});

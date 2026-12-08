@@ -1,0 +1,40 @@
+✔ old order status selection is cleared while genuine result review statuses remain (1.269166ms)
+✔ latest readable artifact utility uses the later submission at the same time (5.396417ms)
+✔ single-stage order with a passing result counts one stage without rewriting order status (0.985334ms)
+✔ two-stage order keeps an unstarted stage when only reconstruction passed (0.095084ms)
+✔ four actual stages produce one pass and one pending, not a whole-order approval (0.120292ms)
+✔ all three approved stages remain separate formal result references (0.09825ms)
+✔ return then resubmit counts only the current pending submission, preserving old events (0.085916ms)
+✔ ongoing task without a result produces no invented review status (0.056708ms)
+✔ planned stages remain visible before the shared service has created any tasks (0.071417ms)
+✔ actual task reference disambiguates same-time submissions and does not pick an old higher revision (5.308917ms)
+✔ locked formal result and a distinct current submission are projected separately (0.101125ms)
+✔ case visibility returns only state metadata for an unauthorized submission, without its reference or opinion (0.174667ms)
+✔ stage projection ignores unrequested and cross-order or cross-project artifacts (0.1005ms)
+✔ opinion only comes from an authorized event for the exact task and submission (0.127833ms)
+✔ joint filters require the same stage, preventing passed reconstruction plus pending CAD cross-match (0.705792ms)
+✔ all number, hospital, date and metric cohort conditions remain AND filters (0.092209ms)
+✔ review records retain separate event identities and exact old/new submission results (0.111333ms)
+✔ stable task and artifact IDs are required when locating a stage result (0.0645ms)
+✔ business-pending orders with no actual result do not match professional pending results (0.038875ms)
+✔ assigned pending reviewer is not projected as an already completed review (0.040375ms)
+✔ doctor identity and order scope use stable verified IDs; same names and same hospital confer no access (2.966583ms)
+✔ case view never grants review; exact assignment, stage qualification, self-review and identity are checked on the service (1.392584ms)
+✔ return, real notes, resubmit, approval, exact immutable formal version and idempotence share the existing workflow (2.232125ms)
+✔ formal files and reports require current case authorization; a pending version never masquerades as the formal version (0.50725ms)
+✔ sales assistance confirms an authenticated doctor and the exact artifact; sales cannot write a physician decision (1.093916ms)
+✔ invalid files, stale versions and unauthorized non-doctor accounts fail without success events; professional reviewers retain the original service (0.521792ms)
+✔ doctor identity, case grants, exact review responsibility and file hashes survive service restart (42.111083ms)
+✔ valid large archived STL base64 does not overflow the JavaScript regular expression stack (86.54175ms)
+✔ assistance expiry, changed artifact revision and lost stage qualification reject confirmation without creating medical decisions (1.0065ms)
+✔ patient reports and submitted PDF versions use the existing raster renderer and preserve exact authorization (153.563375ms)
+✔ single requested task completes its order only through actual professional approval (0.820584ms)
+✔ read-only doctor stage context does not grant access to another reviewers pending file or review opinion (0.443125ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 463.59175

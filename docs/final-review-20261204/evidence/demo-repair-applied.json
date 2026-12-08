@@ -1,0 +1,262 @@
+{
+  "revision": "verified-demo-result-files-20261204",
+  "applied": true,
+  "sourceStateHash": "e089b97fa176087f555813a8475cb22d7775b3a6dc6f9c3108588f34affdc701",
+  "resultStateHash": "ab400de9e2c5412e74ccf4a6e546305f09cbf67bda5f772370d27fe529460c4d",
+  "repaired": [
+    {
+      "orderId": "DEMO-LINK-20261123-07",
+      "businessNo": "CV-2026-0009",
+      "taskId": "TASK-cf544e32-f6f8-4036-87b0-c5090725c2f2",
+      "resultId": "RESULT-418cc1a9-2767-41fe-949d-f57304c5c18c",
+      "version": "V01",
+      "preservedDecisionIds": [],
+      "fileId": "DEMO-RESULT-FILE-358c0c933604f06ce235e081",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-08",
+      "businessNo": "CV-2026-0010",
+      "taskId": "TASK-7a1b9a0c-396c-4feb-a80b-a84a1d8c714d",
+      "resultId": "RESULT-81796eda-0303-4830-ad5d-c1e421a381c0",
+      "version": "V01",
+      "preservedDecisionIds": [],
+      "fileId": "DEMO-RESULT-FILE-b773c4a74a48e25515a82551",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-09",
+      "businessNo": "CV-2026-0011",
+      "taskId": "TASK-8cbae053-e5be-4350-8d83-694a749ba962",
+      "resultId": "RESULT-be368f83-f826-4543-98be-f0af8ea3066c",
+      "version": "V01",
+      "preservedDecisionIds": [],
+      "fileId": "DEMO-RESULT-FILE-0a78845a54a3db78950a91f8",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-10",
+      "businessNo": "CV-2026-0012",
+      "taskId": "TASK-8d0f26e5-e96d-447f-a7ac-362632991502",
+      "resultId": "RESULT-a8f3c986-b098-4b3b-9641-f1b204afbf11",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "f5f3b404-2777-4c4e-b684-af19b9bb531d"
+      ],
+      "fileId": "DEMO-RESULT-FILE-eb188bb0831d781bec128f43",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-11",
+      "businessNo": "CV-2026-0013",
+      "taskId": "TASK-eb6a47f3-4b29-46b4-aff4-b53040507361",
+      "resultId": "RESULT-559a8dc9-133c-4baa-a67f-e1b911b1dafb",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "79de0623-ad74-4707-b716-a6309012b3e9"
+      ],
+      "fileId": "DEMO-RESULT-FILE-695c754caf56d2f7812b924d",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-12",
+      "businessNo": "CV-2026-0014",
+      "taskId": "TASK-c63421ee-c938-4f91-9009-e494224234d7",
+      "resultId": "RESULT-953841e1-3279-4fff-9d02-8c579f4cd6c9",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "66d75372-ea5b-4530-810d-2eb9eed950ca"
+      ],
+      "fileId": "DEMO-RESULT-FILE-efa05160c3bc40613c70183c",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-12",
+      "businessNo": "CV-2026-0014",
+      "taskId": "TASK-73103229-fe8e-43b8-82b2-ba62a7d6a221",
+      "resultId": "RESULT-5249b7e9-e8ed-45f7-8ae0-0ecdc4cd5ca8",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "fddc6ce6-392f-4725-b4c3-45db145d3c5e"
+      ],
+      "fileId": "DEMO-RESULT-FILE-e14f60b5cfbdfa454704edf2",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-12",
+      "businessNo": "CV-2026-0014",
+      "taskId": "TASK-880b5052-5fd7-4176-a2e0-0b78870bab14",
+      "resultId": "RESULT-2fb5c42e-a401-4078-9ad2-8169bb6a2816",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "bf458e80-6265-468f-a17f-62846370621e"
+      ],
+      "fileId": "DEMO-RESULT-FILE-2c9c132bb17425f4b0e10a55",
+      "fileHash": "e965b0bec17b6a300422f49386c1212fac8346848ec960606238a87df92b3cda",
+      "format": "PDF"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-12",
+      "businessNo": "CV-2026-0014",
+      "taskId": "TASK-15d91629-060a-46f6-bf26-458b267f0d3e",
+      "resultId": "RESULT-bbccfa97-c2a3-4978-8cb5-188dd3b95760",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "d0b4b3fa-e238-4f89-b402-2f1fec6c4be6"
+      ],
+      "fileId": "DEMO-RESULT-FILE-c68c2c192c899565cd0ebe50",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-13",
+      "businessNo": "CV-2026-0015",
+      "taskId": "TASK-65e45783-6627-4806-9eb0-f26def6e1f53",
+      "resultId": "RESULT-8591e38f-e58a-4715-ae2b-abb6632224d8",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "bbd3a388-24f6-4fb6-b038-b40e094480c2"
+      ],
+      "fileId": "DEMO-RESULT-FILE-687cb9e347048c202082421e",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-13",
+      "businessNo": "CV-2026-0015",
+      "taskId": "TASK-61bccf17-d00d-45e1-b5b0-4aa7be849a07",
+      "resultId": "RESULT-e5c2f0c5-a997-4ed1-8ab7-a502d0f3ef0b",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "867e3601-9cad-4cf6-beab-d2259530f0cc"
+      ],
+      "fileId": "DEMO-RESULT-FILE-68c3481ca9a187822c6cdb31",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-14",
+      "businessNo": "CV-2026-0016",
+      "taskId": "TASK-cb155a57-96b8-4e49-bf8b-7b88014f9c76",
+      "resultId": "RESULT-8664e4c9-2325-4cd4-9dc1-8bd4f6115f44",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "bbccfad1-f9b8-4815-9e09-d6f87c792888"
+      ],
+      "fileId": "DEMO-RESULT-FILE-c907db86e7fabad3462a36d2",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-04",
+      "businessNo": "CV-2026-0006",
+      "taskId": "TASK-64aa79f2-7d46-4f68-a562-d63c198f9699",
+      "resultId": "RESULT-868ee139-0c0a-4db2-95e0-f1ae84bd3fa8",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "0732c525-100d-4b2e-b19f-134c260a0b9f"
+      ],
+      "fileId": "DEMO-RESULT-FILE-e2745d2b4516e75e509841e0",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-05",
+      "businessNo": "CV-2026-0007",
+      "taskId": "TASK-fdca6afa-886d-457c-a3ef-32ba0a6931fa",
+      "resultId": "RESULT-a816bb5c-69ba-4e6b-a26e-e87fceaff332",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "41e5c070-2ceb-4160-9f8e-1c9442eceed5"
+      ],
+      "fileId": "DEMO-RESULT-FILE-78a2c2f2f6dc7dd2f34a5204",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "LEADER-V38-reviewing",
+      "businessNo": "CV-2026-0038",
+      "taskId": "TASK-a6fc825d-d003-4f71-a3ab-36ae2d40ddd8",
+      "resultId": "LEADER-RESULT-reviewing",
+      "version": "V01",
+      "preservedDecisionIds": [],
+      "fileId": "DEMO-RESULT-FILE-25ce8e654f3eb5f9205850c5",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "LEADER-V38-north-reviewing",
+      "businessNo": "CV-2026-0052",
+      "taskId": "TASK-14ac3273-dbf5-4060-84f7-3b38c1c7c1e3",
+      "resultId": "LEADER-RESULT-north-reviewing",
+      "version": "V01",
+      "preservedDecisionIds": [],
+      "fileId": "DEMO-RESULT-FILE-1ddf2695ff35a7cc3808e7ea",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "LEADER-V38-result-returned",
+      "businessNo": "CV-2026-0053",
+      "taskId": "TASK-ca377156-5b8c-4600-9c6d-6b915eb13aed",
+      "resultId": "LEADER-RESULT-result-returned",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "1d78b034-2ef0-4b25-bdcf-f467725d019e"
+      ],
+      "fileId": "DEMO-RESULT-FILE-ce5def6891419883f610ba4a",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "LEADER-V38-north-result-returned",
+      "businessNo": "CV-2026-0054",
+      "taskId": "TASK-3b0486e6-7065-4bf5-93c8-760e8fbfd5dd",
+      "resultId": "LEADER-RESULT-north-result-returned",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "94a7a7f8-8e31-45f1-9351-cd2f7ef95f5a"
+      ],
+      "fileId": "DEMO-RESULT-FILE-e7be377c85f11d27f35c3a24",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "ORDER-R4-east-completed",
+      "businessNo": "CV-2026-0057",
+      "taskId": "TASK-d96ecf0a-ab7a-4eee-be78-862f48bfa74f",
+      "resultId": "RESULT-ORDER-R4-east-completed",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "c4535795-9d79-43c1-b700-8f67632c3b07"
+      ],
+      "fileId": "DEMO-RESULT-FILE-be6ba267b7316763c6140dfb",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    },
+    {
+      "orderId": "ORDER-R4-north-completed",
+      "businessNo": "CV-2026-0060",
+      "taskId": "TASK-c53d9691-a89c-466f-b378-1617dcdc8b92",
+      "resultId": "RESULT-ORDER-R4-north-completed",
+      "version": "V01",
+      "preservedDecisionIds": [
+        "511652c4-c10e-44ba-9134-50aa41918274"
+      ],
+      "fileId": "DEMO-RESULT-FILE-a24b4f51fc1d3c01013ecec1",
+      "fileHash": "ff26c590e485c2f73d82d61494912b18d2b77e24f6eb2458e54ad1e013ee68d8",
+      "format": "STL"
+    }
+  ],
+  "activated": [
+    "TASK-dbfaa7a1-4d06-433f-a74e-88c5ff51f586"
+  ],
+  "unchangedReviewEvents": true
+}

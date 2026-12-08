@@ -1,0 +1,3 @@
+export type ImagingSeriesIndex={id:string;name:string;format:'DICOM'|'NIfTI';studyId:string;seriesUid:string;attachmentIds:string[];modality:string;x:number;y:number;z:number;slices:number;spacing:number[];affine:number[][];windowCenter:number;windowWidth:number;usable:boolean;warnings?:string[];instanceCount:number;studyDate:string;previewShape?:number[];invert?:boolean};
+export type ImagingIndex={id:string;orderId:string;status:'missing'|'queued'|'processing'|'completed'|'failed';stage?:string;error?:string;completedAt?:string;studies?:number;instanceCount?:number;usable:boolean;series:ImagingSeriesIndex[];defaultSeriesId?:string;warnings?:string[]};
+export const parsingLabels={missing:'未上传',queued:'待解析',processing:'解析中',completed:'解析完成',failed:'解析失败'};

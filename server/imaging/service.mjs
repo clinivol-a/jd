@@ -1,0 +1,95 @@
+import {createHash,randomUUID} from 'node:crypto';
+import {mkdirSync,existsSync,readdirSync,appendFileSync,writeFileSync,readFileSync,openSync,closeSync,unlinkSync,createReadStream,statSync} from 'node:fs';
+import {join,resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawn} from 'node:child_process';
+import {Readable} from 'node:stream';
+import {pipeline} from 'node:stream/promises';
+import {indexedPlane} from './planes.mjs';
+import {atomicJson,json,fail,assertUploadScope} from './storage.mjs';
+import {fixtureBytes} from '../../src/sales/orderFixtures.mjs';
+import {doctorOrder} from '../doctor/access.mjs';
+const worker=fileURLToPath(new URL('./worker.py',import.meta.url));
+export class ImagingService{
+ constructor(service){this.service=service;this.directory=join(service.directory,'imaging');mkdirSync(this.directory,{recursive:true,mode:0o700});this.timers=new Map();this.queue=new Set();this.running=false;this.closed=false;this.planeJobs=0;this.python=process.env.CV_IMAGING_PYTHON||resolve(dirname(worker),'../../.local/imaging-python/bin/python3');
+  for(const id of readdirSync(this.directory)){try{const current=json(join(this.directory,id,'current.json'));if(['queued','processing'].includes(current.status))this.schedule(current.orderId);}catch{}}
+ }
+ orderDirectory(orderId){return join(this.directory,createHash('sha256').update(orderId).digest('hex'));}
+ sources(orderId){
+  const order=this.service.state.orders.find(o=>o.id===orderId),materials=(order?.materials||[]).filter(f=>f.category==='imaging'||/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(f.name));
+  const files=materials.flatMap(f=>{const row=this.service.state.files?.find(row=>row.id===f.id&&row.orderId===orderId);if(row)return [{...row,path:join(this.service.directory,'files',row.id+'.bin')}];
+   if(f.storage==='demo-fixture'){const dir=join(this.directory,'fixtures');mkdirSync(dir,{recursive:true,mode:0o700});const path=join(dir,createHash('sha256').update(f.id).digest('hex'));if(!existsSync(path))writeFileSync(path,fixtureBytes(/\.(dcm|dicom)$/i.test(f.name)?3:0),{mode:0o600});return [{...f,orderId,path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}];}return [{...f,orderId,path:'',sha256:'unavailable'}];});
+  for(const row of this.service.state.files||[])if(row.orderId===orderId&&row.category==='imaging'&&!row.linked&&!row.superseded&&!files.some(f=>f.id===row.id))files.push({...row,path:join(this.service.directory,'files',row.id+'.bin')});
+  return files.sort((a,b)=>a.id.localeCompare(b.id));
+ }
+ fingerprint(orderId,files=this.sources(orderId)){return 'IA-'+createHash('sha256').update(JSON.stringify(['2.0.0',orderId,files.map(f=>[f.id,f.sha256])])).digest('hex').slice(0,40);}
+ schedule(orderId){if(this.closed||this.timers.has(orderId)||this.queue.has(orderId))return;this.timers.set(orderId,setTimeout(()=>{this.timers.delete(orderId);if(!existsSync(this.service.directory))return;this.queue.add(orderId);void this.drain().catch(()=>{});},250));this.timers.get(orderId).unref?.();}
+ async drain(){if(this.running||this.closed)return;this.running=true;try{while(this.queue.size&&!this.closed){const orderId=this.queue.values().next().value;this.queue.delete(orderId);await this.run(orderId);}}finally{this.running=false;}}
+ audit(type,orderId,extra={}){appendFileSync(join(this.directory,'audit.ndjson'),JSON.stringify({id:randomUUID(),type,orderId,at:new Date(this.service.now()).toISOString(),...extra})+'\n',{mode:0o600});}
+ view(orderId,{schedule=true}={}){
+  const files=this.sources(orderId),id=this.fingerprint(orderId,files),directory=this.orderDirectory(orderId),manifest=join(directory,id,'manifest.json');
+  if(existsSync(manifest))return json(manifest);
+  if(schedule&&files.length)this.schedule(orderId);
+  let current;try{current=json(join(directory,'current.json'));}catch{}
+  return current?.id===id?current:{id,orderId,status:files.length?'queued':'missing',stage:files.length?'等待后台解析…':'尚无已归档医学影像。',attachments:files.map(({path,...f})=>f),series:[],usable:false};
+ }
+ async run(orderId){
+  this.service.reload();
+  const files=this.sources(orderId);if(!files.length)return;const id=this.fingerprint(orderId,files),parent=this.orderDirectory(orderId),directory=join(parent,id);mkdirSync(directory,{recursive:true,mode:0o700});
+  if(existsSync(join(directory,'manifest.json'))){atomicJson(join(parent,'current.json'),json(join(directory,'manifest.json')));return;}
+  const state={id,orderId,status:'processing',stage:'正在校验并解析医学影像…',startedAt:new Date(this.service.now()).toISOString(),attachments:files.map(({path,...f})=>f),series:[],usable:false};atomicJson(join(parent,'current.json'),state);
+  let result;
+  try{
+   if(!existsSync(this.python))throw Error('医学影像解析依赖尚未安装，请联系管理员配置解析服务。');
+   if(files.some(f=>!f.path||!existsSync(f.path)))throw Error('原文件尚未归档或不可读取，请重新上传。');
+   atomicJson(join(directory,'request.json'),{orderId,attachments:files});
+   const child=spawn(this.python,[worker,'index',join(directory,'request.json')],{stdio:['ignore','ignore','ignore']});this.child=child;
+   const timer=setTimeout(()=>child.kill('SIGKILL'),15*60*1000);timer.unref();
+   await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',()=>resolve());});clearTimeout(timer);this.child=null;
+   result=existsSync(join(directory,'result.json'))?json(join(directory,'result.json')):{ok:false,error:'影像解析任务被中断或超时，请重新上传后重试。'};
+  }catch(error){result={ok:false,error:error.message||'影像解析服务不可用。'};}
+  if(!existsSync(directory)||this.closed)return;
+  const manifest={...state,...result,status:result.ok?'completed':'failed',stage:result.ok?'影像技术检查与序列索引已完成。':'影像解析失败。',completedAt:new Date(this.service.now()).toISOString()};delete manifest.ok;
+  atomicJson(join(directory,'manifest.json'),manifest);
+  this.service.reload();if(this.fingerprint(orderId)===id)atomicJson(join(parent,'current.json'),manifest);else this.schedule(orderId);
+  this.audit(result.ok?'imaging-parsed':'imaging-failed',orderId,{assetId:id,seriesCount:manifest.series?.length||0});
+ }
+ syncOrder(order){const ids=new Set(order.materials.map(f=>f.id));for(const f of this.service.state.files||[])if(f.orderId===order.id&&f.purpose==='order'){if(ids.has(f.id)){f.linked=true;f.superseded=false;}else if(f.linked)f.superseded=true;}this.schedule(order.id);}
+ summary(order){const view=this.view(order.id,{schedule:false});return {assetId:view.id,status:view.status,usable:view.usable,stage:view.stage,error:view.error,completedAt:view.completedAt};}
+ attach(order){const summary=this.summary(order);return {...order,imaging:summary,materials:(order.materials||[]).map(f=>f.category==='imaging'||/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(f.name)?{...f,imaging:summary}:f)};}
+ guard(order){const view=this.view(order.id);if(view.status!=='completed')fail(view.status==='failed'?'医学影像解析失败，请核对解析详情并审核退回。':'医学影像尚未解析完成，暂不能审核受理。',409);if(!view.usable)fail('未识别到可用于三维重建的完整影像序列，请补充资料后再受理。',422);return view;}
+ scope(actor,orderId,{taskId}={}){
+  this.service.reload();const order=this.service.state.orders.find(o=>o.id===orderId);if(!order){if(actor.role==='sales'&&this.service.state.files?.some(f=>f.orderId===orderId&&f.ownerId===actor.id)){this.service.sales(actor);return {id:orderId};}fail('订单不存在。',404);}
+  if(actor.role==='designer'){this.service.actor(actor,'designer','projects:own');const task=this.service.state.tasks.find(t=>t.orderId===orderId&&t.assignee===actor.id&&(!taskId||t.id===taskId));if(!task)fail('无此订单影像访问权限。',403);const pinned=task.imagingAssetId||order.imagingAssetId;if(pinned&&pinned!==this.fingerprint(orderId))fail('任务源影像引用与受理版本不一致，请联系负责组长核对。',409);}
+  else if(actor.role==='doctor'){doctorOrder(this.service,actor,orderId);if(order.imagingAssetId&&order.imagingAssetId!==this.fingerprint(orderId))fail('病例源影像引用与受理版本不一致，请联系负责组长核对。',409);}
+  else this.service.order(actor,orderId);
+  return order;
+ }
+ snapshot(actor,orderId){this.scope(actor,orderId);const view=this.view(orderId);const safe={...view,series:(view.series||[]).map(({file,...s})=>s)};
+  if(view.status==='processing'){try{safe.stage=json(join(this.orderDirectory(orderId),view.id,'progress.json')).stage;}catch{}}
+  this.audit('imaging-metadata-read',orderId,{actorId:actor.id,assetId:view.id});return safe;
+ }
+ async acquirePlane(){
+  if(this.planeJobs<4)this.planeJobs++;
+  else{this.planeWaiters||=[];if(this.planeWaiters.length>=32)fail('影像读取繁忙，请稍后重试。',429);await new Promise((resolve,reject)=>{const entry={resolve:()=>{clearTimeout(entry.timer);resolve();},reject};entry.timer=setTimeout(()=>{this.planeWaiters=this.planeWaiters.filter(item=>item!==entry);reject(Object.assign(Error('影像读取繁忙，请稍后重试。'),{status:429}));},15000);this.planeWaiters.push(entry);});}
+  return()=>{const next=this.planeWaiters?.shift();if(next)next.resolve();else this.planeJobs--;};
+ }
+ async streamPlane(actor,params,response,request){
+  const orderId=params.get('orderId'),taskId=params.get('taskId');this.scope(actor,orderId,{taskId});const view=this.view(orderId),series=view.series?.find(s=>s.id===params.get('seriesId'));
+  if(view.id!==params.get('assetId')||!['completed','failed'].includes(view.status)||!series)fail('影像引用已更新或尚未就绪，请重新加载当前序列。',409);
+  const axis=Number(params.get('axis')),index=Number(params.get('index'));if(!Number.isInteger(axis)||axis<0||axis>2||!Number.isInteger(index)||index<0||index>=[series.z,series.y,series.x][axis])fail('切片位置无效。');
+  const release=await this.acquirePlane();if(response.destroyed){release();return;}if(this.closed){release();fail('影像读取服务正在重启，请重试。',503);}
+  const directory=join(this.orderDirectory(orderId),view.id);
+  const width=axis===2?series.y:series.x,height=axis===0?series.y:series.z,expected=width*height*4;
+  response.setHeader('Content-Type','application/octet-stream');response.setHeader('Content-Length',expected);response.setHeader('X-Image-Width',width);response.setHeader('X-Image-Height',height);
+  try{await pipeline(Readable.from(indexedPlane(directory,series,axis,index,()=>response.destroyed||this.closed)),response);this.audit('imaging-plane-read',orderId,{actorId:actor.id,assetId:view.id,seriesId:series.id});}
+  finally{release();}
+ }
+ async streamVolumePreview(actor,params,response){
+  const orderId=params.get('orderId');this.scope(actor,orderId,{taskId:params.get('taskId')});const view=this.view(orderId),series=view.series?.find(s=>s.id===params.get('seriesId'));
+  if(view.id!==params.get('assetId')||!series||!['completed','failed'].includes(view.status))fail('影像引用已更新或尚未就绪。',409);
+  const path=join(this.orderDirectory(orderId),view.id,series.id+'.preview');response.setHeader('Content-Type','application/octet-stream');response.setHeader('Content-Length',statSync(path).size);this.audit('imaging-volume-preview-read',orderId,{actorId:actor.id,assetId:view.id,seriesId:series.id});
+  const {pipeline}=await import('node:stream/promises');await pipeline(createReadStream(path),response);
+ }
+ close(){this.closed=true;for(const timer of this.timers.values())clearTimeout(timer);for(const entry of this.planeWaiters||[]){clearTimeout(entry.timer);entry.reject(Object.assign(Error('影像读取服务正在重启，请重试。'),{status:503}));}this.planeWaiters=[];this.child?.kill();}
+}

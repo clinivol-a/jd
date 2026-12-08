@@ -1,5 +1,7 @@
+import {doctorTitle} from '../../src/doctors/doctorDisplay.mjs';
 import {hasManagementPermission} from '../../src/auth/memberAccess.mjs';
 import {isBusinessLeader,positionId} from '../../src/auth/memberAccess.mjs';
+import {cityRegionCode,regionPath} from '../../src/admin/regions.mjs';
 import {eligibleHospitalLeaders} from '../../src/admin/institutionRules.mjs';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, existsSync, readFileSync, writeFileSync, renameSync, openSync, closeSync, unlinkSync } from 'node:fs';
@@ -80,10 +82,10 @@ export class InstitutionDirectory {
     current(row, version) { if (row.version !== version)
         throw new DirectoryFailure('资料已更新，请刷新后重试。', 409); }
     event(actor, title, objectId, before, after, reason = '') { this.state.events.push({ id: randomUUID(), title, objectId, actorId: actor.id, actor: actor.name, actorRole: actor.role, at: new Date(this.now()).toISOString(), category: '机构与人员', result: '成功', reason, before: clone(before), after: clone(after), source: 'isolated-institution-directory' }); }
-    snapshot() { this.reload(); this.syncInvitations(); const seed = this.seed(), hospitals = this.state.hospitals.map(h => ({ ...clone(h), departments: h.departmentRecords.filter(d => d.status === '已启用').map(d => d.name), managementEditable: true })); return { ...seed, hospitals, doctors: clone(this.state.doctors).map(d=>({...d,salesName:seed.people.find(p=>p.id===d.salesId)?.name})), salesScopes: clone(this.state.salesScopes), events: clone(this.state.events) }; }
+    snapshot() { this.reload(); this.syncInvitations(); const seed = this.seed(), hospitals = this.state.hospitals.map(h => ({ ...clone(h), ...(cityRegionCode(h.regionCode||h.region)?{regionCode:cityRegionCode(h.regionCode||h.region)}:{}), departments: h.departmentRecords.filter(d => d.status === '已启用').map(d => d.name), managementEditable: true })); return { ...seed, hospitals, doctors: clone(this.state.doctors).map(d=>({...d,...(typeof d.title==='string'?{title:doctorTitle(d.title)}:{}),salesName:seed.people.find(p=>p.id===d.salesId)?.name})), salesScopes: clone(this.state.salesScopes), events: clone(this.state.events) }; }
     validLeader(id, hospitalId, region) { return eligibleHospitalLeaders(this.seed().people,{id:hospitalId,region,leaderId:this.state.hospitals.find(h=>h.id===hospitalId)?.leaderId}).some(p=>p.id===id); }
     canSelectDoctor(actor, doctor, hospital, department) { return !!doctor && !!hospital && this.sales(actor).includes(hospital.id) && hospital.status === '已启用' && doctor.status === '审核通过' && doctor.hospitalId === hospital.id && doctor.department === department && hospital.departmentRecords.some(d => d.name === department && d.status === '已启用') && (doctor.salesId === actor.id || doctor.businessAccess === 'hospital' || doctor.allowedSalesIds?.includes(actor.id)); }
-    salesSnapshot(actor) { this.reload(); const ids = this.sales(actor), hospitals = this.snapshot().hospitals.filter(h => ids.includes(h.id)), doctors = this.state.doctors.filter(d => ids.includes(d.hospitalId)); return { hospitals, orderDoctors: doctors.filter(d => this.canSelectDoctor(actor, d, this.state.hospitals.find(h => h.id === d.hospitalId), d.department)).map(d => ({ id: d.id, name: d.name, hospitalId: d.hospitalId, department: d.department, departmentId: d.departmentId, status: d.status, orderSelectable: true })), ownDoctors: clone(doctors.filter(d => d.salesId === actor.id || d.createdBy === actor.id || d.invitedBy === actor.id)).map(d=>({...d,salesName:this.seed().people.find(p=>p.id===d.salesId)?.name})), events: clone(this.state.events.filter(e => doctors.some(d => d.id === e.objectId && (d.salesId === actor.id || d.createdBy === actor.id || d.invitedBy === actor.id)))) }; }
+    salesSnapshot(actor) { this.reload(); const ids = this.sales(actor), hospitals = this.snapshot().hospitals.filter(h => ids.includes(h.id)), doctors = this.state.doctors.filter(d => ids.includes(d.hospitalId)); return { hospitals, orderDoctors: doctors.filter(d => this.canSelectDoctor(actor, d, this.state.hospitals.find(h => h.id === d.hospitalId), d.department)).map(d => ({ id: d.id, name: d.name, hospitalId: d.hospitalId, department: d.department, departmentId: d.departmentId, status: d.status, orderSelectable: true })), ownDoctors: clone(doctors.filter(d => d.salesId === actor.id || d.createdBy === actor.id || d.invitedBy === actor.id)).map(d=>({...d,...(typeof d.title==='string'?{title:doctorTitle(d.title)}:{}),salesName:this.seed().people.find(p=>p.id===d.salesId)?.name})), events: clone(this.state.events.filter(e => doctors.some(d => d.id === e.objectId && (d.salesId === actor.id || d.createdBy === actor.id || d.invitedBy === actor.id)))) }; }
     command(actor, { action, id, version, ...input }) {
         if (typeof action !== 'string')
             throw new DirectoryFailure('请选择有效操作。');
@@ -99,14 +101,16 @@ export class InstitutionDirectory {
                 }
                 else if (actor.role !== 'super_admin')
                     throw new DirectoryFailure('新增医院须由管理员维护。', 403);
-                const name = text(input.name, '医院名称'), region = text(input.region, '所属区域'), contact = String(input.contact || '').trim();
+                const name = text(input.name, '医院名称'), code=cityRegionCode(input.regionCode||input.region);
+                if(!code)throw new DirectoryFailure('请选择有效的省份和城市。');
+                const region=old&&code===cityRegionCode(old.regionCode||old.region)?old.region:regionPath(code).at(-1).label, contact = String(input.contact || '').trim();
                 const leader = this.seed().people.find(p => p.id === input.leaderId && isBusinessLeader(p) && p.status === '已启用' && ['orders:read', 'orders:review', 'tasks:assign'].every(permission => p.permissions?.includes(permission)));
-                if (!leader || !eligibleHospitalLeaders([leader],{id:old?.id,region,leaderId:old?.leaderId}).length)
+                if (!leader || !eligibleHospitalLeaders([leader],{id:old?.id,region,regionCode:code,leaderId:old?.leaderId}).length)
                     throw new DirectoryFailure('组长须具备该医院或区域的管理资格。');
                 const salesIds = input.salesIds;
                 if (!Array.isArray(salesIds) || salesIds.some(sid => !this.seed().people.some(p => p.id === sid && positionId(p)==='sales' && p.status === '已启用')))
                     throw new DirectoryFailure('请选择有效的授权销售。');
-                const h = { ...(old || { id: `H-${randomUUID()}`, status: '已启用', departmentRecords: [], departments: [] }), name, region, contact, leaderId: leader.id, version: (old?.version || 0) + 1 };
+                const h = { ...(old || { id: `H-${randomUUID()}`, status: '已启用', departmentRecords: [], departments: [] }), name, region, regionCode:code, contact, leaderId: leader.id, version: (old?.version || 0) + 1 };
                 const previousSalesIds = Object.entries(this.state.salesScopes).filter(([, ids]) => ids.includes(h.id)).map(([sid]) => sid);
                 const before = old ? { ...clone(old), salesIds: previousSalesIds } : null;
                 this.state.hospitals = this.state.hospitals.filter(r => r.id !== h.id);
@@ -130,7 +134,7 @@ export class InstitutionDirectory {
                 }
                 else if (action === 'hospital-leader') {
                     this.current(h, version);
-                    if (!this.validLeader(input.leaderId, h.id, h.region))
+                    if (!this.validLeader(input.leaderId, h.id, h.regionCode||h.region))
                         throw new DirectoryFailure('组长不具备相应医院或区域资格。');
                     if (h.leaderId === input.leaderId)
                         throw new DirectoryFailure('组长未发生变化。');

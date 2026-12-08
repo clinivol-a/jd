@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-07",
+  "directory": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/.local/urgent-review-20261207/runtime-1796612337164",
+  "checks": [
+    "new order routed to actual responsible leader",
+    "uploaded complete synthetic DICOM parsed by actual worker",
+    "responsible leader home receives new order without fixture refresh",
+    "acceptance creates unique project and exact four tasks",
+    "browser assigned four actual qualified tasks"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "accountId": "ADM-L01",
+      "path": "/api/admin/business/leader-command",
+      "body": {
+        "action": "assign-order",
+        "id": "SO-c166cf25",
+        "version": 2,
+        "assignments": [
+          {
+            "id": "TASK-d2c8acef-6bea-4951-9065-94b04a872e31",
+            "version": 1,
+            "assignee": "chen-yu",
+            "plannedDate": "2026-12-10"
+          },
+          {
+            "id": "TASK-710b008c-9778-4be7-9b74-804b6884b9e1",
+            "version": 1,
+            "assignee": "chen-yu",
+            "plannedDate": "2026-12-14"
+          },
+          {
+            "id": "TASK-2f0e8413-9057-49dc-ae27-35437f8b3aec",
+            "version": 1,
+            "assignee": "ADM-E02",
+            "plannedDate": "2026-12-18"
+          },
+          {
+            "id": "TASK-964aaf27-5a88-46ff-8dcb-b12a33f0328f",
+            "version": 1,
+            "assignee": "ADM-E02",
+            "plannedDate": "2026-12-20"
+          }
+        ]
+      }
+    }
+  ],
+  "outcome": "created-assigned",
+  "salesId": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+  "orderId": "SO-c166cf25",
+  "businessNo": "CV-2026-0080",
+  "hospitalId": "H-A",
+  "doctorId": "DOCTOR-DEMO-RECORD-05",
+  "leaderId": "ADM-L01",
+  "imaging": {
+    "id": "IA-2d003567bfd72c77fc9bec328fc001e29fefb7e3",
+    "orderId": "SO-c166cf25",
+    "status": "completed",
+    "stage": "影像技术检查与序列索引已完成。",
+    "startedAt": "2026-12-07T02:59:07.054Z",
+    "attachments": [
+      {
+        "id": "567745ff-a79c-4c68-8c57-93c6783a1a33",
+        "orderId": "SO-c166cf25",
+        "ownerId": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+        "uploadedByName": "李明",
+        "taskId": null,
+        "purpose": "order",
+        "name": "complete-series.zip",
+        "type": "application/zip",
+        "size": 58970,
+        "sha256": "4b8c489a8fdcbcc21806ccaf9a8a362e08181447eff9ca81d3d63ac17f51da00",
+        "uploadedAt": "2026-12-07T02:59:06.760Z",
+        "category": "imaging",
+        "relativePath": "",
+        "streamed": true,
+        "linked": false
+      }
+    ],
+    "series": [
+      {
+        "studyId": "2.25.2026120205",
+        "seriesUid": "2.25.202612020501",
+        "patientKey": "ff516d01574a4d019eeb6748ab907f2f98420fe7f27b9fe9deb21cfb90b33877",
+        "attachmentIds": [
+          "567745ff-a79c-4c68-8c57-93c6783a1a33"
+        ],
+        "name": "Synthetic CT phantom",
+        "modality": "CT",
+        "format": "DICOM",
+        "instanceCount": 48,
+        "studyDate": "20261202",
+        "invert": false,
+        "id": "IS-a51976bf80d3c3c50434453af4a00aa6",
+        "x": 128,
+        "y": 128,
+        "z": 48,
+        "slices": 48,
+        "spacing": [
+          0.8,
+          0.8,
+          1.1999999999999993
+        ],
+        "affine": [
+          [
+            -0.8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -0.8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1.1999999999999993,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "windowCenter": 300,
+        "windowWidth": 1600,
+        "usable": true,
+        "byteLength": 3145728,
+        "previewShape": [
+          64,
+          64,
+          48
+        ],
+        "min": -1000,
+        "max": 939,
+        "file": "IS-a51976bf80d3c3c50434453af4a00aa6.f32"
+      }
+    ],
+    "usable": true,
+    "studies": 1,
+    "instanceCount": 48,
+    "ignoredFiles": 0,
+    "patientKeys": [
+      "ff516d01574a4d019eeb6748ab907f2f98420fe7f27b9fe9deb21cfb90b33877"
+    ],
+    "defaultSeriesId": "IS-a51976bf80d3c3c50434453af4a00aa6",
+    "errors": [],
+    "error": null,
+    "warnings": [],
+    "completedAt": "2026-12-07T02:59:08.132Z"
+  },
+  "projectId": "PRJ-758407ea-3096-4614-a764-f77f0aadd981",
+  "taskIds": [
+    "TASK-d2c8acef-6bea-4951-9065-94b04a872e31",
+    "TASK-710b008c-9778-4be7-9b74-804b6884b9e1",
+    "TASK-2f0e8413-9057-49dc-ae27-35437f8b3aec",
+    "TASK-964aaf27-5a88-46ff-8dcb-b12a33f0328f"
+  ]
+}

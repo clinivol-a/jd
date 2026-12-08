@@ -1,4 +1,5 @@
 import {accessRoles,isBusinessLeader,positionId} from '../../src/auth/memberAccess.mjs';
+import {designPermissions,designStages} from '../../src/auth/designPermissions.mjs';
 /** Explicit local-fixture IDs. No patient, doctor, project or account is joined by name. */
 export function localBusinessDirectory(auth, adminState) {
     const sales = auth?.mode === 'local' && auth.demoMode ? auth.accounts.filter(a => a.role === 'sales' && a.status === 'approved') : [];
@@ -11,9 +12,9 @@ export function localBusinessDirectory(auth, adminState) {
     const fixtureSales=sales.find(a=>a.phone==='13800000002');
     const doctors = fixtureSales ? doctorSpecs.map(([id, name, index]) => ({ id, name, hospitalId: hospitals[index].id, department: hospitals[index].departments[0], salesId: fixtureSales.id, status: '审核通过',businessAccess:'hospital' })) : [];
     const live=auth?.mode==='local'&&auth.demoMode?auth.accounts.filter(a=>a.status==='approved'):[];
-    const members=new Map(adminState.people.map(p=>[p.id,{...p}]));
-    for(const a of live){const old=members.get(a.id)||{};members.set(a.id,{...old,id:a.id,name:a.name,role:a.role,status:'已启用',stages:old.stages||[],permissions:a.permissions,scope:old.scope||a.hospitalIds||[],version:old.version||1,...(a.positionId!==undefined?{positionId:a.positionId}:{}),...(a.accessRoles!==undefined?{accessRoles:a.accessRoles}:{}),...(sales.some(s=>s.id===a.id)&&!old.scope?{scope:hospitals.map(h=>h.id)}:{})})}
-    const people=[...members.values()].map(p=>({...p,positionId:positionId(p),accessRoles:accessRoles(p),role:({designer:'工程师',sales:'销售',doctor:'医生'})[positionId(p)]||p.role}));
+    const members=new Map(adminState.people.filter(p=>!(adminState.memberIdentityLinks||[]).some(m=>m.legacyId===p.id&&(m.status==='archived-login'||live.some(a=>a.id===m.accountId)))).map(p=>[p.id,{...p}]));
+    for(const a of live){const old=members.get(a.id)||{};members.set(a.id,{...old,id:a.id,name:a.name,role:a.role,status:'已启用',stages:old.stages||[],permissions:a.permissions,...(a.reviewStages?{reviewStages:a.reviewStages}:{}),scope:old.scope||a.hospitalIds||[],version:old.version||1,...(a.positionId!==undefined?{positionId:a.positionId}:{}),...(a.accessRoles!==undefined?{accessRoles:a.accessRoles}:{}),...(sales.some(s=>s.id===a.id)&&!old.scope?{scope:hospitals.map(h=>h.id)}:{})})}
+    const people=[...members.values()].map(p=>{const a=auth?.accounts.find(a=>a.id===p.id),job=positionId(p),original=adminState.people.find(m=>m.id===p.id);return {...p,positionId:job,accessRoles:accessRoles(p),role:({designer:'工程师',sales:'销售',doctor:'医生'})[job]||p.role,...(job==='designer'?{designPermissions:designPermissions(a,original,p),stages:designStages(a,original,p),status:original&&original.status!=='已启用'?original.status:a&&a.status!=='approved'?'已停用':p.status}:{} )};});
     // Original isolated fixture numbers, registered explicitly. Never infer a real order from a name.
     const legacyOrders = sales.flatMap(a => {
         const ids = [...Array.from({ length: 8 }, (_, i) => ({ id: `SO-2026-${String(i + 1).padStart(4, '0')}`, prefix: 'SO', index: i })), ...['SO-V23', 'SO-V28-1', 'SO-V28-2', 'SO-V28-3'].flatMap(prefix => Array.from({ length: 7 }, (_, i) => ({ id: `${prefix}-${String(i + 1).padStart(2, '0')}`, prefix, index: i })))];

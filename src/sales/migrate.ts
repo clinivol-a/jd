@@ -8,10 +8,10 @@ export function migrateSales(input: SalesData): SalesData {
   const data = structuredClone(input) as SalesData & {
     fixtureRevision?: number;
   };
+  const done=()=>{for(const order of data.orders)order.designRequirementConflicts=designDemand(order).conflicts;return data};
   for(const order of data.orders){
     const oldDesign=['导板边缘平滑过渡，固定孔位避让神经管。','保留必要的解剖细节，区分参考结构。'];
     if(order.demoScenario && !order.clinicalContent && order.requirements==='评估缺损范围与邻近结构，提供数字模型供修复方案讨论。' && order.clinicalRequirements==='评估缺损范围与邻近结构，明确修复区域及需要避让的结构，供医生制定方案。' && oldDesign.includes(order.designRequirements||'') && professionalDesignRequirements[order.name]) order.designRequirements=professionalDesignRequirements[order.name];
-    order.designRequirementConflicts=designDemand(order).conflicts;
   }
   // Only this isolated sales demo store: fill absent test contacts, never overwrite entered numbers.
   const usedPhones=new Set(data.doctors.map(d=>d.phone).filter(Boolean));
@@ -23,8 +23,8 @@ export function migrateSales(input: SalesData): SalesData {
     doctor.phone=phone;usedPhones.add(phone);
   }
   migrateDoctorSources(data);
-  if (data.fixtureRevision === 12) return data;
-  if (data.fixtureRevision === 10 || data.fixtureRevision === 11) {ensureDoctorCreationEvents(data);data.fixtureRevision=12;return data;}
+  if (data.fixtureRevision === 12) return done();
+  if (data.fixtureRevision === 10 || data.fixtureRevision === 11) {ensureDoctorCreationEvents(data);data.fixtureRevision=12;return done();}
   const names = ["林致远", "周明哲", "许文博", "方景行", "陆承安", "徐嘉宁"];
   const legacy = ["林医生", "周医生", "许医生", "方医生", "陆医生", "徐医生"];
   data.hospitals.forEach((h) => {
@@ -100,5 +100,5 @@ export function migrateSales(input: SalesData): SalesData {
   );
   ensureDoctorCreationEvents(data);
   data.fixtureRevision = 12;
-  return data;
+  return done();
 }

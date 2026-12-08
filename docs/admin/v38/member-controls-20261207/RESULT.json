@@ -1,0 +1,29 @@
+{
+  "outcome": "passed",
+  "checks": [
+    "designer uses standard multiple Select with selected tags",
+    "designer independent checkbox controls removed",
+    "professional Select is full width and aligned with position",
+    "designer footer actual gap is 8px",
+    "multi Select saves existing canonical permissions",
+    "doctor authorization uses same FormItem layout",
+    "duplicate hospital and business-scope fields removed",
+    "persistent redundant restriction copy removed",
+    "doctor footer actual gap is 8px",
+    "doctor Switch and stage Select align to field left edge",
+    "doctor1024 footer actual gap is 8px",
+    "unverified doctor no repeated prose or hospital fields",
+    "real qualification validation is retained on save",
+    "sales footer actual gap is 8px",
+    "sales original multiple Select remains",
+    "no uncaught browser errors"
+  ],
+  "metrics": {
+    "designerFooterGap": 8,
+    "doctorFooterGap": 8,
+    "doctor1024FooterGap": 8,
+    "salesFooterGap": 8
+  },
+  "relatedTests": 16,
+  "build": "passed"
+}

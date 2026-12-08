@@ -1,3 +1,4 @@
+import {uploadOrderFile,type UploadProgress} from '../imaging/upload';
 /** Isolated prototype attachments, genuinely persisted as Blobs in IndexedDB. No medical cloud upload. */
 import { fixtureBytes } from "./orderFixtures.mjs";
 import type { Attachment } from "./model";
@@ -8,7 +9,8 @@ const database = () =>
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
   });
-export async function saveFile(owner: string, file: File): Promise<Attachment> {
+export async function saveFile(owner: string, file: File, order?:{id:string;category:'imaging'|'order-other';onProgress?:(p:UploadProgress)=>void}): Promise<Attachment> {
+  if(order)return uploadOrderFile(owner,order.id,file,order.category,order.onProgress);
   if (file.size > 20 * 1024 * 1024) throw new Error("单个附件不得超过20MB。");
   if (!/\.(pdf|png|jpe?g|dcm|dicom|nii|gz|zip|txt)$/i.test(file.name))
     throw new Error("不支持此文件格式。");
@@ -54,9 +56,10 @@ async function persistFile(owner:string, file:File):Promise<Attachment> {
 export async function getFile(owner: string, a: Attachment): Promise<Blob> {
   if (a.storage === "demo-fixture") {
     if ((a.storageOwner||a.uploadedBy) !== owner) throw Error("文件不可用或无访问权限。");
-    const kind = a.type === "application/pdf" ? 1 : a.type.startsWith("image/") ? 2 : 0;
+    const kind = /\.(dcm|dicom)$/i.test(a.name) ? 3 : a.type === "application/pdf" ? 1 : a.type.startsWith("image/") ? 2 : 0;
     return new Blob([fixtureBytes(kind) as Uint8Array<ArrayBuffer>], {type:a.type});
   }
+  if(a.storage==="shared-order"){const response=await fetch("/api/admin/business/order-file?id="+encodeURIComponent(a.id),{credentials:"same-origin"});if(!response.ok)throw Error("文件不可用或无访问权限。");return response.blob();}
   if(a.storage==="directory"){const response=await fetch("/api/admin/business/doctor-file?id="+encodeURIComponent(a.id));if(!response.ok)throw Error("文件不可用或无访问权限。");return response.blob();}
   if (a.storage === "invitation") {
     const response = await fetch(
@@ -82,6 +85,7 @@ export async function getFile(owner: string, a: Attachment): Promise<Blob> {
 }
 export async function openFile(owner: string, a: Attachment) {
   if(["identity","practice","other"].includes(a.category||"")||a.storage==="invitation")throw Error("医生资质材料仅支持预览。");
+  if(a.storage==='shared-order'&&['imaging','order-other'].includes(a.category||'')){const anchor=document.createElement('a');anchor.href='/api/admin/business/order-file?id='+encodeURIComponent(a.id);anchor.download=a.name;anchor.click();return;}
   const file = await getFile(owner, a);
   const url = URL.createObjectURL(file),
     anchor = document.createElement("a");

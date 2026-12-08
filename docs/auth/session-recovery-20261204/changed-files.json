@@ -1,0 +1,9 @@
+[
+  ".local/review-r3/run.mjs",
+  "AGENTS.md",
+  "docs/auth/SESSION_CONTINUITY_20261201.md",
+  "src/auth/IntegrationRoot.tsx",
+  "src/auth/client.ts",
+  "vite.config.ts",
+  ".local/review-r3/backend.mjs"
+]

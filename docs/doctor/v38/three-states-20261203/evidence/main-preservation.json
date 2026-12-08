@@ -1,0 +1,38 @@
+{
+  "preview": "http://127.0.0.1:5278/",
+  "oldAccountsAndCredentialsUnchanged": 37,
+  "authorizedDemoPhoneRepairs": [
+    {
+      "id": "ADM-D01",
+      "phone": "13900009101"
+    },
+    {
+      "id": "ADM-D02",
+      "phone": "13900009102"
+    },
+    {
+      "id": "ADM-D03",
+      "phone": "13900009103"
+    },
+    {
+      "id": "ADM-D04",
+      "phone": "13900009104"
+    },
+    {
+      "id": "ADM-D05",
+      "phone": "13900009105"
+    },
+    {
+      "id": "ADM-D06",
+      "phone": "13900009106"
+    },
+    {
+      "id": "D-QA-DIRECTORY-20261124",
+      "phone": "13900009109"
+    }
+  ],
+  "newPendingAccounts": 5,
+  "qualificationStatusesStable": true,
+  "originalBusinessAndAuditPreserved": true,
+  "originalUnexpiredSessionsAndDeadlinesPreserved": 6
+}

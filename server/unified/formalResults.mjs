@@ -27,4 +27,4 @@ export function guardFormalVersions(before,after){
   if(!next||JSON.stringify(next)!==JSON.stringify(a))throw Object.assign(Error('正式锁定成果不可覆盖或删除，请提交新版本。'),{status:409});
  }
 }
-export const formalReference=a=>({id:a.id,version:a.version,taskId:a.taskId,projectId:a.projectId,orderId:a.orderId});
+export const formalReference=a=>({id:a.id,version:a.version,taskId:a.taskId,projectId:a.projectId,orderId:a.orderId,...(a.simulated?{simulated:true,submissionKind:'simulation'}:{})});

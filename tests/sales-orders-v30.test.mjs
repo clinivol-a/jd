@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {seedSales,transition} from '../src/sales/model.ts';
 import {orderErrors} from '../src/sales/orderRules.mjs';
-import {clinicalContentError,clinicalText,hasClinicalContent} from '../src/sales/clinicalContent.mjs';
+import {clinicalContentError,clinicalText,hasClinicalContent,designDemand} from '../src/sales/clinicalContent.mjs';
 const now=new Date('2026-11-13T12:00:00+08:00'),actor={id:'li',name:'李明',permissions:[]};
 const text={id:'p',type:'paragraph',text:'<img src=x onerror=alert(1)>\n临床说明',bold:true};
 const media={id:'m',type:'video',file:{id:'f',name:'clinical.mp4',size:1000,type:'video/mp4',status:'success',storage:'browser',uploadedBy:'li'}};
@@ -9,7 +9,7 @@ test('V30 manual patient order creates internal association without requiring a 
  const d=seedSales('li',now),source=d.orders[0],before=structuredClone(d.cases);
  const order={...source,id:'new-v30',caseId:'',patientName:'合成验收患者',clinicalContent:{version:1,blocks:[text,media]}};
  const n=transition(d,{type:'order-save',value:order},actor,now),o=n.orders.find(x=>x.id===order.id);
- assert.ok(o.caseId);assert.equal(o.patientName,order.patientName);assert.equal(n.cases.find(c=>c.id===o.caseId).patientName,order.patientName);assert.deepEqual(n.cases.slice(0,before.length),before);assert.deepEqual(o.clinicalContent,order.clinicalContent);assert.equal(o.clinicalRequirements,text.text);
+ assert.ok(o.caseId);assert.equal(o.patientName,order.patientName);assert.equal(n.cases.find(c=>c.id===o.caseId).patientName,order.patientName);assert.deepEqual(n.cases.slice(0,before.length),before);assert.deepEqual(o.clinicalContent,order.clinicalContent);assert.equal(o.clinicalRequirements,source.clinicalRequirements);assert.equal(designDemand(o).text,text.text);
  const restored=JSON.parse(JSON.stringify(n));assert.deepEqual(restored.orders.find(x=>x.id===order.id).clinicalContent,order.clinicalContent);
  const same=transition(n,{type:'order-save',value:o},actor,now);assert.equal(same.cases.length,n.cases.length);
 });

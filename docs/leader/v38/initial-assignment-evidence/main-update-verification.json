@@ -1,0 +1,18 @@
+{
+  "sessionsUnchanged": true,
+  "deviceCount": 7,
+  "orderNumber": "CV-2026-0053",
+  "stages": [
+    {
+      "stage": 0,
+      "status": "审核退回",
+      "assigned": true
+    },
+    {
+      "stage": 1,
+      "status": "未开始",
+      "assigned": true
+    }
+  ],
+  "batchRecorded": true
+}

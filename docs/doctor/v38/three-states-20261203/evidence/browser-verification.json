@@ -1,0 +1,142 @@
+{
+  "checks": [
+    {
+      "name": "every doctor has a complete unique phone",
+      "pass": true
+    },
+    {
+      "name": "only three account states",
+      "pass": true
+    },
+    {
+      "name": "all approved doctors have their account ready",
+      "pass": true
+    },
+    {
+      "name": "activation time follows application time",
+      "pass": true
+    },
+    {
+      "name": "manual account button remains absent",
+      "pass": true
+    },
+    {
+      "name": "sales and administrator qualification fields match",
+      "pass": true
+    },
+    {
+      "name": "same certificate value in both roles",
+      "pass": true
+    },
+    {
+      "name": "repaired historical phone logs into its original doctor identity",
+      "pass": true
+    },
+    {
+      "name": "no script errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "01-admin-times-and-credentials.png",
+    "02-admin-credentials-tablet.png",
+    "03-only-three-account-states.png",
+    "04-repaired-history-ready-for-login.png",
+    "05-sales-matching-credentials.png",
+    "06-sales-credential-entry.png",
+    "07-repaired-phone-first-login.png"
+  ],
+  "phones": [
+    {
+      "id": "ADM-D01",
+      "phone": "13900009101",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "ADM-D02",
+      "phone": "13900009102",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "ADM-D03",
+      "phone": "13900009103",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "ADM-D04",
+      "phone": "13900009104",
+      "accountStatus": "未开通"
+    },
+    {
+      "id": "ADM-D05",
+      "phone": "13900009105",
+      "accountStatus": "未开通"
+    },
+    {
+      "id": "ADM-D06",
+      "phone": "13900009106",
+      "accountStatus": "未开通"
+    },
+    {
+      "id": "D-1",
+      "phone": "19900001001",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "D-2",
+      "phone": "19900001002",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "D26-1",
+      "phone": "19900002001",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "D26-5",
+      "phone": "19900002005",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "D26-9",
+      "phone": "19900002009",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "D-QA-DIRECTORY-20261124",
+      "phone": "13900009109",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "D-72ebae07-cbb8-4e7a-a7c3-7baeb67f6cc5",
+      "phone": "19900002925",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "D-7fa2ee21-dbb9-4da7-b7b7-0988b1747cf3",
+      "phone": "19900003925",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "DEMO-R3-DOCTOR-east",
+      "phone": "19900007881",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "DEMO-R3-DOCTOR-south",
+      "phone": "19900007882",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "LEADER-DOCTOR-NORTH",
+      "phone": "19900008107",
+      "accountStatus": "待激活"
+    },
+    {
+      "id": "DOCTOR-DEMO-RECORD-05",
+      "phone": "13800000005",
+      "accountStatus": "已激活"
+    }
+  ]
+}

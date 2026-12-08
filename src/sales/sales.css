@@ -350,3 +350,16 @@ html.sales-invite-document body,html.sales-invite-document #root {min-width:0;he
 /* Doctor details only: inherit the same Label/Value and field gaps as basic information. */
 .sales-doctor-materials .doctor-credential-fields{grid-template-columns:minmax(0,1fr)}
 .doctor-credential-viewer{text-align:center}
+
+/* Order uploads use TDesign file-flow's inline placeholder and native list gap. */
+.sales-order-upload .sales-upload-buttons {display:flex;align-items:center;gap:8px;}
+.sales-order-upload .sales-upload-buttons > .t-button + .t-button {margin-left:0;}
+.sales-order-upload .t-upload__flow {min-width:0;width:100%;}
+.sales-order-upload .t-upload__flow-op {flex-wrap:wrap;gap:12px 16px;}
+.sales-order-upload .t-upload__flow-placeholder {margin-left:0;white-space:normal;font-size:var(--cv-font-size-body-small);line-height:var(--cv-line-height-body-small);}
+.sales-order-upload > [role=status] {margin:8px 0 0;color:var(--td-text-color-secondary);}
+
+.clinical-media-open{max-width:100%;height:auto;padding:0;white-space:normal;text-align:left}
+.clinical-media-open .t-button__text{white-space:normal;overflow-wrap:anywhere}
+
+.clinical-media-preview .clinical-preview-media{width:100%;max-height:calc(100vh - 200px);object-fit:contain}

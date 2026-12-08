@@ -18,3 +18,6 @@ export function doctorHistory(events,id){
  });
 }
 export {doctorSource};
+
+// Qualification fields contain the position itself; fixture provenance stays in source metadata.
+export const doctorTitle=value=>typeof value==='string'?value.replace(/（合成示例）/g,'').trim():value;

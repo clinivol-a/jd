@@ -1,3 +1,5 @@
+import {isOrderDate} from '../business/orderTimes.mjs';
+export {orderDeliveryDisplay as deliveryDisplay} from '../business/orderTimes.mjs';
 import {clinicalContentError,hasClinicalContent,designDemand} from "./clinicalContent.mjs";
 // Shared by the browser command model and the authenticated local validation route.
 export const designStages = ["三维重建", "CAD设计", "有限元分析", "3D打印"];
@@ -18,7 +20,7 @@ export function orderErrors(order, patientName, now = new Date()) {
     ["hospitalId", "医院"],
     ["department", "科室"],
     ["doctorId", "需求医生"],
-    ["name", "手术项目名称"],
+    ["name", "项目名称"],
     ["clinicalRequirements", "设计需求"],
   ]) {
     const value =
@@ -58,19 +60,9 @@ export function orderErrors(order, patientName, now = new Date()) {
   return errors;
 }
 
-/** Approval accepts the agreed deadline; execution does not introduce another scheduling step. */
+/** Confirmed order dates never fall back to customer requests. */
 export function confirmedDelivery(order) {
-  if (["草稿", "待审核", "审核退回", "已取消"].includes(order.status)) return "";
-  const date = ["处理中", "已完成"].includes(order.status)
-    ? (order.confirmedDeliveryDate || order.requestedDueDate || order.due)
-    : order.confirmedDeliveryDate;
-  return date && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date ? date : "";
-}
-
-/** One presentation policy; never rewrites requested or confirmed dates. */
-export function deliveryDisplay(order,formatDate=value=>value){
-  if(['草稿','已取消'].includes(order.status))return '-';
-  if(['待审核','审核退回'].includes(order.status))return '待排期';
+  if (!["处理中", "已完成"].includes(order.status)) return "";
   const value=order.confirmedDeliveryDate;
-  return value&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value?formatDate(value):'—';
+  return isOrderDate(value) ? value : "";
 }

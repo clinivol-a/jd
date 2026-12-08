@@ -1,0 +1,16 @@
+{
+  "newColorConstants": {
+    "src/projects/taskRemaining.mjs": [],
+    "src/projects/taskRemaining.d.mts": [],
+    "src/projects/projectModel.ts": [],
+    "src/projects/ProjectPages.tsx": [],
+    "src/admin/ProjectNameManager.tsx": [],
+    "src/review/ReviewCommentsPanel.tsx": [],
+    "src/review/review.css": [],
+    "src/index.css": [],
+    "server/admin/orderExport.mjs": [],
+    "server/admin/assetExport.mjs": [],
+    "design-system/component-rules.md": []
+  },
+  "allEmpty": true
+}

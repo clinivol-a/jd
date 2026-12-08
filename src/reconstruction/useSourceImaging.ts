@@ -1,0 +1,25 @@
+import {useEffect,useState} from 'react';
+import type {Task,ImagingSeries} from '../App';
+import type {SourceVolume} from './sourceImaging.mjs';
+import type {Attachment} from '../sales/model';
+import {unifiedRequest} from '../business/unifiedClient';
+import type {ImagingIndex} from '../imaging/model';
+export type SourceItem={id:string;name:string;files:Attachment[];volume?:SourceVolume;error?:string;legacyKey?:string};
+export function useSourceImaging(task:Task,forReview=false){
+ const enabled=Boolean(task.sharedBusiness&&!task.catalogDemo&&(forReview||task.taskType==='三维重建'));
+ const [data,setData]=useState<{taskId:string;index?:ImagingIndex;error?:string}>({taskId:''}),[revision,retry]=useState(0);
+ useEffect(()=>{
+  if(!enabled||!task.orderId)return;
+  let active=true;setData({taskId:task.id});
+  const load=async()=>{try{const index=await unifiedRequest<ImagingIndex>('imaging?orderId='+encodeURIComponent(task.orderId!));if(active)setData({taskId:task.id,index});}catch(e){if(active)setData({taskId:task.id,error:(e as Error).message});}};
+  void load();const timer=setInterval(()=>void load(),3000);return()=>{active=false;clearInterval(timer)};
+ },[enabled,task.id,task.orderId,task.imaging?.assetId,revision]);
+ const current=data.taskId===task.id?data:undefined,index=current?.index;
+ const indexed=index?.series||[],items:SourceItem[]=indexed.map(s=>({id:index!.id+':'+s.id,name:s.name,files:(task.materials||[]).filter(f=>s.attachmentIds.includes(f.id)),legacyKey:s.attachmentIds.length===1?s.attachmentIds[0]:undefined,error:index!.status==='failed'?index!.error:undefined,volume:{x:s.x,y:s.y,z:s.z,values:new Float32Array(0),spacing:s.spacing,invert:s.invert||false,format:s.format,modality:s.modality,orientation:[1,0,0,0,1,0],position:[],studyId:s.studyId,seriesId:s.seriesUid,studyDate:s.studyDate,thickness:s.spacing[2],windowCenter:s.windowCenter,windowWidth:s.windowWidth,previewShape:s.previewShape,remote:{orderId:task.orderId!,taskId:task.id,assetId:index!.id,seriesId:s.id}}}));
+ if(!items.length&&(current?.error||index?.status==='failed'||index?.status==='missing'))items.push({id:'load-error',name:'订单影像',files:[],error:current?.error||index?.error||index?.stage||'没有可加载的序列。'});
+ const series:ImagingSeries[]=items.map(item=>({id:item.id,name:item.name,modality:item.volume?.modality||'',format:item.volume?.format==='NIfTI'?'NIfTI':'DICOM',slices:item.volume?.z||0,thickness:item.volume?.thickness?new Intl.NumberFormat('zh-CN',{maximumFractionDigits:3}).format(item.volume.thickness)+' mm':'—',studyId:item.volume?.studyId||item.id,studyName:item.name,studyDate:(item.volume?.studyDate||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),description:item.error||'订单源影像'}));
+ // The backend's explicit default selects a usable CT volume, then largest depth and finest spacing.
+ const defaultId=index?.defaultSeriesId?index.id+':'+index.defaultSeriesId:undefined;
+ if(defaultId){const at=series.findIndex(s=>s.id===defaultId);if(at>0)series.unshift(...series.splice(at,1));}
+ return {enabled,items,loading:enabled&&!current?.error&&(!index||['queued','processing'].includes(index.status)),series,retry:()=>retry(n=>n+1)};
+}

@@ -1,0 +1,53 @@
+--- a/src/admin/MemberAccessForm.tsx
++++ b/src/admin/MemberAccessForm.tsx
+@@ -2,7 +2,7 @@
+ import {useState} from 'react';
+ import type {ReactNode} from 'react';
+ import {createPortal} from 'react-dom';
+-import {Button,Cascader,Checkbox,Dialog,Form,Input,MessagePlugin,Select,Space,Switch,Textarea} from 'tdesign-react';
++import {Button,Cascader,Dialog,Form,Input,MessagePlugin,Select,Switch,Textarea} from 'tdesign-react';
+ import {regularSales,SalesTeamFields} from './SalesTeamFields';
+ import {salesBusinessRoles,teamPermissions} from '../sales/teamAccess.mjs';
+ import type {SalesBusinessRole} from '../sales/teamAccess.mjs';
+@@ -95,12 +95,16 @@
+   <section><h3>岗位与角色</h3><Form labelAlign="top">
+    <Form.FormItem label="岗位"><><Select aria-label="成员岗位" value={job} disabled={!editable||p.positionId==='doctor'} options={[{label:'无专业岗位',value:NO_POSITION},...data.applicationRoles.filter(r=>r.id!=='none'&&(r.status==='已启用'||r.id===p.positionId)).map(r=>({label:r.name,value:r.id,disabled:r.status!=='已启用'}))]} onChange={v=>changeJob(String(v))}/></></Form.FormItem>
+    {job!=='doctor'&&<Form.FormItem label="角色"><><Select aria-label="成员角色" value={displayed} disabled={!editable||job==='doctor'||!internal} options={options} onChange={v=>selectDisplay(v as DisplayRole)}/></></Form.FormItem>}
++   {job==='designer'&&<Form.FormItem label="专业设计权限"><><Select aria-label="专业设计权限" multiple filterable clearable value={professional} disabled={!editable} options={designPermissionCatalog.map(({id,name})=>({label:name,value:id}))} onChange={values=>{setProfessional(designPermissionIds.filter(id=>(values as string[]).includes(id)));setError('')}}/></></Form.FormItem>}
+    {job==='sales'&&salesTeam.role!=='seller'&&<SalesTeamFields value={salesTeam} onChange={setSalesTeam} data={data} person={p} disabled={!editable||!internal}/>}
+   </Form>
+   {composite&&preserveComposite&&<p className="admin-review-hint">当前保留业务组长及管理员复合授权。</p>}
+   </section>
+-  {job==='designer'&&<section><h3>专业设计权限</h3><Space direction="vertical" size={16}><Checkbox aria-label="全选专业设计权限" checked={professional.length===designPermissionIds.length} indeterminate={professional.length>0&&professional.length<designPermissionIds.length} disabled={!editable} onChange={checked=>{setProfessional(checked?[...designPermissionIds]:[]);setError('')}}>全选</Checkbox><Checkbox.Group aria-label="专业设计权限" value={professional} disabled={!editable} options={designPermissionCatalog.map(({id,name})=>({label:name,value:id}))} onChange={values=>{setProfessional(designPermissionIds.filter(id=>values.includes(id)));setError('')}}/></Space></section>}
+-  {job==='doctor'&&<section><h3>专业审核授权</h3>{renderFields([['所属医院',p.organization],['业务范围',p.medicalIdentity?.hospitalNames.join('、')||'医院身份待核验']])}<div className="admin-permission-row"><span>专业成果审核</span><Switch aria-label="专业成果审核" aria-checked={reviewEnabled} value={reviewEnabled} disabled={!editable||!canGrantReview||!reviewEnabled&&!p.medicalIdentity?.canEnable} onChange={enabled=>setReviewEnabled(enabled)}/></div>{p.medicalIdentity?.restriction&&<p className="admin-review-hint">{p.medicalIdentity.restriction}</p>}{reviewEnabled&&<Form labelAlign="top"><Form.FormItem label="允许审核的阶段"><><Select multiple aria-label="允许审核的阶段" value={reviewStages} disabled={!editable||!canGrantReview} options={['三维重建','CAD 设计','有限元分析','3D 打印'].map((label,value)=>({label,value}))} onChange={v=>setReviewStages(v as number[])}/></></Form.FormItem></Form>}</section>}
++
++  {job==='doctor'&&<section><h3>专业审核授权</h3><Form labelAlign="top">
++   <Form.FormItem label="专业成果审核"><><Switch aria-label="专业成果审核" aria-checked={reviewEnabled} value={reviewEnabled} disabled={!editable||!canGrantReview||!reviewEnabled&&!p.medicalIdentity?.canEnable} onChange={enabled=>setReviewEnabled(enabled)}/></></Form.FormItem>
++   {reviewEnabled&&<Form.FormItem label="允许审核的阶段"><><Select multiple filterable clearable aria-label="允许审核的阶段" value={reviewStages} disabled={!editable||!canGrantReview} options={designPermissionCatalog.map(({name,stage})=>({label:name,value:stage}))} onChange={v=>setReviewStages(v as number[])}/></></Form.FormItem>}
++  </Form></section>}
+   {job!=='doctor'&&role==='leader'&&<section><h3>管理范围</h3><Form labelAlign="top"><Form.FormItem label="负责区域"><><Cascader aria-label="成员负责区域" multiple checkStrictly filterable clearable value={regions} disabled={!editable||!internal} options={regionOptions} placeholder="选择负责区域" onChange={v=>setRegions(v as string[])}/></></Form.FormItem></Form></section>}
+   {showPermissions&&<section><h3>功能权限</h3>
+    {role==='administrator'&&actualManagementPermissions(p).length<14&&!normalizing&&<p className="admin-review-hint">当前保留限定授权：{actualManagementPermissions(p).map(id=>managementPermissionNames[id]).join('、')||'无管理权限'}。保存资料不会增加权限。</p>}{role==='administrator'&&actualManagementPermissions(p).length<14&&editable&&internal&&!normalizing&&<Button variant="text" onClick={()=>{setPermissions(rolePermissions(role));setNormalizing(true);setAuthorizationReason('')}}>调整为完整管理员授权</Button>}{authorizationChanged&&<p className="admin-review-hint">下列为待确认配置，保存后生效。</p>}
+--- a/src/admin/admin.css
++++ b/src/admin/admin.css
+@@ -106,7 +106,8 @@
+ .admin-member-sections > section > h3 { margin-bottom:var(--td-comp-margin-m); }
+ .admin-member-sections > section > h3 + .admin-permission-row { padding-top:0; }
+ .admin-member-sections .t-form__label--top { min-height:0; height:auto; line-height:var(--td-line-height-body-medium); padding:0 0 var(--td-comp-margin-s); }
+-.admin-member-footer { display:flex; align-items:center; justify-content:flex-end; gap:var(--td-comp-margin-m); }
++.admin-member-footer { display:flex; align-items:center; justify-content:flex-end; gap:var(--td-comp-margin-s); }
++.admin-details-drawer .admin-member-footer > .t-button + .t-button { margin-left:0; }
+ .admin-member-footer > .admin-error { flex:1; text-align:left; }
+ .admin-member-policy-notice { margin-bottom:var(--td-comp-margin-m); }
+ 
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -338,3 +338,8 @@
+ 保留工程设计师岗位、单管理角色及原成员与权限Drawer。仅工程设计师增加“专业设计权限”分区，复用TDesign Checkbox/Checkbox.Group，固定顺序三维重建、CAD设计、有限元分析、3D打印，支持独立选择、全选及清空。复用现有授权确认与原因，不额外弹窗。普通员工的管理权限开关规则不改变，专业权限独立保存。
+ 
+ 工程设计师成员行的“具体权限”只显示实际选中的四项中文名称，空为“-”，不混入本人专业任务、管理权限或内部键。“生效范围”只显示实际区域、医院或管理范围，无配置为“-”。底层本人任务限制保留。分配及调整负责人共用当前专业权限目录，按阶段、在职/启用和实际医院范围筛选；无候选显示“暂无具备该专业权限的在职设计师”，禁止确认分配。仍有未完成对应任务时，取消专业权限必须先处理任务交接；服务端拒绝并保持任务与授权原值。角色、历史负责人、成果与审核记录不随权限配置改写。
++
++
++## 2026-12-07｜成员权限控件与页脚对齐（覆盖上述独立复选框布局）
++
++工程设计师“专业设计权限”位于岗位与角色Form内，使用与管理销售一致的TDesign多选Select和已选标签，支持筛选、移除及清空，不另铺独立Checkbox或全选行；四项权限及原保存、任务交接校验不变。医生专业审核授权删除重复的所属医院/业务范围及常驻说明，采用现有上标签、下控件FormItem排列专业成果审核开关和阶段多选，真实身份及授权校验保留。成员Drawer页脚只使用8px Gap并清除TDesign相邻按钮Margin，净距实测为8px，作用于该成员页脚，不改其他弹窗或全局按钮。

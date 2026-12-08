@@ -1,3 +1,5 @@
+> **历史V1交付文档。当前版本请阅读[2026-12-08开发交付](HANDOFF_20261208_DEVELOPMENT.md)，以下旧能力和远端状态不代表最新版。**
+
 # CliniVol A 开发交付 v1.0
 
 日期：2026-11-04。唯一正式设计基准为当前React/TypeScript/Vite/TDesign应用；不另行制作HTML，不等待Figma才开始开发。UI源代码冻结于 `7e347c9d18abeb8491e0986bbcb0aebc885b4e0e`。本次交付文档与隔离整理提交由Tag `design-handoff-v1.0-20261104` 锁定，完整SHA见VERSION.json或 `git rev-parse design-handoff-v1.0-20261104^{commit}`。Tag不允许覆盖。

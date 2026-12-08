@@ -38,7 +38,7 @@ test('locked versions cannot be changed or deleted; new versions retain old hist
  const service=new UnifiedBusinessService();service.state=fixture();service.transaction(()=>{});const before=JSON.stringify(service.state.artifacts),events=JSON.stringify(service.state.events);
  assert.throws(()=>service.transaction(()=>service.state.artifacts[1].reviewStatus='审核退回'),e=>e.status===409);assert.equal(JSON.stringify(service.state.artifacts),before);
  assert.throws(()=>service.transaction(()=>service.state.artifacts.splice(1,1)),e=>e.status===409);assert.equal(JSON.stringify(service.state.events),events);
- service.state.tasks[1].status='未开始';const designer={id:'chen-yu',name:'陈屿',role:'designer',status:'approved',permissions:['projects:own']};service.taskCommand(designer,{id:'t1',action:'start',version:1});assert.deepEqual(service.state.tasks[1].inputArtifact,{id:'r0',version:'V02',taskId:'t0',projectId:'p1',orderId:'o1'});
+ service.state.tasks[1].status='未开始';const designer={id:'chen-yu',name:'陈屿',role:'designer',status:'approved',permissions:['projects:own','reconstruction','cad','fea','print3d']};service.taskCommand(designer,{id:'t1',action:'start',version:1});assert.deepEqual(service.state.tasks[1].inputArtifact,{id:'r0',version:'V02',taskId:'t0',projectId:'p1',orderId:'o1'});
  assert.equal(service.state.artifacts.length,3);assert.equal(service.state.artifacts[0].reviewStatus,'审核退回');
  const invalid=new UnifiedBusinessService();invalid.state=fixture();invalid.state.tasks[1].status='未开始';invalid.state.artifacts[1].reviewStatus='待审核';assert.throws(()=>invalid.taskCommand(designer,{id:'t1',action:'start',version:1}),/上游/);
 });

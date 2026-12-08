@@ -1,0 +1,212 @@
+[
+  {
+    "path": "START_HERE.md",
+    "status": "modified",
+    "before": "c103bd3153be55a4ee9e60318653989a80a235a6a26e95594f8cf242e3c292a8",
+    "after": "576880b33eccf62a718008a9364aa4fb1c05905d5e5faf6d61698710148a6fbe"
+  },
+  {
+    "path": "design-system/component-rules.md",
+    "status": "modified",
+    "before": "1f6f50742d551849bc7a815fa1cdaae8c6dff53f3a9640bd6c43e52ebf421874",
+    "after": "c3481b6dfd3daf87f04e1f1d21785622513c4f2e8ea536704e069d9ed7b2e1f1"
+  },
+  {
+    "path": "docs/product/field-dictionary.md",
+    "status": "modified",
+    "before": "cb576bc34958dce785efbfaef9d6905e9cfb1469b5f47eb672daee81df609696",
+    "after": "d455b8a7f64ad4ed0aa6c24cac552bf84afcd40bd33f7bebd6d5f880aafee304"
+  },
+  {
+    "path": "server/admin/medicalMembers.mjs",
+    "status": "added",
+    "before": null,
+    "after": "cbc30b12d3023bce7947b31c23d5ba1cde0889a7f43b19bc7bcfe7b22ca3390c"
+  },
+  {
+    "path": "server/admin/memberAccess.mjs",
+    "status": "modified",
+    "before": "8e965da71fc2bc6d99cfc7ecbccc651b281727891947469e17a703db9a96ddf9",
+    "after": "d6a8d1e354c01ff75bb00590639032f9dc07f0851239dcb53777047d646501f3"
+  },
+  {
+    "path": "server/admin/memberIdentity.mjs",
+    "status": "added",
+    "before": null,
+    "after": "2f93733cf1745f37ba790717a9096d5c983ca97b72e0e0002fa296504476fdf4"
+  },
+  {
+    "path": "server/admin/service.mjs",
+    "status": "modified",
+    "before": "132822b82cc7e44689a61ee6d38094242256ed8a3371e64ef950e7111b3f4080",
+    "after": "90eb132b8a44c676eab019d972ec846e3a72e3766e906de0c0a9c7c5ea88d64a"
+  },
+  {
+    "path": "server/auth/organizationDirectory.mjs",
+    "status": "modified",
+    "before": "43322ae4ae392dcf821f93111c89284f4e67f41b779400f8c66fe5a69fb34e8b",
+    "after": "f5ff9fd1782594dc571f8c37ecf1b3121ca833010ced2b7d3fb9092d1858a72d"
+  },
+  {
+    "path": "server/unified/directory.mjs",
+    "status": "modified",
+    "before": "f0a30adb6734df6138495d7a318c68c3066bee726cdeb8a45a17751936f799a3",
+    "after": "faab7bb11da0b12cd8548c4f9fc0ec6cedbdcad6c21b0c3eb03c2fd446deb916"
+  },
+  {
+    "path": "server/unified/professionalReview.mjs",
+    "status": "modified",
+    "before": "552ab53170523a3a587f9e3e10e192c9a380e3de2e2d0055dae6e1b3c75e6cfd",
+    "after": "0b93efa6c9a9f0075fe801869d73192a9565e682a1699b7868368a32468b967f"
+  },
+  {
+    "path": "server/unified/service.mjs",
+    "status": "modified",
+    "before": "32c4521548d26b2a5ac920194087cfc839df717586ea1daaeaf26fff57c041e9",
+    "after": "3e6cdc20cd2253da233055d4ce2506933ffba359a0272657c1fee1c7a17b4a17"
+  },
+  {
+    "path": "server/unified/workflowDemo.mjs",
+    "status": "modified",
+    "before": "b704ede997a1deb61f460eccf8afe09b9752815ba8b846defc0bfdd9bef1865c",
+    "after": "096e14513a320f49e9eaf2bb44dd759a47670812ced22078959f4b4dbf2da3ac"
+  },
+  {
+    "path": "src/App.tsx",
+    "status": "modified",
+    "before": "663a5992b79572c2a0ee970d2e7948b8b3aeb3d7c5332f7550c8efb636d59388",
+    "after": "a1d5844563682cdce73d189c80a2a78678604ad1e77114655e903684638c7200"
+  },
+  {
+    "path": "src/WorkspaceTaskActions.tsx",
+    "status": "modified",
+    "before": "594ca2e89249ab6c9efde3439b1a86831fb049a39e53d469225f3b2e25596311",
+    "after": "eafc8cd1ee12ed8a020ffd0107c3b10c9dfb2b458b745c6468dcaad905b06f40"
+  },
+  {
+    "path": "src/admin/AdminWorkspace.tsx",
+    "status": "modified",
+    "before": "87bfd47681bfffe0a3dd0f9f2470218040d33641ef4d59036aa328cc995ec64e",
+    "after": "15153f8338208289292b497d43a63d2f3271f6ae9485f246daae4a6cf6121f0f"
+  },
+  {
+    "path": "src/admin/MemberAccessForm.tsx",
+    "status": "modified",
+    "before": "f6403cbcd182634f29f685febdad137f86d7b92436148d08bf0f5576dfea461d",
+    "after": "5530042cbde9608d4daa3b583b51b9ca9d9279ca1651d473667375584ad3979b"
+  },
+  {
+    "path": "src/admin/admin.css",
+    "status": "modified",
+    "before": "76e6ae48b6fae0101a7e586ddf224f8c0da910ef38714ef8a1d692e2d07db94f",
+    "after": "d3d98c479b94dbf6ed6ba5ce945d78e823898bf97c1ab78f6280ce62c5a58541"
+  },
+  {
+    "path": "src/admin/institutionRules.mjs",
+    "status": "modified",
+    "before": "4f69aa57151fbb61242baea0488933cc288475d034ae5978b8dec6a1437a4efb",
+    "after": "f1d19b38a8900c997e78e2614f5e147e734fff961a64c8258be1bfd261e5d3c2"
+  },
+  {
+    "path": "src/admin/memberPolicy.d.mts",
+    "status": "modified",
+    "before": "502a1712eb9f943d2bc0a95a8fea91d806eb1bdfe42729732bb9f26bceeb6b46",
+    "after": "a386bc05a357b42f23ebb73c0c93e129926d8cff049e283ef1cfa99da5fc54f6"
+  },
+  {
+    "path": "src/admin/memberPolicy.mjs",
+    "status": "modified",
+    "before": "ff6c578fa5085b52a29aec9ab183c1393aa0abb1b3912f973555b287b1a78547",
+    "after": "6a0658a38d746ea1914d50a516db7db9c551410c983840b8e7a20d8e0a815f33"
+  },
+  {
+    "path": "src/admin/model.ts",
+    "status": "modified",
+    "before": "9b3954253d50996e6b76fcb66878a1b3c7c4971206bc95f3b16ba814464ac877",
+    "after": "ffe8ed39d4103cef67f85c75801f21d67a5a8e9f5d564b8adf6c692666738603"
+  },
+  {
+    "path": "src/cad/CadWorkspace.tsx",
+    "status": "modified",
+    "before": "00bbc710d5dc26f4d0f35e304dc59f4efd409f26088b54a75a44ca200dbdb6a7",
+    "after": "eadd6a494a6813e264a3636cb39db3246b9dac56be72acf1d962b7744f54b9aa"
+  },
+  {
+    "path": "src/reconstruction/SourceImagingViews.tsx",
+    "status": "modified",
+    "before": "4143f8c21f3bac84b83adad4373212af4acd09a6f5f9f393b5a9fe6efee53ae7",
+    "after": "af9ff77c613599fbfb6bc9f64f3e52d845c2b9db6cc46ace435e202be76ca737"
+  },
+  {
+    "path": "src/reconstruction/workspaceDraft.ts",
+    "status": "added",
+    "before": null,
+    "after": "1e3d7f924cc04558259421ac0a78aa1347ac09ac40d1eb539f101b545c44d8f0"
+  },
+  {
+    "path": "tests/cross-role-flow-20261201.test.mjs",
+    "status": "modified",
+    "before": "e278beeb90814785f0e3fde9387a3ca6f50376664e44ceb367c7caf17eb4d120",
+    "after": "ff859743a7e4c165995ff93817e09c3c9c86dc9d1886b5c7274adbd21f24fed2"
+  },
+  {
+    "path": "tests/institutions-members-20261126.test.mjs",
+    "status": "modified",
+    "before": "d865272f708d43d7673d399aff096d0f7c399a3c97abd108b1892ecdea0ff886",
+    "after": "0e215b613dc1bc38b9a18b5d6d3ee1378d6aad32cc14d0b7221d3e93f3d34591"
+  },
+  {
+    "path": "tests/member-layers-20261127.test.mjs",
+    "status": "modified",
+    "before": "b7ce485d368c0c034eabebc7902bf4e0f24f8bf94e4e155aba23dc1e79311831",
+    "after": "96deba2ca2adf1547c0f69c285bec3d9a7948ce70ba1d2edb402e488a1e71ae9"
+  },
+  {
+    "path": "tests/member-policy-20261127.test.mjs",
+    "status": "modified",
+    "before": "be540e4f61e72fd24164510050cba0d921fe45ae0ec105a05010286ac3f08aa7",
+    "after": "1638a464162b71853835f7f18e3816148e81186d11de8dd972b219414371a297"
+  },
+  {
+    "path": "tests/profile-organization-20261204.test.mjs",
+    "status": "modified",
+    "before": "607b904d0d0ef2c8a528c0c79c2f3d8cae2d0bc3e02294a01495473acf13dcab",
+    "after": "90ee7bf8b919a8976a07ac4ddcefad6763c8dfd17bcd565b9fdf1bdb8dfd6524"
+  },
+  {
+    "path": "tests/reconstruction-draft-20261207.test.mjs",
+    "status": "added",
+    "before": null,
+    "after": "d3a08d8b8e03d11be3fe9b610336cc80ca249bc2955ea411aee403627d3ad93b"
+  },
+  {
+    "path": "tests/reconstruction-submit-20261207.test.mjs",
+    "status": "modified",
+    "before": "c832d873dcfd25f92e7c26a0c94c583043b789b2be4d806bdabbe7a44e240ecf",
+    "after": "76954bbefbc6dac79a22ab454a5591d3a2f874f085ed8fc8612fad8bc7535250"
+  },
+  {
+    "path": "tests/review-r3.test.mjs",
+    "status": "modified",
+    "before": "26914fdb30f4574c206b8bf5ecf1404c98a5814e1a0125425a05ed77d6bfb29d",
+    "after": "b347328878ee5e7467307b98ca5de273b1a45cacb77f6aaac27fe43104b2d0f0"
+  },
+  {
+    "path": "tests/review-r4.test.mjs",
+    "status": "modified",
+    "before": "f330a59c53e230b2706307b4226ad4b36f6c3e6e6a29cde7f349579e5dbfe669",
+    "after": "334869eff48a09b20680e8ce39bf35d7695c3dba5d076469151efebf3ff376e9"
+  },
+  {
+    "path": "tests/roles-regions-20261127.test.mjs",
+    "status": "modified",
+    "before": "604329fe969375f9fc34991a8a40f5ef16bf57d31ea90d0271d029387ccc8881",
+    "after": "d11e76a0cb701ceabe1d0ed93cc0f43bb2b9959b0a66203847e6c7c79ba9b3cc"
+  },
+  {
+    "path": "tests/urgent-member-20261207.test.mjs",
+    "status": "added",
+    "before": null,
+    "after": "d74c6dc7739af85f54b0bf1c04123a34fa22a9f38f766873c8f44a73724cbcc4"
+  }
+]

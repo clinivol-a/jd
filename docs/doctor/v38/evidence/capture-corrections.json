@@ -1,0 +1,69 @@
+{
+  "allPassed": true,
+  "measurements": [
+    {
+      "name": "report",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "rect": {
+        "x": 270,
+        "y": 190,
+        "width": 900,
+        "height": 620
+      }
+    },
+    {
+      "name": "report",
+      "viewport": {
+        "width": 1024,
+        "height": 800
+      },
+      "rect": {
+        "x": 62,
+        "y": 90,
+        "width": 900,
+        "height": 620
+      }
+    },
+    {
+      "name": "assistance",
+      "viewport": {
+        "width": 1180,
+        "height": 1000
+      },
+      "rect": {
+        "x": 110,
+        "y": 26.5,
+        "width": 960,
+        "height": 947
+      },
+      "footer": {
+        "x": 143,
+        "y": 892.5,
+        "width": 894,
+        "height": 48
+      }
+    },
+    {
+      "name": "assistance",
+      "viewport": {
+        "width": 1024,
+        "height": 800
+      },
+      "rect": {
+        "x": 32,
+        "y": 24,
+        "width": 960,
+        "height": 752
+      },
+      "footer": {
+        "x": 65,
+        "y": 695,
+        "width": 894,
+        "height": 48
+      }
+    }
+  ]
+}

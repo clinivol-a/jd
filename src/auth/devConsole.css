@@ -9,3 +9,6 @@
 .auth-dev-code-value{display:flex;align-items:center;justify-content:space-between;margin-top:4px;}.auth-dev-code-value strong{font:500 20px/28px var(--cv-font-family);letter-spacing:2px;}
 .auth-dev-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;}.auth-dev-account small{display:block;color:var(--td-text-color-secondary);font:inherit;}.auth-dev-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
 @media(max-width:760px){.auth-dev-console{right:16px;bottom:16px;}.auth-dev-panel{max-width:calc(100vw - 32px);}}
+
+.auth-dev-account-tools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.auth-dev-account>span{min-width:0}

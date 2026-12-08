@@ -19,7 +19,7 @@ export function seedSuperAdmin(service,{enabled=false,password}={}) {
   return {created:false,accountId:account.id};
  }
  const generated=password||randomBytes(18).toString('base64url')+'9a';
- const account={id:'super-admin',...defaultProfile,phone:'13800000003',role:'super_admin',requestedRole:'super_admin',status:'approved',email:'',employeeId:'CV-ADM-001',department:'平台管理中心',permissions:[...managementPermissions],wechatId:null};
+ const account={id:'super-admin',...defaultProfile,phone:'13800000003',role:'super_admin',requestedRole:'super_admin',status:'approved',email:'',employeeId:'CV-ADM-001',organizationId:'demo-clinivol',department:service.organizationDirectory.find('demo-clinivol')?.name||'',permissions:[...managementPermissions],wechatId:null};
  service.setPassword(account,generated);service.accounts.push(account);service.persist();
  if(service.directory)writeFileSync(join(service.directory,'admin-credentials.json'),JSON.stringify({phone:account.phone,password:generated},null,2),{mode:0o600,flag:'wx'});
  service.record('admin-local-seeded',account.id,{source:'isolated-admin'});return {created:true,accountId:account.id};

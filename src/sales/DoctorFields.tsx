@@ -43,8 +43,8 @@ return <>
             />
           </Field>
           {field("title", "职称")}
-          {field("certificate", "执业证书编号")}
-          </section><section className="sales-doctor-section"><h3>证明材料</h3>
+          </section><section className="sales-doctor-section"><h3>资质材料</h3>
+          <div className="sales-doctor-inputs">{field("certificate", "执业证书编号")}</div>
           <Field label="身份证明照片" requiredMark error={errors.identity}>
             <SalesAttachments
               owner={owner} save={save} load={load}

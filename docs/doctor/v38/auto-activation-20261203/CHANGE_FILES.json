@@ -1,0 +1,204 @@
+{
+  "baseline": "task-scoped before snapshot .local/doctor-auto-activation-20261203/before; prior doctor onboarding implementation; automatic history and normal-title user correction",
+  "scope": "automatic approved historical doctor accounts; remove manual opening; normal doctor title; local only",
+  "changes": [
+    {
+      "path": ".impeccable/surfaces/src-doctor-doctorworkspace-tsx.md",
+      "status": "modified",
+      "sha256": "49ab4d44691dd020a997b381ca0f578c0b82c1348572799bbf9b311a8515e3bb",
+      "baselineSha256": "daf401655b41c62c24acd14b67a4c47e47eabec72ca2ac2d959f6c399c4d7d36"
+    },
+    {
+      "path": "design-system/component-rules.md",
+      "status": "modified",
+      "sha256": "9b39a3ab6f09e8b5752112a3ea029d82b00da99c880f69ce1f3de2f3d8fcfb25",
+      "baselineSha256": "9efb383da8d93945bb3732e5935403367f20ef49ed70ea18c54bce19b31a4fbd"
+    },
+    {
+      "path": "design-system/ui-ux-consistency.md",
+      "status": "modified",
+      "sha256": "76e87a981cc26c9d83de16e6c288187c4a8d654f43634ec7419c85750043530c",
+      "baselineSha256": "050e72be5e3505702a4098b3974d5bb819cd828df05fe6a021485778b60fae41"
+    },
+    {
+      "path": "docs/DATA_AND_API_HANDOFF.md",
+      "status": "modified",
+      "sha256": "2594ad58a47f29ba3ed2ef553bb1084de974d1ef9c80eeb557dcf9b5bb20c078",
+      "baselineSha256": "3c612eafb6fc0c3ca50200e3ba890b573c507e9f67226566c89371c56c2b7534"
+    },
+    {
+      "path": "docs/doctor/v38/account-activation/HANDOFF.md",
+      "status": "modified",
+      "sha256": "55d83baee4dbfdcb11a2809a39ce9251aa90372e726099439af9db941380f2fb",
+      "baselineSha256": "2780e2503278b081d97d9eb58ce62b8b16021c0bd57af10002a113ddffc16a2d"
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/HANDOFF.md",
+      "status": "added",
+      "sha256": "0bb233a7faf056b6b87121418c518f2c63c717b741ef4fdfde2a5b2d101f142d",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/browser-verification.json",
+      "status": "added",
+      "sha256": "bac94f7b3189ce4aea858757a43328c07560c3c127d7657a2afd335bd2c5406b",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/build.log",
+      "status": "added",
+      "sha256": "053911fe3e1c97df33f03d1e4fee6eca4e62de51f1e2a2450eb7c4097ced8566",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/copy-fix-preservation.json",
+      "status": "added",
+      "sha256": "473a0593cba612fd6059ef525fb46fe3df3be55a3df23ca67045fd6c51962727",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/detector.json",
+      "status": "added",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/main-browser-verification.json",
+      "status": "added",
+      "sha256": "7527f66021a87b12ece5fea4b2480e86a2c92875042c75080c7b57929f422f05",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/main-preservation.json",
+      "status": "added",
+      "sha256": "13da9f1dde25d4f15017e138450091da2bada5423489d787299be6e13b1403fd",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/sms-fix-preservation.json",
+      "status": "added",
+      "sha256": "5f30f9cf6de33bf8ec40c6564cf73f237203405ec94c2fbc3f32192ac68647ea",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/evidence/tests.tap",
+      "status": "added",
+      "sha256": "e4ab8cb4296101eb421201ffc1d8884cf05cd29ef2156845b0c3981444d0bed1",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/finish-review.md",
+      "status": "added",
+      "sha256": "838d5a788447dab6c64e1dec126efe09125da7373b3d0b5a02e914dedc0de058",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/screenshots/01-history-pending-without-button.png",
+      "status": "added",
+      "sha256": "2ffbb6db385d063168ee551887351fb689ba031dea8beb9022061f48d00a6309",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/screenshots/02-history-pending-tablet.png",
+      "status": "added",
+      "sha256": "c7461a37ecaf4a6223fc87c31336e025d2b98e7c50e3f32b11fd966c33d2665d",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/screenshots/04-first-sms-doctor-workspace.png",
+      "status": "added",
+      "sha256": "eb39a6962ece31b69698528b28e28518c331fb0aca5a91817155416441b3e56f",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/screenshots/05-real-first-login-activation-time.png",
+      "status": "added",
+      "sha256": "1a237340371a3391f610c78f55183209b891a711b1f494390425b0ff9e864a0c",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/screenshots/07-main-normal-doctor-title.png",
+      "status": "added",
+      "sha256": "8779c80d88b6a1298f454918dc666a4a21b273038268e49f3464478db73e39d1",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/screenshots/08-main-automatic-status-list.png",
+      "status": "added",
+      "sha256": "9dfaedecc97f68f567c2c3e2b540990f049d25985679480dad011ecd6bfe8d84",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/doctor/v38/auto-activation-20261203/screenshots/09-main-pending-without-button.png",
+      "status": "added",
+      "sha256": "e71b7df746ea39286c31f1e587e4942ed8e4d777b578c8ba1ea33199fd996a32",
+      "baselineSha256": null
+    },
+    {
+      "path": "docs/product/field-dictionary.md",
+      "status": "modified",
+      "sha256": "a0c8875a7de6f4e3c7c4e449d1dc03b50ddbd5d9424998d440740c49d200c188",
+      "baselineSha256": "bfd84aac9d2315da8c5ec37efa6cc197d3b6c765a1ecda4823d1dfce0afa7a19"
+    },
+    {
+      "path": "server/admin/service.mjs",
+      "status": "modified",
+      "sha256": "949349434bb3b21ddc39cc12c6d7dc89ace5e88219bb3f12acebc00205bb1b29",
+      "baselineSha256": "8e8fb984deb007e385700b9ca0aafb80fd9ff7cffb8ffe6c13c3964cea0c0229"
+    },
+    {
+      "path": "server/auth/auditIdentity.mjs",
+      "status": "modified",
+      "sha256": "01fe2c09295c774678b687d2931ef5f2c1e66a1414afb7d86c4d85dcc525bac0",
+      "baselineSha256": "4e175ce335335dc84c800c12d657fa0a94d6fbcf645f86e598fc8a078202b707"
+    },
+    {
+      "path": "server/auth/service.mjs",
+      "status": "modified",
+      "sha256": "48b0b7518d97ad2d213120d1bd08c7135cdcc2714cd1f2741a0071d749bb48e0",
+      "baselineSha256": "35f0eecd335dbd64c75597effbec778f6b9a527c30b33c9ee8cf358cd7dd4ff9"
+    },
+    {
+      "path": "server/doctor/accounts.mjs",
+      "status": "modified",
+      "sha256": "05b6d8a395ce1b57deea1ef744e7e1fbbe8a6d8d8002a5093eb9925cdf768b72",
+      "baselineSha256": "3c67e41667d4fb772a432744967327bfe8982e2e823ccb049a44c11e00dc755b"
+    },
+    {
+      "path": "server/doctor/demo.mjs",
+      "status": "modified",
+      "sha256": "95c0d17e0ee5442215c394952f6eb0ffbb7625a229dbb091645180b5f12ea556",
+      "baselineSha256": "09e75807525aa86517a23779d674d6d18c40237e725b624e77b1cf9ae1b59d50"
+    },
+    {
+      "path": "server/unified/institutionDirectory.mjs",
+      "status": "modified",
+      "sha256": "bd7a3fda9936a870fadb705eb4c687747d312f25160eb206a22e0adf7d157f30",
+      "baselineSha256": "b473b70bbe887b4b1e879dc41d575566ffcbb5a30f8c6d98aee706d1d79a72cc"
+    },
+    {
+      "path": "src/admin/AdminWorkspace.tsx",
+      "status": "modified",
+      "sha256": "dc120536704b59144245d3d41e9e7f58eec5cac9115246eba124fb1e5b4510ea",
+      "baselineSha256": "aa04e132196c322e394b7cc35e66921ae88606925edb7e1b7424014a6e17940e"
+    },
+    {
+      "path": "src/admin/model.ts",
+      "status": "modified",
+      "sha256": "a62b3806da6c29313d6a6206e3a4450a7306fbdfe716c6292e2a530e4b9e1f14",
+      "baselineSha256": "0ca0df2b3218ee4b8550489139e617cb5cc65a57ce1d09ecac2540e017037a9f"
+    },
+    {
+      "path": "src/doctors/doctorDisplay.mjs",
+      "status": "modified",
+      "sha256": "b2049f2ab605284af94e3adc59e0a590c24322d525e9d13590e6f6007c95a8c4",
+      "baselineSha256": "3eb9f3fd6a69dc739059ec0580363b2e8e7128f3b4602d2ffeff0b36fcd0d4c2"
+    },
+    {
+      "path": "tests/doctor-account-activation-20261202.test.mjs",
+      "status": "modified",
+      "sha256": "1ab4e9f63f81f51dd47d90e2480dcd955fb78a128e0305c49874113dfc67ee66",
+      "baselineSha256": "da6fa4b25a54f874598364fccc09521a6cdc15bdb5a0d24917cf20ce68d7e16c"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+✔ asset filters use visible business fields and combine hospital, stage, review and publication (0.46ms)
+✔ audit business objects resolve by stable IDs, not duplicate business names (0.14825ms)
+✔ audit filters search actual presented fields, keep both reason and basis, and use local natural dates (0.776834ms)
+✔ audit changes show only readable changed fields and never dump credentials, IDs or source bytes (0.611458ms)
+✔ raw timestamp sorting is descending, stable and does not mutate persisted events (0.087ms)
+✔ snapshot resolves stage-specific asset names and reviewer; audit redaction leaves original history unchanged (347.3325ms)
+✔ filtered export is exact, deduplicated, authorized and auditable; failed exports change no history (359.528ms)
+✔ merged results and details use one complete ordered field definition (0.101208ms)
+✔ missing review metadata is recovered only from the exact artifact and version event (333.058375ms)
+✔ audit failure semantics never become green because the label includes through (0.191084ms)
+✔ a designated reviewer on a pending asset is not presented as an already completed review (343.315875ms)
+✔ generic historical categories split by actual event instead of sharing one invented module (0.96825ms)
+✔ login, registration, profile and security records keep their actual feature meaning (0.073708ms)
+✔ filter options contain only observed functional categories in the confirmed order (0.396ms)
+✔ table filtering and detail classification agree without changing original audit facts (0.632959ms)
+✔ real leader roles resolve from account, active organization and current configured regions, never body role (974.787792ms)
+✔ return, edit/resubmit with same number, accept once, assign actual linked task, restart persistence (1125.538375ms)
+✔ assignment retry idempotence, stale conflicts, reasoned adjustment, and immutable executing assignment (1067.239292ms)
+✔ preassign downstream leaves state unstarted and real formal-lock gate rejects CAD start (1030.214041ms)
+✔ foreign/current owner, revoked region/permission, disabled accounts and engineers are denied server-side (1081.825917ms)
+✔ invalid date/qualification and changed acceptance cannot mutate data or consume a number (1065.986625ms)
+✔ additive seed never duplicates or overwrites edited fixtures, actor history, credentials or business numbers (1069.616458ms)
+✔ stat cohorts use exact shared counts with history-inclusive dates and grouped task rows (1011.468417ms)
+✔ real cookie HTTP leader entry excludes superadmin, arbitrary body roles, unowned attachments and legacy admin entry (1118.625833ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9876.938875

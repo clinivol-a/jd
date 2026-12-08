@@ -1,0 +1,285 @@
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -82,7 +82,7 @@
+ export type Task = {
+   inputArtifact?:{id:string;version:string;taskId:string;projectId:string;orderId:string};materials?:import("./sales/model").Attachment[];workNotes?:string;submissions?:{id:string;version:string;name?:string;reviewStatus:string;submittedAt:string;fileId?:string}[];
+   designDemandContent?: import("./sales/clinicalContent.mjs").ClinicalContent; designDemandOwnerId?:string;
+-  workOpenedAt?:string;assignmentActivated?:boolean;imaging?:import('./sales/model').ImagingSummary;sharedBusiness?:boolean;orderAssignmentReady?:boolean;projectStatus?:TaskStatus;accessible?:boolean;assigneeId?:string;businessNo?:string;orderId?:string;projectId?:string;projectCreatedAt?:string;orderCreatedAt?:string;agreedDueAt?:string;upstreamApproved?:boolean;version?:number;
++  simulationSubmission?:boolean;workOpenedAt?:string;assignmentActivated?:boolean;imaging?:import('./sales/model').ImagingSummary;sharedBusiness?:boolean;orderAssignmentReady?:boolean;projectStatus?:TaskStatus;accessible?:boolean;assigneeId?:string;businessNo?:string;orderId?:string;projectId?:string;projectCreatedAt?:string;orderCreatedAt?:string;agreedDueAt?:string;upstreamApproved?:boolean;version?:number;
+   id: string; title: string; patient: string; patientName?: string; orderNo: string; surgery: string; taskType: TaskType
+   status: TaskStatus; owner: string; updated: string; deadline: string
+   series: ImagingSeries[]; source: string
+@@ -796,8 +796,12 @@
+   const readOnly = !!reviewPresentation || task.status === '待审核' || task.status === '已完成'
+   const reviewPending = task.status === '待审核'
+   useEffect(() => {
+-    if (!dirty || readOnly) setEngineeringSaveState('saved')
+-  }, [dirty, readOnly, task.id])
++    if(readOnly)return;
++    if(!dirty){setEngineeringSaveState('saved');return}
++    setEngineeringSaveState('saving');
++    const timer=window.setTimeout(()=>setEngineeringSaveState(onSaveRef.current(false)?'saved':'failed'),650);
++    return()=>window.clearTimeout(timer)
++  }, [dirty, readOnly, task.id, toolRevision])
+   useEffect(() => {
+     const defaultTool = (toolsets[mode].find(definition=>definition.available!==false)?.label ?? '—')
+     setTool(defaultTool)
+@@ -912,7 +916,7 @@
+     onResetReview()
+   }
+   const requestReviewSubmit = () => {
+-    if (dirty || engineeringSaveState !== 'saved') { void MessagePlugin.warning(engineeringSaveState === 'failed' ? '工程保存失败，暂不可提交' : '当前工作有未保存的修改，请先保存工程'); return }
++    if ((dirty || engineeringSaveState !== 'saved')&&!onSaveRef.current(false)) {setEngineeringSaveState('failed');void MessagePlugin.warning('工程保存失败，暂不可提交');return}
+     if (comments.length > 0) {
+       const pendingCount = comments.filter((comment) => comment.status === '待修改').length
+       const modifiedCount = comments.filter((comment) => comment.status === '已修改 · 待复核').length
+@@ -934,7 +938,7 @@
+       <div className="context-tools" aria-label={`${currentMode.label}工具`}>{visibleTools.map((definition) => { const mutationTool = mode === 'segment' || ['测量距离', '测量角度', '图像高级预处理'].includes(definition.label); return <ToolControl key={definition.label} definition={definition} activeTool={tool} disabled={definition.available===false || (definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId) || readOnly && mutationTool || !!reviewPresentation&&mode==='ai'} disabledReason={definition.available===false?definition.unavailableReason??'当前操作不可用':definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId?'当前任务没有可读取的 STL 文件':reviewPending?'当前成果待审核，暂不可修改':'当前成果已锁定，暂不可修改'} onChoose={chooseTool} /> })}</div>
+ 
+ 
+-      <div className="workspace-task-actions">{!reviewPresentation&&<>{(task.sharedBusiness?sharedReview.canView:reviewOpinionCount>0) && <Button className={commentsOpen ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} size="small" variant="text" theme="primary" aria-expanded={commentsOpen} onClick={toggleCommentsPanel}><span className="review-opinion-icon"><ListDemandIcon size={16} />{unreadReviewCount > 0 && <i aria-label={`${unreadReviewCount} 条未读审核意见`} />}</span>审核意见 {reviewOpinionCount}</Button>}<Button variant="text" disabled={readOnly} onClick={()=>setEngineeringSaveState(onSave()?'saved':'failed')}>保存工程</Button><WorkspaceTaskActions saveState={engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty?'unsaved':engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : ''} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} /></>}</div>
++      <div className="workspace-task-actions">{!reviewPresentation&&<>{(task.sharedBusiness?sharedReview.canView:reviewOpinionCount>0) && <Button className={commentsOpen ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} size="small" variant="text" theme="primary" aria-expanded={commentsOpen} onClick={toggleCommentsPanel}><span className="review-opinion-icon"><ListDemandIcon size={16} />{unreadReviewCount > 0 && <i aria-label={`${unreadReviewCount} 条未读审核意见`} />}</span>审核意见 {reviewOpinionCount}</Button>}<WorkspaceTaskActions saveState={engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty?'saving':engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : ''} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} /></>}</div>
+     </section>
+     <div className="workspace-banner-slot">{!reviewPresentation&&<>{task.status === '审核退回' && returnAlertVisible && <ReturnedReviewAlert onClose={() => setReturnAlertVisible(false)} />}{readOnly && <div className="locked-banner"><LockKeyhole size={17} /><span>{reviewPending ? '当前成果正在审核：影像浏览与视图操作可用，分割、模型及测量修改已锁定。' : '当前成果版本已锁定，仅可查看。'}</span></div>}</>}</div>
+     <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像序列" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像序列" onClick={() => setPanelOpen('left', true)}><ChevronRight size={15} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel source={source.enabled?{loading:source.loading,retry:source.retry,errors:source.items.filter(item=>item.error).length}:undefined} task={task} activeSeriesId={selectedSeries?.id ?? ''} onSeriesChange={onSeriesChange} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div>{source.enabled?<SourceImagingViews editable={!readOnly} taskId={task.id} item={selectedSource} loading={source.loading} retry={source.retry} workingModel={!reviewPresentation&&!selectedComment&&!readOnly?task.workspaceModel:undefined} result={feedbackResult} review={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} tool={toolAction} toolRevision={toolRevision} onDirty={()=>{if(!readOnly)onDirty()}}/>:<ViewGrid hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} />}<div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}><ProfessionalPanel onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={setProfessionalTab} readOnly={readOnly} onDirty={onDirty} /></div>{!rightOpen && <Tooltip content="展开对象面板" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象面板" onClick={() => setPanelOpen('right', true)}><ChevronLeft size={15} /></button></Tooltip>}{reviewPresentation?reviewPresentation.panel:commentsOpen && <ReviewCommentsPanel collaboration={task.sharedBusiness?sharedReview.collaboration:undefined} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} textReviews={textReviews} comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={() => setCommentsOpen(false)} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
+--- a/src/business/SharedSubmissionDialog.tsx
++++ b/src/business/SharedSubmissionDialog.tsx
+@@ -6,18 +6,18 @@
+ import {SavedResultSubmission,type SavedSubmissionOperation} from './SavedResultSubmission';
+ type SubmissionProps={task:Task;onClose:()=>void;onSaved:(submitted?:{id:string;version?:number})=>Promise<unknown>;beforeSubmit?:()=>void;operation?:SavedSubmissionOperation};
+ export function SharedSubmissionDialog(props:SubmissionProps){
+- if(props.task.taskType==='三维重建')return <ReconstructionSubmissionDialog {...props}/>;
++ if(props.task.simulationSubmission||props.task.taskType==='三维重建')return <ReconstructionSubmissionDialog {...props}/>;
+  return props.operation?<SavedResultSubmission operation={props.operation} onClose={props.onClose} onSaved={props.onSaved}/>:<FileSubmissionDialog {...props}/>;
+ }
+ function ReconstructionSubmissionDialog({task,onClose,onSaved}:SubmissionProps){
+- const flight=useRef(false),request=useRef<{id:string;version?:number;artifact:{id:string;version:string;fileId:string}}>();
++ const flight=useRef(false),request=useRef<{id:string;version?:number;artifact:{id:string;version:string;fileId?:string;simulate?:boolean}}>();
+  const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  const submit=async()=>{
+   if(flight.current)return;
+-  if(!task.workspaceModel){setError('当前工程尚未生成可提交的重建成果。');return;}
+-  request.current??={id:task.id,version:task.version,artifact:{id:crypto.randomUUID(),version:'server',fileId:task.workspaceModel.fileId}};
++  if(!task.simulationSubmission&&!task.workspaceModel){setError('当前工程尚未生成可提交的重建成果。');return;}
++  request.current??={id:task.id,version:task.version,artifact:{id:crypto.randomUUID(),version:'server',...(task.simulationSubmission?{simulate:true}:{fileId:task.workspaceModel!.fileId})}};
+   flight.current=true;setBusy(true);setError('');
+-  try{await unifiedRequest('reconstruction-submit',request.current)}catch(e){setError((e as Error).message);flight.current=false;setBusy(false);return;}
++  try{await unifiedRequest(task.taskType==='三维重建'?'reconstruction-submit':'task',task.taskType==='三维重建'?request.current:{...request.current,action:'submit'})}catch(e){setError((e as Error).message);flight.current=false;setBusy(false);return;}
+   try{await onSaved({id:task.id,version:request.current.version});void MessagePlugin.success('已提交审核')}catch{void MessagePlugin.warning('审核已提交，页面状态同步失败，请刷新查看。')}
+   onClose();
+  };
+--- a/src/cad/CadWorkspace.tsx
++++ b/src/cad/CadWorkspace.tsx
+@@ -32,7 +32,7 @@
+ import type { CadMetrics, CadObject, CadPreview, CadSketch } from './cadProject'
+ import './cad.css'
+ 
+-type CadTask = { sharedBusiness?: boolean; upstreamApproved?: boolean; catalogDemo?: boolean; dataOrigin?: 'demo'|'production'; id: string; title: string; patient: string; orderNo: string; status: string; approvedModel?: { id: string; name: string; version: string } }
++type CadTask = { simulationSubmission?:boolean;sharedBusiness?: boolean; upstreamApproved?: boolean; catalogDemo?: boolean; dataOrigin?: 'demo'|'production'; id: string; title: string; patient: string; orderNo: string; status: string; approvedModel?: { id: string; name: string; version: string } }
+ type ReviewSummary = { id: string; title: string; unread: boolean; position: { x: number; y: number } }
+ type ReviewBridge = { selectedId: string | null; onSelect: (id: string) => void; onClose: () => void; onSubmit: () => void; syncState: 'synced' | 'syncing' | 'failed'; syncedAt: string; onQueueSync: () => void }
+ type Props = { reviewPresentation?:ReviewPresentation;textReviewCount?:number; task: CadTask; onBack: () => void; onSubmit: () => void; onSubmitSalesperson: () => void; comments: ReviewSummary[]; reviewFocus: { taskId: string; commentId?: string } | null; onReviewFocusConsumed: () => void; renderReviewPanel: (bridge: ReviewBridge) => ReactNode }
+@@ -236,8 +236,8 @@
+     })); setSelectedId(objectId); cancelTool()
+   }
+   const requestSubmit = () => {
+-    if (loadState !== 'ready') { void MessagePlugin.warning('请等待参考模型成功加载'); return }
+-    if (activeTool) { void MessagePlugin.warning('请先完成或取消当前操作'); return }
++    if (!task.simulationSubmission&&loadState !== 'ready') { void MessagePlugin.warning('请等待参考模型成功加载'); return }
++    if (!task.simulationSubmission&&activeTool) { void MessagePlugin.warning('请先完成或取消当前操作'); return }
+     if (!persist()) { void MessagePlugin.error('工程保存失败，请重试后再提交'); return }
+     onSubmit()
+   }
+@@ -344,7 +344,7 @@
+     <div className="cad-toolbar" aria-label="CAD 专业工具栏">
+       <CadToolbarTools ready={loadState === 'ready'} readOnly={readOnly} activeTool={activeTool} sketchMode={Boolean(sketchDraft)} sketchTool={sketchTool} canUndo={!readOnly && history.canUndo && !modelCommand} canRedo={!readOnly && history.canRedo && !modelCommand} onUndo={history.undo} onRedo={history.redo} onChoose={chooseTool} onSketchChoose={(tool) => { setSketchTool(tool); setPendingPoints([]) }} />
+       {/* Opening a command is UI state: keep the review button mounted and its business availability stable. requestSubmit guards unfinished commands. */}
+-      <div className="cad-task-actions">{!reviewPresentation&&<>{comments.length + textReviewCount > 0 && <Button variant="text" theme="primary" onClick={() => setCommentsOpen((value) => !value)}><ListDemandIcon size={18} />审核意见 {comments.length + textReviewCount}{comments.some((comment) => comment.unread) && <i className="cad-unread" />}</Button>}<WorkspaceTaskActions submitButtonTag="button" saveState={saveState} savedAt={savedAt ?? undefined} readOnly={readOnly} disabled={readOnly || loadState !== 'ready' || saveState !== 'saved'} disabledReason={readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : saveState === 'failed' ? '工程保存失败，请重试' : ''} onSubmit={requestSubmit} onSubmitSalesperson={onSubmitSalesperson} /></>}</div>
++      <div className="cad-task-actions">{!reviewPresentation&&<>{comments.length + textReviewCount > 0 && <Button variant="text" theme="primary" onClick={() => setCommentsOpen((value) => !value)}><ListDemandIcon size={18} />审核意见 {comments.length + textReviewCount}{comments.some((comment) => comment.unread) && <i className="cad-unread" />}</Button>}<WorkspaceTaskActions submitButtonTag="button" saveState={saveState} savedAt={savedAt ?? undefined} readOnly={readOnly} disabled={readOnly || !task.simulationSubmission&&loadState !== 'ready' || saveState !== 'saved'} disabledReason={readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : saveState === 'failed' ? '工程保存失败，请重试' : ''} onSubmit={requestSubmit} onSubmitSalesperson={onSubmitSalesperson} /></>}</div>
+     </div>
+     <div ref={panels.bodyRef} className={`cad-body ${commentsOpen ? 'cad-body-review' : ''} ${panels.resizing ? 'cad-body-resizing' : ''}`} style={{ '--cad-left-width': `${panels.leftWidth}px`, '--cad-right-width': `${panels.rightWidth}px` } as CSSProperties}>
+       <aside className="cad-tree-panel" hidden={!panels.layout.leftOpen}><header className="cad-panel-header"><h2>模型树</h2><Tooltip content="搜索对象"><button aria-label="搜索模型树" onClick={() => setSearchOpen((value) => !value)}><SearchIcon size={17} /></button></Tooltip><Tooltip content="收起模型树"><button aria-label="收起 CAD 模型树" onClick={() => panels.toggle('left', false)}><ChevronLeftIcon size={17} /></button></Tooltip></header>{searchOpen && <div className="cad-tree-search"><Input value={search} onChange={(value) => setSearch(String(value))} placeholder="搜索模型与特征" clearable /></div>}<div className="cad-tree-scroll"><div className="cad-project-label"><CadIcon name="立方体" size={18} /><strong>{task.title}</strong></div>
+--- a/server/unified/service.mjs
++++ b/server/unified/service.mjs
+@@ -1,3 +1,4 @@
++import {simulationEnabled,createSimulationFile,discardSimulationFile} from './simulation.mjs';
+ import {designerFeedbackEventVisible} from './reviewFeedback.mjs';
+ import {currentReconstructionModel} from './reconstruction.mjs';
+ import {submissionReviewer} from './professionalReview.mjs';
+@@ -26,7 +27,7 @@
+ const editable = ['name', 'caseId', 'doctorId', 'hospitalId', 'department', 'service', 'quantity', 'requirements', 'clinicalRequirements', 'clinicalContent', 'designRequirements', 'requestedDueDate', 'due', 'patientName', 'patientSex', 'patientIdentityRef', 'insuranceConsent', 'importReceipt', 'importSource', 'materials', 'plannedStages'];
+ /** A single local database. Role snapshots are projections, never three persisted copies. */
+ export class UnifiedBusinessService {
+-    constructor({ directory, directoryProvider = () => ({ hospitals: [], doctors: [], salesScopes: {}, engineers: [] }), now = Date.now } = {}) { this.directory = directory; this.directoryProvider = directoryProvider; this.now = now; this.state = empty(); if (directory)
++    constructor({ directory, directoryProvider = () => ({ hospitals: [], doctors: [], salesScopes: {}, engineers: [] }), now = Date.now, simulationMode=()=>false } = {}) { this.simulationMode=simulationMode;this.directory = directory; this.directoryProvider = directoryProvider; this.now = now; this.state = empty(); if (directory)
+         mkdirSync(directory, { recursive: true, mode: 0o700 }); this.reload(); const pending=copy(this.state);if(directory&&(upgradeKnownSharedDesignFixtures(copy(this.state.orders))||restoreFormalLocks(pending)||restoreAssignedRootStates(pending)))this.transaction(()=>{upgradeKnownSharedDesignFixtures(this.state.orders);restoreFormalLocks(this.state);restoreAssignedRootStates(this.state)}); if(directory){this.imaging=new ImagingService(this);this.uploads=new OrderUploadStore(this);} }
+     reload() { if (this.directory && existsSync(join(this.directory, 'state.json'))) {
+         const next = JSON.parse(readFileSync(join(this.directory, 'state.json'), 'utf8'));
+@@ -286,10 +287,10 @@
+             throw new BusinessFailure('当前共享业务不支持此操作。', 400);
+         });
+     }
+-    designerSnapshot(actor) { this.reload(); this.actor(actor, 'designer', 'projects:own'); const own = this.state.tasks.filter(t => t.assignee === actor.id), projectIds = new Set(own.map(t => t.projectId)), projects = this.state.projects.filter(p => projectIds.has(p.id)); const tasks = own.map(t => { const p = projects.find(p => p.id === t.projectId), o = this.state.orders.find(o => o.id === p.orderId), up = this.state.tasks.find(u => u.id === t.upstreamId); return { ...copy(t),workOpenedAt:taskWorkOpenedAt(this.state,t), imaging:this.imaging?.summary(o), materials:copy(o.materials||[]), workNotes:t.workNotes||'', workspaceModel:currentReconstructionModel(this.state,t), savedResultFileId:this.state.files?.filter(f=>f.taskId===t.id&&f.orderId===o.id&&f.ownerId===actor.id&&f.purpose==='result').at(-1)?.id, submissions:copy(this.state.artifacts.filter(a=>a.taskId===t.id).map(a=>({id:a.id,version:a.version,name:a.name,reviewStatus:a.reviewStatus,submittedAt:a.submittedAt,fileId:a.fileId}))), businessNo: o.businessNo, title: o.name, patient: o.patientIdentityRef, patientName: o.patientName, orderNo: p.id, surgery: designDemand(o).text, designDemandContent: designDemand(o).content, designDemandOwnerId: o.ownerSalesId, taskType: ['三维重建', 'CAD 设计', '有限元分析', '3D 打印'][t.stage], owner: actor.name, updated: t.updatedAt, deadline: t.plannedDate, series: copy(t.workspace?.series || []), catalogDemo: t.demoScenario === 'linked-business-20261123-v1' && t.workspace?.assetId === 'shared-jaw-demonstration', source: '订单关联资料', hospital: this.directoryProvider().hospitals.find(h => h.id === o.hospitalId)?.name || '', dataOrigin: 'demo', sharedBusiness: true, orderAssignmentReady:orderAssignmentReady(this.state,o.id), projectStatus: aggregate(this.state.tasks.filter(row => row.projectId === p.id)), accessible: true, assigneeId: t.assignee, projectCreatedAt: p.createdAt, orderCreatedAt: o.created, agreedDueAt: o.confirmedDeliveryDate, upstreamTaskId: t.upstreamId, upstreamApproved: !!formalArtifact(this.state,up) && up.status === '已完成', approvedModel: formalArtifact(this.state,t)?t.approvedModel:formalArtifact(this.state,up)?up.approvedModel:undefined }; }); const ids = new Set(own.map(t => t.id)), byOrder = new Map(projects.map(p => [p.orderId, p])); return { catalogMode: this.state.catalogMode, tasks, events: copy(this.state.events.filter(e => byOrder.has(e.orderId) && (!e.taskId || ids.has(e.taskId)) && designerFeedbackEventVisible(this.state,e)).map(e => ({ ...e, orderNo: byOrder.get(e.orderId).id, taskId: e.taskId || '', type: e.type, name: e.title, description: e.reason || '' }))) }; }
+-    taskCommand(actor, { id, action, version, artifact, notes }, {requireFile=false}={}) { return this.transaction(() => { this.actor(actor, 'designer', 'projects:own'); const t = this.state.tasks.find(t => t.id === id && t.assignee === actor.id); if (!t)
+-        throw new BusinessFailure('无任务访问权限。', 403); if(action==='submit'&&artifact?.id&&artifact?.fileId){const prior=this.state.artifacts.find(a=>a.id===artifact.id&&a.taskId===t.id&&a.fileId===artifact.fileId&&a.submittedTaskVersion===version);if(prior)return {ok:true,resultId:prior.id,resultVersion:prior.version};}this.version(t, version); const o = this.state.orders.find(o => o.id === t.orderId), up = this.state.tasks.find(u => u.id === t.upstreamId); if (up && (up.status !== '已完成' || !formalArtifact(this.state,up)))
+-        throw new BusinessFailure('等待上游正式成果审核通过。', 409); if(action==='save-work'){if(!['进行中','审核退回'].includes(t.status)||typeof notes!=='string'||notes.length>20000)throw new BusinessFailure('当前任务不可保存工作记录。',409);t.workNotes=notes;t.version++;t.updatedAt=new Date(this.now()).toISOString();return {ok:true};} if (action === 'start') {
++    designerSnapshot(actor) { this.reload(); this.actor(actor, 'designer', 'projects:own'); const own = this.state.tasks.filter(t => t.assignee === actor.id), projectIds = new Set(own.map(t => t.projectId)), projects = this.state.projects.filter(p => projectIds.has(p.id)); const tasks = own.map(t => { const p = projects.find(p => p.id === t.projectId), o = this.state.orders.find(o => o.id === p.orderId), up = this.state.tasks.find(u => u.id === t.upstreamId); return { ...copy(t),simulationSubmission:simulationEnabled(this),workOpenedAt:taskWorkOpenedAt(this.state,t), imaging:this.imaging?.summary(o), materials:copy(o.materials||[]), workNotes:t.workNotes||'', workspaceModel:currentReconstructionModel(this.state,t), savedResultFileId:this.state.files?.filter(f=>f.taskId===t.id&&f.orderId===o.id&&f.ownerId===actor.id&&f.purpose==='result').at(-1)?.id, submissions:copy(this.state.artifacts.filter(a=>a.taskId===t.id).map(a=>({id:a.id,version:a.version,name:a.name,reviewStatus:a.reviewStatus,submittedAt:a.submittedAt,fileId:a.fileId}))), businessNo: o.businessNo, title: o.name, patient: o.patientIdentityRef, patientName: o.patientName, orderNo: p.id, surgery: designDemand(o).text, designDemandContent: designDemand(o).content, designDemandOwnerId: o.ownerSalesId, taskType: ['三维重建', 'CAD 设计', '有限元分析', '3D 打印'][t.stage], owner: actor.name, updated: t.updatedAt, deadline: t.plannedDate, series: copy(t.workspace?.series || []), catalogDemo: t.demoScenario === 'linked-business-20261123-v1' && t.workspace?.assetId === 'shared-jaw-demonstration', source: '订单关联资料', hospital: this.directoryProvider().hospitals.find(h => h.id === o.hospitalId)?.name || '', dataOrigin: 'demo', sharedBusiness: true, orderAssignmentReady:orderAssignmentReady(this.state,o.id), projectStatus: aggregate(this.state.tasks.filter(row => row.projectId === p.id)), accessible: true, assigneeId: t.assignee, projectCreatedAt: p.createdAt, orderCreatedAt: o.created, agreedDueAt: o.confirmedDeliveryDate, upstreamTaskId: t.upstreamId, upstreamApproved: !!formalArtifact(this.state,up) && up.status === '已完成', approvedModel: formalArtifact(this.state,t)?t.approvedModel:formalArtifact(this.state,up)?up.approvedModel:undefined }; }); const ids = new Set(own.map(t => t.id)), byOrder = new Map(projects.map(p => [p.orderId, p])); return { catalogMode: this.state.catalogMode, tasks, events: copy(this.state.events.filter(e => byOrder.has(e.orderId) && (!e.taskId || ids.has(e.taskId)) && designerFeedbackEventVisible(this.state,e)).map(e => ({ ...e, orderNo: byOrder.get(e.orderId).id, taskId: e.taskId || '', type: e.type, name: e.title, description: e.reason || '' }))) }; }
++    taskCommand(actor, { id, action, version, artifact, notes }, {requireFile=false}={}) { let generatedSimulation;try{return this.transaction(() => { this.actor(actor, 'designer', 'projects:own'); const t = this.state.tasks.find(t => t.id === id && t.assignee === actor.id); if (!t)
++        throw new BusinessFailure('无任务访问权限。', 403); if(action==='submit'&&artifact?.id&&(artifact?.fileId||artifact?.simulate===true)){const prior=this.state.artifacts.find(a=>a.id===artifact.id&&a.taskId===t.id&&(artifact.simulate===true?a.simulated===true:a.fileId===artifact.fileId)&&a.submittedTaskVersion===version);if(prior)return {ok:true,resultId:prior.id,resultVersion:prior.version};}this.version(t, version); const o = this.state.orders.find(o => o.id === t.orderId), up = this.state.tasks.find(u => u.id === t.upstreamId); if (up && (up.status !== '已完成' || !formalArtifact(this.state,up)))
++        throw new BusinessFailure('等待上游正式成果审核通过。', 409); if(up&&formalArtifact(this.state,up)?.simulated&&!simulationEnabled(this))throw new BusinessFailure('模拟上游成果仅供联调环境使用。',409); if(action==='save-work'){if(!['进行中','审核退回'].includes(t.status)||typeof notes!=='string'||notes.length>20000)throw new BusinessFailure('当前任务不可保存工作记录。',409);t.workNotes=notes;t.version++;t.updatedAt=new Date(this.now()).toISOString();return {ok:true};} if (action === 'start') {
+         if (t.status !== '未开始'&&!(t.status==='进行中'&&t.assignmentActivated&&!taskWorkOpenedAt(this.state,t)))
+             return { ok: true };
+         if(!orderAssignmentReady(this.state,o.id))throw new BusinessFailure('订单尚未完成全部阶段分配。',409);
+@@ -300,18 +301,19 @@
+     else if (action === 'submit') {
+         if (!['进行中', '审核退回'].includes(t.status) || !artifact?.id || !artifact?.version)
+             throw new BusinessFailure('当前任务不可提交审核。', 409);
+-        let uploaded;if(artifact.fileId){uploaded=storedFile(this,artifact.fileId);if(uploaded.row.taskId!==t.id||uploaded.row.ownerId!==actor.id||uploaded.row.purpose!=='result')throw new BusinessFailure('成果文件不属于当前任务。',403);}else if(requireFile)throw new BusinessFailure('请先上传本次成果文件。',422);
++        let uploaded;if(artifact.simulate===true){if(!orderAssignmentReady(this.state,o.id))throw new BusinessFailure('订单尚未完成全部阶段分配。',409);generatedSimulation=createSimulationFile(this,actor,t,artifact.id);uploaded=storedFile(this,generatedSimulation.id)}else if(artifact.fileId){uploaded=storedFile(this,artifact.fileId);if(uploaded.row.taskId!==t.id||uploaded.row.ownerId!==actor.id||uploaded.row.purpose!=='result')throw new BusinessFailure('成果文件不属于当前任务。',403);}else if(requireFile)throw new BusinessFailure('请先上传本次成果文件。',422);
+         if(requireFile&&t.stage===0&&uploaded?.row.type!=='model/stl')throw new BusinessFailure('三维重建成果须为可核验的STL模型，图片或说明不能作为模型提交。',422);
++        if(uploaded?.row.simulated&&!simulationEnabled(this))throw new BusinessFailure('模拟成果仅供联调环境使用。',403);
+         const resultVersion=uploaded?'V'+String(this.state.artifacts.filter(a=>a.taskId===t.id).length+1).padStart(2,'0'):artifact.version;
+         const reviewer=submissionReviewer(this,t,o);if(reviewer)t.reviewerId=reviewer.id;
+-        const a = { id: artifact.id, version: resultVersion, stage:t.stage, revision:1,submittedTaskVersion:t.version, ...(t.reviewerId?{reviewerId:t.reviewerId}:{}), ...(uploaded?{fileId:uploaded.file.id,fileHash:uploaded.row.sha256,name:uploaded.file.name,format:uploaded.file.name.split('.').at(-1).toUpperCase(),size:uploaded.file.size}:{}), taskId: t.id, orderId: o.id, projectId: t.projectId, reviewStatus: '待审核', source: 'isolated-shared', submittedBy: actor.id, submittedAt: new Date(this.now()).toISOString() };
++        const a = { simulated:!!uploaded?.row.simulated,submissionKind:uploaded?.row.simulated?'simulation':'professional',...(uploaded?.row.simulated?{simulation:copy(uploaded.row.simulation)}:{}),id: artifact.id, version: resultVersion, stage:t.stage, revision:1,submittedTaskVersion:t.version, ...(t.reviewerId?{reviewerId:t.reviewerId}:{}), ...(uploaded?{fileId:uploaded.file.id,fileHash:uploaded.row.sha256,name:uploaded.file.name,format:uploaded.file.name.split('.').at(-1).toUpperCase(),size:uploaded.file.size}:{}), taskId: t.id, orderId: o.id, projectId: t.projectId, reviewStatus: '待审核', source: 'isolated-shared', submittedBy: actor.id, submittedAt: new Date(this.now()).toISOString() };
+         if (this.state.artifacts.some(r => r.id === a.id && r.version === a.version))
+             throw new BusinessFailure('成果提交快照已存在。', 409);
+         this.state.artifacts.push(a);
+         t.status = '待审核';
+         t.review.push({ time: a.submittedAt, actor: actor.name, status: '已提交审核', note: '成果已提交审核', submissionId: a.id,version:a.version });
+-        this.event(actor, o, '已提交审核', 'review-submit', { taskId: t.id, resultId: a.id, resultVersion: a.version, submissionId:a.id, version:a.version, at:a.submittedAt });
++        this.event(actor, o, '已提交审核', 'review-submit', { taskId: t.id, resultId: a.id, resultVersion: a.version, submissionId:a.id, version:a.version, simulated:a.simulated, submissionKind:a.submissionKind, at:a.submittedAt });
+     }
+     else
+-        throw new BusinessFailure('任务操作无效。'); t.version++; t.updatedAt = new Date(this.now()).toISOString();o.updated=t.updatedAt;o.version++;return { ok: true }; }); }
++        throw new BusinessFailure('任务操作无效。'); t.version++; t.updatedAt = new Date(this.now()).toISOString();o.updated=t.updatedAt;o.version++;return { ok: true }; });}catch(error){discardSimulationFile(this,generatedSimulation);throw error} }
+ }
+--- a/server/unified/reconstruction.mjs
++++ b/server/unified/reconstruction.mjs
+@@ -16,6 +16,6 @@
+ }
+ export function reconstructionModel(service,actor,taskId,fileId){const saved=workspaceFile(service,actor,taskId,fileId);return {file:publicFile(saved.row),model:stlModel(saved.bytes)};}
+ export function submitReconstruction(service,actor,input){
+- workspaceFile(service,actor,input.id,input.artifact?.fileId);
++ if(input.artifact?.simulate!==true)workspaceFile(service,actor,input.id,input.artifact?.fileId);
+  return service.taskCommand(actor,{...input,action:'submit'},{requireFile:true});
+ }
+--- a/server/unified/professionalReview.mjs
++++ b/server/unified/professionalReview.mjs
+@@ -1,3 +1,4 @@
++import {simulationEnabled} from './simulation.mjs';
+ import {storedFile,stlModel} from './files.mjs';
+ import {doctorIdentity,doctorOrder,reviewResponsibility} from '../doctor/access.mjs';
+ import {activateDownstreamTasks} from './taskActivation.mjs';
+@@ -69,12 +70,13 @@
+   if(prior){if(prior.actorId===actor.id&&prior.type===type&&prior.reason===note)return {ok:true};fail('此版本已审核，不能改写原决定。',409);}
+   service.version({version:a.revision||1},version);
+   if(a.locked||a.reviewStatus!=='待审核'||t.status!=='待审核'||t.review.at(-1)?.submissionId!==a.id)fail('成果已更新，请刷新后审核。',409);
++  if(a.simulated&&!simulationEnabled(service))fail('模拟成果仅供联调环境审核。',403);
+   if(result==='approved'){if(!a.fileId)fail('请先补充可核验的成果文件。',422);const file=storedFile(service,a.fileId);if(t.stage===0&&file.row.type!=='model/stl')fail('三维重建成果不是可用于下游设计的STL模型，请退回设计师重新提交。',422);if(file.row.taskId!==t.id||file.row.sha256!==a.fileHash)fail('成果文件校验失败。',409);}
+   const responsibility=reviewResponsibility(service,actor,a,input,authentication);
+   const at=new Date(service.now()).toISOString(),before=clone(a);
+   a.reviewResponsibility=clone(responsibility);
+   a.reviewStatus=result==='approved'?'审核通过':'审核退回';a.reviewedAt=at;a.reviewerId=actor.id;a.reviewerName=actor.name;a.revision=(a.revision||1)+1;
+-  if(result==='approved'){a.locked=true;a.lockedAt=at;a.lockedBy=actor.id;a.lockOrigin='professional-review';t.approvedModel={id:a.id,name:a.name||'专业成果',version:a.version,format:a.format,approvedAt:at,approvedBy:actor.id,approver:{id:actor.id,name:actor.name,role:actor.role==='doctor'?'医生':'专业审核人'}};}
++  if(result==='approved'){a.locked=true;a.lockedAt=at;a.lockedBy=actor.id;a.lockOrigin='professional-review';t.approvedModel={id:a.id,name:a.name||'专业成果',version:a.version,format:a.format,approvedAt:at,approvedBy:actor.id,...(a.simulated?{simulated:true,submissionKind:'simulation'}:{}),approver:{id:actor.id,name:actor.name,role:actor.role==='doctor'?'医生':'专业审核人'}};}
+   t.status=result==='approved'?'已完成':'审核退回';t.version++;t.updatedAt=at;t.review.push({time:at,actor:actor.name,status:a.reviewStatus,note:note||(result==='approved'?'审核通过':''),version:a.version,submissionId:a.id,reviewerIdentity:{id:actor.id,name:actor.name,role:actor.role==='doctor'?'医生':'专业审核人',...responsibility}});
+   if(result==='approved')activateDownstreamTasks(service.state,t,at);
+   o.status=service.state.tasks.filter(row=>row.orderId===o.id).every(row=>row.status==='已完成')?'已完成':'处理中';o.version++;o.updated=at;
+--- a/server/unified/formalResults.mjs
++++ b/server/unified/formalResults.mjs
+@@ -27,4 +27,4 @@
+   if(!next||JSON.stringify(next)!==JSON.stringify(a))throw Object.assign(Error('正式锁定成果不可覆盖或删除，请提交新版本。'),{status:409});
+  }
+ }
+-export const formalReference=a=>({id:a.id,version:a.version,taskId:a.taskId,projectId:a.projectId,orderId:a.orderId});
++export const formalReference=a=>({id:a.id,version:a.version,taskId:a.taskId,projectId:a.projectId,orderId:a.orderId,...(a.simulated?{simulated:true,submissionKind:'simulation'}:{})});
+--- a/server/admin/service.mjs
++++ b/server/admin/service.mjs
+@@ -1,3 +1,4 @@
++import {localSimulationConfigured} from '../unified/simulation.mjs';
+ import {doctorAccountDirectory} from '../doctor/legacyDemoPhones.mjs';
+ import {doctorAccountCommand,doctorAccountSummary,installDoctorActivation,ensureApprovedDoctorAccounts} from '../doctor/accounts.mjs';
+ import {supplementWorkflowReviewer} from '../unified/workflowDemo.mjs';
+@@ -38,7 +39,7 @@
+ const requireText=(v,label)=>{if(typeof v!=='string'||!v.trim()||v.length>1000)throw new AdminFailure(`请填写${label}。`);return v.trim()};
+ const actions={takeover:'orders:review','reopen-doctor-review':'doctors:review','reopen-permission-review':'permissions:grant',reassign:'hospitals:manage','review-order':'orders:review','assign-task':'tasks:assign','hospital-leader':'hospitals:manage','review-doctor':'doctors:review','doctor-status':'doctors:review','review-account':'accounts:approve','approve-permission':'permissions:grant','request-permission':'permissions:grant','revoke-permission':'permissions:grant','person-status':'people:manage','assign-reviewer':'tasks:assign','export-metadata':'assets:export-metadata','revoke-share':'shares:manage'};
+ export class AdminService {
+- constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,directoryProvider:()=>doctorAccountDirectory(this)});if(this.authService){this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;this.authService.organizationDirectory.medicalIdentityProvider=account=>{const identity=medicalMemberIdentity(this,account);return identity?.verified?{id:identity.hospitalIds.length===1?'hospital:'+identity.hospitalIds[0]:undefined,name:identity.hospitalNames.join('、')}:undefined};this.authService.organizationDirectory.memberOrganizationIdProvider=id=>this.state.people.find(p=>p.id===id)?.organizationId||(this.authService.mode==='local'&&this.authService.demoMode&&companyMembers.has(id)?'demo-clinivol':undefined);}supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}installDoctorActivation(this);ensureApprovedDoctorAccounts(this);this.persist()}
++ constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,simulationMode:()=>localSimulationConfigured(this.authService,this.directory),directoryProvider:()=>doctorAccountDirectory(this)});if(this.authService){this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;this.authService.organizationDirectory.medicalIdentityProvider=account=>{const identity=medicalMemberIdentity(this,account);return identity?.verified?{id:identity.hospitalIds.length===1?'hospital:'+identity.hospitalIds[0]:undefined,name:identity.hospitalNames.join('、')}:undefined};this.authService.organizationDirectory.memberOrganizationIdProvider=id=>this.state.people.find(p=>p.id===id)?.organizationId||(this.authService.mode==='local'&&this.authService.demoMode&&companyMembers.has(id)?'demo-clinivol':undefined);}supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}installDoctorActivation(this);ensureApprovedDoctorAccounts(this);this.persist()}
+  persist(){if(!this.directory)return;const f=join(this.directory,'state.json');writeFileSync(f+'.tmp',JSON.stringify(this.state,null,2),{mode:0o600});renameSync(f+'.tmp',f)}
+  authorize(actor,permission){if(!actor||!['super_admin','admin','leader'].includes(actor.role)||actor.status!=='approved'||!hasManagementPermission(actor,permission))throw new AdminFailure('当前账号无此管理权限。',403)}
+  scope(actor,hospitalId){if(actor.role!=='super_admin'&&!actor.hospitalIds?.includes(hospitalId))throw new AdminFailure('当前账号无权访问该医院范围。',403)}
+--- /dev/null
++++ b/server/unified/simulation.mjs
+@@ -0,0 +1,21 @@
++import {createHash,randomUUID} from 'node:crypto';
++import {existsSync,mkdirSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
++import {join} from 'node:path';
++/** Explicit per-preview switch; local authentication alone never enables simulation. */
++export function localSimulationConfigured(auth,directory){
++ if(process.env.NODE_ENV==='production'||auth?.mode!=='local'||!auth.demoMode)return false;
++ if(process.env.CV_BUSINESS_SIMULATION==='1')return true;
++ try{return !!directory&&JSON.parse(readFileSync(join(directory,'../professional-integration.json'),'utf8')).simulationSubmissions===true}catch{return false}
++}
++export const simulationEnabled=service=>process.env.NODE_ENV!=='production'&&service.simulationMode?.()===true;
++export function createSimulationFile(service,actor,task,requestId){
++ if(!simulationEnabled(service))throw Object.assign(Error('当前环境不允许模拟成果提交。'),{status:403});
++ const sequence=service.state.artifacts.filter(a=>a.taskId===task.id).length+1,size=20+task.stage*3+sequence;
++ const triangles=[[[0,0,0],[size,0,0],[0,20,0]],[[0,0,0],[0,20,0],[0,0,20]],[[0,0,0],[0,0,20],[size,0,0]],[[size,0,0],[0,0,20],[0,20,0]]];
++ const bytes=Buffer.from('solid business_simulation_'+requestId+'\n'+triangles.map(face=>'facet normal 0 0 0\nouter loop\n'+face.map(v=>'vertex '+v.join(' ')).join('\n')+'\nendloop\nendfacet').join('\n')+'\nendsolid business_simulation_'+requestId+'\n');
++ const row={id:randomUUID(),name:['三维重建','CAD设计','有限元分析','3D打印'][task.stage]+'模拟成果-V'+String(sequence).padStart(2,'0')+'.stl',type:'model/stl',size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),ownerId:actor.id,orderId:task.orderId,taskId:task.id,purpose:'result',uploadedAt:new Date(service.now()).toISOString(),simulated:true,submissionKind:'simulation',simulation:{environment:'business-integration',generator:'workflow-placeholder-v1',requestId,stage:task.stage,sequence}};
++ const path=service.directory&&join(service.directory,'files',row.id+'.bin');
++ try{if(path){mkdirSync(join(service.directory,'files'),{recursive:true,mode:0o700});writeFileSync(path,bytes,{mode:0o600,flag:'wx'})}else{service.fileBytes??=new Map();service.fileBytes.set(row.id,bytes)}}catch(e){if(path&&existsSync(path))unlinkSync(path);throw e}
++ (service.state.files||=[]).push(row);return row;
++}
++export function discardSimulationFile(service,row){if(!row)return;const path=service.directory&&join(service.directory,'files',row.id+'.bin');if(path&&existsSync(path))unlinkSync(path);else service.fileBytes?.delete(row.id)}
+--- /dev/null
++++ b/tests/professional-simulation-20261207.test.mjs
+@@ -0,0 +1,8 @@
++import test from'node:test';import assert from'node:assert/strict';import{UnifiedBusinessService}from'../server/unified/service.mjs';import{reviewResult}from'../server/unified/professionalReview.mjs';import{submitReconstruction}from'../server/unified/reconstruction.mjs';import{storedFile}from'../server/unified/files.mjs';import{localSimulationConfigured}from'../server/unified/simulation.mjs';
++function fixture(enabled=true){const designer={id:'designer',name:'工程师',role:'designer',status:'approved',permissions:['projects:own']},doctor={id:'doctor',name:'医生',role:'doctor',status:'approved',permissions:['professional:review'],reviewStages:[0,1,2,3]};let enabledFlag=enabled;const s=new UnifiedBusinessService({simulationMode:()=>enabledFlag,directoryProvider:()=>({hospitals:[{id:'h',status:'已启用'}],doctors:[{id:'d',hospitalId:'h',status:'审核通过'}],people:[{...doctor,role:'医生',status:'已启用'}]})});s.state.orders=[{id:'o',businessNo:'CV-2026-0099',projectId:'p',doctorId:'d',hospitalId:'h',status:'处理中',version:1,materials:[],plannedStages:['三维重建','CAD设计','有限元分析','3D打印']}];s.state.projects=[{id:'p',orderId:'o',taskIds:['t0','t1','t2','t3']}];s.state.tasks=[0,1,2,3].map(stage=>({id:'t'+stage,orderId:'o',projectId:'p',stage,assignee:designer.id,upstreamId:stage?'t'+(stage-1):null,status:stage?'未开始':'进行中',version:1,review:[]}));s.state.doctorBindings=[{id:'binding',accountId:doctor.id,doctorId:'d',hospitalId:'h',status:'verified',verifiedBy:'admin',verifiedAt:new Date().toISOString()}];const body=(stage=0,id=crypto.randomUUID())=>({id:'t'+stage,action:'submit',version:s.state.tasks[stage].version,artifact:{id,version:'server',simulate:true}}),submit=stage=>s.taskCommand(designer,body(stage),{requireFile:true}),decide=(result='approved',reason='')=>{const a=s.state.artifacts.at(-1);return reviewResult(s,doctor,{id:a.id,resultVersion:a.version,version:a.revision,result,reason},{authenticationEventId:'real-login-test-reference',sessionReference:'session'})};return{s,designer,doctor,body,submit,decide,disable:()=>enabledFlag=false}}
++test('simulation is explicitly disabled by default and cannot be enabled by request metadata',()=>{const x=fixture(false),before=structuredClone(x.s.state);assert.throws(()=>submitReconstruction(x.s,x.designer,x.body()),e=>e.status===403);assert.deepEqual(x.s.state,before);assert.equal(localSimulationConfigured({mode:'production',demoMode:true},undefined),false);assert.equal(localSimulationConfigured({mode:'local',demoMode:false},undefined),false)});
++test('all four stages submit with no professional outputs, keep simulated provenance and advance only after approval',()=>{const x=fixture();for(let stage=0;stage<4;stage++){assert(!x.s.state.files?.length||x.s.state.files.every(f=>f.taskId!=='t'+stage));x.submit(stage);const a=x.s.state.artifacts.at(-1),f=storedFile(x.s,a.fileId);assert.equal(a.reviewerId,x.doctor.id);assert.equal(a.simulated,true);assert.equal(a.submissionKind,'simulation');assert.equal(f.row.simulated,true);assert.equal(f.row.sha256,a.fileHash);assert.equal(x.s.state.orders[0].status,'处理中');x.decide();assert(a.locked);assert.equal(x.s.state.tasks[stage].status,'已完成');if(stage<3){assert.equal(x.s.state.tasks[stage+1].status,'进行中');assert.equal(x.s.state.tasks[stage+1].inputArtifact.id,a.id);assert.equal(x.s.state.tasks[stage+1].inputArtifact.simulated,true)}}assert.equal(x.s.state.orders[0].status,'已完成')});
++test('return/resubmit retains previous simulation version and idempotent retry never duplicates a file or record',()=>{const x=fixture(),body=x.body();x.s.taskCommand(x.designer,body,{requireFile:true});const submitted=structuredClone(x.s.state);x.s.taskCommand(x.designer,body,{requireFile:true});assert.deepEqual(x.s.state,submitted);x.decide('returned','请核对本轮模拟修改。');const old=structuredClone(x.s.state.artifacts[0]);x.submit(0);const next=x.s.state.artifacts.at(-1);assert.equal(next.version,'V02');assert.notEqual(old.fileId,next.fileId);assert.notEqual(old.fileHash,next.fileHash);assert.deepEqual(x.s.state.artifacts[0],old)});
++test('simulation preserves account, owner, task version, upstream and state checks',()=>{for(const mutate of [x=>x.designer.role='sales',x=>x.designer.id='foreign',x=>x.request.version=0,x=>x.s.state.tasks[0].status='已完成',x=>x.request.id='t1']){const x=fixture();x.request=x.body();mutate(x);const before=structuredClone(x.s.state);assert.throws(()=>x.s.taskCommand(x.designer,x.request,{requireFile:true}));assert.deepEqual(x.s.state,before)}});
++test('disabled environment cannot approve existing simulation or treat its file as a real submission',()=>{const x=fixture();x.submit(0);const a=x.s.state.artifacts.at(-1);x.disable();assert.throws(()=>x.decide(),e=>e.status===403);assert.equal(a.reviewStatus,'待审核');x.s.state.tasks[0].status='审核退回';assert.throws(()=>x.s.taskCommand(x.designer,{...x.body(),artifact:{id:crypto.randomUUID(),version:'server',fileId:a.fileId}},{requireFile:true}),e=>e.status===403)});
++test('failed simulated submission removes newly generated bytes and rolls back metadata',()=>{const x=fixture(),before=structuredClone(x.s.state);x.s.assertRelations=()=>{throw Error('QA persistence guard')};assert.throws(()=>x.submit(0),/QA persistence/);assert.deepEqual(x.s.state,before);assert.equal(x.s.fileBytes?.size||0,0)});
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -326,3 +326,8 @@
+ - 授权确认Dialog为640px、两列字段，原值与待保存值分别计算。必须同时可读新增、撤销和调整原因。
+ - 离开重建工作区：标题“存在未保存修改”，正文“当前工作有未保存的修改。”，按钮“放弃修改 / 继续编辑 / 保存并离开”。仅已提交草稿可恢复为基线；保存失败不离开。CAD保持自动保存，离开前flush失败也不离开。
+ - 当前审核点在医生提交审核退回前不释放给设计师；已发布的上一轮反馈仍可追溯。定位必须读取对应Artifact/版本和原文件。
++
++
++## 2026-12-07｜四模块业务联调提交（最新确认，覆盖联调环境的成果完整性限制）
++
++三维重建移除额外“保存工程”按钮，保留工程自动保存及真实保存中/已保存/保存失败反馈，保存失败保护不变。三维重建、CAD、有限元分析、3D打印在服务端明确启用的隔离业务联调环境中，只使用原确认弹窗“提交审核／是否提交审核？／取消／确认提交”，不因未生成专业成果而禁用或要求上传。模拟能力必须由服务端环境配置控制，默认关闭、生产强制关闭；业务权限、归属、状态、版本、唯一审核人、上游锁定与幂等校验不放宽。模拟结果在文件、Artifact及上游引用中标记，不修改原始影像。正式环境仍校验真实成果。保留现有布局、按钮样式、真实影像解析和多视图，不添加操作入口。验收见 docs/doctor/v38/integration-submission-20261207/REPORT.md。
+--- a/docs/product/field-dictionary.md
++++ b/docs/product/field-dictionary.md
+@@ -589,3 +589,15 @@
+ |approvedModel / inputArtifact|审核通过锁定的精确Artifact ID+版本，下一阶段只读该文件；Hash必须相同，不借用其他病例或旧退回版本|
+ |三维重建成果格式|新提交和新通过必须为可核验STL模型，图片/TXT不能用作重建模型；既有异常必须显式报告，不能伪造转换|
+ |订单完成|全部必需专业任务满足完成条件后才完成整单；任一中间阶段通过只完成该任务并解锁下游|
++
++
++## 2026-12-07｜业务联调模拟成果（正式成果规则的环境例外）
++
++|字段|规则|
++|---|---|
++|`simulationSubmissions` / `CV_BUSINESS_SIMULATION`|服务端独立开关，仅本地演示认证且显式启用有效；生产强制关闭，默认关闭|
++|`Task.simulationSubmission`|服务端只读能力投影，前端据此沿用单次确认提交；请求伪造该字段不能改变服务端校验|
++|`File/Artifact.simulated` / `submissionKind`|模拟为true/simulation，真实为false/professional；旧记录缺值沿用既有真实文件校验|
++|`simulation`|记录business-integration环境、生成器、请求ID、阶段和序号；模拟STL只承载业务链路，不代表真实医学重建/求解/制造|
++|`approvedModel/inputArtifact.simulated`|通过后及下游引用继续携带模拟标识，精确绑定已通过ID/版本，不混同原始医学影像|
++|重建保存与联调提交|工程自动保存继续使用按账号、任务、序列隔离的草稿/已保存基线；缺专业结果仅在上述显式联调环境中可模拟提交，正式环境仍须实际专业成果|
+--- a/START_HERE.md
++++ b/START_HERE.md
+@@ -1,4 +1,6 @@
+ # CliniVol A V3.8｜2026-12-07 当前整改入口
++
++最新增量：已完成 [四模块联调提交与自动保存整改](docs/doctor/v38/integration-submission-20261207/REPORT.md)。移除多余保存按钮，显式本地联调模式支持无专业结果确认提交；CV-2026-0081 隔离新单四阶段及五角色闭环通过，525 项测试通过。以下旧报告的成果完整性限制在联调环境中由该增量覆盖，正式环境校验保留。
+ 
+ 当前主库实际 **82笔订单**；本轮权限与身份修复、新单五角色隔离闭环、519项测试、构建及90张核心页面检查见 [最新报告](docs/urgent-review-20261207/REPORT.md)。
+ 

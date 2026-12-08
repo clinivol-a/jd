@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-07",
+  "outcome": "passed",
+  "localPreview": "http://127.0.0.1:5278",
+  "deployed": false,
+  "testOrder": {
+    "id": "SO-03d6add3",
+    "businessNo": "CV-2026-0082",
+    "created": "2026-12-07T07:45:04.884Z",
+    "requestedDueDate": "2026-12-15",
+    "acceptedDeliveryDate": "2026-12-18",
+    "adjustedDeliveryDate": "2026-12-20",
+    "finalStatus": "已完成"
+  },
+  "tests": {
+    "suite": 547,
+    "passed": 547,
+    "businessDateCases": 11,
+    "browserAndApiAssertions": 144,
+    "build": "passed"
+  },
+  "designer": {
+    "sourceFilesUnchanged": 48,
+    "allUnchanged": true,
+    "screenshotPixelsChanged": 0,
+    "projectDeliveryDate": "2026-12-20",
+    "taskPlannedDate": "2026-12-19"
+  },
+  "currentLocalDataIntegrity": {
+    "scope": "read-only current local business state",
+    "ordersChecked": 84,
+    "missingOrInvalidConfirmedDeliveryDate": []
+  },
+  "export": {
+    "outcome": "passed",
+    "orderHeaders": [
+      "订单编号",
+      "手术项目名称",
+      "医院",
+      "设计阶段",
+      "成果进度",
+      "创建时间",
+      "期望完成时间",
+      "订单预计交付时间"
+    ],
+    "orderValues": [
+      "CV-2026-0082",
+      "四端订单时间联动验收",
+      "安徽医科大学第一附属医院",
+      "三维重建",
+      "1 / 1 阶段已通过",
+      "46363.65630652778",
+      "2026-12-15",
+      "2026-12-20"
+    ],
+    "resultHeaders": [
+      "订单编号",
+      "手术项目名称",
+      "医院",
+      "设计阶段",
+      "成果名称",
+      "成果版本",
+      "审核状态",
+      "审核人",
+      "审核时间",
+      "提交人",
+      "提交时间"
+    ],
+    "creationCellIsNativeDateTime": true,
+    "requestedAndDeliveryAreDateOnly": true
+  },
+  "adjustmentEvent": {
+    "id": "13168730-4631-4025-aaa7-697960045f39",
+    "actor": "赵启明",
+    "actorId": "ADM-L01",
+    "at": "2026-12-07T07:54:05.627Z",
+    "type": "order-delivery-adjusted",
+    "reason": "人员排期调整，经核对后延至20日",
+    "previousConfirmedDeliveryDate": "2026-12-18",
+    "confirmedDeliveryDate": "2026-12-20"
+  },
+  "imaging": {
+    "originalSha256": "5d616ba4a9dd840780e4581864076b0ac9c835e3f3b681072bdc9c4a74fb5236",
+    "afterCompletionSha256": "5d616ba4a9dd840780e4581864076b0ac9c835e3f3b681072bdc9c4a74fb5236",
+    "unchanged": true
+  },
+  "changedFiles": [
+    "design-system/component-rules.md",
+    "design-system/ui-ux-consistency.md",
+    "docs/product/field-dictionary.md",
+    "server/admin/assetExport.mjs",
+    "server/doctor/service.mjs",
+    "server/leader/service.mjs",
+    "server/unified/service.mjs",
+    "src/admin/AdminWorkspace.tsx",
+    "src/admin/DataAuditPanel.tsx",
+    "src/doctor/DoctorWorkspace.tsx",
+    "src/doctor/model.ts",
+    "src/doctor/orderPresentation.tsx",
+    "src/leader/LeaderCommandDialog.tsx",
+    "src/leader/LeaderOrderAssignmentDialog.tsx",
+    "src/leader/LeaderOrderDetail.tsx",
+    "src/leader/LeaderUI.tsx",
+    "src/leader/LeaderWorkspace.tsx",
+    "src/leader/model.ts",
+    "src/sales/OrderPages.tsx",
+    "src/sales/SalesWorkspace.tsx",
+    "src/sales/dashboardBusiness.d.mts",
+    "src/sales/dashboardBusiness.mjs",
+    "src/sales/model.ts",
+    "src/sales/orderRules.mjs",
+    "tests/institution-directory.test.mjs",
+    "tests/sales-order-fields.test.mjs",
+    "tests/sales-orders-v22.test.mjs",
+    "tests/sales-orders-v24.test.mjs",
+    "tests/sales.test.mjs",
+    "src/business/orderTimes.mjs",
+    "src/business/orderTimes.d.mts",
+    "tests/order-times-20261207.test.mjs"
+  ],
+  "verificationBoundaries": [
+    "销售医院详情需hospital.directory.read，当前李明未授予；已验证访问限制并核对同一orderFields复用，未为了测试增权。",
+    "组长专业任务Drawer当前未发现可达打开入口；已核对源代码中的同一三日期映射，未新增入口。"
+  ],
+  "acceptanceScreenshot": {
+    "mode": "同一订单真实order-review.before快照在私有副本复现，不再提交决定",
+    "sourceEventId": "da89cd34-81c1-4026-8910-80ecc007850e"
+  }
+}

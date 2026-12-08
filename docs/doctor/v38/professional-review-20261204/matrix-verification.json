@@ -1,0 +1,29 @@
+{
+  "checks": [
+    "checkbox uses TDesign default 8px with no duplicated flex gap",
+    "title to controls uses 16px shared filter top padding and 32px total gap",
+    "stage cards use numbered text titles and one unambiguous state",
+    "history drawer has only operation-style history without filters or detail hops",
+    "stage review enters actual professional four-view workspace",
+    "review uses exact actual result ref",
+    "professional workspace fits viewport 1920",
+    "professional workspace fits viewport 1440",
+    "professional workspace fits viewport 1366",
+    "professional workspace fits viewport 1024",
+    "empty return stays in original confirmation with validation",
+    "approval keeps original explicit confirmation",
+    "discussion panel can close and reveal full viewport",
+    "history shows actual decision, doctor, time and plain note without V01 codes",
+    "read-only browser checks leave main business state byte identical",
+    "no browser runtime errors"
+  ],
+  "errors": [],
+  "measurements": [
+    {
+      "titleToControl": 32,
+      "checkboxGap": 8,
+      "filterTopPadding": "16px",
+      "filterGap": "0px"
+    }
+  ]
+}

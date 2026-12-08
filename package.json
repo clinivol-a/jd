@@ -12,10 +12,16 @@
     "auth:server": "node server/auth/http.mjs",
     "test:auth": "node --experimental-strip-types --test tests/auth-service.test.mjs tests/auth-http.test.mjs tests/auth-storage.test.mjs tests/auth-console.test.mjs tests/auth-demo-scan.test.mjs tests/auth-targeted.test.mjs",
     "admin:dev": "node server/admin/dev.mjs",
-    "test:admin": "node --test tests/admin-*.test.mjs"
+    "test:admin": "node --test tests/admin-*.test.mjs",
+    "imaging:setup": "node scripts/setup-imaging.mjs",
+    "test:imaging": "node --test tests/imaging-pipeline-20261202.test.mjs tests/cross-role-flow-20261201.test.mjs",
+    "test:imaging:large": "node scripts/verify-imaging-large.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.1.1",
+    "@noble/hashes": "^2.4.0",
+    "dicom-parser": "^1.8.21",
+    "jpeg-lossless-decoder-js": "^2.1.2",
     "lucide-react": "^0.468.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",

@@ -1,0 +1,851 @@
+--- before/design-system/component-rules.md
++++ design-system/component-rules.md
+@@ -56,7 +56,7 @@
+ 
+ - 一级导航仅工作台、我的病例。删除独立审核中心及重复列表；具体`#doctor/review/:artifactId/:version/:eventId?`、销售协助确认仍保留。旧reviews无上下文进病例；有明确授权成果/事件则精确定位，不能猜测版本。
+ - 继承GlobalHeader、Sidebar、SettingsPage、PageBack、AdminTable、RangeControl、StageTypeIcon/StageLabel、NotificationCenter与TDesign Drawer；Card6px、正文14/22、安全边距24px及全局Token不变，其他四端冻结。
+-- 首页与二级使用同一套12列Order表、权限、筛选和排序：订单编号、手术项目名称、医院、科室、患者、设计阶段、订单状态、成果审核概况、最近更新时间、创建时间、订单预计交付时间、操作。一单一行，首页最多7条无分页，二级动态分页；阶段Icon-only全部显示、四阶段至少160px，订单编号中性正文，操作左对齐。
++- 首页与二级使用同一套12列Order表、权限、筛选和排序：订单编号、手术项目名称、医院、科室、患者、设计阶段、订单状态、成果审核概况、创建时间、期望完成时间、订单预计交付时间、操作。一单一行，首页最多7条无分页，二级动态分页；阶段Icon-only全部显示、四阶段至少160px，订单编号中性正文，操作左对齐。
+ - 默认及重置全部授权病例、无创建日期限制；“只看待我审核”Checkbox默认关闭，启用后依据服务端canReview且待审核的精确Artifact查找Order，不以Order待审核推断。全部范围也把待本人审核的Order优先，组内按最早待办提交升序，其余按更新时间降序；其他明确筛选AND，阶段与审核状态匹配同一阶段。首次新布局清理旧默认条件，之后按账号保存。
+ - 三卡为待我审核病例、进行中病例、本月已审核病例，均去重Order；分别按本人实际可审待办、授权处理中、本人本月真实pass/return事件。辅助文字可数成果；三卡均进我的病例对应条件，数字与目标总数使用同一函数；本月条件不依赖当前成果状态。查看全部固定去病例并保留条件，返回恢复分页和滚动。
+ - 病例详情三Card保持基本信息→设计阶段及审核情况→病例资料；紧凑阶段卡使用“01 三维重建”式编号文字标题，右侧仅一个状态；有待审成果显示既有“待审核”，已有决定显示实际审核结果，无提交显示任务状态。删除重复的“成果审核状态”行。复用设计师阶段卡的负责人、进度正文与primary/base按钮，当前具资格待审为审核成果，否则有权成果为查看成果，无成果/无权无按钮；不铺文件名、意见和审核人。原边框/6px/20px内边距/16px间距不变，容器不足640px一列、640px起两列、1140px起四列，同排等高。
+@@ -361,3 +361,13 @@
+ ## 2026-12-07｜成员权限区域文案精简（所有角色）
+ 
+ 成员Drawer不展示“下列为待确认配置，保存后生效”“当前保留限定授权/保存资料不会增加权限”及复合授权说明，不提供单独“调整为完整管理员授权”文字入口。功能权限标题下直接排列既有14项权限行，与管理员一致。编辑初值仍为实际授权；普通保存不得隐式扩权。明确选择管理角色后，角色模板仅作为待保存配置，新增/撤销差异与原因继续在原确认弹窗中处理。真实错误、身份核验及任务交接校验继续显示，不删业务校验。
++
++
++### 2026-12-07｜四角色订单时间统一
++
++- 销售、业务组长、管理员、医生的订单级表格，在操作列前固定为：创建时间、期望完成时间、订单预计交付时间。首页、完整列表、关联订单、待办中的订单、调度订单主行和成果订单汇总均执行同一规则。订单概览末行三列同排、顶部及Label→Value间距一致。
++- 日期映射统一使用 `src/business/orderTimes.mjs`。创建时间只读真实 `created/createdAt`；期望时间取 `requestedDueDate`（历史兼容 `due`）；交期只取 `confirmedDeliveryDate`。不显示订单最近更新时间，但保留原始排序、同步、版本和事件时间。
++- 草稿/已取消交期为 `-`，待审核/审核退回为“待排期”，处理中/已完成为确认日期；缺失确认日期显示 `-` 并检查数据完整性。禁止用期望日期代替确认日期。
++- 受理Dialog分别显示只读期望日期和确认交期选择器，晚于期望日期时使用TDesign Warning Alert提醒，允许确认。处理中订单的“调整交期”沿用组长现有Dialog、日期选择器、原因输入及按钮间距；仅负责组长可执行，必须有原因和版本校验，不改变任务计划及订单状态。
++- 销售混合待办中的医生资料活动时间仍保留，列名为“资料更新时间”；订单行该列为空，另用统一三日期列。活动日期筛选仍按真实业务事件，不改为交付日期筛选。
++- 设计师的首页、项目/任务视角、专业工作区、创建时间、订单/任务交期及审核历史保持原布局与命名。本节不适用于设计师字段改版。
+--- before/design-system/ui-ux-consistency.md
++++ design-system/ui-ux-consistency.md
+@@ -80,7 +80,7 @@
+ 
+ ### 跨角色业务字段顺序
+ 
+-共同字段按：订单编号/项目编号 → 手术项目名称 → 医院 → 科室 → 医生 → 患者 → 设计阶段 → 订单状态/当前状态 → 最近更新时间 → 创建时间 → 预计交付时间 → 操作。页面可按业务省略字段，不擅自增列；审核记录10列与医保汇总8列执行各自专项顺序，已确认详情布局不因通用规则重排。Order/Project/Task独立内部ID关联，不按名称或患者合并，统一编号链路不变。
++销售、业务组长、管理员、医生的订单共同字段按：订单编号 → 手术项目名称 → 医院 → 科室 → 医生 → 患者 → 设计阶段 → 订单状态 → 创建时间 → 期望完成时间 → 订单预计交付时间 → 操作。设计师保持既有项目/任务字段及创建时间、订单/任务预计交付时间，不增加期望完成时间。页面可按业务省略字段，不擅自增列；审核记录10列与医保汇总8列执行各自专项顺序，已确认详情布局不因通用规则重排。Order/Project/Task独立内部ID关联，不按名称或患者合并，统一编号链路不变。
+ 
+ ## 7. 日期与时间
+ 
+@@ -458,3 +458,12 @@
+ - 受理弹窗确认订单交期，分配/调整弹窗维护任务交期；提醒明确“各任务预计交付时间不得晚于订单预计交付时间”。未变化时不新增提示句。
+ - 客户录入的requestedDueDate仍叫“期望完成时间”，不是受理确认的交期；审计变更三类日期分别命名，不能同名显示。
+ - 只在显示层规范旧日期事件标题，保留原事件ID、意见、操作者、时间和日期值。新的日期调整事件明确为任务预计交付时间。
++
++
++### 2026-12-07｜订单时间与排期一致性
++
++四角色订单列表、摘要、关联列表、详情、调度订单主行、订单资料Drawer、成果订单汇总及Excel订单页共用 `orderTimes.mjs`，三日期固定顺序，创建时间保留原实际时间。创建日期筛选、默认近三个月、待我审核优先、动态分页、字体、行高和固定操作列不变。
++
++期望完成时间是销售需求；订单预计交付时间是组长确认排期。受理只读原期望日期，另选确认日期；晚交只提醒。后续调整由当前负责组长填写原因、通过版本及任务日期约束后保存，事件保留前值、后值、操作者和真实时间。管理员仅监督，不得绕过组长改期。
++
++移除普通订单的“最近更新时间”展示，不删除 `updated/updatedAt`。医生档案更新时间、审核/提交/实际操作时间、医保完成时间、成果提交及审核时间均保留。订单成果Excel页的创建时间仍为原生日期时间单元格，期望及交期使用统一日期文本；成果明细保留审核时间、提交时间。
+--- before/docs/product/field-dictionary.md
++++ docs/product/field-dictionary.md
+@@ -93,11 +93,11 @@
+ 
+ ## 跨角色表格字段（2026-11-23确认）
+ 
+-通用相对顺序：订单编号/项目编号、手术项目名称、医院、科室、医生、患者、设计阶段、订单状态/当前状态、最近更新时间、创建时间、预计交付时间、操作。允许业务表省略不需要的字段，不为统一增加无关列；详情沿用已确认专项布局。
++销售、业务组长、管理员、医生订单表的相对顺序：订单编号、手术项目名称、医院、科室、医生、患者、设计阶段、订单状态、创建时间、期望完成时间、订单预计交付时间、操作。设计师项目/任务表沿用原有字段和交期名称，不增加期望日期。允许业务表省略不需要的字段，不为统一增加无关列；详情沿用已确认专项布局。
+ 
+ 销售/管理端称订单编号，设计师端称项目编号，正式共享业务均来自Order.businessNo；Order.id、Project.id、Task.id独立关联，不能以患者/医院/项目名称连接或合并。草稿无正式编号显示`-`，编号搜索不匹配内部草稿ID。不得为旧独立演示记录伪造跨端关系或改写历史编号。
+ 
+-统一称手术项目名称、医院、科室、医生、患者、设计阶段。销售列表称订单状态，设计师项目/任务称当前状态，审核记录称审核状态；不改变各自底层状态语义。最近更新时间、创建时间、预计交付时间分别读取本身事实，不互相代用。
++统一称手术项目名称、医院、科室、医生、患者、设计阶段。销售列表称订单状态，设计师项目/任务称当前状态，审核记录称审核状态；不改变各自底层状态语义。订单创建时间、客户期望完成日期、组长确认交期分别读取真实字段，不互相代用；内部最近更新时间保留排序及追溯，普通订单展示移除。
+ 
+ 审核记录专项顺序：项目编号、手术项目名称、医院、患者、设计阶段、审核状态、审核意见、审核人、审核时间、操作。Record ID独立，Task→Project→Order定位同一业务。提交者与审核决定人分别保留，无决定人显示`-`，意见使用原事件内容，时间完整日期时间且倒序；查看任务使用原Task ID。
+ 
+@@ -454,14 +454,14 @@
+ | 正式成果锁定 | Artifact.locked/lockedAt与Task.approvedModel的成果ID、版本、orderId、projectId、taskId精确一致；只对有原审批依据的既有正式选择补锁定元数据，不补造审核事件。锁定版本不可变，历史版本不覆盖。 |
+ | 下游正式输入 | 上游任务已完成且精确正式版本审核通过并锁定；开始执行记录inputArtifact的五项稳定ID/版本引用。真实源文件加载仍需专业服务，元数据关联不等于模型已加载。 |
+ | 成果进度 | 实际申请阶段中存在有效正式锁定成果的阶段数 / 申请阶段总数；同阶段多个历史版本只计一次。 |
+-| 最近更新时间（资产订单视角） | 对应成果有效updatedAt、reviewedAt、submittedAt的最大值；无成果为`-`，不以订单创建时间冒充。 |
++| 成果活动排序时间（内部保留） | 对应成果有效updatedAt、reviewedAt、submittedAt的最大值，仅用于资产排序和追溯；订单视角不再显示该列，不以订单创建时间冒充。 |
+ | 业务对象 | 稳定对象 ID 查询可读业务名称；订单类使用 businessNo，不能以患者/项目同名建立关联 |
+ | 操作结果 | 保留真实结果；成功、失败、待审核及已记录采用对应语义，不将“未通过”匹配成成功 |
+ | 操作说明、审核依据 | 两者均有值时同时展示，不相互覆盖，不重写原意见 |
+ | 变更明细 | 仅展示明确映射的业务字段和真实前后值，不展示认证秘密或完整身份证号 |
+ | 导出资产 ID 集合 | 由筛选后获授权记录构成，服务端逐条复核、去重，审计记录真实条数和关联 ID |
+ 
+-「资产追溯」「专业成果监管」合并为「专业成果」，保留独立成果分享管理。默认订单视角，表头：订单编号 / 手术项目名称 / 医院 / 设计阶段 / 成果进度 / 最近更新时间 / 操作；一笔获授权非草稿订单一行。成果视角表头：订单编号 / 手术项目名称 / 医院 / 设计阶段 / 成果名称 / 成果版本 / 审核状态 / 提交时间 / 操作；行主键为Artifact ID+version。详情基本资料沿用成果表头顺序。审核记录只关联同一成果ID与版本，不因打开详情增加事件。
++「资产追溯」「专业成果监管」合并为「专业成果」，保留独立成果分享管理。默认订单视角，表头：订单编号 / 手术项目名称 / 医院 / 设计阶段 / 成果进度 / 创建时间 / 期望完成时间 / 订单预计交付时间 / 操作；一笔获授权非草稿订单一行。成果视角表头：订单编号 / 手术项目名称 / 医院 / 设计阶段 / 成果名称 / 成果版本 / 审核状态 / 提交时间 / 操作；行主键为Artifact ID+version。详情基本资料沿用成果表头顺序。审核记录只关联同一成果ID与版本，不因打开详情增加事件。
+ 
+ 订单成果详情以Order ID定位，按实际申请阶段展示Task与Artifact；保留历史版本、原审核人与时间，不生成不存在的阶段或成果。默认导出xlsx包含订单成果汇总和专业成果明细，范围为当前查询内服务端再次授权的全部记录，保留用途及导出审计，不含患者及源文件。
+ 
+@@ -534,7 +534,7 @@
+ 
+ ### 业务组长订单字段与CT资料（2026-11-30 leader-r4）
+ 
+-组长首页待审核与订单管理共用：订单编号、手术项目名称、医院、科室、医生、患者、设计阶段、订单状态、最近更新时间、创建时间、预计交付时间、操作。首页待分配与任务调度共用：订单编号、手术项目名称、医院、科室、患者、设计阶段、分配进度、当前状态、预计交付时间、操作。概览最后一行改为最近更新时间、预计交付时间、创建时间，时间字段分别取updated、confirmedDeliveryDate、created。
++组长首页待审核、订单管理、首页待分配与任务调度订单主行均在操作列前显示创建时间、期望完成时间、订单预计交付时间；保留其他原业务列及相对顺序。订单概览末行同序三列，分别取created、requestedDueDate（兼容due）、confirmedDeliveryDate。任务子表的任务预计交付时间继续取plannedDate。
+ 
+ CT附件仍属于Order.materials，category=imaging，DICOM MIME为application/dicom，界面格式为DICOM。准备文件内部记录synthetic/fixtureSource；不混淆患者真实影像和合成格式样本。系统补齐保留原文件、编号、状态和全部医疗历史，只追加附件、递增version并刷新updated；维护事件类型为order-materials-added，归订单管理。已保存医学影像是三种销售提交来源的共同校验；组长受理前进一步要求DICOM CT文件/序列包存在。格式及存在性不等于医学完整性，完整序列与检查日期仍可能需要审核退回补正。
+ 
+@@ -618,3 +618,28 @@
+ ## 2026-12-07｜移除未核验预置成员
+ 
+ 仅对稳定ID `DEMO-R3-doctor`（来源isolated-review-r3）与`WORKFLOW-REVIEWER-01`（来源isolated-workflow-20261201）执行已授权的本地预置清理。只有原来源匹配且无订单、任务、成果、医生绑定等业务引用时才移除账号/成员，保留原始业务、审计和私有恢复备份。正常启动不再补建这两条身份；不同来源或存在业务引用的同ID记录不得自动删除。其他医生的已核验医院关系不变。
++
++
++## 2026-12-07｜四角色订单时间字段与交期变更（覆盖旧展示规则）
++
++| 业务名称 | 共享数据 | 读写边界 |
++|---|---|---|
++| 创建时间 | Order.created；管理投影createdAt | 初次创建写入；退回、重提、受理、调整交期不改变 |
++| 期望完成时间 | Order.requestedDueDate，历史缺失兼容due | 销售在合法草稿/审核退回状态修改；新保存同步旧due别名，组长不得覆盖 |
++| 订单预计交付时间 | Order.confirmedDeliveryDate | 负责组长受理确认；后续仅处理中订单可由同一负责组长带原因调整 |
++| 内部更新时间 | updated / updatedAt | 保留排序、同步、版本、通知与审计，不在普通订单表或概览展示 |
++
++销售、组长、管理员、医生按“创建时间→期望完成时间→订单预计交付时间”共用映射；医生DoctorCase正式传递requestedDueDate。设计师不增加期望字段，不改既有订单/任务交期语义。
++
++| 状态 | 期望完成时间 | 当前订单预计交付时间 |
++|---|---|---|
++| 草稿 | 已填写值或`-` | `-` |
++| 待审核 / 审核退回 | 当前有效需求日期 | 待排期 |
++| 处理中 / 已完成 | 当前有效需求日期 | 确认日期；缺失为`-`并报告数据问题 |
++| 已取消 | 保留需求日期或历史值 | `-`；底层历史确认日期保留 |
++
++`order-requested-date-changed`记录期望日期前后值、真实账号、时间及调用方提供的原因；草稿及退回编辑沿用既有表单，不增加复杂审批。原提交/保存事件和正式订单编号保留。
++
++`order-review`受理明确写入confirmedDeliveryDate和确认人/时间，保留期望日期。`adjust-order-delivery`仅当前负责组长且具备orders:review权限可调用；检查订单处理中、当前版本、有效日期、必填原因，以及不得早于已排专业任务日期。`order-delivery-adjusted`记录前后交期、账号、时间、原因，订单状态、期望日期、任务plannedDate不变。相同确认值不重复生成事件；旧版本拒绝。
++
++“订单预计交付时间晚于期望完成时间，请确认排期。”是受理/调整提醒，不等同逾期，不阻断合法确认。逾期判断继续只使用确认交期与业务今天。
+--- before/server/admin/assetExport.mjs
++++ server/admin/assetExport.mjs
+@@ -1,3 +1,4 @@
++import {orderTimeFields} from '../../src/business/orderTimes.mjs';
+ import {openXmlZip} from '../business/xlsx.mjs';
+ import {assetStages,assetProgressText} from '../../src/admin/assetRules.mjs';
+ const esc=value=>String(value??'-').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+@@ -18,7 +19,7 @@
+  // Native Excel date cells use the requesting user's IANA timezone; all text is inlineStr, never formula.
+  new Intl.DateTimeFormat('en',{timeZone}).format();
+  const order=id=>data.orders.find(o=>o.id===id),hospital=o=>data.hospitals.find(h=>h.id===o?.hospitalId)?.name||'-';
+- const sheets=[{title:'订单成果汇总',headers:['订单编号','手术项目名称','医院','设计阶段','成果进度','最近更新时间'],widths:[23,34,38,42,23,24],dateColumns:[5],rows:orders.map(r=>[r.order.businessNo||'-',r.order.name,hospital(r.order),r.stages.map(s=>assetStages[s]).join('、')||'-',assetProgressText(r),r.updatedAt])},{title:'专业成果明细',headers:['订单编号','手术项目名称','医院','设计阶段','成果名称','成果版本','审核状态','审核人','审核时间','提交人','提交时间'],widths:[23,34,38,18,26,14,16,16,24,16,24],dateColumns:[8,10],rows:assets.map(a=>{const o=order(a.orderId);return [o?.businessNo||'-',o?.name||'-',hospital(o),assetStages[a.stage]||'-',a.name,a.version,a.reviewStatus,a.reviewerName||'-',a.reviewedAt,a.submittedByName||'-',a.submittedAt]})}];
++ const sheets=[{title:'订单成果汇总',headers:['订单编号','手术项目名称','医院','设计阶段','成果进度','创建时间','期望完成时间','订单预计交付时间'],widths:[23,34,38,42,23,24,20,24],dateColumns:[5],rows:orders.map(r=>[r.order.businessNo||'-',r.order.name,hospital(r.order),r.stages.map(s=>assetStages[s]).join('、')||'-',assetProgressText(r),...orderTimeFields(r.order).map(([,value])=>value)])},{title:'专业成果明细',headers:['订单编号','手术项目名称','医院','设计阶段','成果名称','成果版本','审核状态','审核人','审核时间','提交人','提交时间'],widths:[23,34,38,18,26,14,16,16,24,16,24],dateColumns:[8,10],rows:assets.map(a=>{const o=order(a.orderId);return [o?.businessNo||'-',o?.name||'-',hospital(o),assetStages[a.stage]||'-',a.name,a.version,a.reviewStatus,a.reviewerName||'-',a.reviewedAt,a.submittedByName||'-',a.submittedAt]})}];
+  const styles=`<styleSheet xmlns="${ns}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy-mm-dd hh:mm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Microsoft YaHei"/></font><font><b/><sz val="11"/><name val="Microsoft YaHei"/><color rgb="FFFFFFFF"/></font><font><sz val="10"/><name val="Microsoft YaHei"/><color rgb="FF666666"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0D7A5D"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return openXmlZip([
+   ['[Content_Types].xml',`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+--- before/server/doctor/service.mjs
++++ server/doctor/service.mjs
+@@ -1,3 +1,4 @@
++import {requestedOrderDate} from '../../src/business/orderTimes.mjs';
+ import {randomUUID,randomBytes,createHash} from 'node:crypto';
+ import {doctorIdentity,doctorOrder,doctorIdFor} from './access.mjs';
+ import {storedFile,stlModel,sourceAttachment} from '../unified/files.mjs';
+@@ -53,7 +54,7 @@
+  const ownDecisions=service.state.events.filter(e=>ids.has(e.orderId)&&e.actorId===actor.id&&['review-pass','review-return'].includes(e.type));
+  const artifacts=service.state.artifacts.filter(a=>ids.has(a.orderId)&&(a.locked&&a.reviewStatus==='审核通过'||assigned.artifacts.some(r=>r.id===a.id&&r.version===a.version)||ownDecisions.some(e=>e.resultId===a.id&&e.resultVersion===a.version)));
+  const events=[...new Map([...assigned.events,...ownDecisions].map(e=>[e.id,e])).values()];
+- return {access:'granted',identities:identities.map(b=>({doctorId:b.doctorId,hospitalId:b.hospitalId,name:b.doctor.name,hospital:b.hospital.name})),canReview:!!actor.permissions?.includes('professional:review'),cases:orders.map(o=>({id:o.id,businessNo:o.businessNo,name:o.name,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',hospitalId:o.hospitalId,department:o.department,doctor:directory.doctors.find(d=>d.id===o.doctorId)?.name||'',doctorId:o.doctorId,patientName:o.patientName,status:o.status,created:o.created,updated:o.updated,confirmedDeliveryDate:o.confirmedDeliveryDate,plannedStages:copy(o.plannedStages||[]),stageSummaries:doctorStageSummaries(service.state,o,artifacts,events).map(s=>({...s,assigneeName:directory.people.find(p=>p.id===service.state.tasks.find(t=>t.id===s.taskId)?.assignee)?.name||null})),requirements:o.designRequirements||o.clinicalRequirements||o.requirements||'',materials:copy(o.materials||[]),imaging:service.imaging?.summary(o)})),artifacts:artifacts.map(a=>{const t=service.state.tasks.find(t=>t.id===a.taskId),o=orders.find(o=>o.id===a.orderId);return {...copy(a),revision:a.revision||1,stage:t?.stage,taskStatus:t?.status,businessNo:o.businessNo,orderName:o.name,patientName:o.patientName,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',submitter:directory.people.find(p=>p.id===a.submittedBy)?.name||'-',canReview:!!a.fileId&&(()=>{try{const f=storedFile(service,a.fileId);return f.row.taskId===a.taskId&&f.row.sha256===a.fileHash}catch{return false}})()&&assigned.artifacts.some(r=>r.id===a.id&&r.version===a.version)&&a.reviewStatus==='待审核'&&t?.status==='待审核'&&t?.review.at(-1)?.submissionId===a.id};}),events:copy(events),caseReviewHistory:doctorCaseHistory(service.state,orders,artifacts),asOf:new Date(service.now()).toISOString()};
++ return {access:'granted',identities:identities.map(b=>({doctorId:b.doctorId,hospitalId:b.hospitalId,name:b.doctor.name,hospital:b.hospital.name})),canReview:!!actor.permissions?.includes('professional:review'),cases:orders.map(o=>({id:o.id,businessNo:o.businessNo,name:o.name,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',hospitalId:o.hospitalId,department:o.department,doctor:directory.doctors.find(d=>d.id===o.doctorId)?.name||'',doctorId:o.doctorId,patientName:o.patientName,status:o.status,created:o.created,updated:o.updated,requestedDueDate:requestedOrderDate(o),confirmedDeliveryDate:o.confirmedDeliveryDate,plannedStages:copy(o.plannedStages||[]),stageSummaries:doctorStageSummaries(service.state,o,artifacts,events).map(s=>({...s,assigneeName:directory.people.find(p=>p.id===service.state.tasks.find(t=>t.id===s.taskId)?.assignee)?.name||null})),requirements:o.designRequirements||o.clinicalRequirements||o.requirements||'',materials:copy(o.materials||[]),imaging:service.imaging?.summary(o)})),artifacts:artifacts.map(a=>{const t=service.state.tasks.find(t=>t.id===a.taskId),o=orders.find(o=>o.id===a.orderId);return {...copy(a),revision:a.revision||1,stage:t?.stage,taskStatus:t?.status,businessNo:o.businessNo,orderName:o.name,patientName:o.patientName,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',submitter:directory.people.find(p=>p.id===a.submittedBy)?.name||'-',canReview:!!a.fileId&&(()=>{try{const f=storedFile(service,a.fileId);return f.row.taskId===a.taskId&&f.row.sha256===a.fileHash}catch{return false}})()&&assigned.artifacts.some(r=>r.id===a.id&&r.version===a.version)&&a.reviewStatus==='待审核'&&t?.status==='待审核'&&t?.review.at(-1)?.submissionId===a.id};}),events:copy(events),caseReviewHistory:doctorCaseHistory(service.state,orders,artifacts),asOf:new Date(service.now()).toISOString()};
+ }
+ 
+ function pending(service,id,version){
+--- before/server/leader/service.mjs
++++ server/leader/service.mjs
+@@ -42,7 +42,7 @@
+ }
+ export function leaderCommand(service,sessionAccount,input){
+  const actor=leaderActor(service,sessionAccount);
+- if(!['review-order','assign-task','assign-order'].includes(input.action))fail('当前工作台不支持此操作。');
++ if(!['review-order','assign-task','assign-order','adjust-order-delivery'].includes(input.action))fail('当前工作台不支持此操作。');
+  service.shared.reload();
+  if(input.action==='assign-order'){
+   service.shared.order(actor,input.id);
+--- before/server/unified/service.mjs
++++ server/unified/service.mjs
+@@ -1,3 +1,4 @@
++import {requestedOrderDate,orderTimeChangeSummary} from '../../src/business/orderTimes.mjs';
+ import {simulationEnabled,createSimulationFile,discardSimulationFile} from './simulation.mjs';
+ import {designerFeedbackEventVisible} from './reviewFeedback.mjs';
+ import {canDesignStage} from '../../src/auth/designPermissions.mjs';
+@@ -145,8 +146,9 @@
+             if ((submit || incoming.doctorId) && (!doctor || !hospital || hospital.status==='已停用' || !this.sales(actor).includes(hospital.id) || doctor.hospitalId !== hospital.id || incoming.department !== doctor.department || !hospital.departments.includes(doctor.department)) || !incoming.doctorId && incoming.hospitalId && (!hospital || hospital.status==='已停用'||!this.sales(actor).includes(incoming.hospitalId)))
+                 throw new BusinessFailure('请选择有效的授权医院、科室及已审核医生。', 403);
+             const values = Object.fromEntries(editable.filter(key => incoming[key] !== undefined).map(key => [key, copy(incoming[key])]));
++            if (Object.hasOwn(values,'requestedDueDate') || Object.hasOwn(values,'due')) { const requested=values.requestedDueDate ?? values.due; values.requestedDueDate=requested; values.due=requested; }
+             const at = new Date(this.now()).toISOString();
+-            o = { ...values, id, ownerSalesId: actor.id, createdBy: o?.createdBy || actor.id, created: o?.created || at, updated: at, businessDate: o?.businessDate || at, status: o?.status || '草稿', businessNo: o?.businessNo || null, version: (o?.version || 0) + 1, source: 'isolated-shared', reason: o?.reason || '', stages: [], ...Object.fromEntries(['projectId', 'taskIds', 'confirmedDeliveryDate', 'submittedAt', 'reviewedAt', 'leaderId', 'leaderScopeOverride', 'legacySource', 'designFixtureRevision', 'imagingAssetId'].filter(k => o?.[k] !== undefined).map(k => [k, o[k]])) };
++            o = { ...values, id, ownerSalesId: actor.id, createdBy: o?.createdBy || actor.id, created: o?.created || at, updated: at, businessDate: o?.businessDate || at, status: o?.status || '草稿', businessNo: o?.businessNo || null, version: (o?.version || 0) + 1, source: 'isolated-shared', reason: o?.reason || '', stages: [], ...Object.fromEntries(['projectId', 'taskIds', 'confirmedDeliveryDate', 'deliveryConfirmedAt', 'deliveryConfirmedBy', 'submittedAt', 'reviewedAt', 'leaderId', 'leaderScopeOverride', 'legacySource', 'designFixtureRevision', 'imagingAssetId'].filter(k => o?.[k] !== undefined).map(k => [k, o[k]])) };
+             validateOrderFiles(this,actor,o,{submit,fixtureSeed,previous:before});
+             if(!fixtureSeed)this.imaging?.syncOrder(o);
+             o.designRequirementConflicts=designDemand(o).conflicts;
+@@ -179,13 +181,14 @@
+             this.state.orders = this.state.orders.filter(r => r.id !== id);
+             this.state.orders.push(o);
+             this.event(actor, o, submit ? '订单已提交审核' : '订单草稿已保存', submit ? 'order-submit' : 'draft-save', { before, after: copy(o), ...(input.legacy && !before ? { legacyImport: true } : {}) });
++            if (before && requestedOrderDate(before)!==requestedOrderDate(o)) this.event(actor,o,'期望完成时间已调整','order-requested-date-changed',{before,after:copy(o),previousRequestedDueDate:requestedOrderDate(before),requestedDueDate:requestedOrderDate(o),reason:input.reason?.trim()||'',changedFields:['requestedDueDate']});
+             return this.salesOrder(o);
+         });
+     }
+     remove(actor, { id, version }) { return this.transaction(() => { const o = this.order(actor, id); this.sales(actor); this.version(o, version); if (o.status !== '草稿' || o.businessNo || o.projectId)
+         throw new BusinessFailure('只能删除未提交草稿。', 409); this.event(actor, o, '订单草稿已删除', 'draft-delete', { before: copy(o), after: null }); this.state.orders = this.state.orders.filter(o => o.id !== id); return { ok: true }; }); }
+     salesOrder(o) { const tasks = this.state.tasks.filter(t => t.orderId === o.id); return { ...copy(o), taskIds: tasks.map(t => t.id), stages: tasks.map(t => ({ name: designStages[t.stage], status: t.status, taskId: t.id, owner: this.directoryProvider().engineers.find(e => e.id === t.assignee)?.name || '', artifactId: t.approvedModel?.id,artifactVersion:t.approvedModel?.version })) }; }
+-    salesSnapshot(actor) { this.reload(); this.sales(actor); const orders = this.state.orders.filter(o => o.ownerSalesId === actor.id && (o.hospitalId ? this.sales(actor).includes(o.hospitalId) : o.status === '草稿')), ids = new Set(orders.map(o => o.id)); return { catalogMode: this.state.catalogMode, orders: orders.map(o => this.imaging?this.imaging.attach(this.salesOrder(o)):this.salesOrder(o)), projects: copy(this.state.projects.filter(p => ids.has(p.orderId))), events: copy(this.state.events.filter(e => ids.has(e.orderId)).map(e => ({ ...e, target: e.orderId, detail: e.reason || '', read: false }))) }; }
++    salesSnapshot(actor) { this.reload(); this.sales(actor); const orders = this.state.orders.filter(o => o.ownerSalesId === actor.id && (o.hospitalId ? this.sales(actor).includes(o.hospitalId) : o.status === '草稿')), ids = new Set(orders.map(o => o.id)); return { catalogMode: this.state.catalogMode, orders: orders.map(o => this.imaging?this.imaging.attach(this.salesOrder(o)):this.salesOrder(o)), projects: copy(this.state.projects.filter(p => ids.has(p.orderId))), events: copy(this.state.events.filter(e => ids.has(e.orderId)).map(e => ({ ...e, target: e.orderId, detail: [orderTimeChangeSummary(e),e.reason].filter(Boolean).join('；'), read: false }))) }; }
+     adminSnapshot(actor) { this.reload(); if (!actor || actor.status !== 'approved' || !['super_admin', 'admin', 'leader'].includes(actor.role) || !actor.permissions?.includes('orders:read'))
+         throw new BusinessFailure('无订单访问权限。', 403); const directory = this.directoryProvider(), orders = this.state.orders.filter(o => o.status !== '草稿' && o.businessNo && (actor.role==='super_admin'||(actor.role==='leader'?hasOrderResponsibility(actor,o):actor.hospitalIds?.includes(o.hospitalId)))), ids = new Set(orders.map(o => o.id)); return { orders: orders.map(o => ({ ...(this.imaging?this.imaging.attach(copy(o)):copy(o)), salesId: o.ownerSalesId, requestedStages: o.plannedStages.map(s => designStages.indexOf(s)), createdAt: o.created, patientRef: o.patientIdentityRef, version: o.version })), tasks: copy(this.state.tasks.filter(t => ids.has(t.orderId))), hospitals: copy(directory.hospitals.filter(h => actor.role === 'super_admin' || actor.hospitalIds?.includes(h.id))), doctors: copy(directory.doctors.filter(d => orders.some(o => o.doctorId === d.id))), people: copy(directory.people || []), assets: copy(this.state.artifacts.filter(a => actor.permissions.includes('assets:read') && ids.has(a.orderId)).map(a => ({ ...a, name: a.name || '专业提交成果', stage: this.state.tasks.find(t => t.id === a.taskId)?.stage ?? null, sourceFileAvailable: false, revision: 1 }))), events: copy(this.state.events.filter(e => actor.permissions.includes('audit:read') && ids.has(e.orderId)).map(e => ({ ...e, objectId: e.taskId || e.orderId, category: e.type==='order-materials-added'?'订单管理':['assigned','assignment-adjusted','assignee-adjusted','plan-adjusted','assignment-and-plan-adjusted'].includes(e.type) ? '任务分配' : e.taskId ? '任务调度' : '订单审核', result: '成功', reason: e.reason || '' }))) }; }
+     manage(actor, { action, id, version, ...input }, {fixtureSeed=false}={}) {
+@@ -194,7 +197,7 @@
+             if (!hasManagementPermission(actor,action==='reassign'?'hospitals:manage':isTask||action==='assign-order' ? 'tasks:assign' : 'orders:review'))
+                 throw new BusinessFailure('无管理权限。', 403);
+             if(action==='takeover')throw new BusinessFailure('常规接管已关闭，请按权限变更负责组长。',403);
+-            if(['review-order','assign-task','assign-order'].includes(action)&&actor.role!=='leader')throw new BusinessFailure('订单受理和专业任务分配须由当前负责组长执行。',403);
++            if(['review-order','assign-task','assign-order','adjust-order-delivery'].includes(action)&&actor.role!=='leader')throw new BusinessFailure('订单受理和专业任务分配须由当前负责组长执行。',403);
+             if(action==='assign-order'){
+                 if(o.leaderId!==actor.id)throw new BusinessFailure('请由当前负责组长处理。',403);
+                 return assignOrderTasks(this,actor,o,{version,...input},BusinessFailure);
+@@ -235,6 +238,17 @@
+             }
+             if (o.leaderId !== actor.id)
+                 throw new BusinessFailure('请由当前负责组长处理。', 403);
++            if (action === 'adjust-order-delivery') {
++                if(o.status!=='处理中')throw new BusinessFailure('仅处理中订单可调整交期。',409);
++                if(!date(input.confirmedDeliveryDate))throw new BusinessFailure('请确认有效订单预计交付时间。');
++                if(!input.reason?.trim())throw new BusinessFailure('请填写交期调整原因。');
++                if(this.state.tasks.some(t=>t.orderId===o.id&&date(t.plannedDate)&&t.plannedDate>input.confirmedDeliveryDate))throw new BusinessFailure('订单预计交付时间不得早于已安排的任务预计交付时间。');
++                if(o.confirmedDeliveryDate===input.confirmedDeliveryDate)return {ok:true,change:'unchanged'};
++                const previousConfirmedDeliveryDate=o.confirmedDeliveryDate||'';
++                o.confirmedDeliveryDate=input.confirmedDeliveryDate;o.deliveryConfirmedAt=o.updated=new Date(this.now()).toISOString();o.deliveryConfirmedBy=actor.id;o.version++;
++                this.event(actor,o,'订单预计交付时间已调整','order-delivery-adjusted',{before,after:copy(o),previousConfirmedDeliveryDate,confirmedDeliveryDate:o.confirmedDeliveryDate,reason:input.reason.trim(),changedFields:['confirmedDeliveryDate']});
++                return {ok:true,orderId:o.id,change:'order-delivery-adjusted'};
++            }
+             if (action === 'review-order') {
+                 if (o.status !== '待审核')
+                     throw new BusinessFailure('订单已处理，请刷新。', 409);
+@@ -252,6 +266,7 @@
+                         throw new BusinessFailure('请确认有效订单预计交付时间。');
+                     o.status = '处理中';
+                     o.confirmedDeliveryDate = input.confirmedDeliveryDate;
++                    o.deliveryConfirmedAt = new Date(this.now()).toISOString();o.deliveryConfirmedBy=actor.id;
+                     const existing = this.state.projects.find(p => p.orderId === o.id);
+                     if (existing)
+                         throw new BusinessFailure('项目已建立，请刷新。', 409);
+@@ -263,7 +278,7 @@
+                 }
+                 o.version++;
+                 o.updated = o.reviewedAt = new Date(this.now()).toISOString();
+-                this.event(actor, o, input.result === 'approved' ? '订单审核受理' : '订单审核退回', 'order-review', { reason: input.reason || '', result: input.result, before, after: copy(o) });
++                this.event(actor, o, input.result === 'approved' ? '订单审核受理' : '订单审核退回', 'order-review', { reason: input.reason || '', result: input.result, before, after: copy(o),...(input.result==='approved'?{previousConfirmedDeliveryDate:before.confirmedDeliveryDate||'',confirmedDeliveryDate:o.confirmedDeliveryDate}:{}) });
+                 return { ok: true, orderId: o.id, projectId: o.projectId };
+             }
+             if (isTask && task) {
+--- before/src/admin/AdminWorkspace.tsx
++++ src/admin/AdminWorkspace.tsx
+@@ -1,3 +1,5 @@
++import {Alert} from 'tdesign-react';
++import {orderTimeFields,requestedDisplay,deliveryLaterThanRequested,lateDeliveryMessage,orderTimeChangeSummary} from '../business/orderTimes.mjs';
+ import {ShareVisitsTable} from '../business/ShareVisitsTable';
+ import {NotificationCenter} from '../notifications/NotificationCenter';
+ import {newestSubmittedOrders} from '../business/orderSorting.mjs';
+@@ -62,8 +64,8 @@
+ const stageNames=['三维重建','CAD 设计','有限元分析','3D 打印'] as const;
+ const menu=[['home','工作台',HomeIcon],['orders','订单管理',TaskIcon],['tasks','任务调度',WorkIcon],['reviews','审核中心',TaskCheckedIcon],['organizations','机构与成员',UserBusinessIcon],['assets','数据资产',DataIcon],['audit','审计日志',FileSafetyIcon]] as const;
+ function Status({value}:{value:string}){value=reviewState(value);const theme=['处理中','进行中'].includes(value)?'primary':['待审核','待审批'].includes(value)?'warning':['审核退回','审批退回','已停用'].includes(value)?'danger':['审核通过','已完成','已启用','在职','审批通过','已发布','已授权'].includes(value)?'success':'default';return <Tag variant="light" theme={theme} className={['处理中','进行中'].includes(value)?'status-in-progress':''}>{value}</Tag>}
+-function Fields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} className={label==='设计需求'?'admin-field-demand':undefined}><dt>{label}</dt><dd>{value===null||value===undefined||value===''?'-':value}</dd></div>)}</dl>}
+-function History({events,tasks=[]}:{events:AuditEvent[];tasks?:Task[]}){return events.length?<ol className="timeline">{historyEvents(events).map(e=>{const stage=tasks.find(t=>t.id===e.objectId)?.stage;return <li className="timeline-item" key={e.id}><i/><div><strong>{deliveryEventTitle(e.title,e.type).replaceAll('审批','审核')}{stage!==undefined&&<span className="flow-source">{STAGES[stage]}</span>}</strong><p><span className="timeline-meta">{formatAuditTime(e.at)} · {e.actor}</span>{(e.noteSource!=='system-default'&&e.reason||e.note&&e.noteSource!=='system-default')&&<span className="timeline-note">{e.reason||e.note}</span>}{e.basis&&<span className="timeline-note">依据：{e.basis}</span>}</p></div></li>})}</ol>:<Empty title="暂无操作记录" description={null}/>}
++function Fields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} style={label==='创建时间'&&items.some(([name])=>name==='期望完成时间')?{gridColumn:1}:undefined} className={label==='设计需求'?'admin-field-demand':undefined}><dt>{label}</dt><dd>{value===null||value===undefined||value===''?'-':value}</dd></div>)}</dl>}
++function History({events,tasks=[]}:{events:AuditEvent[];tasks?:Task[]}){return events.length?<ol className="timeline">{historyEvents(events).map(e=>{const stage=tasks.find(t=>t.id===e.objectId)?.stage;return <li className="timeline-item" key={e.id}><i/><div><strong>{deliveryEventTitle(e.title,e.type).replaceAll('审批','审核')}{stage!==undefined&&<span className="flow-source">{STAGES[stage]}</span>}</strong><p><span className="timeline-meta">{formatAuditTime(e.at)} · {e.actor}</span>{orderTimeChangeSummary(e)&&<span className="timeline-note">{orderTimeChangeSummary(e)}</span>}{(e.noteSource!=='system-default'&&e.reason||e.note&&e.noteSource!=='system-default')&&<span className="timeline-note">{e.reason||e.note}</span>}{e.basis&&<span className="timeline-note">依据：{e.basis}</span>}</p></div></li>})}</ol>:<Empty title="暂无操作记录" description={null}/>}
+ export default function AdminWorkspace(){
+  const auth=useAuth(),storage=useWorkspaceStorage(),account={...auth.user!,role:auth.user!.managementRole||auth.user!.role};
+  const [route,setRoute]=useState(location.hash.replace(/^#(?:admin\/?)?/,'')||'home');
+@@ -134,7 +136,7 @@
+  const actionNames={'assign-leader':'指派负责组长','change-leader':'变更负责组长',accept:'审核受理',return:'审核退回'};
+  const moreActions=(o:Order)=>{const options=orderActions(o,account).map(value=>({content:actionNames[value],value}));return options.length?<Dropdown trigger="click" options={options} onClick={({value})=>{
+   if(value==='assign-leader'||value==='change-leader')start({action:'reassign',id:o.id,version:o.version,title:actionNames[value],options:eligibleOrderLeaders(data?.people||[]).filter(p=>p.id!==o.leaderId).map(p=>({value:p.id,label:p.name})),selectLabel:'负责组长'});
+-  else start({action:'review-order',id:o.id,version:o.version,title:value==='accept'?'审核受理':'审核退回',result:value==='accept'?'approved':'returned',kind:'order',date:o.requestedDueDate});
++  else start({action:'review-order',id:o.id,version:o.version,title:value==='accept'?'审核受理':'审核退回',result:value==='accept'?'approved':'returned',kind:'order',date:o.confirmedDeliveryDate||''});
+  }}><Button variant="text" theme="default" className="admin-more-button" aria-label={`更多订单操作 ${businessNo(o.id)}`} icon={<EllipsisIcon size={20}/>}/></Dropdown>:null};
+  const selectFilter=(label:string,value:string,setValue:(value:string)=>void,options:{label:string;value:string}[])=><label><span>{label}</span><Select aria-label={label+'筛选'} value={value||'__all__'} options={[{label:'全部',value:'__all__'},...options]} onChange={v=>setValue(v==='__all__'?'':String(v||''))}/></label>;
+  const resetOrderFilters=()=>{setQuery('');setStatus('');setHospitalId('');setDepartment('');setLeaderId('');setStageFilter('');setRange(periodRange('3m'));window.dispatchEvent(new Event('clinivol-admin-reset-pages'))};
+@@ -160,8 +162,8 @@
+  {key:'status',label:'订单状态',width:110,render:r=><Status value={r.status}/>},
+  {key:'sales',label:'负责销售',width:110,render:r=>person(r.ownerSalesId||r.salesId)},
+  {key:'leader',label:'负责组长',width:110,render:r=>person(r.leaderId)},
+- {key:'updated',label:'最近更新时间',width:160,render:r=>r.updated?formatDateTime(r.updated):'-'},
+  {key:'created',label:'创建时间',width:160,render:r=>formatDateTime(r.createdAt)},
++ {key:'requestedDueDate',label:'期望完成时间',width:160,render:r=>requestedDisplay(r,formatDate)},
+  {key:'due',label:'订单预计交付时间',width:160,render:r=>emptyValue(deliveryDisplay(r,formatDate))},
+  {key:'actions',label:'操作',width:155,render:r=><div className="admin-actions">{button('查看详情',()=>go(`order/${r.id}`))}{moreActions(r)}</div>}];
+  const assign=(r:Task)=>start({action:'assign-task',id:r.id,version:r.version,title:r.assignee?'调整任务分配':'分配专业任务',kind:'task',date:r.plannedDate,selectLabel:'负责人 · 当前负载',options:data?.people.filter(p=>p.positionId==='designer'&&canDesignStage(p,r.stage,data.orders.find(o=>o.id===r.orderId)?.hospitalId)).map(p=>({label:`${p.name} · ${data.tasks.filter(t=>t.assignee===p.id&&t.status!=='已完成').length} 项`,value:p.id}))});
+@@ -209,7 +211,7 @@
+     ['科室',order.department],['医生',doctor(order.doctorId)],['患者',order.patientName],
+     ['设计阶段',<div className="project-stage-tags">{order.requestedStages.map(stage=><StageLabel key={stage} stage={stageNames[stage]}/>)}</div>],['订单状态',<Status value={order.status}/>],['负责销售',person(order.ownerSalesId||order.salesId)],['负责组长',person(order.leaderId)],
+     ['需求数量',order.quantity??'-'],['设计需求',<ClinicalReadOnly owner={order.ownerSalesId||order.salesId} value={order.clinicalContent} fallback={order.designRequirements||order.clinicalRequirements||order.requirements||'-'}/>],
+-    ['订单预计交付时间',emptyValue(deliveryDisplay(order,formatDate))],['创建时间',formatDateTime(order.createdAt)],['最近更新时间',order.updated?formatDateTime(order.updated):'-']
++    ...orderTimeFields(order,formatDateTime,formatDate)
+    ]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核退回原因</span><p>{order.reason||'未记录'}</p></div>}</Card>
+    <Card bordered={false} className="project-info-card"><h2>资料附件</h2>{order.materials?.length?<AdminTable paginate={false} rows={order.materials} columns={[
+     {key:'name',label:'文件名',width:260,render:r=><FullText>{r.name}</FullText>},
+@@ -324,6 +326,7 @@
+  {orderFile&&<AdminOrderAttachmentPreview orderId={orderFile.orderId} file={orderFile.file} onClose={()=>setOrderFile(null)}/>}
+  {preview&&<DoctorMaterialPreview id={preview} onClose={()=>setPreview('')}/>}
+  <Dialog className={command?.kind==='doctor'?'doctor-account-command':undefined} placement={command?.kind==='doctor'?'center':'top'} visible={!!command} header={command?.title} confirmBtn={{content:command?.action==='export-metadata'?'导出':command?.action==='member-archive'?'确认归档':'确认',theme:command?.action==='member-archive'?'danger':'primary',loading:busy,disabled:busy||commandConflict||command?.action==='assign-task'&&!command.options?.length}} cancelBtn={command?.kind==='doctor'?{content:'取消',disabled:busy}:'取消'} onConfirm={()=>void commit()} onClose={()=>{if(!busy)setCommand(null)}} destroyOnClose>{command?.kind==='doctor'&&command.result==='approved'&&data&&(()=>{const d=data.doctors.find(d=>d.id===command.id);return d?<div className="admin-command-summary"><Fields items={[["医生",d.name],["手机号",d.phone],["医院",hospital(d.hospitalId)],["账号状态",doctorValue(d,'accountStatus')]]}/>{d.accountLinkCandidate?<p>{d.accountLinkCandidate.role==='doctor'?`确认后将核验关联已有医生账号 ${d.accountLinkCandidate.name}（${d.accountLinkCandidate.phone}），保留原登录设置。`:'该手机号已关联其他岗位账号，请先核对账号归属。'}</p>:<p>{d.accountStatus==='未开通'?'审核通过后账号自动进入待激活，医生本人首次验证码登录即可激活。':'沿用已关联医生账号及现有登录设置。'}</p>}</div>:null})()}{command?.kind==='order'&&data&&(()=>{const o=data.orders.find(o=>o.id===command.id);return o?<div className="admin-command-summary"><Fields items={[["订单编号",businessNo(o.id)],["手术项目名称",o.name],["医院",hospital(o.hospitalId)],["患者",o.patientName],["当前状态",<Status value={o.status}/>],["设计阶段",<div className="project-stage-tags">{o.requestedStages.map(stage=><StageLabel key={stage} stage={stageNames[stage]}/>)}</div>]]}/></div>:null})()}{command?.kind==='person'&&<p className="admin-command-summary">{command.action==='member-archive'?`归档 ${person(command.id)} 后将失效其登录及当前授权，并保留历史订单、任务和操作记录。请先完成在办业务交接。`:`将请 ${person(command.id)} 重新验证手机号并提交岗位和所属组织，经审核开通基础权限。`}</p>}<Form className="admin-command-form" labelAlign="top">
++ {command?.action==='review-order'&&command.result==='approved'&&data&&<><Fields items={[["期望完成时间",requestedDisplay(data.orders.find(o=>o.id===command.id)||{},formatDate)]]}/>{deliveryLaterThanRequested(data.orders.find(o=>o.id===command.id)||{},date)&&<Alert theme="warning" message={lateDeliveryMessage}/>}</>}
+  {command?.options&&<Form.FormItem label={command.selectLabel} requiredMark status={commandError.startsWith('请选择')?'error':undefined} tips={commandError.startsWith('请选择')?commandError:undefined}><><Select aria-label={command.selectLabel} value={selection} options={command.options} disabled={busy||command.action==='assign-task'&&!command.options.length} placeholder={command.action==='assign-task'&&!command.options.length?'暂无具备该专业权限的在职设计师':'请选择'} onChange={v=>{setSelection(String(v));setCommandError('')}}/></></Form.FormItem>}
+  {(command?.action==='assign-task'||command?.action==='review-order'&&command?.result==='approved')&&<Form.FormItem label={command.action==='assign-task'?'任务预计交付时间':'订单预计交付时间'} requiredMark status={commandError.includes('日期')?'error':undefined} tips={commandError.includes('日期')?commandError:undefined}><><DatePicker aria-label={command.action==='assign-task'?'任务预计交付时间':'订单预计交付时间'} value={date} onChange={v=>{setDate(String(v));setCommandError('')}}/></></Form.FormItem>}
+  {(command?.action==='request-permission'||command?.action==='revoke-permission'||command?.result==='approved'&&['review-doctor','review-account','approve-permission'].includes(command.action))&&<Form.FormItem label={command?.action==='review-account'?'员工信息核对依据':'书面审核依据'} requiredMark status={commandError.includes('依据')?'error':undefined} tips={commandError.includes('依据')?commandError:undefined}><><Input aria-label="书面审核依据" value={basis} onChange={v=>{setBasis(v);setCommandError('')}} placeholder={command?.action==='review-account'?'填写核对的员工名单或入职登记及结果':'审核材料或依据编号'}/></></Form.FormItem>}
+--- before/src/admin/DataAuditPanel.tsx
++++ src/admin/DataAuditPanel.tsx
+@@ -1,3 +1,4 @@
++import {orderTimeFields} from '../business/orderTimes.mjs';
+ import {deliveryEventTitle} from '../deliveryTerminology.mjs';
+ import {useEffect,useRef,useState} from 'react';
+ import {Button,Card,Empty,Input,Select,Tabs,Tag} from 'tdesign-react';
+@@ -8,7 +9,7 @@
+ import {periodRange} from '../projects/projectModel';
+ import type {DateRange,Period} from '../projects/projectModel';
+ import {StageTypeIcon} from '../projects/ProjectPages';
+-import {formatAuditTime as auditTime,formatDate,parseTimestamp,clockTime} from '../dateTime';
++import {formatAuditTime as auditTime,formatDate,parseTimestamp,clockTime,formatDateTime} from '../dateTime';
+ import {dataAuditTheme,auditBusinessType,auditCategoryOptions,canonicalAuditCategory,auditMatches,auditObjectName,auditOrderId,businessLabel,chronologicalRecords} from './dataAuditRules.mjs';
+ import {useWorkspaceStorage} from '../auth/AuthContext';
+ import {orderAssetRows,assetProgressText,assetExportSelection} from './assetRules.mjs';
+@@ -41,7 +42,7 @@
+   {key:'hospital',label:'医院',width:220,render:r=><FullText>{hospital(r.id)}</FullText>},
+   {key:'stage',label:'设计阶段',width:150,render:r=><div className="project-stage-tags">{r.stages.map(s=><StageTypeIcon key={s} stage={stages[s]}/>)}</div>},
+   {key:'progress',label:'成果进度',width:180,render:assetProgressText},
+-  {key:'updated',label:'最近更新时间',width:155,render:r=>formatAuditTime(r.updatedAt||undefined)},
++  ...['created','requestedDueDate','due'].map((key,i)=>({key,label:['创建时间','期望完成时间','订单预计交付时间'][i],width:160,render:(r:AssetOrderRow)=>orderTimeFields(r.order,formatDateTime,formatDate)[i][1]})),
+   {key:'action',label:'操作',width:110,render:r=><Button theme="primary" variant="text" onClick={()=>onOrderResults(r.id)}>查看详情</Button>}
+  ];
+  const shares=data.shares.filter(s=>(!shareFilters.orderNo||String(order(s.orderId)?.businessNo||'').toLowerCase().includes(shareFilters.orderNo.trim().toLowerCase()))&&(!shareFilters.hospitalId||order(s.orderId)?.hospitalId===shareFilters.hospitalId));
+--- before/src/doctor/DoctorWorkspace.tsx
++++ src/doctor/DoctorWorkspace.tsx
+@@ -85,7 +85,7 @@
+  return <div className={"app admin-app doctor-app"+(section==='review'&&chosen&&currentCase?' doctor-professional':'')} style={{'--layout-sidebar-width':'224px','--layout-sidebar-collapsed-width':'64px'} as CSSProperties}><GlobalHeader showTaskTabs={false} screen={{kind:'home'}} openTabs={[]} tasks={[]} user={user} theme={dark?'dark':'light'} goHome={()=>go('home')} openWorkspace={()=>{}} closeTab={()=>{}} unreadCount={notifications.filter(n=>!n.read).length} onThemeToggle={()=>theme(dark?'light':'dark')} onNotifications={()=>setNotices(true)} onLock={()=>void auth.lock()} onOpenSettings={go} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/><div className="content-stage"><div className={`platform-shell${collapsed?' nav-collapsed':''}`}><aside className={`business-nav${collapsed?' is-collapsed':''}`}><Menu value={section==='case'?'cases':section==='review'?'cases':section} collapsed={collapsed} width={[224,64]}>{menus.map(([value,label,Icon])=><Menu.MenuItem key={value} value={value} icon={<Icon size={20}/>} onClick={()=>go(value)}>{label}</Menu.MenuItem>)}</Menu><Tooltip content={collapsed?'展开导航':'收起导航'}><button className="nav-collapse" aria-label={collapsed?'展开导航':'收起导航'} onClick={()=>{storage.setItem('doctor-collapsed',collapsed?'0':'1');setCollapsed(!collapsed)}}><ViewListIcon size={20}/></button></Tooltip></aside><main className="platform-main" ref={main}>{settings?content:<div className={`page admin-page doctor-page ${section==='home'?'dashboard-page':'project-page'}${['case','review'].includes(section)?' project-detail-page':''}`}>{error&&data&&<Alert theme="error" message={error} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>} {content}</div>}</main></div></div>{currentCase&&<DoctorHistoryDrawer key={currentCase.id} order={currentCase} data={data!} visible={section==='case'&&version==='history'} focusEventId={section==='case'?historyEventId:undefined} focusRequest={historyFocusRequest} onClose={()=>go(doctorCaseRoute(currentCase.id))}/>}<NotificationCenter visible={notices} items={notifications} onClose={()=>setNotices(false)} onRead={markRead} onOpen={id=>{const e=noticesData.find(n=>n.id===id),a=data?.artifacts.find(a=>a.id===e?.resultId&&a.version===e?.resultVersion);if(a){setNotices(false);if(e&&['review-pass','review-return'].includes(e.type)&&history.some(row=>row.id===e.id)){setHistoryFocusRequest(v=>v+1);open(doctorCaseRoute(e.orderId,true,e.id))}else openReview(a)}}}/><Dialog {...{role:'dialog','aria-modal':true,'aria-label':decision==='approved'?'确认审核通过':'审核退回'}} visible={!!decision} dialogClassName={decision==='approved'?'doctor-review-decision doctor-review-decision-approved':'doctor-review-decision'} header={decision==='approved'?'确认审核通过':'审核退回'} confirmBtn={{content:decision==='approved'?'确认通过':'确认退回',loading:busy,disabled:busy}} cancelBtn={{content:'取消',disabled:busy}} onClose={()=>{if(!busy)setDecision(null)}} onConfirm={()=>void commit()}><div className="doctor-decision-form"><>{decision==='approved'&&<p className="doctor-decision-subtitle">通过后，该成果将用于后续设计阶段。</p>}<Form labelAlign="top"><Form.FormItem label={decision==='returned'?'审核意见':undefined} requiredMark={decision==='returned'} status={decisionError?'error':undefined} tips={decisionError||undefined} statusIcon={false}><Textarea aria-label="审核意见" aria-required={decision==='returned'} placeholder={decision==='returned'?'请填写具体的修改意见':'审核备注（选填）'} value={note} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={v=>{setNote(v);setDecisionError('')}}/></Form.FormItem></Form></></div></Dialog></div>;
+ }
+ 
+-function DoctorFields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} className={label==='审核意见'?'doctor-field-wide':undefined}><dt>{label}</dt><dd>{value===null||value===undefined||value===''?'-':value}</dd></div>)}</dl>}
++function DoctorFields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} style={label==='创建时间'?{gridColumn:1}:undefined} className={label==='审核意见'?'doctor-field-wide':undefined}><dt>{label}</dt><dd>{value===null||value===undefined||value===''?'-':value}</dd></div>)}</dl>}
+ function CaseInfo({order}:{order:DoctorCase}){const fields=doctorOrderFields(order,order.plannedStages,true);return <Card bordered={false} className="project-info-card"><h2>病例基本信息</h2><DoctorFields items={fields}/></Card>}
+ function DoctorTimeline({events}:{events:DoctorEvent[]}){return events.length?<ol className="timeline">{[...events].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).map(e=><li key={e.id} className="timeline-item"><i/><div><strong>{e.title}</strong><p><span className="timeline-meta">{formatAuditTime(e.at)} · {e.actor||'-'}{e.resultVersion?' · '+e.resultVersion:''}</span>{e.reason&&<span className="timeline-note">{doctorReviewNote(e)}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}
+ 
+--- before/src/doctor/model.ts
++++ src/doctor/model.ts
+@@ -7,7 +7,7 @@
+ export const doctorReviewStates=['待审核','审核通过','审核退回'] as const;
+ export type DoctorResultRef={id:string;version:string};
+ export type DoctorStageSummary={stage:number;taskId:string|null;assigneeName?:string|null;taskStatus:string|null;reviewStatus:string|null;hasSubmission:boolean;hasFormalResult:boolean;currentResult:DoctorResultRef|null;formalResult:DoctorResultRef|null;reviewerName:string|null;reviewedAt:string|null;reviewNote:string|null};
+-export type DoctorCase={id:string;businessNo:string;name:string;hospital:string;hospitalId:string;department:string;doctor:string;doctorId:string;patientName:string;status:string;created:string;updated:string;confirmedDeliveryDate?:string;plannedStages:string[];stageSummaries:DoctorStageSummary[];requirements:string;materials:Attachment[]};
++export type DoctorCase={id:string;businessNo:string;name:string;hospital:string;hospitalId:string;department:string;doctor:string;doctorId:string;patientName:string;status:string;created:string;updated:string;requestedDueDate?:string;confirmedDeliveryDate?:string;plannedStages:string[];stageSummaries:DoctorStageSummary[];requirements:string;materials:Attachment[]};
+ export type DoctorArtifact={id:string;version:string;revision:number;orderId:string;taskId:string;stage:number;name:string;reviewStatus:string;locked?:boolean;canReview:boolean;businessNo:string;orderName:string;hospital:string;patientName:string;submitter:string;submittedAt:string;reviewedAt?:string;reviewerId?:string;reviewerName?:string;reviewResponsibility?:{doctorId?:string;reviewMethod?:string;assistingSalesId?:string}};
+ export type DoctorEvent={id:string;orderId:string;taskId?:string;resultId?:string;resultVersion?:string;actorId:string;actor:string;title:string;type:string;at:string;reason?:string;doctorId?:string;reviewMethod?:string;authenticationEventId?:string};
+ export type DoctorHistoryEvent=DoctorEvent&{taskId:string;resultId:string;resultVersion:string;stage:number;reviewStatus:'审核通过'|'审核退回'};
+--- before/src/doctor/orderPresentation.tsx
++++ src/doctor/orderPresentation.tsx
+@@ -1,9 +1,9 @@
++import {orderTimeFields} from '../business/orderTimes.mjs';
+ import type {ReactNode} from 'react';
+ import {Tag} from 'tdesign-react';
+ import type {Column} from '../admin/AdminTable';
+ import {StageLabel,StageTypeIcon} from '../projects/ProjectPages';
+-import {formatDateTime} from '../dateTime';
+-import {deliveryDisplay} from '../sales/orderRules.mjs';
++import {formatDateTime,formatDate} from '../dateTime';
+ import {doctorStages,type DoctorCase} from './model';
+ 
+ export const doctorStamp=(value?:string)=>value?formatDateTime(value):'-';
+@@ -14,13 +14,13 @@
+ }
+ // Tables and detail cards share order field names, order and values across doctor routes.
+ export function doctorOrderFields(order:DoctorCase,stages=order.plannedStages,labels=false,reviewStatus?:string):[string,ReactNode][]{
+- const fields:[string,ReactNode][]=[['订单编号',order.businessNo],['手术项目名称',order.name],['医院',order.hospital],['科室',order.department],['患者',order.patientName],['设计阶段',<DoctorStages stages={stages} labels={labels}/>],['订单状态',doctorOrderTag(order.status)],['最近更新时间',doctorStamp(order.updated)],['创建时间',doctorStamp(order.created)],['订单预计交付时间',deliveryDisplay(order)]];
++ const fields:[string,ReactNode][]=[['订单编号',order.businessNo],['手术项目名称',order.name],['医院',order.hospital],['科室',order.department],['患者',order.patientName],['设计阶段',<DoctorStages stages={stages} labels={labels}/>],['订单状态',doctorOrderTag(order.status)],...orderTimeFields(order,doctorStamp,formatDate)];
+  if(reviewStatus!==undefined)fields.splice(7,0,['审核状态',doctorReviewTag(reviewStatus)]);
+  return fields;
+ }
+ export function doctorOrderColumns<T>(orderOf:(row:T)=>DoctorCase|undefined,stagesOf?:(row:T)=>string[],reviewColumn?:Column<T>):Column<T>[] {
+- const labels=['订单编号','手术项目名称','医院','科室','患者','设计阶段','订单状态','最近更新时间','创建时间','订单预计交付时间'];
+- const keys=['number','name','hospital','department','patient','stage','status','updated','created','due'];
++ const labels=['订单编号','手术项目名称','医院','科室','患者','设计阶段','订单状态','创建时间','期望完成时间','订单预计交付时间'];
++ const keys=['number','name','hospital','department','patient','stage','status','created','requestedDueDate','due'];
+  const widths=[160,160,168,112,84,160,88,158,158,156];
+  const columns:Column<T>[]=labels.map((label,i)=>({key:keys[i],label,width:widths[i],render:row=>{const order=orderOf(row);return order?doctorOrderFields(order,stagesOf?.(row))[i][1]:'-';}}));
+  if(reviewColumn)columns.splice(7,0,reviewColumn);
+--- before/src/leader/LeaderCommandDialog.tsx
++++ src/leader/LeaderCommandDialog.tsx
+@@ -1,3 +1,4 @@
++import {requestedDisplay,deliveryLaterThanRequested,lateDeliveryMessage} from '../business/orderTimes.mjs';
+ import {LeaderOrderAssignmentDialog} from './LeaderOrderAssignmentDialog';
+ import {canDesignStage} from '../auth/designPermissions.mjs';
+ import {useRef,useState} from 'react';
+@@ -11,30 +12,32 @@
+ export function LeaderCommandDialog(props:Props){return props.initial.kind==='assign-order'?<LeaderOrderAssignmentDialog {...props} initial={props.initial}/>:<LeaderSingleCommandDialog {...props} initial={props.initial}/>;}
+ function LeaderSingleCommandDialog({initial,engineers,tasks,asOf,onClose,onSubmit,onRebase}:Omit<Props,'initial'>&{initial:Exclude<LeaderCommand,{kind:'assign-order'}>}){
+  const [target,setTarget]=useState(initial),[assignee,setAssignee]=useState(initial.kind==='assign'?initial.task.assignee||'':''),[planned,setPlanned]=useState(initial.kind==='assign'?initial.task.plannedDate:initial.order.confirmedDeliveryDate||''),[reason,setReason]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[conflict,setConflict]=useState(false),[rebasing,setRebasing]=useState(false);
+- const lock=useRef(false),assign=target.kind==='assign',adjusting=assign&&!!target.task.assignee;
++ const lock=useRef(false),assign=target.kind==='assign',adjustDelivery=target.kind==='delivery',adjusting=assign&&!!target.task.assignee;
+  const candidates=engineers.filter(e=>assign&&canDesignStage({...e,status:e.status||'已启用'},target.task.stage,target.order.hospitalId)),chosen=candidates.find(e=>e.id===assignee);
+  const minimum=businessDay(asOf),upstream=assign?tasks.find(t=>t.id===target.task.upstreamId):undefined,planWarning=assign&&upstream&&planned&&upstream.plannedDate&&planned<upstream.plannedDate?`任务预计交付时间早于前序${stageNames[upstream.stage]}的任务预计交付时间（${date(upstream.plannedDate)}），请核对阶段衔接。提前分配不会解除上游成果门禁。`:'';
+  const change=assign?assignmentChange(target.task,assignee,planned):'';
+- const allowed=assign?!!target.task.assignee&&(target.task.canAdjustAssignment??target.task.status==='未开始'):target.order.status==='待审核';
++ const allowed=assign?!!target.task.assignee&&(target.task.canAdjustAssignment??target.task.status==='未开始'):adjustDelivery?target.order.status==='处理中':target.order.status==='待审核';
+  const send=async()=>{
+   if(lock.current||conflict||!allowed)return;
+   const validDate=/^\d{4}-\d{2}-\d{2}$/.test(planned)&&Number.isFinite(Date.parse(planned))&&new Date(planned).toISOString().slice(0,10)===planned;
+   if(target.kind==='return'&&!reason.trim()){setError('请填写退回原因。');return;}
+-  if(target.kind==='accept'&&!validDate){setError('请确认有效订单预计交付时间。');return;}
++  if((target.kind==='accept'||adjustDelivery)&&!validDate){setError('请确认有效订单预计交付时间。');return;}
+   if(assign&&(!chosen||!validDate||planned>target.order.confirmedDeliveryDate!)){setError(!chosen?'请选择具备对应专业能力的任务负责人。':'任务预计交付时间不得晚于订单预计交付时间。');return;}
+   if(assign&&change!=='unchanged'&&planned<minimum){setError('任务预计交付时间不得早于今天。');return;}
+   if(adjusting&&change!=='unchanged'&&!reason.trim()){setError('请填写分配调整原因。');return;}
++  if(adjustDelivery&&!reason.trim()){setError('请填写交期调整原因。');return;}
++  if(adjustDelivery&&tasks.some(t=>t.orderId===target.order.id&&t.plannedDate&&t.plannedDate>planned)){setError('订单预计交付时间不得早于已安排的任务预计交付时间。');return;}
+   lock.current=true;setBusy(true);setError('');
+-  try{await onSubmit(assign?{action:'assign-task',id:target.task.id,version:target.task.version,assignee,plannedDate:planned,reason:reason.trim()}:{action:'review-order',id:target.order.id,version:target.order.version,result:target.kind==='return'?'returned':'approved',reason:reason.trim(),...(target.kind==='accept'?{confirmedDeliveryDate:planned}:{})});onClose();}
++  try{await onSubmit(assign?{action:'assign-task',id:target.task.id,version:target.task.version,assignee,plannedDate:planned,reason:reason.trim()}:{action:adjustDelivery?'adjust-order-delivery':'review-order',id:target.order.id,version:target.order.version,result:target.kind==='return'?'returned':'approved',reason:reason.trim(),...(target.kind==='accept'||adjustDelivery?{confirmedDeliveryDate:planned}:{})});onClose();}
+   catch(e){setError((e as Error).message);setConflict(e instanceof LeaderFailure&&e.status===409);}
+   finally{setBusy(false);lock.current=false;}
+  };
+- const rebase=async()=>{setRebasing(true);try{const next=await onRebase(target);if(next.kind==='assign-order')throw Error('请重新打开分配入口。');setTarget(next);setConflict(false);setError((next.kind==='assign'?(next.task.canAdjustAssignment??next.task.status==='未开始'):next.order.status==='待审核')?'已载入最新记录，请核对保留的输入后重新提交。':'该记录已处理，当前无法继续此操作。');}catch(e){setError((e as Error).message);}finally{setRebasing(false);}};
+- const title=target.kind==='accept'?'审核通过并受理':target.kind==='return'?'审核退回':adjusting?change==='plan-adjusted'?'调整任务预计交付时间':change==='assignee-adjusted'?'调整任务负责人':'调整任务分配':'分配任务';
+- return <Dialog visible header={title} width={560} placement="center" className="leader-command" closeOnOverlayClick={false} closeOnEscKeydown={!busy} onClose={()=>{if(!busy)onClose();}} footer={<div className="leader-command-footer">{error&&<div role="alert" aria-live="polite" className="leader-command-feedback"><span>{error}</span>{conflict&&<Button tag="button" variant="text" theme="primary" loading={rebasing} onClick={()=>void rebase()}>载入最新记录</Button>}</div>}<div className="leader-command-buttons"><Button tag="button" variant="outline" disabled={busy} onClick={onClose}>取消</Button><Button tag="button" theme="primary" loading={busy} disabled={conflict||rebasing||!allowed||change==='unchanged'} onClick={()=>void send()}>{target.kind==='accept'?'确认受理':target.kind==='return'?'确认退回':adjusting?'保存调整':'保存分配'}</Button></div></div>}>
++ const rebase=async()=>{setRebasing(true);try{const next=await onRebase(target);if(next.kind==='assign-order')throw Error('请重新打开分配入口。');setTarget(next);setConflict(false);setError((next.kind==='assign'?(next.task.canAdjustAssignment??next.task.status==='未开始'):next.kind==='delivery'?next.order.status==='处理中':next.order.status==='待审核')?'已载入最新记录，请核对保留的输入后重新提交。':'该记录已处理，当前无法继续此操作。');}catch(e){setError((e as Error).message);}finally{setRebasing(false);}};
++ const title=target.kind==='accept'?'审核通过并受理':target.kind==='return'?'审核退回':adjustDelivery?'调整订单预计交付时间':adjusting?change==='plan-adjusted'?'调整任务预计交付时间':change==='assignee-adjusted'?'调整任务负责人':'调整任务分配':'分配任务';
++ return <Dialog visible header={title} width={560} placement="center" className="leader-command" closeOnOverlayClick={false} closeOnEscKeydown={!busy} onClose={()=>{if(!busy)onClose();}} footer={<div className="leader-command-footer">{error&&<div role="alert" aria-live="polite" className="leader-command-feedback"><span>{error}</span>{conflict&&<Button tag="button" variant="text" theme="primary" loading={rebasing} onClick={()=>void rebase()}>载入最新记录</Button>}</div>}<div className="leader-command-buttons"><Button tag="button" variant="outline" disabled={busy} onClick={onClose}>取消</Button><Button tag="button" theme="primary" loading={busy} disabled={conflict||rebasing||!allowed||change==='unchanged'||adjustDelivery&&planned===target.order.confirmedDeliveryDate} onClick={()=>void send()}>{target.kind==='accept'?'确认受理':target.kind==='return'?'确认退回':adjustDelivery?'保存调整':adjusting?'保存调整':'保存分配'}</Button></div></div>}>
+   <div className="admin-command-form leader-command-form"><Fields items={[["订单编号",target.order.businessNo],["手术项目名称",target.order.name],["医院",target.order.hospital],["医生",target.order.doctor],["患者",target.order.patientName],assign?["设计阶段",<StageLabel stage={stageNames[target.task.stage]}/>]:["设计阶段",<Stages order={target.order}/>]]}/>
+-   {assign?<><label><span>任务负责人 <em>*</em></span><Select aria-label="任务负责人" value={assignee} filterable placeholder={candidates.length?'搜索或选择工程师':'暂无具备该专业权限的在职设计师'} disabled={busy||!candidates.length} options={candidates.map(e=>({label:e.name,value:e.id}))} onChange={v=>{setAssignee(String(v));if(!conflict)setError('')}}/></label><label><span>任务预计交付时间 <em>*</em></span><DatePicker aria-label="任务预计交付时间" value={planned} format="YYYY-MM-DD" disabled={busy} disableDate={value=>{const day=businessDay(value instanceof Date?value.getTime():value);return day<minimum||day>(target.order.confirmedDeliveryDate||'9999-12-31')}} onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label><aside className="leader-assignment-reminder" aria-label="温馨提醒"><strong>温馨提醒</strong><p>订单预计交付时间：<time dateTime={target.order.confirmedDeliveryDate||undefined}>{date(target.order.confirmedDeliveryDate)}</time>。各任务预计交付时间不得晚于该日期。</p></aside>{planWarning&&<Alert theme="warning" message={planWarning}/>}</>:target.kind==='accept'?<label><span>订单预计交付时间 <em>*</em></span><DatePicker aria-label="订单预计交付时间" value={planned} disabled={busy} format="YYYY-MM-DD" onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label>:null}
+-   {(target.kind==='return'||adjusting)&&<label><span>{adjusting?'调整原因':'退回原因'} <em>*</em></span><Textarea aria-label={adjusting?'调整原因':'退回原因'} value={reason} disabled={busy} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={v=>{setReason(v);if(!conflict)setError('')}}/></label>}
++   {assign?<><label><span>任务负责人 <em>*</em></span><Select aria-label="任务负责人" value={assignee} filterable placeholder={candidates.length?'搜索或选择工程师':'暂无具备该专业权限的在职设计师'} disabled={busy||!candidates.length} options={candidates.map(e=>({label:e.name,value:e.id}))} onChange={v=>{setAssignee(String(v));if(!conflict)setError('')}}/></label><label><span>任务预计交付时间 <em>*</em></span><DatePicker aria-label="任务预计交付时间" value={planned} format="YYYY-MM-DD" disabled={busy} disableDate={value=>{const day=businessDay(value instanceof Date?value.getTime():value);return day<minimum||day>(target.order.confirmedDeliveryDate||'9999-12-31')}} onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label><aside className="leader-assignment-reminder" aria-label="温馨提醒"><strong>温馨提醒</strong><p>订单预计交付时间：<time dateTime={target.order.confirmedDeliveryDate||undefined}>{date(target.order.confirmedDeliveryDate)}</time>。各任务预计交付时间不得晚于该日期。</p></aside>{planWarning&&<Alert theme="warning" message={planWarning}/>}</>:target.kind==='accept'||adjustDelivery?<><Fields items={[["期望完成时间",requestedDisplay(target.order,date)],...(adjustDelivery?[["当前订单预计交付时间",date(target.order.confirmedDeliveryDate)] as [string,string]]:[])]}/><label><span>订单预计交付时间 <em>*</em></span><DatePicker aria-label="订单预计交付时间" value={planned} disabled={busy} format="YYYY-MM-DD" onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label>{deliveryLaterThanRequested(target.order,planned)&&<Alert theme="warning" message={lateDeliveryMessage}/>}</>:null}
++   {(target.kind==='return'||adjusting||adjustDelivery)&&<label><span>{adjustDelivery?'交期调整原因':adjusting?'调整原因':'退回原因'} <em>*</em></span><Textarea aria-label={adjustDelivery?'交期调整原因':adjusting?'调整原因':'退回原因'} value={reason} disabled={busy} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={v=>{setReason(v);if(!conflict)setError('')}}/></label>}
+   </div>
+  </Dialog>;
+ }
+--- before/src/leader/LeaderOrderAssignmentDialog.tsx
++++ src/leader/LeaderOrderAssignmentDialog.tsx
+@@ -1,3 +1,5 @@
++import {formatDateTime} from '../dateTime';
++import {orderTimeFields} from '../business/orderTimes.mjs';
+ import {canDesignStage} from '../auth/designPermissions.mjs';
+ import {useRef,useState} from 'react';
+ import {Alert,Button,DatePicker,Dialog,Select} from 'tdesign-react';
+@@ -25,7 +27,7 @@
+  };
+  const rebase=async()=>{setRebasing(true);try{const next=await onRebase(target);if(next.kind!=='assign-order')throw Error('分配入口已更新，请重新打开。');setTarget(next);setDraft(old=>Object.fromEntries(next.tasks.map(t=>[t.id,t.assignee?{assignee:t.assignee,plannedDate:t.plannedDate}:old[t.id]||{assignee:'',plannedDate:t.plannedDate}])));setConflict(false);setError(next.tasks.every(t=>!!t.assignee)?'订单已完成首次分配，请关闭后查看。':'已载入最新记录，请核对保留的输入后重新提交。');}catch(e){setError((e as Error).message);}finally{setRebasing(false);}};
+  return <Dialog visible header="分配任务" width={800} placement="center" className="leader-command leader-order-assignment" closeOnOverlayClick={false} closeOnEscKeydown={!busy} onClose={()=>{if(!busy)onClose();}} footer={<div className="leader-command-footer">{error&&<div role="alert" aria-live="polite" className="leader-command-feedback"><span>{error}</span>{conflict&&<Button variant="text" theme="primary" loading={rebasing} onClick={()=>void rebase()}>载入最新记录</Button>}</div>}<div className="leader-command-buttons"><Button variant="outline" disabled={busy} onClick={onClose}>取消</Button><Button theme="primary" loading={busy} disabled={conflict||rebasing||!allowed} onClick={()=>void send()}>确认分配</Button></div></div>}>
+-  <div className="admin-command-form leader-command-form"><Fields items={[["订单编号",target.order.businessNo],["手术项目名称",target.order.name],["医院",target.order.hospital],["医生",target.order.doctor],["患者",target.order.patientName],["设计阶段",<Stages order={target.order}/>]]}/>
++  <div className="admin-command-form leader-command-form"><Fields items={[["订单编号",target.order.businessNo],["手术项目名称",target.order.name],["医院",target.order.hospital],["医生",target.order.doctor],["患者",target.order.patientName],["设计阶段",<Stages order={target.order}/>],...orderTimeFields(target.order,formatDateTime,date)]}/>
+    <div className="leader-assignment-list">{tasks.map(task=>{const candidates=engineers.filter(e=>canDesignStage({...e,status:e.status||'已启用'},task.stage,target.order.hospitalId)),row=draft[task.id];return <section key={task.id} className="leader-assignment-row" data-stage={task.stage}><div className="leader-assignment-stage"><StageLabel stage={stageNames[task.stage]}/></div><label><span>任务负责人 <em>*</em></span>{task.assignee?<span className="leader-assignment-fixed">{task.owner||engineers.find(e=>e.id===task.assignee)?.name||'-'}</span>:<Select aria-label={`${stageNames[task.stage]}任务负责人`} filterable value={row?.assignee||''} placeholder={candidates.length?'搜索或选择工程师':'暂无具备该专业权限的在职设计师'} disabled={busy||!candidates.length} options={candidates.map(e=>({label:e.name,value:e.id}))} onChange={v=>change(task.id,{assignee:String(v)})}/>}</label><label><span>任务预计交付时间 <em>*</em></span>{task.assignee?<time className="leader-assignment-fixed">{date(task.plannedDate)}</time>:<DatePicker aria-label={`${stageNames[task.stage]}任务预计交付时间`} value={row?.plannedDate||''} format="YYYY-MM-DD" disabled={busy} disableDate={v=>{const day=businessDay(v instanceof Date?v.getTime():v);return day<today||day>due;}} onChange={v=>change(task.id,{plannedDate:String(v)})}/>}</label></section>;})}</div>
+    <aside className="leader-assignment-reminder" aria-label="温馨提醒"><strong>温馨提醒</strong><p>订单预计交付时间：<time dateTime={due}>{date(due)}</time>。各任务预计交付时间不得晚于该日期。</p></aside>{warning&&<Alert theme="warning" message={warning}/>}</div>
+  </Dialog>;
+--- before/src/leader/LeaderOrderDetail.tsx
++++ src/leader/LeaderOrderDetail.tsx
+@@ -1,3 +1,5 @@
++import {formatDateTime} from '../dateTime';
++import {orderTimeFields} from '../business/orderTimes.mjs';
+ import {ImagingDetailsDrawer} from '../imaging/ImagingDetailsDrawer';
+ import {parsingLabels} from '../imaging/model';
+ import {useState} from 'react';
+@@ -8,12 +10,11 @@
+ import {AdminOrderAttachmentPreview} from '../admin/OrderAttachmentPreview';
+ import {ClinicalReadOnly} from '../sales/ClinicalEditor';
+ import {designDemand} from '../sales/clinicalContent.mjs';
+-import {deliveryDisplay} from '../sales/orderRules.mjs';
+ import {fileCategory,fileFormat,fileSize} from '../admin/orderRules.mjs';
+ import {ProjectStatus} from '../projects/ProjectPages';
+ import type {Attachment} from '../sales/model';
+ import type {LeaderData,LeaderOrder,LeaderCommand} from './model';
+-import {Fields,Stages,OrderStatus,History,stamp} from './LeaderUI';
++import {Fields,Stages,OrderStatus,History,stamp,date} from './LeaderUI';
+ import {stageNames,riskReasons} from './leaderRules.mjs';
+ export function LeaderOrderDetail({order,data,onBack,backLabel,onCommand,disabled,success,onSchedule}:{order:LeaderOrder;data:LeaderData;onBack:()=>void;backLabel:string;onCommand:(c:LeaderCommand)=>void;disabled:boolean;success?:string;onSchedule:()=>void}){
+  const [parsedFile,setParsedFile]=useState<Attachment|null>(null);
+@@ -21,7 +22,7 @@
+  const files:Column<Attachment>[]=[{key:'name',label:'文件名',width:210,render:f=>f.name},{key:'category',label:'类别',width:120,render:f=>fileCategory(f)},{key:'format',label:'格式',width:100,render:f=>fileFormat(f)},{key:'size',label:'大小',width:110,render:f=>fileSize(f)},{key:'uploader',label:'上传人',width:130,render:f=>f.uploadedByName||f.uploadedBy||'-'},{key:'time',label:'上传时间',width:180,render:f=>stamp(f.uploadedAt)},{key:'status',label:'状态',width:110,render:f=>f.imaging?parsingLabels[f.imaging.status]:f.status==='success'?'上传完成':'-'},{key:'actions',label:'操作',width:210,render:f=><div className="table-actions"><Button variant="text" theme="primary" onClick={()=>setPreview(f)}>预览</Button>{(f.category==='imaging'||/\.(dcm|dicom|nii|gz|zip)$/i.test(f.name))&&<Button variant="text" theme="primary" onClick={()=>setParsedFile(f)}>查看解析详情</Button>}</div>}];
+  const ready=tasks.length>0&&tasks.every(t=>!!t.assignee);
+  const warnings=riskReasons(order,tasks,data.asOf).filter(reason=>!['专业任务尚未分配','下游等待上游正式成果'].includes(reason));
+- return <><PageBack label={backLabel} onBack={onBack}/><Card bordered={false} className="project-info-card"><div className="section-heading"><h2>订单概览</h2>{order.status==='待审核'&&<div className="admin-actions"><Button variant="outline" disabled={disabled} onClick={()=>onCommand({kind:'return',order})}>审核退回</Button><Button theme="primary" disabled={disabled||order.imaging?.status!=='completed'||!order.imaging?.usable} onClick={()=>onCommand({kind:'accept',order})}>审核通过并受理</Button></div>}</div>{success&&<Alert className="leader-accept-feedback" theme="success" message={<div className="leader-accept-message"><span>{success}</span><Button variant="text" theme="primary" onClick={onSchedule}>去分配任务</Button></div>}/>}<Fields items={[["订单编号",order.businessNo],["手术项目名称",order.name],["医院",order.hospital],["科室",order.department],["医生",order.doctor],["患者",order.patientName],["设计阶段",<Stages order={order}/>],["订单状态",<OrderStatus status={order.status}/>],["负责销售",order.salesName||'-'],["需求数量",order.quantity],["设计需求",<ClinicalReadOnly owner={order.ownerSalesId||''} value={demand.content||undefined} fallback={demand.text||'-'}/>],["最近更新时间",stamp(order.updated)],["订单预计交付时间",deliveryDisplay(order)],["创建时间",stamp(order.created)]]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核意见</span><p>{order.reason||'未记录'}</p></div>}</Card>
++ return <><PageBack label={backLabel} onBack={onBack}/><Card bordered={false} className="project-info-card"><div className="section-heading"><h2>订单概览</h2>{order.status==='待审核'&&<div className="admin-actions"><Button variant="outline" disabled={disabled} onClick={()=>onCommand({kind:'return',order})}>审核退回</Button><Button theme="primary" disabled={disabled||order.imaging?.status!=='completed'||!order.imaging?.usable} onClick={()=>onCommand({kind:'accept',order})}>审核通过并受理</Button></div>}{order.status==='处理中'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'delivery',order})}>调整交期</Button>}</div>{success&&<Alert className="leader-accept-feedback" theme="success" message={<div className="leader-accept-message"><span>{success}</span><Button variant="text" theme="primary" onClick={onSchedule}>去分配任务</Button></div>}/>}<Fields items={[["订单编号",order.businessNo],["手术项目名称",order.name],["医院",order.hospital],["科室",order.department],["医生",order.doctor],["患者",order.patientName],["设计阶段",<Stages order={order}/>],["订单状态",<OrderStatus status={order.status}/>],["负责销售",order.salesName||'-'],["需求数量",order.quantity],["设计需求",<ClinicalReadOnly owner={order.ownerSalesId||''} value={demand.content||undefined} fallback={demand.text||'-'}/>],...orderTimeFields(order,formatDateTime,date)]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核意见</span><p>{order.reason||'未记录'}</p></div>}</Card>
+   <Card bordered={false} className="project-info-card leader-attachments"><div className="section-heading"><h2>资料附件</h2></div><AdminTable rows={order.materials||[]} columns={files} paginate={false}/></Card>
+   <Card bordered={false} className="project-stages-card">
+    <div className="section-heading"><h2>设计阶段</h2>{order.status==='处理中'&&tasks.some(t=>!t.assignee)&&<Button theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'assign-order',order,tasks})}>分配任务</Button>}</div>
+--- before/src/leader/LeaderUI.tsx
++++ src/leader/LeaderUI.tsx
+@@ -1,3 +1,4 @@
++import {orderTimeChangeSummary} from '../business/orderTimes.mjs';
+ import {deliveryEventTitle} from '../deliveryTerminology.mjs';
+ import {Button,Tag,Empty,Tooltip} from 'tdesign-react';
+ import type {ReactNode} from 'react';
+@@ -11,8 +12,8 @@
+ export const stamp=(value?:string)=>value?formatAuditTime(value):'-';
+ export function OrderStatus({status}:{status:string}){return <Tag theme={status==='待审核'?'warning':status==='审核退回'?'danger':status==='已完成'?'success':status==='处理中'?'primary':'default'} variant="light" className={status==='处理中'?'status-in-progress':undefined}>{status}</Tag>}
+ export function Stages({order,icons=false}:{order:LeaderOrder;icons?:boolean}){return <div className="project-stage-tags">{stageNames.filter(s=>order.plannedStages?.some(n=>n.replaceAll(' ','')===s.replaceAll(' ',''))).map(stage=>icons?<StageTypeIcon key={stage} stage={stage}/>:<StageLabel key={stage} stage={stage}/>)}</div>}
+-export function Fields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} className={label==='设计需求'?'admin-field-demand':undefined}><dt>{label}</dt><dd>{value===undefined||value===null||value===''?'-':value}</dd></div>)}</dl>}
+-export function History({events,tasks}:{events:LeaderEvent[];tasks:LeaderTask[]}){const sorted=[...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));return sorted.length?<ol className="timeline">{sorted.map(e=>{const task=tasks.find(t=>t.id===e.taskId);return <li className="timeline-item" key={e.id}><i/><div><strong>{deliveryEventTitle(e.title,e.type)}{task&&<span className="flow-source">{stageNames[task.stage]}</span>}</strong><p><span className="timeline-meta">{stamp(e.at)} · {e.actor||'身份未记录'}</span>{e.previousAssignee&&e.previousAssignee!==e.assigneeName&&<span className="timeline-note">负责人：{e.previousAssignee} → {e.assigneeName}</span>}{e.plannedDate&&(e.type==='assigned'||e.initialOrderAssignment?<span className="timeline-note">任务预计交付时间：{date(e.plannedDate)}</span>:e.previousPlannedDate&&e.previousPlannedDate!==e.plannedDate?<span className="timeline-note">任务预计交付时间：{date(e.previousPlannedDate)} → {date(e.plannedDate)}</span>:null)}{e.reason&&<span className="timeline-note">{e.reason}</span>}</p></div></li>})}</ol>:<Empty title="暂无操作记录" description={null}/>}
++export function Fields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} style={label==='创建时间'&&items.some(([name])=>name==='期望完成时间')?{gridColumn:1}:undefined} className={label==='设计需求'?'admin-field-demand':undefined}><dt>{label}</dt><dd>{value===undefined||value===null||value===''?'-':value}</dd></div>)}</dl>}
++export function History({events,tasks}:{events:LeaderEvent[];tasks:LeaderTask[]}){const sorted=[...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));return sorted.length?<ol className="timeline">{sorted.map(e=>{const task=tasks.find(t=>t.id===e.taskId);return <li className="timeline-item" key={e.id}><i/><div><strong>{deliveryEventTitle(e.title,e.type)}{task&&<span className="flow-source">{stageNames[task.stage]}</span>}</strong><p><span className="timeline-meta">{stamp(e.at)} · {e.actor||'身份未记录'}</span>{e.previousAssignee&&e.previousAssignee!==e.assigneeName&&<span className="timeline-note">负责人：{e.previousAssignee} → {e.assigneeName}</span>}{e.plannedDate&&(e.type==='assigned'||e.initialOrderAssignment?<span className="timeline-note">任务预计交付时间：{date(e.plannedDate)}</span>:e.previousPlannedDate&&e.previousPlannedDate!==e.plannedDate?<span className="timeline-note">任务预计交付时间：{date(e.previousPlannedDate)} → {date(e.plannedDate)}</span>:null)}{orderTimeChangeSummary(e)&&<span className="timeline-note">{orderTimeChangeSummary(e)}</span>}{e.reason&&<span className="timeline-note">{e.reason}</span>}</p></div></li>})}</ol>:<Empty title="暂无操作记录" description={null}/>}
+ export function TaskRows({tasks,onAssign,onAssignOrder,disabled=false}:{tasks:LeaderTask[];onAssign:(t:LeaderTask)=>void;onAssignOrder:()=>void;disabled?:boolean}){
+  const ready=tasks.length>0&&tasks.every(t=>!!t.assignee);
+  const columns:Column<LeaderTask>[]=[{key:'stage',label:'设计阶段',width:130,render:t=><StageTypeIcon stage={stageNames[t.stage]}/>},{key:'status',label:'当前任务状态',width:135,render:t=><ProjectStatus status={t.status}/>},{key:'owner',label:'任务负责人',width:150,render:t=>t.owner||'待分配'},{key:'planned',label:'任务预计交付时间',width:160,render:t=>date(t.plannedDate)},{key:'upstream',label:'上游执行条件',width:260,render:t=>!t.upstreamId?'无上游依赖':t.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[t.upstreamStage??0].replaceAll(' ','')}正式成果`},{key:'actions',label:'操作',width:190,render:t=>ready&&(t.canAdjustAssignment??t.status==='未开始')?<div className="admin-actions"><Button variant="base" theme="primary" disabled={disabled} onClick={()=>onAssign(t)}>调整分配</Button></div>:null}];
+--- before/src/leader/LeaderWorkspace.tsx
++++ src/leader/LeaderWorkspace.tsx
+@@ -1,3 +1,5 @@
++import {formatDateTime} from '../dateTime';
++import {orderTimeFields,requestedDisplay} from '../business/orderTimes.mjs';
+ import {NotificationCenter} from '../notifications/NotificationCenter';
+ import {notificationCategory,notificationTone} from '../notifications/notificationModel.mjs';
+ import {subscribeBusinessChanges} from '../business/businessSync';
+@@ -76,13 +78,13 @@
+  const dueColumn:Column<LeaderOrder>={key:'due',label:'订单预计交付时间',width:160,render:o=>deliveryDisplay(o)};
+  const actionColumn:Column<LeaderOrder>={key:'actions',label:'操作',width:96,render:o=><Button variant="text" theme="primary" onClick={()=>openOrder(o)}>查看详情</Button>};
+  const doctorColumn:Column<LeaderOrder>={key:'doctor',label:'医生',width:90,render:o=>o.doctor};
+- const updatedColumn:Column<LeaderOrder>={key:'updated',label:'最近更新时间',width:154,render:o=>stamp(o.updated)};
+- const createdColumn:Column<LeaderOrder>={key:'created',label:'创建时间',width:154,render:o=>stamp(o.created)};
+- const orderColumns=[...orderIdentity,departmentColumn,doctorColumn,patientColumn,stageColumn,statusColumn,salesColumn,updatedColumn,createdColumn,dueColumn,actionColumn];
++ const requestedColumn:Column<LeaderOrder>={key:'requestedDueDate',label:'期望完成时间',width:160,render:o=>requestedDisplay(o,date)};
++ const createdColumn:Column<LeaderOrder>={key:'created',label:'创建时间',width:154,render:o=>formatDateTime(o.created)};
++ const orderColumns=[...orderIdentity,departmentColumn,doctorColumn,patientColumn,stageColumn,statusColumn,salesColumn,createdColumn,requestedColumn,dueColumn,actionColumn];
+  const assignmentCount=(o:LeaderOrder)=>{const tasks=ownTasks(o);return `${tasks.filter(t=>!!t.assignee).length} / ${tasks.length} 已分配`;};
+  const assignmentColumn:Column<LeaderOrder>={key:'assignment',label:'分配进度',width:120,render:assignmentCount};
+  const taskStatusColumn:Column<LeaderOrder>={key:'status',label:'当前状态',width:100,render:o=><ProjectStatus status={taskState(ownTasks(o))}/>};
+- const scheduleColumns=[...orderIdentity,departmentColumn,doctorColumn,patientColumn,stageColumn,assignmentColumn,taskStatusColumn,dueColumn,actionColumn];
++ const scheduleColumns=[...orderIdentity,departmentColumn,doctorColumn,patientColumn,stageColumn,assignmentColumn,taskStatusColumn,createdColumn,requestedColumn,dueColumn,actionColumn];
+  const openSchedule=(o:LeaderOrder)=>{
+   const oldest=data?.orders.reduce((day,row)=>row.created.slice(0,10)<day?row.created.slice(0,10):day,o.created.slice(0,10))||o.created.slice(0,10);
+   setFilters(previous=>({...previous,tasks:{...defaultFilters(),period:'custom',range:[oldest,localDay(new Date())],number:o.businessNo||''}}));
+@@ -111,8 +113,8 @@
+  return <div className="app admin-app leader-app" style={{'--layout-sidebar-width':'224px','--layout-sidebar-collapsed-width':'64px'} as CSSProperties}><GlobalHeader showTaskTabs={false} screen={{kind:'home'}} openTabs={[]} tasks={[]} user={user} theme={dark?'dark':'light'} goHome={()=>go('home')} openWorkspace={()=>{}} closeTab={()=>{}} unreadCount={unread} onThemeToggle={()=>theme(dark?'light':'dark')} onNotifications={()=>setNotices(true)} onLock={()=>void auth.lock()} onOpenSettings={go} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/><div className="content-stage"><div className={`platform-shell${collapsed?' nav-collapsed':''}`}><aside className={`business-nav${collapsed?' is-collapsed':''}`}><Menu value={section==='order'?backRoute.current:section} collapsed={collapsed} width={[224,64]}>{menus.map(([value,label,Icon])=><Menu.MenuItem key={value} value={value} icon={<span className="nav-menu-icon"><Icon size={20}/></span>} onClick={()=>go(value)}>{label}</Menu.MenuItem>)}</Menu><Tooltip content={collapsed?'展开导航':'收起导航'} placement="right"><button className="nav-collapse" aria-label={collapsed?'展开导航':'收起导航'} onClick={()=>{storage.setItem('leader-collapsed',collapsed?'0':'1');setCollapsed(!collapsed)}}><ViewListIcon size={20}/></button></Tooltip></aside><main className="platform-main" ref={main}>{settings?content:<div className={`page admin-page leader-page ${section==='home'?'dashboard-page':'project-page'}${section==='order'?' project-detail-page admin-order-page':''}`}>{error&&data&&<Alert theme="error" message={`记录更新失败：${error}`} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>} {content}</div>}</main></div></div>
+  {command&&data&&<LeaderCommandDialog key={command.kind+command.order.id+(command.kind==='assign'?command.task.id:'')} initial={command} engineers={data.engineers} tasks={data.tasks} asOf={data.asOf} onClose={()=>{setCommand(null);if(drawerTransfer.current){drawerTransfer.current=false;requestAnimationFrame(()=>{if(taskTrigger.current?.isConnected)taskTrigger.current.focus()})}}} onSubmit={async body=>{const result=await leaderRequest<{change?:string}>('leader-command',body);const completed=command;let latest:LeaderData|undefined;try{latest=await refresh()}catch{/* The write succeeded; the page error preserves the separate refresh failure. */}
+    if(completed.kind==='accept'){const taskCount=latest?.tasks.filter(t=>t.orderId===completed.order.id).length??completed.order.plannedStages.length;setSuccess({orderId:completed.order.id,message:`订单已受理，已创建${taskCount}项专业任务。`});}
+-   else{if(completed.kind==='assign-order')setSuccess(null);void MessagePlugin.success(completed.kind==='return'?'订单已审核退回，已同步销售。':assignmentTitles[result.change||'assigned']||'任务分配已保存');}}} onRebase={async target=>{const latest=await refresh(),order=latest.orders.find(o=>o.id===target.order.id);if(!order)throw new Error('责任归属已变更，当前无订单访问权限。');if(target.kind==='assign-order')return {...target,order,tasks:latest.tasks.filter(t=>t.orderId===order.id)};if(target.kind!=='assign')return {...target,order};const task=latest.tasks.find(t=>t.id===target.task.id);if(!task)throw new Error('当前任务不存在或无访问权限。');return {...target,order,task};}}/>}
+- <Drawer visible={!!inspected&&!!inspectedOrder} header="专业任务详情" size="640px" closeOnEscKeydown closeBtn={<button className="admin-close-button" aria-label="关闭专业任务详情"><CloseIcon size={16}/></button>} footer={<div className="leader-drawer-footer"><Button variant="outline" onClick={closeTask}>关闭</Button>{inspected&&(inspected.canAdjustAssignment??inspected.status==='未开始')&&<Button theme="primary" disabled={!!error} onClick={()=>{if(inspected&&inspectedOrder){drawerTransfer.current=true;setCommand(data!.tasks.some(t=>t.orderId===inspectedOrder.id&&!t.assignee)?{kind:'assign-order',order:inspectedOrder,tasks:data!.tasks.filter(t=>t.orderId===inspectedOrder.id)}:{kind:'assign',task:inspected,order:inspectedOrder});setInspectId('')}}}>{data?.tasks.some(t=>t.orderId===inspectedOrder?.id&&!t.assignee)?'分配任务':'调整分配'}</Button>}</div>} onClose={closeTask} className="leader-task-drawer">{inspected&&inspectedOrder&&<div className="admin-drawer-content"><section><h2>基本资料</h2><Fields items={[["订单编号",inspectedOrder.businessNo],["手术项目名称",inspectedOrder.name],["医院",inspectedOrder.hospital],["设计阶段",<StageLabel stage={stageNames[inspected.stage]}/>],["当前任务状态",<ProjectStatus status={inspected.status}/>],["任务负责人",inspected.owner||'待分配'],["任务预计交付时间",date(inspected.plannedDate)],["订单预计交付时间",deliveryDisplay(inspectedOrder)],["上游执行条件",!inspected.upstreamId?'无上游依赖':inspected.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[inspected.upstreamStage??0]}正式成果审核通过并锁定`]]}/></section><section><h2>审核情况</h2>{inspected.review.length?<ol className="timeline">{[...inspected.review].reverse().map((r,i)=><li key={r.submissionId+':'+i} className="timeline-item"><i/><div><strong>{r.status}</strong><p><span className="timeline-meta">{stamp(r.time)} · {r.actor||'身份未记录'}</span>{r.note&&r.note!==r.status&&<span className="timeline-note">{r.note}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}</section><section><h2>专业成果</h2>{inspected.formalResult?<><Fields items={[["成果版本",inspected.formalResult.version],["审核状态",inspected.formalResult.reviewStatus],["审核时间",stamp(inspected.formalResult.reviewedAt)]]}/>{data?.permissions.includes('assets:read')?<Button variant="text" theme="primary" onClick={()=>{const r=inspected.formalResult!;setResultAsset({id:r.id,fileId:r.fileId,version:r.version,orderId:inspected.orderId,projectId:inspected.projectId,taskId:inspected.id,stage:inspected.stage,name:stageNames[inspected.stage],reviewStatus:r.reviewStatus,type:'model',source:'isolated-shared',sourceFileAvailable:false,revision:1});setInspectId('')}}>查看成果</Button>:<p className="admin-muted">请联系管理员配置专业成果查看权限。</p>}</>:<p className="admin-muted">暂无正式成果</p>}</section><section><h2>风险提示</h2>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').length?<ul>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').map(s=><li key={s}>{s}</li>)}</ul>:<p className="admin-muted">暂无风险提示</p>}</section><section><h2>操作记录</h2><History events={data?.events.filter(e=>e.taskId===inspected.id)||[]} tasks={[inspected]}/></section></div>}</Drawer>
++   else{if(completed.kind==='assign-order')setSuccess(null);void MessagePlugin.success(completed.kind==='return'?'订单已审核退回，已同步销售。':completed.kind==='delivery'?'订单预计交付时间已调整。':assignmentTitles[result.change||'assigned']||'任务分配已保存');}}} onRebase={async target=>{const latest=await refresh(),order=latest.orders.find(o=>o.id===target.order.id);if(!order)throw new Error('责任归属已变更，当前无订单访问权限。');if(target.kind==='assign-order')return {...target,order,tasks:latest.tasks.filter(t=>t.orderId===order.id)};if(target.kind!=='assign')return {...target,order};const task=latest.tasks.find(t=>t.id===target.task.id);if(!task)throw new Error('当前任务不存在或无访问权限。');return {...target,order,task};}}/>}
++ <Drawer visible={!!inspected&&!!inspectedOrder} header="专业任务详情" size="640px" closeOnEscKeydown closeBtn={<button className="admin-close-button" aria-label="关闭专业任务详情"><CloseIcon size={16}/></button>} footer={<div className="leader-drawer-footer"><Button variant="outline" onClick={closeTask}>关闭</Button>{inspected&&(inspected.canAdjustAssignment??inspected.status==='未开始')&&<Button theme="primary" disabled={!!error} onClick={()=>{if(inspected&&inspectedOrder){drawerTransfer.current=true;setCommand(data!.tasks.some(t=>t.orderId===inspectedOrder.id&&!t.assignee)?{kind:'assign-order',order:inspectedOrder,tasks:data!.tasks.filter(t=>t.orderId===inspectedOrder.id)}:{kind:'assign',task:inspected,order:inspectedOrder});setInspectId('')}}}>{data?.tasks.some(t=>t.orderId===inspectedOrder?.id&&!t.assignee)?'分配任务':'调整分配'}</Button>}</div>} onClose={closeTask} className="leader-task-drawer">{inspected&&inspectedOrder&&<div className="admin-drawer-content"><section><h2>基本资料</h2><Fields items={[["订单编号",inspectedOrder.businessNo],["手术项目名称",inspectedOrder.name],["医院",inspectedOrder.hospital],["设计阶段",<StageLabel stage={stageNames[inspected.stage]}/>],["当前任务状态",<ProjectStatus status={inspected.status}/>],["任务负责人",inspected.owner||'待分配'],["任务预计交付时间",date(inspected.plannedDate)],...orderTimeFields(inspectedOrder,formatDateTime,date),["上游执行条件",!inspected.upstreamId?'无上游依赖':inspected.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[inspected.upstreamStage??0]}正式成果审核通过并锁定`]]}/></section><section><h2>审核情况</h2>{inspected.review.length?<ol className="timeline">{[...inspected.review].reverse().map((r,i)=><li key={r.submissionId+':'+i} className="timeline-item"><i/><div><strong>{r.status}</strong><p><span className="timeline-meta">{stamp(r.time)} · {r.actor||'身份未记录'}</span>{r.note&&r.note!==r.status&&<span className="timeline-note">{r.note}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}</section><section><h2>专业成果</h2>{inspected.formalResult?<><Fields items={[["成果版本",inspected.formalResult.version],["审核状态",inspected.formalResult.reviewStatus],["审核时间",stamp(inspected.formalResult.reviewedAt)]]}/>{data?.permissions.includes('assets:read')?<Button variant="text" theme="primary" onClick={()=>{const r=inspected.formalResult!;setResultAsset({id:r.id,fileId:r.fileId,version:r.version,orderId:inspected.orderId,projectId:inspected.projectId,taskId:inspected.id,stage:inspected.stage,name:stageNames[inspected.stage],reviewStatus:r.reviewStatus,type:'model',source:'isolated-shared',sourceFileAvailable:false,revision:1});setInspectId('')}}>查看成果</Button>:<p className="admin-muted">请联系管理员配置专业成果查看权限。</p>}</>:<p className="admin-muted">暂无正式成果</p>}</section><section><h2>风险提示</h2>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').length?<ul>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').map(s=><li key={s}>{s}</li>)}</ul>:<p className="admin-muted">暂无风险提示</p>}</section><section><h2>操作记录</h2><History events={data?.events.filter(e=>e.taskId===inspected.id)||[]} tasks={[inspected]}/></section></div>}</Drawer>
+  <NotificationCenter visible={notices} items={notifications.map(n=>({id:n.id,title:n.title,description:n.reason,reference:[data?.orders.find(o=>o.id===n.orderId)?.businessNo,n.taskId!==undefined?stageNames[data?.tasks.find(t=>t.id===n.taskId)?.stage??-1]:undefined].filter(Boolean).join(' · '),actor:n.actor,at:n.at,category:notificationCategory(n.title,n.type),tone:notificationTone(n.title),read:n.own||readIds.includes(n.id),actionable:!!data?.orders.some(o=>o.id===n.orderId)}))} onClose={()=>setNotices(false)} onRead={markRead} onOpen={id=>{const n=notifications.find(n=>n.id===id),o=data?.orders.find(o=>o.id===n?.orderId);if(n&&o){setNotices(false);if(n.taskId)openSchedule(o);else openOrder(o)}}}/>
+ 
+  </div>;
+--- before/src/leader/model.ts
++++ src/leader/model.ts
+@@ -4,14 +4,14 @@
+ import type {DateRange,Period} from '../projects/projectModel';
+ export type LeaderOrder=Order&{leaderId:string;leader:string;salesName:string;hospital:string;doctor:string;version:number;plannedStages:string[]};
+ export type LeaderTask={id:string;orderId:string;projectId:string;stage:number;status:TaskStatus;canAdjustAssignment?:boolean;assignee:string|null;owner:string;plannedDate:string;version:number;upstreamId:string|null;upstreamReady:boolean;upstreamStage?:number;updatedAt:string;review:{time:string;actor:string;status:string;note:string;submissionId?:string}[];formalResult:{fileId?:string;id:string;version:string;reviewStatus:string;reviewedAt?:string}|null};
+-export type LeaderEvent={id:string;orderId:string;taskId?:string;at:string;actor:string;actorId?:string;title:string;type:string;reason?:string;previousAssignee?:string;assigneeName?:string;previousPlannedDate?:string;plannedDate?:string;resubmitted?:boolean;initialOrderAssignment?:boolean;changedFields?:string[]};
++export type LeaderEvent=import('../business/orderTimes.mjs').OrderTimeEvent&{id:string;orderId:string;taskId?:string;at:string;actor:string;actorId?:string;title:string;type:string;reason?:string;previousAssignee?:string;assigneeName?:string;previousPlannedDate?:string;plannedDate?:string;resubmitted?:boolean;initialOrderAssignment?:boolean;changedFields?:string[]};
+ export type LeaderNotice=LeaderEvent&{priority:number;own:boolean};
+ export type Engineer={id:string;name:string;positionId?:string;status?:string;scope?:string[];designPermissions?:import('../auth/designPermissions.mjs').DesignPermission[];stages:number[];workload:{processing:number;reviewing:number;unstarted:number}};
+ export type LeaderData={actor:{id:string;name:string;regions:string[]};orders:LeaderOrder[];tasks:LeaderTask[];projects:{id:string;orderId:string;taskIds:string[]}[];events:LeaderEvent[];engineers:Engineer[];permissions:string[];asOf:string};
+ export type Cohort=''|'pending'|'unassigned'|'processing'|'returned'|'risk';
+ export type LeaderFilters={number:string;period:Period;range:DateRange;hospital:string;department:string;stage:string;status:string;cohort:Cohort;assignment:string};
+ export type LeaderOrderAssignment={kind:'assign-order';order:LeaderOrder;tasks:LeaderTask[]};
+-export type LeaderCommand={kind:'accept'|'return';order:LeaderOrder}|{kind:'assign';order:LeaderOrder;task:LeaderTask}|LeaderOrderAssignment;
++export type LeaderCommand={kind:'accept'|'return'|'delivery';order:LeaderOrder}|{kind:'assign';order:LeaderOrder;task:LeaderTask}|LeaderOrderAssignment;
+ export class LeaderFailure extends Error{constructor(message:string,public status:number,public code?:string){super(message)}}
+ export async function leaderRequest<T>(action='leader',body?:unknown):Promise<T>{
+  const response=await fetch('/api/admin/business/'+action,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json','X-CliniVol-Request':'1'},body:body===undefined?undefined:JSON.stringify(body)});
+--- before/src/sales/OrderPages.tsx
++++ src/sales/OrderPages.tsx
+@@ -1,3 +1,4 @@
++import {orderTimeFields} from '../business/orderTimes.mjs';
+ import {SalesDoctorAssistance} from '../doctor/SalesDoctorAssistance';
+ import {saveFile} from './files';
+ import {SharedResultPreview,type ResultRef} from '../business/SharedResultPreview';
+@@ -12,7 +13,6 @@
+ import {clinicalText,designDemand} from "./clinicalContent.mjs";
+ import {orderNumber} from './orderNumber.mjs';
+ import {PageBack} from '../PageBack';
+-import { deliveryDisplay } from "./orderRules.mjs";
+ import { useEffect, useMemo, useRef, useState } from "react";
+ import {
+   Button,
+@@ -621,9 +621,7 @@
+           <Info label="设计需求" wide>
+             <ClinicalReadOnly owner={data.ownerId} value={designDemand(order).content} fallback={designDemand(order).text||"—"}/>
+           </Info>
+-          <Info label="最近更新时间">{formatDateTime(order.updated)}</Info>
+-          <Info label="创建时间">{formatDateTime(order.created)}</Info>
+-          <Info label="订单预计交付时间">{deliveryDisplay(order,formatDate)}</Info>
++          {orderTimeFields(order,formatDateTime,formatDate).map(([label,value],i)=><div key={label} style={i===0?{gridColumn:1}:undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
+         </dl>
+       </Card>
+       <Card bordered={false} className="project-info-card">
+--- before/src/sales/SalesWorkspace.tsx
++++ src/sales/SalesWorkspace.tsx
+@@ -1,3 +1,4 @@
++import {orderTimeFields,requestedDisplay} from '../business/orderTimes.mjs';
+ import {NotificationCenter} from '../notifications/NotificationCenter';
+ import {notificationCategory,notificationTone} from '../notifications/notificationModel.mjs';
+ import {Alert} from 'tdesign-react';
+@@ -656,15 +657,11 @@
+       render: (r: Row) => <Status value={String(r.status)} />,
+     },
+     {
+-      key: "updated",
+-      label: "最近更新时间",
+-      render: (r: Row) => formatDateTime(String(r.updated)),
+-    },
+-    {
+       key: "created",
+       label: "创建时间",
+       render: (r: Row) => formatDateTime(String(r.created)),
+     },
++    {key:"requestedDueDate",label:"期望完成时间",width:160,render:(r:Row)=>requestedDisplay(r,formatDate)},
+     {
+       key: "due",
+       label: "订单预计交付时间",
+@@ -718,7 +715,8 @@
+     {key:"hospital",label:"医院",width:210},
+     {key:"object",label:"业务对象",width:200},
+     {key:"status",label:"当前状态",width:115,render:(r:Row)=><Status value={String(r.status)}/>},
+-    {key:"at",label:"最近更新时间",width:140,render:(r:Row)=>r.at?formatDynamicTime(String(r.at)):"暂无记录"},
++    {key:"at",label:"资料更新时间",width:140,render:(r:Row)=>r.kind==='order'?'-':r.at?formatDynamicTime(String(r.at)):"暂无记录"},
++    ...['created','requestedDueDate','due'].map((key,i)=>({key,label:['创建时间','期望完成时间','订单预计交付时间'][i],width:i===0?180:160,render:(r:Row)=>r.kind==='order'?orderTimeFields(r,formatDateTime,formatDate)[i][1]:'-'})),
+     {key:"actions",label:"操作",render:(r:Row)=><Button className="sales-order-link" theme="primary" variant="text" onClick={()=>openTodo(r)}>{r.category==="需要处理"?"去处理":"继续编辑"}</Button>},
+   ];
+   const resetOrders = () => {
+@@ -1027,7 +1025,7 @@
+         <label><span>关键词</span><Input clearable value={itemSearch} onChange={setItemSearch} placeholder="搜索订单编号、业务对象或医院"/></label>
+         <label><span>业务类型</span><Select value={itemType||"__all__"} onChange={v=>setItemType(allFilterValue(v))} options={[{value:"__all__",label:"全部"},...['订单','医生档案'].map(value=>({value,label:value}))]}/></label>
+         <label><span>当前状态</span><Select value={itemStatus||"__all__"} onChange={v=>setItemStatus(allFilterValue(v))} options={[{value:"__all__",label:"全部"},...['审核退回','草稿'].map(value=>({value,label:value}))]}/></label>
+-        <label><span>最近更新时间范围</span><DateRangePicker value={[itemFrom,itemTo]} onChange={v=>{setItemFrom(String(v[0]||""));setItemTo(String(v[1]||""));}} clearable/></label>
++        <label><span>业务活动时间范围</span><DateRangePicker value={[itemFrom,itemTo]} onChange={v=>{setItemFrom(String(v[0]||""));setItemTo(String(v[1]||""));}} clearable/></label>
+         <Button variant="outline" onClick={resetItems}>重置筛选</Button>
+       </div>
+       <Grid key={[itemCategory,itemKeyword,itemType,itemStatus,itemFrom,itemTo].join("|")} orderMode rows={itemRows} fields={todoFields}/>
+@@ -1265,7 +1263,7 @@
+     );
+   else if (section === "insurance") content=<InsuranceSummary data={data} cancel={()=>go("orders")}/>;
+   else if (section === "order-new" || section === "order-import")
+-    content = (
++    content = section === "order-new" && detail && !data.doctors.some(d=>d.id===detail) && (!sharedReady || !data.orders.some(o=>o.id===detail&&canReadOrder(data,o)&&["草稿","审核退回"].includes(o.status))) ? <Card bordered={false}><p role="status">{sharedReady?"当前订单不可编辑，请返回订单详情查看最新状态。":"正在载入订单…"}</p></Card> : (
+       <OrderCreation
+         mode={section==="order-import" ? (detail==="pacs"?"pacs":"report") : "manual"}
+         key={section+detail || "new"}
+--- before/src/sales/dashboardBusiness.d.mts
++++ src/sales/dashboardBusiness.d.mts
+@@ -1,5 +1,5 @@
+ import type {SalesData,Order,Hospital} from './model';
+-export type BusinessItem={id:string;target:string;category:string;type:string;orderNumber:string;hospital:string;hospitalId:string;name:string;object:string;status:string;kind:string;at:string;route:string};
++export type BusinessItem={created?:string;requestedDueDate?:string;due?:string;confirmedDeliveryDate?:string;id:string;target:string;category:string;type:string;orderNumber:string;hospital:string;hospitalId:string;name:string;object:string;status:string;kind:string;at:string;route:string};
+ export function dashboardOrderBuckets(orders:Order[],now?:Date,events?:SalesData["events"]):Record<string,Order[]>;
+ export function salesBusiness(data:SalesData,orders:Order[]):{items:BusinessItem[];hospitals:(Hospital&{departmentCount:number;doctorCount:number;processingCount:number})[];hospitalCount:number;departmentCount:number;doctorCount:number;requiredCount:number};
+ 
+--- before/src/sales/dashboardBusiness.mjs
++++ src/sales/dashboardBusiness.mjs
+@@ -11,7 +11,7 @@
+  for(const [kind,rows] of [['doctor',permittedDoctors],['order',orders]])for(const row of rows){
+   if(!['审核退回','草稿'].includes(row.status))continue;
+   const required=row.status==='审核退回',at=[row.updatedAt,row.updated,...data.events.filter(e=>e.target===row.id).sort((a,b)=>time(b.at)-time(a.at)).map(e=>e.at)].find(v=>time(v)>0)||'';
+-  items.push({id:`${kind}:${row.id}`,target:row.id,category:required?'需要处理':'待继续完成',type:kind==='doctor'?'医生档案':'订单',orderNumber:kind==='order'?orderNumber(row):'-',hospital:data.hospitals.find(h=>h.id===row.hospitalId)?.name||'-',hospitalId:row.hospitalId||'',name:row.name,object:row.name,status:row.status,kind,at,route:`${kind==='doctor'?'doctor-new':'order-new'}/${row.id}`});
++  items.push({...(kind==='order'?{created:row.created,requestedDueDate:row.requestedDueDate,due:row.due,confirmedDeliveryDate:row.confirmedDeliveryDate}:{}),id:`${kind}:${row.id}`,target:row.id,category:required?'需要处理':'待继续完成',type:kind==='doctor'?'医生档案':'订单',orderNumber:kind==='order'?orderNumber(row):'-',hospital:data.hospitals.find(h=>h.id===row.hospitalId)?.name||'-',hospitalId:row.hospitalId||'',name:row.name,object:row.name,status:row.status,kind,at,route:`${kind==='doctor'?'doctor-new':'order-new'}/${row.id}`});
+  }
+  const rank={'需要处理':0,'待继续完成':1};items.sort((a,b)=>rank[a.category]-rank[b.category]||time(b.at)-time(a.at)||a.id.localeCompare(b.id));
+  const formal=permittedDoctors.filter(d=>d.status==='审核通过'&&d.owner===data.ownerId);
+--- before/src/sales/model.ts
++++ src/sales/model.ts
+@@ -338,6 +338,7 @@
+   target?: string;
+   value?: unknown;
+   reason?: string;
++  confirmedDeliveryDate?: string;
+ };
+ export function transition(
+   data: SalesData,
+@@ -630,7 +631,7 @@
+     )
+       fail("请先完成专业阶段及必要的结果确认。");
+     if (c.value === "处理中") {
+-      const agreed = order!.requestedDueDate || order!.due;
++      const agreed = c.confirmedDeliveryDate;
+       if (!agreed || !/^\d{4}-\d{2}-\d{2}$/.test(agreed) || !Number.isFinite(Date.parse(agreed)) || new Date(agreed).toISOString().slice(0,10) !== agreed) fail("请先确认订单预计交付时间，无法满足时应审核退回。");
+       order!.confirmedDeliveryDate = agreed;
+       order!.deliveryConfirmedAt = at;
+--- before/src/sales/orderRules.mjs
++++ src/sales/orderRules.mjs
+@@ -1,3 +1,5 @@
++import {isOrderDate} from '../business/orderTimes.mjs';
++export {orderDeliveryDisplay as deliveryDisplay} from '../business/orderTimes.mjs';
+ import {clinicalContentError,hasClinicalContent,designDemand} from "./clinicalContent.mjs";
+ // Shared by the browser command model and the authenticated local validation route.
+ export const designStages = ["三维重建", "CAD设计", "有限元分析", "3D打印"];
+@@ -58,19 +60,9 @@
+   return errors;
+ }
+ 
+-/** Approval accepts the agreed deadline; execution does not introduce another scheduling step. */
++/** Confirmed order dates never fall back to customer requests. */
+ export function confirmedDelivery(order) {
+-  if (["草稿", "待审核", "审核退回", "已取消"].includes(order.status)) return "";
+-  const date = ["处理中", "已完成"].includes(order.status)
+-    ? (order.confirmedDeliveryDate || order.requestedDueDate || order.due)
+-    : order.confirmedDeliveryDate;
+-  return date && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date ? date : "";
++  if (!["处理中", "已完成"].includes(order.status)) return "";
++  const value=order.confirmedDeliveryDate;
++  return isOrderDate(value) ? value : "";
+ }
+-
+-/** One presentation policy; never rewrites requested or confirmed dates. */
+-export function deliveryDisplay(order,formatDate=value=>value){
+-  if(['草稿','已取消'].includes(order.status))return '-';
+-  if(['待审核','审核退回'].includes(order.status))return '待排期';
+-  const value=order.confirmedDeliveryDate;
+-  return value&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value?formatDate(value):'—';
+-}
+--- before/tests/institution-directory.test.mjs
++++ tests/institution-directory.test.mjs
+@@ -26,7 +26,7 @@
+  assert.throws(()=>s.command(manager,{action:'takeover',id:saved.id,version:saved.version,reason:'越权'}),e=>e.status===403);assert.throws(()=>s.command(manager,{action:'review-order',id:saved.id,version:saved.version,result:'approved',confirmedDeliveryDate:'2027-12-20'}),e=>e.status===403);
+  const leader=localLeaderActor(s,'ADM-L01');s.command(leader,{action:'review-order',id:saved.id,version:saved.version,result:'returned',reason:'补充修复边界'});let returned=s.shared.salesSnapshot(sales).orders.find(o=>o.id===saved.id);assert.equal(returned.reason,'补充修复边界');returned=s.shared.save(sales,{order:returned,version:returned.version},{submit:true});assert.equal(returned.businessNo,saved.businessNo);prepareParsedImaging(s,saved.id);s.command(leader,{action:'review-order',id:saved.id,version:returned.version,result:'approved',confirmedDeliveryDate:'2027-12-20'});const tasks=s.shared.state.tasks.filter(t=>t.orderId===saved.id);assert.equal(tasks.length,2);assert.equal(s.shared.state.projects.filter(p=>p.orderId===saved.id).length,1);for(const task of tasks){assert.throws(()=>s.command(manager,{action:'assign-task',id:task.id,version:task.version,assignee:'chen-yu',plannedDate:'2027-12-19'}),e=>e.status===403);if(task.stage===0)s.shared.manage(leader,initialAssignment(s,task,{assignee:'chen-yu',plannedDate:'2027-12-19'}))}const view=s.shared.designerSnapshot({id:'chen-yu',name:'陈屿',role:'designer',status:'approved',permissions:['projects:own']});assert.equal(view.tasks.length,2);assert(view.tasks.every(t=>t.orderId===saved.id&&t.businessNo===saved.businessNo));assert.equal(deliveryDisplay(s.shared.state.orders.find(o=>o.id===saved.id)),'2027-12-20');const events=s.institutions.snapshot().events.filter(e=>e.objectId===d.id);assert(events.some(e=>e.title==='医生档案审核退回'));assert(events.some(e=>e.title==='医生档案已重新提交审核'));assert(events.some(e=>e.title==='医生档案审核通过'));});
+ test('disabled directories block new work but preserve existing order identity, deadline and responsibility',t=>{const {service:s}=setup(t);let h=addDepartment(s,hospital(s),'骨科');const d=s.institutions.saveDoctor(sales,{doctor:doctor(h,s),submit:true});s.command(manager,{action:'review-doctor',id:d.id,version:d.version,result:'approved',basis:'QA-DIRECTORY-APPROVAL'});const before=JSON.stringify(s.shared.state.orders);s.command(manager,{action:'department-status',id:h.departmentRecords[0].id,version:1,reason:'暂停接单'});assert(!s.institutions.salesSnapshot(sales).orderDoctors.some(row=>row.id===d.id));h=s.institutions.snapshot().hospitals.find(row=>row.id===h.id);assert.throws(()=>s.command(manager,{action:'hospital-leader',id:h.id,version:h.version,leaderId:'ADM-L02',reason:'跨区域交接'}),/区域资格/);assert.equal(JSON.stringify(s.shared.state.orders),before);assert.equal(s.institutions.snapshot().hospitals.find(row=>row.id===h.id).leaderId,'ADM-L01');});
+-test('supervisor menus and deadline display cover all six order states without rewriting facts',()=>{for(const status of ['草稿','待审核','审核退回','处理中','已完成','已取消']){const o={id:'o',status,leaderId:'ADM-L01',confirmedDeliveryDate:'2026-12-01',requestedDueDate:'2026-12-02'};assert.equal(deliveryDisplay(o),['草稿','已取消'].includes(status)?'-':['待审核','审核退回'].includes(status)?'待排期':'2026-12-01');assert.deepEqual(orderActions(o,manager),['待审核','审核退回'].includes(status)?['change-leader']:[]);assert.equal(o.confirmedDeliveryDate,'2026-12-01')}assert.equal(deliveryDisplay({status:'处理中',requestedDueDate:'2026-12-02'}),'—');});
++test('supervisor menus and deadline display cover all six order states without rewriting facts',()=>{for(const status of ['草稿','待审核','审核退回','处理中','已完成','已取消']){const o={id:'o',status,leaderId:'ADM-L01',confirmedDeliveryDate:'2026-12-01',requestedDueDate:'2026-12-02'};assert.equal(deliveryDisplay(o),['草稿','已取消'].includes(status)?'-':['待审核','审核退回'].includes(status)?'待排期':'2026-12-01');assert.deepEqual(orderActions(o,manager),['待审核','审核退回'].includes(status)?['change-leader']:[]);assert.equal(o.confirmedDeliveryDate,'2026-12-01')}assert.equal(deliveryDisplay({status:'处理中',requestedDueDate:'2026-12-02'}),'-');});
+ test('real archived qualification bytes and trusted invite submissions are scoped, stable, and never imply approval',t=>{
+  const {service:s}=setup(t);const h=addDepartment(s,hospital(s),'口腔颌面外科');const uploaded=s.institutions.upload(sales,{file:{name:'proof.png',type:'image/png',category:'identity',content:Buffer.from(fixtureBytes(2)).toString('base64')}});
+  assert.equal(s.institutions.file(sales,uploaded.id).bytes.toString('base64'),Buffer.from(fixtureBytes(2)).toString('base64'));
+--- before/tests/sales-order-fields.test.mjs
++++ tests/sales-order-fields.test.mjs
+@@ -5,4 +5,4 @@
+ const order=id=>({id,name:'需求流程验证',hospitalId:'H',doctorId:'D',department:'科室',patientName:'合成资料',patientSex:'女',patientIdentityRef:'synthetic-ref',quantity:1,designRequirements:'保留设计阶段和实际需求。',requirements:'保留设计阶段和实际需求。',due:'2027-12-30',plannedStages:['三维重建','CAD设计'],materials:[{name:'scan.nii',category:'imaging',status:'success',storage:'browser'}]});
+ test('new orders save, edit and submit without service or service validation',()=>{const s=service(),input={...order('new'),materials:archivedMaterials(s,seller,'new')};assert.equal(orderErrors(input).service,undefined);let o=s.save(seller,{order:input});assert.equal(o.status,'草稿');o=s.save(seller,{order:{...o,name:'修改后的项目'},version:o.version});o=s.save(seller,{order:o,version:o.version},{submit:true});assert.equal(o.status,'待审核');assert.ok(o.businessNo.startsWith('CV-'));assert.equal(s.salesSnapshot(seller).orders[0].name,'修改后的项目');assert.deepEqual(o.plannedStages,input.plannedStages);});
+ test('historical service data is preserved through save and submission',()=>{const s=service();let o=s.save(seller,{order:{...order('old'),materials:archivedMaterials(s,seller,'old'),service:'历史业务服务项目'}});o=s.save(seller,{order:o,version:o.version},{submit:true});assert.equal(o.service,'历史业务服务项目');assert.equal(s.salesSnapshot(seller).orders[0].service,o.service);});
+-test('overview preserves agreed field order and attachment/history sections',()=>{const s=readFileSync('src/sales/OrderPages.tsx','utf8'),old=execFileSync('git',['show','3ce6983:src/sales/OrderPages.tsx'],{encoding:'utf8'});assert.ok(!s.includes('业务服务项目'));assert.ok(!s.includes('label="报价"'));const start=s.indexOf('<h2>订单概览</h2>'),part=s.slice(start,s.indexOf('</dl>',start));assert.deepEqual([...part.matchAll(/<Info label="([^"]+)"/g)].map(m=>m[1]),['订单编号','手术项目名称','医院','科室','医生','患者','设计阶段','订单状态','审核退回原因','需求数量','设计需求','最近更新时间','创建时间','订单预计交付时间']);assert.ok(part.includes('<Info label="设计需求" wide>'));assert(s.includes('<h2>资料附件</h2>'));assert(s.includes('操作记录'));assert(s.includes('event.id'));});
++test('overview preserves agreed field order and attachment/history sections',()=>{const s=readFileSync('src/sales/OrderPages.tsx','utf8'),old=execFileSync('git',['show','3ce6983:src/sales/OrderPages.tsx'],{encoding:'utf8'});assert.ok(!s.includes('业务服务项目'));assert.ok(!s.includes('label="报价"'));const start=s.indexOf('<h2>订单概览</h2>'),part=s.slice(start,s.indexOf('</dl>',start));assert.deepEqual([...part.matchAll(/<Info label="([^"]+)"/g)].map(m=>m[1]),['订单编号','手术项目名称','医院','科室','医生','患者','设计阶段','订单状态','审核退回原因','需求数量','设计需求']);assert.ok(part.includes('<Info label="设计需求" wide>'));assert.ok(part.includes('orderTimeFields(order,formatDateTime,formatDate)'));assert(s.includes('<h2>资料附件</h2>'));assert(s.includes('操作记录'));assert(s.includes('event.id'));});
+--- before/tests/sales-orders-v22.test.mjs
++++ tests/sales-orders-v22.test.mjs
+@@ -100,7 +100,7 @@
+   );
+   data = transition(
+     data,
+-    { type: "order-advance", target: order.id, value: "处理中" },
++    { type: "order-advance", target: order.id, value: "处理中", confirmedDeliveryDate: "2026-12-18" },
+     true,
+     now,
+   );
+--- before/tests/sales-orders-v24.test.mjs
++++ tests/sales-orders-v24.test.mjs
+@@ -11,9 +11,9 @@
+ });
+ test('approval commits the agreed deadline without a separate scheduling event',()=>{
+  const d=migrateSales(seedSales('li',now)),o=d.orders.find(o=>o.status==='待审核');
+- const n=transition(d,{type:'order-advance',target:o.id,value:'处理中'},true,now),accepted=n.orders.find(x=>x.id===o.id);
+- assert.equal(accepted.confirmedDeliveryDate,o.requestedDueDate);assert.equal(confirmedDelivery(accepted),o.requestedDueDate);assert.ok(n.events.some(e=>e.target===o.id&&e.title==='订单审核通过'));assert.ok(!n.events.some(e=>e.title==='预计交付时间已确认'));
+- assert.throws(()=>transition(d,{type:'order-advance',target:o.id,value:'处理中'},false,now));
++ const n=transition(d,{type:'order-advance',target:o.id,value:'处理中',confirmedDeliveryDate:'2026-12-18'},true,now),accepted=n.orders.find(x=>x.id===o.id);
++ assert.equal(accepted.confirmedDeliveryDate,'2026-12-18');assert.equal(accepted.requestedDueDate,o.requestedDueDate);assert.equal(confirmedDelivery(accepted),'2026-12-18');assert.ok(n.events.some(e=>e.target===o.id&&e.title==='订单审核通过'));assert.ok(!n.events.some(e=>e.title==='预计交付时间已确认'));
++ assert.throws(()=>transition(d,{type:'order-advance',target:o.id,value:'处理中',confirmedDeliveryDate:'2026-12-18'},false,now));
+  const bad=structuredClone(d),b=bad.orders.find(x=>x.id===o.id);b.requestedDueDate='';b.due='';assert.throws(()=>transition(bad,{type:'order-advance',target:o.id,value:'处理中'},true,now));
+ });
+ test('migration removes only superseded isolated scheduling records and preserves real history',()=>{
+--- before/tests/sales.test.mjs
++++ tests/sales.test.mjs
+@@ -134,14 +134,14 @@
+   assert.throws(() =>
+     transition(
+       d,
+-      { type: "order-advance", target: "NEW", value: "处理中" },
+-      false,
+-      now,
+-    ),
+-  );
+-  d = transition(
+-    d,
+-    { type: "order-advance", target: "NEW", value: "处理中" },
++      { type: "order-advance", target: "NEW", value: "处理中", confirmedDeliveryDate: "2026-12-18" },
++      false,
++      now,
++    ),
++  );
++  d = transition(
++    d,
++    { type: "order-advance", target: "NEW", value: "处理中", confirmedDeliveryDate: "2026-12-18" },
+     true,
+     now,
+   );
+@@ -389,7 +389,7 @@
+   d = transition(d, { type: "order-submit", target: o.id }, false, now);
+   d = transition(
+     d,
+-    { type: "order-advance", target: o.id, value: "处理中" },
++    { type: "order-advance", target: o.id, value: "处理中", confirmedDeliveryDate: "2026-12-18" },
+     true,
+     now,
+   );
+--- /dev/null
++++ src/business/orderTimes.mjs
+@@ -0,0 +1,34 @@
++// Order dates are shared business facts. Task plans and event timestamps are separate.
++export const orderTimeLabels = ['创建时间', '期望完成时间', '订单预计交付时间'];
++export const isOrderDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
++export function requestedOrderDate(order) {
++  const value = order.requestedDueDate || order.due;
++  return isOrderDate(value) ? value : '';
++}
++export function requestedDisplay(order, format = value => value) {
++  const value = requestedOrderDate(order);
++  return value ? format(value) : '-';
++}
++export function orderDeliveryDisplay(order, format = value => value) {
++  if (['草稿', '已取消'].includes(order.status)) return '-';
++  if (['待审核', '审核退回'].includes(order.status)) return '待排期';
++  return isOrderDate(order.confirmedDeliveryDate) ? format(order.confirmedDeliveryDate) : '-';
++}
++export function orderTimeFields(order, createdFormat = value => value, dateFormat = value => value) {
++  const created = order.created || order.createdAt;
++  return [[orderTimeLabels[0], created ? createdFormat(created) : '-'], [orderTimeLabels[1], requestedDisplay(order, dateFormat)], [orderTimeLabels[2], orderDeliveryDisplay(order, dateFormat)]];
++}
++export function deliveryLaterThanRequested(order, confirmed) {
++  const requested = requestedOrderDate(order);
++  return !!requested && isOrderDate(confirmed) && confirmed > requested;
++}
++export const lateDeliveryMessage = '订单预计交付时间晚于期望完成时间，请确认排期。';
++export function orderTimeIntegrity(order) {
++  return ['处理中', '已完成'].includes(order.status) && !isOrderDate(order.confirmedDeliveryDate) ? '缺少有效订单预计交付时间' : '';
++}
++export function orderTimeChangeSummary(event) {
++  if (event.type === 'order-requested-date-changed') return `期望完成时间：${event.previousRequestedDueDate || requestedOrderDate(event.before || {}) || '-'} → ${event.requestedDueDate || requestedOrderDate(event.after || {}) || '-'}`;
++  if (event.type === 'order-delivery-adjusted') return `订单预计交付时间：${event.previousConfirmedDeliveryDate || event.before?.confirmedDeliveryDate || '-'} → ${event.confirmedDeliveryDate || event.after?.confirmedDeliveryDate || '-'}`;
++  if (event.type === 'order-review' && event.result === 'approved') return `订单预计交付时间：${event.confirmedDeliveryDate || event.after?.confirmedDeliveryDate || '-'}`;
++  return '';
++}
+--- /dev/null
++++ src/business/orderTimes.d.mts
+@@ -0,0 +1,12 @@
++export type OrderTimeSource = {status?:string;created?:string;createdAt?:string;requestedDueDate?:string|null;due?:string|null;confirmedDeliveryDate?:string|null};
++export type OrderTimeEvent = {type?:string;result?:string;before?:unknown;after?:unknown;previousRequestedDueDate?:string;requestedDueDate?:string;previousConfirmedDeliveryDate?:string;confirmedDeliveryDate?:string};
++export const orderTimeLabels: string[];
++export function isOrderDate(value:unknown):value is string;
++export function requestedOrderDate(order:OrderTimeSource):string;
++export function requestedDisplay(order:OrderTimeSource,format?:(value:string)=>string):string;
++export function orderDeliveryDisplay(order:OrderTimeSource,format?:(value:string)=>string):string;
++export function orderTimeFields(order:OrderTimeSource,createdFormat?:(value:string)=>string,dateFormat?:(value:string)=>string):[string,string][];
++export function deliveryLaterThanRequested(order:OrderTimeSource,confirmed:unknown):boolean;
++export const lateDeliveryMessage:string;
++export function orderTimeIntegrity(order:OrderTimeSource):string;
++export function orderTimeChangeSummary(event:OrderTimeEvent):string;
+--- /dev/null
++++ tests/order-times-20261207.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {UnifiedBusinessService} from '../server/unified/service.mjs';
++import {doctorSnapshot} from '../server/doctor/service.mjs';
++import {archivedMaterials} from './helpers/archivedMaterials.mjs';
++import {requestedOrderDate,requestedDisplay,orderDeliveryDisplay,orderTimeFields,deliveryLaterThanRequested,lateDeliveryMessage,orderTimeIntegrity,orderTimeChangeSummary} from '../src/business/orderTimes.mjs';
++import {isOverdue,riskReasons} from '../src/leader/leaderRules.mjs';
++const now=Date.parse('2026-12-07T04:00:00Z');
++const seller={id:'seller',name:'销售',role:'sales',status:'approved',permissions:['sales:landing']};
++const leader={id:'leader',name:'组长',role:'leader',status:'approved',hospitalIds:['hospital'],permissions:['orders:read','orders:review','tasks:assign']};
++const administrator={id:'admin',name:'管理员',role:'super_admin',status:'approved',permissions:['orders:read','orders:review','tasks:assign','audit:read']};
++const doctor={id:'doctor',name:'医生',role:'doctor',status:'approved',permissions:[]};
++const directory={salesScopes:{seller:['hospital']},hospitals:[{id:'hospital',name:'已配置医院',status:'已启用',leaderId:'leader',departments:['骨科']}],doctors:[{id:'record',name:'医生',salesId:'seller',hospitalId:'hospital',department:'骨科',status:'审核通过'}],people:[{...doctor,role:'医生',status:'已启用'}],engineers:[]};
++function setup(t,persistent=false){const directoryPath=persistent?mkdtempSync(join(tmpdir(),'cv-order-times-')):undefined;if(directoryPath)t.after(()=>rmSync(directoryPath,{recursive:true,force:true}));const create=()=>new UnifiedBusinessService({directory:directoryPath,directoryProvider:()=>directory,now:()=>now});const service=create();service.state.doctorBindings=[{id:'binding',accountId:'doctor',doctorId:'record',hospitalId:'hospital',status:'verified',verifiedBy:'admin',verifiedAt:new Date(now).toISOString()}];const input={id:'DATE-ORDER',name:'订单时间联调',hospitalId:'hospital',department:'骨科',doctorId:'record',patientName:'合成验收病例',patientSex:'女',patientIdentityRef:'isolated-ref',quantity:1,requirements:'按既定设计要求处理。',plannedStages:['三维重建','CAD设计'],requestedDueDate:'2026-12-15',due:'2026-12-14',materials:archivedMaterials(service,seller,'DATE-ORDER')};return{service,input,create}}
++for(const[status,delivery]of[['草稿','-'],['待审核','待排期'],['审核退回','待排期'],['处理中','2026-12-18'],['已完成','2026-12-18'],['已取消','-']])test(status+' uses requested and confirmed dates independently',()=>{const order={status,created:'2026-12-07T04:00:00Z',requestedDueDate:'2026-12-15',due:'2026-12-10',confirmedDeliveryDate:'2026-12-18'};const before=structuredClone(order);assert.deepEqual(orderTimeFields(order),[['创建时间',order.created],['期望完成时间','2026-12-15'],['订单预计交付时间',delivery]]);assert.deepEqual(order,before)});
++test('legacy requested date compatibility never fills a missing confirmed date',()=>{assert.equal(requestedOrderDate({due:'2026-12-15'}),'2026-12-15');assert.equal(requestedDisplay({} ),'-');assert.equal(requestedDisplay({requestedDueDate:'2026-02-30',due:'2026-12-15'}),'-');const order={status:'处理中',requestedDueDate:'2026-12-15'};assert.equal(orderDeliveryDisplay(order),'-');assert.equal(orderTimeIntegrity(order),'缺少有效订单预计交付时间')});
++test('late delivery is a reminder and differs from real overdue risk',()=>{const order={status:'处理中',requestedDueDate:'2026-12-15',confirmedDeliveryDate:'2026-12-18'};assert(deliveryLaterThanRequested(order,order.confirmedDeliveryDate));assert.equal(lateDeliveryMessage,'订单预计交付时间晚于期望完成时间，请确认排期。');assert(!isOverdue(order,'2026-12-16T04:00:00Z'));assert(!riskReasons(order,[],'2026-12-16T04:00:00Z').includes('已超过订单预计交付时间'));assert(isOverdue(order,'2026-12-19T04:00:00Z'))});
++test('return, requested date revision, resubmit, acceptance and adjustment retain identities and audit dates',t=>{const{service:s,input}=setup(t);let row=s.save(seller,{order:input});const created=row.created;assert.equal(row.requestedDueDate,'2026-12-15');assert.equal(row.due,'2026-12-15');row=s.save(seller,{order:row,version:row.version},{submit:true});const number=row.businessNo; s.manage(leader,{action:'review-order',id:row.id,version:row.version,result:'returned',reason:'请核对需求日期'});row=s.salesSnapshot(seller).orders[0];assert.equal(orderDeliveryDisplay(row),'待排期');row=s.save(seller,{order:{...row,created:'2000-01-01T00:00:00Z',requestedDueDate:'2026-12-16'},version:row.version,reason:'医院调整手术排期'},{submit:true});assert.equal(row.created,created);assert.equal(row.businessNo,number);const change=s.state.events.find(e=>e.type==='order-requested-date-changed');assert.equal(change.previousRequestedDueDate,'2026-12-15');assert.equal(change.requestedDueDate,'2026-12-16');assert.equal(change.actorId,seller.id);assert.equal(change.reason,'医院调整手术排期');assert.match(orderTimeChangeSummary(change),/2026-12-15 → 2026-12-16/);s.manage(leader,{action:'review-order',id:row.id,version:row.version,result:'approved',confirmedDeliveryDate:'2026-12-18'});row=s.salesSnapshot(seller).orders[0];assert.equal(row.requestedDueDate,'2026-12-16');assert.equal(row.confirmedDeliveryDate,'2026-12-18');s.manage(leader,{action:'adjust-order-delivery',id:row.id,version:row.version,confirmedDeliveryDate:'2026-12-20',reason:'人员排期调整'});row=s.salesSnapshot(seller).orders[0];assert.equal(row.status,'处理中');assert.equal(row.requestedDueDate,'2026-12-16');assert.equal(row.created,created);const adjusted=s.state.events.find(e=>e.type==='order-delivery-adjusted');assert.equal(adjusted.previousConfirmedDeliveryDate,'2026-12-18');assert.equal(adjusted.confirmedDeliveryDate,'2026-12-20');assert.equal(adjusted.actorId,leader.id);assert.equal(adjusted.at,new Date(now).toISOString());assert.equal(adjusted.reason,'人员排期调整')});
++test('only the responsible leader adjusts delivery, with a reason, current version and task-date guard',t=>{const{service:s,input}=setup(t);let row=s.save(seller,{order:input},{submit:true});s.manage(leader,{action:'review-order',id:row.id,version:row.version,result:'approved',confirmedDeliveryDate:'2026-12-18'});row=s.salesSnapshot(seller).orders[0];const command={action:'adjust-order-delivery',id:row.id,version:row.version,confirmedDeliveryDate:'2026-12-20',reason:'实际排期调整'};for(const actor of[administrator,{...leader,id:'other'},seller])assert.throws(()=>s.manage(actor,command));assert.throws(()=>s.manage(leader,{...command,reason:''}),/原因/);assert.throws(()=>s.manage(leader,{...command,version:1}),/已更新/);s.state.tasks[0].plannedDate='2026-12-17';assert.throws(()=>s.manage(leader,{...command,confirmedDeliveryDate:'2026-12-16'}),/不得早于/);s.manage(leader,command);const count=s.state.events.length;s.manage(leader,{...command,version:s.state.orders[0].version});assert.equal(s.state.events.length,count);assert.equal(s.state.tasks[0].plannedDate,'2026-12-17')});
++test('sales, admin, doctor and reloaded storage project the same two business dates',t=>{const{service:s,input,create}=setup(t,true);s.transaction(()=>{s.state.doctorBindings=[{id:'binding',accountId:'doctor',doctorId:'record',hospitalId:'hospital',status:'verified',verifiedBy:'admin',verifiedAt:new Date(now).toISOString()}]});let row=s.save(seller,{order:input},{submit:true});s.manage(leader,{action:'review-order',id:row.id,version:row.version,result:'approved',confirmedDeliveryDate:'2026-12-18'},{fixtureSeed:true});const read=service=>[service.salesSnapshot(seller).orders[0],service.adminSnapshot(administrator).orders[0],doctorSnapshot(service,doctor).cases[0]];for(const projection of[...read(s),...read(create())]){assert.equal(requestedOrderDate(projection),'2026-12-15');assert.equal(projection.confirmedDeliveryDate,'2026-12-18');assert.equal(projection.id,input.id)}});

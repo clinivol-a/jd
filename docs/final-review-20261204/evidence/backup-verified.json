@@ -1,0 +1,11 @@
+{
+  "files": 2951,
+  "bytes": 1372904913,
+  "backupHashCheck": "passed",
+  "originalAccountBytesUnchanged": true,
+  "allOriginalArchivedFilesUnchanged": true,
+  "allOriginalBusinessEventsPreserved": true,
+  "originalOrderIdentitiesAndStatusesPreserved": true,
+  "createdAt": "2026-12-04T08:19:37.493Z",
+  "baseCommit": "e8e9c47440c8da58593153195bcc1897d953abe4"
+}

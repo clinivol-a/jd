@@ -1,0 +1,133 @@
+{
+  "checks": [
+    {
+      "name": "six stable order cases",
+      "pass": true
+    },
+    {
+      "name": "different hospitals",
+      "pass": true
+    },
+    {
+      "name": "one patient multiple order identities",
+      "pass": true
+    },
+    {
+      "name": "three statistics",
+      "pass": true
+    },
+    {
+      "name": "home no overflow 1366",
+      "pass": true
+    },
+    {
+      "name": "home no overflow 1440",
+      "pass": true
+    },
+    {
+      "name": "home no overflow 1920",
+      "pass": true
+    },
+    {
+      "name": "home no overflow 1024",
+      "pass": true
+    },
+    {
+      "name": "pending statistic opens all pending versions",
+      "pass": true
+    },
+    {
+      "name": "monthly statistic matches own decision rows",
+      "pass": true
+    },
+    {
+      "name": "case statistic counts orders not tasks",
+      "pass": true
+    },
+    {
+      "name": "case number filter immediate",
+      "pass": true
+    },
+    {
+      "name": "actual submitted STL viewer",
+      "pass": true
+    },
+    {
+      "name": "model visibility toggle",
+      "pass": true
+    },
+    {
+      "name": "MPR three source planes",
+      "pass": true
+    },
+    {
+      "name": "MPR wheel updates actual slice",
+      "pass": true
+    },
+    {
+      "name": "tablet detail no overflow",
+      "pass": true
+    },
+    {
+      "name": "report raster decoded",
+      "pass": true
+    },
+    {
+      "name": "stable review actions visible",
+      "pass": true
+    },
+    {
+      "name": "failed review retains opinion",
+      "pass": true
+    },
+    {
+      "name": "return stored in unified task",
+      "pass": true
+    },
+    {
+      "name": "designer sees actual plain text review",
+      "pass": true
+    },
+    {
+      "name": "doctor synthetic account offered in switcher",
+      "pass": true
+    },
+    {
+      "name": "account switch enters physician not sales",
+      "pass": true
+    },
+    {
+      "name": "no page script errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "01-home-1440.png",
+    "02-home-1366.png",
+    "02-home-1440.png",
+    "02-home-1920.png",
+    "02-home-1024.png",
+    "03-pending-results.png",
+    "04-review-history.png",
+    "05-cases-filtered.png",
+    "06-cases-list.png",
+    "07-case-detail-model.png",
+    "08-mpr-1440.png",
+    "09-mpr-tablet.png",
+    "10-patient-report-preview.png",
+    "11-no-formal-model.png",
+    "12-no-report.png",
+    "13-review-detail.png",
+    "14-approve-dialog.png",
+    "15-return-validation.png",
+    "16-return-dialog.png",
+    "17-review-network-error.png",
+    "18-designer-actual-text-opinion.png",
+    "19-dark-home.png",
+    "20-account-switch-doctor.png"
+  ],
+  "qaRuntime": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/.local/doctor-v38-20261202/qa-runtime-4",
+  "mainRuntimeNotMutated": true
+}

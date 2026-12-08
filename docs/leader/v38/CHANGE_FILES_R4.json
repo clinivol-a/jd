@@ -1,0 +1,181 @@
+{
+  "baseline": "current leader-r3 workspace",
+  "files": [
+    {
+      "file": "src/sales/OrderPages.tsx",
+      "status": "modified",
+      "beforeSha256": "a7c56d890199d5515407510f00ae3fad95a4ba6987c32b732751f0f340676b05",
+      "afterSha256": "f37d40e52fa0194925929c4581d595a9d739aa623639c5f6114457594cf26f58"
+    },
+    {
+      "file": "src/sales/dicomFixture.mjs",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "09d8e17a99deec038972c95886417268165cce3d411b2e76bb8747b8cb9897e1"
+    },
+    {
+      "file": "src/sales/orderFixtures.mjs",
+      "status": "modified",
+      "beforeSha256": "e5cdb574887af0057775088183ed34cc481c363cc0946e9e7723b1e064a25dd5",
+      "afterSha256": "870c38c81d93023673bbb7d981a9345936739f33c4e41395a004d7f978507edf"
+    },
+    {
+      "file": "src/sales/dicomFixture.d.mts",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "ec1c8b60449a15757e22ca6ad3931129b0af1e507e5aa24a4798cfa81f4b6249"
+    },
+    {
+      "file": "src/sales/files.ts",
+      "status": "modified",
+      "beforeSha256": "9252191a28d2c668e666b7099cd21533716467d309da7bdacdf40cf9c0cdb5fa",
+      "afterSha256": "dcbb593ecfa4b53d03833e46c8eed4bd5b50fa2a801b04816e57797dc0c305cd"
+    },
+    {
+      "file": "src/sales/business/dicomImage.mjs",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "76e9bbdc8633bc5ef7ba56e7138e0938add819236114f51eb722799cd17993d6"
+    },
+    {
+      "file": "src/sales/business/dicomImage.d.mts",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "893dc0b57e91408609966d01185380fbc93d7ef3fd41e06001d64e6de66ed2f8"
+    },
+    {
+      "file": "src/sales/business/ImagingPreview.tsx",
+      "status": "modified",
+      "beforeSha256": "f727cb485ea70cc9c07e9f59340e8a197571244088f9f3530ebb27f1605d5d5d",
+      "afterSha256": "8488d32a23744c8941b38f021602204df8a3f3fc67878350fb1b855e75870cd2"
+    },
+    {
+      "file": "src/admin/OrderAttachmentPreview.tsx",
+      "status": "modified",
+      "beforeSha256": "eeae74c277d5d234a7e3538f1a4822b706ae8b3855ce58da8dd2440cb4578bce",
+      "afterSha256": "7dafc177e69779fb0192ca4dbeea9ff52e327c19a616919fae97868fd9b7790f"
+    },
+    {
+      "file": "src/admin/orderRules.mjs",
+      "status": "modified",
+      "beforeSha256": "461c062c4f152289f88ca50d42f6244a4c1c9f0b5ae6b071b4a583dd44a40583",
+      "afterSha256": "127e3c677bcbb5fe71c4a762f9dbab6ad3d9f609dd3d0a7ebe45074d8609d7e2"
+    },
+    {
+      "file": "src/leader/leader.css",
+      "status": "modified",
+      "beforeSha256": "7dd6e392a1c0466a72f8d3cc7a69f9f58a9c4177fe5f4e3c0e46d91639e8e21c",
+      "afterSha256": "35d23081260447951add8be4dd02927f848a82b02c8c35330cca0430cfb42163"
+    },
+    {
+      "file": "src/leader/LeaderCommandDialog.tsx",
+      "status": "modified",
+      "beforeSha256": "89da67e9b02a364c43504aca85f0a4aef853aba8527967b975ad2733f7c37393",
+      "afterSha256": "f0c7d35e43104673abb597c762f82b3d37848972ad494a1154a7608d45370a42"
+    },
+    {
+      "file": "src/leader/LeaderOrderDetail.tsx",
+      "status": "modified",
+      "beforeSha256": "de0407bd56f90cf134d0d7cd62fdea1fa9a9b7df2065e29f21a5c70866d01ec8",
+      "afterSha256": "ca529eccfdf05859e94547cc2a37665048a0eab7b5aef79ffbec860e46bac32a"
+    },
+    {
+      "file": "src/leader/LeaderWorkspace.tsx",
+      "status": "modified",
+      "beforeSha256": "ae73ba89f9947b9dc0cce6137793bc732b4ebdbadce0dabfca18d8a49bd238b7",
+      "afterSha256": "25975c2ef4e031f1d8a997832d0323aa457441f506679ab1d68956fdc4cd2e3b"
+    },
+    {
+      "file": "server/unified/service.mjs",
+      "status": "modified",
+      "beforeSha256": "54b201056f4d560fc940e5e0517f57b86fa832835acedfe505c65d5be5e1a84a",
+      "afterSha256": "690ca73b309ac1709d50fcb20f8e4023b2310104f35e73d886bffd49fc399398"
+    },
+    {
+      "file": "server/admin/service.mjs",
+      "status": "modified",
+      "beforeSha256": "12ca49f5f816a9e711e9b501bee9ba9061839d5de8e45c65ef3eac88f4008d27",
+      "afterSha256": "b1eb9ece84b2c759f18e127894f12897a1531831e4c61ac313d5c51155bbb9ad"
+    },
+    {
+      "file": "server/leader/orderExamples.mjs",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "eca9dd91a7f37b178363bc26c47a93978fe24b9cb9d1f6d4ee3742aa14993dd0"
+    },
+    {
+      "file": "server/leader/demo.mjs",
+      "status": "modified",
+      "beforeSha256": "52dd598fe14321059e1bb684c514aec24dcb5a0fdfaeb6501bd870776ceef4c0",
+      "afterSha256": "c259c4be75a8e8bdbc86b5c85351c40fb4e6a9331a6a10add654c7ff8748950f"
+    },
+    {
+      "file": "tests/leader-followup-r4.test.mjs",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "bc2c289beab583f71c866f0395b566b274256b505e41a7f0a1413a0370b3835f"
+    },
+    {
+      "file": "tests/unified-business.test.mjs",
+      "status": "modified",
+      "beforeSha256": "3b0a33a6aa772efd38cc68e98c6c6202cdb4b1c597f933f8e212d6a38d86927f",
+      "afterSha256": "500cfca0dee8512b1ec0763183fc86a877d3635114b6e3450d66ba486d7731db"
+    },
+    {
+      "file": "tests/unified-business-http.test.mjs",
+      "status": "modified",
+      "beforeSha256": "07dfbd9a1fbf27038c8bebca6518949a23f97120efaa11c32f2b1f0beee7ce8b",
+      "afterSha256": "09a7d82a68b628726d2c66d8166b2ad1a9a1bf2b7c60dc5071fe428b4a7d9e09"
+    },
+    {
+      "file": "tests/unified-business-projections.test.mjs",
+      "status": "modified",
+      "beforeSha256": "a8c07a2fed80c33ad5eff4c1827898f51a9f3a72ed57df47a82be604b5b6f52a",
+      "afterSha256": "26455a539bc657ca95b9f84717f10d788095a49be430aca70ab0a811fe4e58be"
+    },
+    {
+      "file": "docs/leader/v38/UI_UX_R4.md",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "3801095a3b0cab8ff562f88cfe74729402b2a369b6e9c4554bf2bbc2adaba11a"
+    },
+    {
+      "file": "docs/leader/v38/UI_UX_R3.md",
+      "status": "modified",
+      "beforeSha256": "526470a12fb169a2697edbd2a7e67508a814b0c872bf46f88dc8473dac846224",
+      "afterSha256": "db1b0b6956487bc5ea1f874932e979a6b290d07509837729c66b420295349947"
+    },
+    {
+      "file": "docs/leader/v38/HANDOFF.md",
+      "status": "modified",
+      "beforeSha256": "44c56dfa0218955079be87729aa6fe74a6b36c721a3e6626b4e521e37e6f06b4",
+      "afterSha256": "91a7b38fd1940cf4f84afa6ac8a0b5c4e817818a9273c122b4f827096d7dd04e"
+    },
+    {
+      "file": "docs/product/field-dictionary.md",
+      "status": "modified",
+      "beforeSha256": "988efb4668d9750c53fe230eef6ed315bc489b2addf429d1600d09dc1b4bac68",
+      "afterSha256": "8dd147b70c85dd4541504bd7ea2cdf962eea229fe8379a29058d88d5de033ea6"
+    },
+    {
+      "file": "design-system/ui-ux-consistency.md",
+      "status": "modified",
+      "beforeSha256": "28b014d69c0dd660cda93e7b3e488a3901a137bb43b656ab6ac552ac9b67c4cf",
+      "afterSha256": "63701089ace3d5e8d51ec0b1b56c71373f7cdeef05ad441292001ff59744ce1e"
+    },
+    {
+      "file": "design-system/component-rules.md",
+      "status": "modified",
+      "beforeSha256": "9a78b140480964cd5271bf27c6ffee0a0df1b23d4bc2842639e265deb24278c1",
+      "afterSha256": "44cbe769d511fb5d8e5ee4527d5e369e825b990d1c9f66b41c3e5472705900a6"
+    },
+    {
+      "file": ".impeccable/surfaces/src-leader-leaderworkspace-tsx.md",
+      "status": "modified",
+      "beforeSha256": "0895705c1c5689e5d51b536074ed5d86ff9b39cab3e74a531365406fe7987d24",
+      "afterSha256": "887d42f7d0b8e9ef7ea9e9ee9458a0fd196c461f1eb8b90399596261828c06a7"
+    }
+  ],
+  "noGitPush": true,
+  "noDeployment": true
+}

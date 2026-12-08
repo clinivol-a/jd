@@ -1,0 +1,38 @@
+--- a/src/leader/LeaderOrderDetail.tsx
++++ b/src/leader/LeaderOrderDetail.tsx
+@@ -31,9 +31,9 @@
+    <div className="project-stages">{order.plannedStages?.map(name=>{
+     const index=stageNames.findIndex(n=>n.replaceAll(' ','')===name.replaceAll(' ','')),task=tasks.find(t=>t.stage===index);
+     const unassigned=task?.status==='未开始'&&!task.assignee;
+-    const progress=!task?'订单受理后建立专业任务':unassigned?'专业任务尚未分配':task.status==='未开始'?!ready?'等待整单任务分配完成':task.upstreamReady?'任务已分配，具备开始条件':'等待上游正式成果审核通过并锁定':task.status==='待审核'?'成果已提交，等待实际审核人处理':task.status==='审核退回'?'查看实际审核意见并协调修改':task.status==='已完成'?'专业任务已完成':'设计师正在处理';
++    const progress=order.status==='已取消'?'订单已取消':!task?'订单受理后建立专业任务':unassigned?'专业任务尚未分配':task.status==='未开始'?!ready?'等待整单任务分配完成':task.upstreamReady?'任务已分配，具备开始条件':'等待上游正式成果审核通过并锁定':task.status==='待审核'?'成果已提交，等待实际审核人处理':task.status==='审核退回'?'查看实际审核意见并协调修改':task.status==='已完成'?'专业任务已完成':'设计师正在处理';
+     return <section key={name} className={`project-stage admin-design-stage leader-trial-stage stage-${["cyan","purple","yellow","pink"][index]}`}>
+-     <div className="project-stage-title"><h3><DesignStageIcon stage={stageNames[index]}/>{stageNames[index]}</h3>{task?<ProjectStatus status={task.status}/>:<OrderStatus status={order.status==='审核退回'?'审核退回':'待受理'}/>}</div>
++     <div className="project-stage-title"><h3><DesignStageIcon stage={stageNames[index]}/>{stageNames[index]}</h3>{order.status==='已取消'?<OrderStatus status="已取消"/>:task?<ProjectStatus status={task.status}/>:<OrderStatus status={order.status==='审核退回'?'审核退回':'待受理'}/>}</div>
+      <p>负责人：{task?.owner||'待分配'}</p>
+      <div className="admin-stage-progress"><span className={unassigned?'leader-unassigned-progress':undefined}>{progress}</span></div>
+      {ready&&task&&(task.status==='未开始'&&task.canAdjustAssignment!==false)&&<div className="project-stage-actions"><Button variant="base" theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'assign',order,task})}>调整分配</Button></div>}
+--- a/src/leader/leader.css
++++ b/src/leader/leader.css
+@@ -89,6 +89,10 @@
+ .leader-stage-trial .leader-trial-stage.stage-pink{--leader-stage-bg:var(--cv-stage-pink-light);--leader-stage-ink:var(--cv-stage-pink)}
+ .leader-stage-trial .leader-trial-stage{background:var(--leader-stage-bg);border-color:color-mix(in srgb, var(--leader-stage-ink) 16%, var(--leader-stage-bg));height:auto;min-height:0;gap:12px;display:flex;flex-direction:column}
+ .leader-stage-trial .leader-trial-stage .project-stage-title > .t-tag--default{background:var(--cv-bg-color-component);color:var(--cv-text-color-primary);border-color:var(--cv-component-border)}
++.leader-stage-trial .leader-trial-stage .project-stage-title > .t-tag--warning{border-color:color-mix(in srgb, var(--td-warning-color) 16%, var(--td-warning-color-light))}
++.leader-stage-trial .leader-trial-stage .project-stage-title > .t-tag--danger{border-color:color-mix(in srgb, var(--td-error-color) 16%, var(--td-error-color-light))}
++.leader-stage-trial .leader-trial-stage .project-stage-title > .t-tag--success{border-color:color-mix(in srgb, var(--td-success-color) 16%, var(--td-success-color-light))}
++.leader-stage-trial .leader-trial-stage .project-stage-title > .status-in-progress{border-color:color-mix(in srgb, var(--td-info-color) 16%, var(--td-info-color-light))}
+ .leader-stage-trial .project-stages{align-items:stretch}
+ .leader-stage-trial .project-stage-title{align-items:center;gap:8px}
+ .leader-stage-trial .project-stage-title h3{display:flex;align-items:center;gap:8px;color:var(--leader-stage-ink);min-width:0}
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -404,7 +404,7 @@
+ ## 12月8日七项组件增量
+ 
+ - 超级管理员独立“业务配置”非点击分组及“项目名称管理”菜单，复用Menu、Card、AdminTable、Input、Dialog与现有表格操作间距。销售服务需求步骤用可搜索Select选同一目录，设计需求编辑器独立。
+-- 组长阶段卡仅在leader-stage-trial作用域：四专业背景直接引用各自--cv-stage-*-light，标题及DesignStageIcon引用--cv-stage-*；1px描边用color-mix(in srgb, 专业文字Token 16%, 专业背景Token)派生，圆角沿用--cv-card-radius。中性状态Tag背景/文字/描边分别为--cv-bg-color-component、--cv-text-color-primary、--cv-component-border，不用固定灰阶；其他状态仍为原进行中/Warning/Danger/Success语义。保留Icon+名称、右侧状态、负责人、真实进度说明、按需第四行操作及同排等高，不改结构、间距或其他角色卡片。
++- 组长阶段卡仅在leader-stage-trial作用域：四专业背景直接引用各自--cv-stage-*-light，标题及DesignStageIcon引用--cv-stage-*；1px描边用color-mix(in srgb, 专业文字Token 16%, 专业背景Token)派生，圆角沿用--cv-card-radius。中性状态Tag背景/文字/描边分别为--cv-bg-color-component、--cv-text-color-primary、--cv-component-border，不用固定灰阶；待审核、审核退回、处理中、已完成、已取消五类订单的阶段卡统一复用该专业配色，不按订单状态改变专业底色。其他状态仍为原进行中/Warning/Danger/Success语义，右上Tag描边由相应TDesign语义文字色16%混合自身语义浅底生成；已取消卡片如实显示“已取消”，不显示“待受理”。保留Icon+名称、右侧状态、负责人、真实进度说明、按需第四行操作及同排等高，不改结构、间距或其他角色卡片。
+ - 设计师仅任务视角在任务预计交付时间后、操作前显示剩余时间，用正文语义色，不加大标签、不改行高。项目视角/工作台/详情/审核记录不增加。
+ - 普通文字退回元数据为医生身份Icon（仅真实医生记录）、姓名、时间；Icon使用DoctorIdentityIcon线性24px网格、1.5px描边、实际16px及次级文字色，不给其他审核人冒加医生图标。
+ - 空间意见正文全文换行、整行可选，选中态区别Hover；取消单条展开箭头与省略。按comment ID同步对应精确成果、影像切片或模型视角；长列表独立滚动，现有分隔器可调整列表与讨论高度，保留整体开关、聊天输入和底部操作。

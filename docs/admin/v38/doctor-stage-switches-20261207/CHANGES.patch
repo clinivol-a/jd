@@ -1,0 +1,35 @@
+--- a/src/admin/MemberAccessForm.tsx
++++ b/src/admin/MemberAccessForm.tsx
+@@ -30,7 +30,8 @@
+  const [permissions,setPermissions]=useState(()=>actualManagementPermissions(p));
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[confirm,setConfirm]=useState(false);
+  const [authorizationReason,setAuthorizationReason]=useState(''),[normalizing,setNormalizing]=useState(false);
+- const [reviewEnabled,setReviewEnabled]=useState(!!p.permissions.includes('professional:review')),[reviewStages,setReviewStages]=useState(p.reviewStages||[]);
++ const [reviewStages,setReviewStages]=useState(p.permissions.includes('professional:review')?p.reviewStages||[]:[]);
++ const reviewEnabled=reviewStages.length>0;
+  const delta=managementPermissionChange(p,permissions),authorizationChanged=professionalAdded.length>0||professionalRemoved.length>0||delta.added.length>0||delta.removed.length>0||role!==initialFormRole||([...regions].sort().join('|')!==(p.regions||[]).map(r=>regionCode(r)||r).sort().join('|'));
+  const internal=data.organizations.find(o=>o.id===p.organizationId)?.kind==='内部组织';
+  const editable=canManage&&!busy&&p.status==='已启用';
+@@ -101,10 +102,7 @@
+   {composite&&preserveComposite&&<p className="admin-review-hint">当前保留业务组长及管理员复合授权。</p>}
+   </section>
+ 
+-  {job==='doctor'&&<section><h3>专业审核授权</h3><Form labelAlign="top">
+-   <Form.FormItem label="专业成果审核"><><Switch aria-label="专业成果审核" aria-checked={reviewEnabled} value={reviewEnabled} disabled={!editable||!canGrantReview||!reviewEnabled&&!p.medicalIdentity?.canEnable} onChange={enabled=>setReviewEnabled(enabled)}/></></Form.FormItem>
+-   {reviewEnabled&&<Form.FormItem label="允许审核的阶段"><><Select multiple filterable clearable aria-label="允许审核的阶段" value={reviewStages} disabled={!editable||!canGrantReview} options={designPermissionCatalog.map(({name,stage})=>({label:name,value:stage}))} onChange={v=>setReviewStages(v as number[])}/></></Form.FormItem>}
+-  </Form></section>}
++  {job==='doctor'&&<section><h3>专业审核授权</h3>{designPermissionCatalog.map(({name,stage})=><div className="admin-permission-row" key={stage}><span>{name}</span><Switch aria-label={name} aria-checked={reviewStages.includes(stage)} value={reviewStages.includes(stage)} disabled={!editable||!canGrantReview||!reviewStages.includes(stage)&&!p.medicalIdentity?.canEnable} onChange={enabled=>{setReviewStages(current=>enabled?[...current.filter(value=>value!==stage),stage].sort((a,b)=>a-b):current.filter(value=>value!==stage));setError('')}}/></div>)}</section>}
+   {job!=='doctor'&&role==='leader'&&<section><h3>管理范围</h3><Form labelAlign="top"><Form.FormItem label="负责区域"><><Cascader aria-label="成员负责区域" multiple checkStrictly filterable clearable value={regions} disabled={!editable||!internal} options={regionOptions} placeholder="选择负责区域" onChange={v=>setRegions(v as string[])}/></></Form.FormItem></Form></section>}
+   {showPermissions&&<section><h3>功能权限</h3>
+    {role==='administrator'&&actualManagementPermissions(p).length<14&&!normalizing&&<p className="admin-review-hint">当前保留限定授权：{actualManagementPermissions(p).map(id=>managementPermissionNames[id]).join('、')||'无管理权限'}。保存资料不会增加权限。</p>}{role==='administrator'&&actualManagementPermissions(p).length<14&&editable&&internal&&!normalizing&&<Button variant="text" onClick={()=>{setPermissions(rolePermissions(role));setNormalizing(true);setAuthorizationReason('')}}>调整为完整管理员授权</Button>}{authorizationChanged&&<p className="admin-review-hint">下列为待确认配置，保存后生效。</p>}
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -343,3 +343,8 @@
+ ## 2026-12-07｜成员权限控件与页脚对齐（覆盖上述独立复选框布局）
+ 
+ 工程设计师“专业设计权限”位于岗位与角色Form内，使用与管理销售一致的TDesign多选Select和已选标签，支持筛选、移除及清空，不另铺独立Checkbox或全选行；四项权限及原保存、任务交接校验不变。医生专业审核授权删除重复的所属医院/业务范围及常驻说明，采用现有上标签、下控件FormItem排列专业成果审核开关和阶段多选，真实身份及授权校验保留。成员Drawer页脚只使用8px Gap并清除TDesign相邻按钮Margin，净距实测为8px，作用于该成员页脚，不改其他弹窗或全局按钮。
++
++
++## 2026-12-07｜医生四阶段审核开关（最新确认）
++
++医生成员编辑仅保留“专业审核授权”标题，固定四行三维重建、CAD设计、有限元分析、3D打印，使用现有admin-permission-row与右侧TDesign Switch。移除重复的专业成果审核总开关和允许审核阶段下拉框。每项直接对应reviewStages，任一开启时启用原professional:review授权，全部关闭则撤销；身份、在职、管理员授权、版本及待审资格处理规则不变。不影响设计师多选控件或其他角色。

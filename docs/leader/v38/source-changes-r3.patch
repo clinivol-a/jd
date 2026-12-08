@@ -1,0 +1,660 @@
+--- a/src/admin/AdminTable.tsx
++++ b/src/admin/AdminTable.tsx
+@@ -1,4 +1,5 @@
+ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
++import {ChevronRightIcon} from '../design-system/tdesign';
+ import {fixedColumn} from './institutionRules.mjs';
+ import {useViewportPagination} from '../tables/useViewportPagination';
+ import {useWorkspaceStorage} from '../auth/AuthContext';
+@@ -6,7 +7,7 @@
+ import {Empty,Pagination,Table} from 'tdesign-react';
+ const displayCell=(value:ReactNode)=>value===null||value===undefined||value===''||value==='—'?'-':value;
+ export type Column<T>={key:string;label:string;width?:number;render:(row:T)=>ReactNode};
+-export function AdminTable<T extends {id:string}>({rows,columns,paginate=true,fixedPageSize,expandedRow,expandedRowKeys,onExpandChange}:{rows:T[];columns:Column<T>[];paginate?:boolean;fixedPageSize?:number;expandedRow?:(row:T)=>ReactNode;expandedRowKeys?:string[];onExpandChange?:(keys:string[])=>void}){
++export function AdminTable<T extends {id:string}>({rows,columns,paginate=true,fixedPageSize,expandedRow,expandedRowKeys,onExpandChange,fixedLeadingColumns=3,showExpandIcon=false,focusRowKey}:{rows:T[];columns:Column<T>[];paginate?:boolean;fixedPageSize?:number;expandedRow?:(row:T)=>ReactNode;expandedRowKeys?:string[];onExpandChange?:(keys:string[])=>void;fixedLeadingColumns?:number;showExpandIcon?:boolean;focusRowKey?:string}){
+  const storage=useWorkspaceStorage();
+  const identity=location.hash+columns.map(c=>c.key).join('|');
+  const key='admin-table-page:'+Array.from(identity).reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0);
+@@ -17,6 +18,7 @@
+  useEffect(()=>{const reset=()=>{storage.setItem(key,'1');setPage(1)};window.addEventListener('clinivol-admin-reset-pages',reset);return()=>window.removeEventListener('clinivol-admin-reset-pages',reset)},[key,storage]);
+  useLayoutEffect(()=>{const saved=initialPage.current.key===key?initialPage.current.page:readPage();initialPage.current={key,page:saved};const frame=requestAnimationFrame(()=>{setPage(saved);storage.setItem(key,String(saved))});return()=>cancelAnimationFrame(frame)},[key]);
+  const safePage=Math.min(page,Math.max(1,Math.ceil(total/size))),visible=paginate?rows.slice((safePage-1)*size,safePage*size):rows;
+- return <div className={`admin-data-table viewport-table ${paginate&&!fixedPageSize?'admin-full-table':'admin-embedded-table'}`} ref={paging.ref} data-total={total} data-page-size={size}><Table<T> expandedRow={expandedRow?({row})=>expandedRow(row):undefined} expandIcon={expandedRow?false:undefined} expandedRowKeys={expandedRowKeys} onExpandChange={onExpandChange?(keys)=>onExpandChange(keys.map(String)):undefined} rowKey="id" data={visible} columns={columns.map((c,index)=>({colKey:c.key,title:c.label,width:c.width||(['action','actions'].includes(c.key)?110:160),fixed:fixedColumn(index,columns.length),align:'left' as const,className:['action','actions'].includes(c.key)?'business-action-cell admin-action-cell':undefined,ellipsis:['action','actions'].includes(c.key)?false:{attach:'body'},cell:({row}:{row:T})=>displayCell(c.render(row))}))} tableLayout="fixed" hover bordered={false} className="app-table" empty={<Empty title="暂无数据" description={null}/>}/>{(fixedPageSize?paginate&&total>size:paging.showPagination)&&<div className="table-pagination" data-viewport-pagination><Pagination current={safePage} pageSize={size} total={total} showPageSize={false} showJumper={false} onCurrentChange={value=>{setPage(value);storage.setItem(key,String(value))}}/></div>}</div>
++ useEffect(()=>{if(!focusRowKey||!paginate)return;const index=rows.findIndex(row=>row.id===focusRowKey);if(index<0)return;const next=Math.floor(index/size)+1;setPage(next);storage.setItem(key,String(next));},[focusRowKey,size,key]);
++ return <div className={`admin-data-table viewport-table ${paginate&&!fixedPageSize?'admin-full-table':'admin-embedded-table'}`} ref={paging.ref} data-total={total} data-page-size={size}><Table<T> expandedRow={expandedRow?({row})=>expandedRow(row):undefined} expandIcon={expandedRow?(showExpandIcon?({row}:{row:T})=><button type="button" className="leader-expand-button" aria-label={expandedRowKeys?.includes(row.id)?'收起专业任务':'展开专业任务'} aria-expanded={expandedRowKeys?.includes(row.id)||false}><ChevronRightIcon size={16}/></button>:false):undefined} expandedRowKeys={expandedRowKeys} onExpandChange={onExpandChange?(keys)=>onExpandChange(keys.map(String)):undefined} rowKey="id" data={visible} columns={columns.map((c,index)=>({colKey:c.key,title:c.label,width:c.width||(['action','actions'].includes(c.key)?110:160),fixed:fixedLeadingColumns===3?fixedColumn(index,columns.length):index===columns.length-1?'right' as const:index<fixedLeadingColumns?'left' as const:undefined,align:'left' as const,className:['action','actions'].includes(c.key)?'business-action-cell admin-action-cell':undefined,ellipsis:['action','actions'].includes(c.key)?false:{attach:'body'},cell:({row}:{row:T})=>displayCell(c.render(row))}))} tableLayout="fixed" hover bordered={false} className="app-table" empty={<Empty title="暂无数据" description={null}/>}/>{(fixedPageSize?paginate&&total>size:paging.showPagination)&&<div className="table-pagination" data-viewport-pagination><Pagination current={safePage} pageSize={size} total={total} showPageSize={false} showJumper={false} onCurrentChange={value=>{setPage(value);storage.setItem(key,String(value))}}/></div>}</div>
+ }
+ export function FullText({children}:{children:string}){return <span>{String(displayCell(children))}</span>}
+--- a/src/leader/leader.css
++++ b/src/leader/leader.css
+@@ -56,3 +56,19 @@
+ .leader-command-feedback { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--td-error-color); font:var(--td-font-body-medium); text-align:left; }
+ .leader-command-feedback > span { flex:1; min-width:0; overflow-wrap:anywhere; }
+ .leader-command-feedback .t-button { flex:none; padding-inline:0; }
++/* The leader's wider summaries freeze the identifier and actions, leaving a useful scrollable middle. */
++.leader-app .leader-home-grid .t-table { width:100%; }
++.leader-app .leader-expanded-summary { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; color:var(--td-text-color-secondary); }
++.leader-app .leader-expanded-summary .t-button { flex:none; padding-inline:0; }
++.leader-app .leader-accept-feedback { margin-bottom:24px; }
++.leader-app .leader-accept-feedback .t-button { padding-inline:0; }
++.leader-app .admin-order-page .project-info-card:not(.leader-attachments) .project-info-grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:24px 28px; }
++.leader-app .admin-order-page .project-info-grid dt { margin-bottom:8px; }
++.leader-app .admin-order-page .project-info-grid dd { margin-top:0; }
++.leader-engineer-option { display:grid; gap:4px; padding-block:8px; line-height:22px; }
++.leader-engineer-option strong { font-weight:500; }
++.leader-engineer-option span { color:var(--td-text-color-secondary); }
++
++.leader-app .leader-expand-button { width:24px; height:24px; padding:0; display:grid; place-items:center; color:var(--td-text-color-secondary); border:0; border-radius:var(--td-radius-default); background:transparent; cursor:pointer; }
++.leader-app .leader-expand-button:hover { background:var(--td-bg-color-container-hover); color:var(--td-text-color-primary); }
++.leader-app .leader-expand-button:focus-visible { outline:2px solid var(--td-brand-color-focus); outline-offset:2px; }
+--- a/src/leader/LeaderCommandDialog.tsx
++++ b/src/leader/LeaderCommandDialog.tsx
+@@ -1,31 +1,34 @@
+ import {useRef,useState} from 'react';
+-import {Button,DatePicker,Dialog,Select,Textarea} from 'tdesign-react';
+-import type {LeaderCommand,Engineer} from './model';
++import {Alert,Button,DatePicker,Dialog,Select,Textarea} from 'tdesign-react';
++import type {LeaderCommand,Engineer,LeaderTask} from './model';
+ import {LeaderFailure} from './model';
+ import {Stages,Fields,date} from './LeaderUI';
+-import {stageNames} from './leaderRules.mjs';
+-export function LeaderCommandDialog({initial,engineers,onClose,onSubmit,onRebase}:{initial:LeaderCommand;engineers:Engineer[];onClose:()=>void;onSubmit:(body:unknown)=>Promise<void>;onRebase:(target:LeaderCommand)=>Promise<LeaderCommand>}){
++import {stageNames,businessDay,assignmentChange} from './leaderRules.mjs';
++export function LeaderCommandDialog({initial,engineers,tasks,asOf,onClose,onSubmit,onRebase}:{initial:LeaderCommand;engineers:Engineer[];tasks:LeaderTask[];asOf:string;onClose:()=>void;onSubmit:(body:unknown)=>Promise<void>;onRebase:(target:LeaderCommand)=>Promise<LeaderCommand>}){
+  const [target,setTarget]=useState(initial),[assignee,setAssignee]=useState(initial.kind==='assign'?initial.task.assignee||'':''),[planned,setPlanned]=useState(initial.kind==='assign'?initial.task.plannedDate:initial.order.confirmedDeliveryDate||''),[reason,setReason]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[conflict,setConflict]=useState(false),[rebasing,setRebasing]=useState(false);
+  const lock=useRef(false),assign=target.kind==='assign',adjusting=assign&&!!target.task.assignee;
+  const candidates=engineers.filter(e=>assign&&e.stages.includes(target.task.stage)),chosen=candidates.find(e=>e.id===assignee);
++ const minimum=businessDay(asOf),upstream=assign?tasks.find(t=>t.id===target.task.upstreamId):undefined,planWarning=assign&&upstream&&planned&&upstream.plannedDate&&planned<upstream.plannedDate?`计划完成时间早于前序${stageNames[upstream.stage]}的计划日期（${date(upstream.plannedDate)}），请核对阶段衔接。提前分配不会解除上游成果门禁。`:'';
++ const change=assign?assignmentChange(target.task,assignee,planned):'';
+  const allowed=assign?target.task.status==='未开始':target.order.status==='待审核';
+  const send=async()=>{
+   if(lock.current||conflict||!allowed)return;
+   const validDate=/^\d{4}-\d{2}-\d{2}$/.test(planned)&&Number.isFinite(Date.parse(planned))&&new Date(planned).toISOString().slice(0,10)===planned;
+   if(target.kind==='return'&&!reason.trim()){setError('请填写退回原因。');return;}
+   if(target.kind==='accept'&&!validDate){setError('请确认有效预计交付时间。');return;}
+-  if(assign&&(!chosen||!validDate||planned>target.order.confirmedDeliveryDate!)){setError(!chosen?'请选择具备对应专业能力的任务负责人。':'计划时间不得晚于预计交付时间。');return;}
+-  if(adjusting&&!reason.trim()){setError('请填写分配调整原因。');return;}
++  if(assign&&(!chosen||!validDate||planned>target.order.confirmedDeliveryDate!)){setError(!chosen?'请选择具备对应专业能力的任务负责人。':'计划完成时间不得晚于预计交付时间。');return;}
++  if(assign&&change!=='unchanged'&&planned<minimum){setError('计划完成时间不得早于今天。');return;}
++  if(adjusting&&change!=='unchanged'&&!reason.trim()){setError('请填写分配调整原因。');return;}
+   lock.current=true;setBusy(true);setError('');
+   try{await onSubmit(assign?{action:'assign-task',id:target.task.id,version:target.task.version,assignee,plannedDate:planned,reason:reason.trim()}:{action:'review-order',id:target.order.id,version:target.order.version,result:target.kind==='return'?'returned':'approved',reason:reason.trim(),...(target.kind==='accept'?{confirmedDeliveryDate:planned}:{})});onClose();}
+   catch(e){setError((e as Error).message);setConflict(e instanceof LeaderFailure&&e.status===409);}
+   finally{setBusy(false);lock.current=false;}
+  };
+  const rebase=async()=>{setRebasing(true);try{const next=await onRebase(target);setTarget(next);setConflict(false);setError((next.kind==='assign'?next.task.status==='未开始':next.order.status==='待审核')?'已载入最新记录，请核对保留的输入后重新提交。':'该记录已处理，当前无法继续此操作。');}catch(e){setError((e as Error).message);}finally{setRebasing(false);}};
+- const title=target.kind==='accept'?'审核通过并受理':target.kind==='return'?'审核退回':adjusting?'调整任务分配':'分配任务';
+- return <Dialog visible header={title} width={560} placement="center" className="leader-command" closeOnOverlayClick={false} closeOnEscKeydown={!busy} onClose={()=>{if(!busy)onClose();}} footer={<div className="leader-command-footer">{error&&<div role="alert" aria-live="polite" className="leader-command-feedback"><span>{error}</span>{conflict&&<Button variant="text" theme="primary" loading={rebasing} onClick={()=>void rebase()}>载入最新记录</Button>}</div>}<div className="leader-command-buttons"><Button variant="outline" disabled={busy} onClick={onClose}>取消</Button><Button theme="primary" loading={busy} disabled={conflict||rebasing||!allowed} onClick={()=>void send()}>{target.kind==='accept'?'确认受理':target.kind==='return'?'确认退回':'保存分配'}</Button></div></div>}>
++ const title=target.kind==='accept'?'审核通过并受理':target.kind==='return'?'审核退回':adjusting?change==='plan-adjusted'?'调整计划完成时间':change==='assignee-adjusted'?'调整任务负责人':'调整任务分配':'分配任务';
++ return <Dialog visible header={title} width={560} placement="center" className="leader-command" closeOnOverlayClick={false} closeOnEscKeydown={!busy} onClose={()=>{if(!busy)onClose();}} footer={<div className="leader-command-footer">{error&&<div role="alert" aria-live="polite" className="leader-command-feedback"><span>{error}</span>{conflict&&<Button tag="button" variant="text" theme="primary" loading={rebasing} onClick={()=>void rebase()}>载入最新记录</Button>}</div>}<div className="leader-command-buttons"><Button tag="button" variant="outline" disabled={busy} onClick={onClose}>取消</Button><Button tag="button" theme="primary" loading={busy} disabled={conflict||rebasing||!allowed||change==='unchanged'} onClick={()=>void send()}>{target.kind==='accept'?'确认受理':target.kind==='return'?'确认退回':adjusting?'保存调整':'保存分配'}</Button></div></div>}>
+   <div className="admin-command-form leader-command-form"><Fields items={[["订单编号",target.order.businessNo],["手术项目名称",target.order.name],["医院",target.order.hospital],assign?["设计阶段",stageNames[target.task.stage]]:["设计阶段",<Stages order={target.order}/>]]}/>
+-   {assign?<><label><span>任务负责人 <em>*</em></span><Select aria-label="任务负责人" value={assignee} filterable placeholder={candidates.length?'搜索或选择工程师':'暂无符合专业能力的工程师'} disabled={busy||!candidates.length} options={candidates.map(e=>({label:e.name,value:e.id}))} onChange={v=>{setAssignee(String(v));if(!conflict)setError('')}}/></label>{chosen&&<div className="leader-workload"><strong>{chosen.name}</strong><span>{chosen.stages.map(i=>stageNames[i]).join('、')}</span><dl><div><dt>进行中</dt><dd>{chosen.workload.processing}</dd></div><div><dt>待审核</dt><dd>{chosen.workload.reviewing}</dd></div><div><dt>已分配未开始</dt><dd>{chosen.workload.unstarted}</dd></div></dl></div>}<label><span>计划时间 <em>*</em></span><DatePicker aria-label="计划时间" value={planned} format="YYYY-MM-DD" disabled={busy} disableDate={{after:target.order.confirmedDeliveryDate}} onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label><p className="admin-muted">预计交付时间：{date(target.order.confirmedDeliveryDate)}。分配后仍须满足上游正式成果条件才能开始。</p></>:target.kind==='accept'?<label><span>预计交付时间 <em>*</em></span><DatePicker aria-label="预计交付时间" value={planned} disabled={busy} format="YYYY-MM-DD" onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label>:null}
++   {assign?<><label><span>任务负责人 <em>*</em></span><Select aria-label="任务负责人" value={assignee} filterable placeholder={candidates.length?'搜索或选择工程师':'暂无符合专业能力的工程师'} disabled={busy||!candidates.length} options={candidates.map(e=>({label:e.name,value:e.id,content:<div className="leader-engineer-option"><strong>{e.name}</strong><span>{e.stages.map(i=>stageNames[i]).join('、')}</span><span>进行中 {e.workload.processing} · 待审核 {e.workload.reviewing} · 已分配未开始 {e.workload.unstarted}</span></div>}))} onChange={v=>{setAssignee(String(v));if(!conflict)setError('')}}/></label>{chosen&&<div className="leader-workload"><strong>{chosen.name}</strong><span>{chosen.stages.map(i=>stageNames[i]).join('、')}</span><dl><div><dt>进行中</dt><dd>{chosen.workload.processing}</dd></div><div><dt>待审核</dt><dd>{chosen.workload.reviewing}</dd></div><div><dt>已分配未开始</dt><dd>{chosen.workload.unstarted}</dd></div></dl></div>}<label><span>计划完成时间 <em>*</em></span><DatePicker aria-label="计划完成时间" value={planned} format="YYYY-MM-DD" disabled={busy} disableDate={value=>{const day=businessDay(value instanceof Date?value.getTime():value);return day<minimum||day>(target.order.confirmedDeliveryDate||'9999-12-31')}} onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label><p className="admin-muted">当前阶段工作的目标完成日期，非实际完成时间。{upstream&&<>前序{stageNames[upstream.stage]}计划完成时间：{date(upstream.plannedDate)}。<br/></>}预计交付时间：{date(target.order.confirmedDeliveryDate)}。分配后仍须满足上游正式成果条件才能开始。</p>{planWarning&&<Alert theme="warning" message={planWarning}/>}</>:target.kind==='accept'?<label><span>预计交付时间 <em>*</em></span><DatePicker aria-label="预计交付时间" value={planned} disabled={busy} format="YYYY-MM-DD" onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label>:null}
+    {(target.kind==='return'||adjusting)&&<label><span>{adjusting?'调整原因':'退回原因'} <em>*</em></span><Textarea aria-label={adjusting?'调整原因':'退回原因'} value={reason} disabled={busy} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={v=>{setReason(v);if(!conflict)setError('')}}/></label>}
+   </div>
+  </Dialog>;
+--- a/src/leader/leaderRules.mjs
++++ b/src/leader/leaderRules.mjs
+@@ -1,11 +1,33 @@
+ export const stageNames=['三维重建','CAD 设计','有限元分析','3D 打印'];
+ export const isUnassigned=t=>t.status==='未开始'&&!t.assignee;
+-export const isOverdue=(o,now)=>['处理中'].includes(o.status)&&!!o.confirmedDeliveryDate&&o.confirmedDeliveryDate<String(now).slice(0,10);
++export const businessDay=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
++export const isOverdue=(o,now)=>o.status==='处理中'&&!!o.confirmedDeliveryDate&&o.confirmedDeliveryDate<businessDay(now);
+ export const taskState=tasks=>tasks.length&&tasks.every(t=>t.status==='已完成')?'已完成':['审核退回','进行中','待审核'].find(s=>tasks.some(t=>t.status===s))||'未开始';
++const identity=(a,b)=>String(a.id).localeCompare(String(b.id));
++export const oldestPending=orders=>orders.filter(o=>o.status==='待审核').sort((a,b)=>Date.parse(a.submittedAt||a.created)-Date.parse(b.submittedAt||b.created)||identity(a,b));
++export function assignmentPriority(orders,tasks,now){return orders.filter(o=>tasks.some(t=>t.orderId===o.id&&isUnassigned(t))).sort((a,b)=>Number(isOverdue(b,now))-Number(isOverdue(a,now))||String(a.confirmedDeliveryDate||'9999').localeCompare(String(b.confirmedDeliveryDate||'9999'))||Date.parse(a.created)-Date.parse(b.created)||identity(a,b));}
+ export function riskReasons(o,tasks,now){if(o.status!=='处理中')return [];return [isOverdue(o,now)&&'已超过预计交付时间',tasks.some(isUnassigned)&&'专业任务尚未分配',tasks.some(t=>t.status==='审核退回')&&'专业任务审核退回',tasks.some(t=>t.status==='未开始'&&t.upstreamId&&!t.upstreamReady)&&'下游等待上游正式成果'].filter(Boolean);}
+ export function dashboardCounts(orders,tasks,now){return {pending:orders.filter(o=>o.status==='待审核').length,unassigned:tasks.filter(isUnassigned).length,processing:orders.filter(o=>o.status==='处理中').length,returned:tasks.filter(t=>t.status==='审核退回').length,risk:orders.filter(o=>isOverdue(o,now)).length};}
+ export function tasksInFilter(tasks,f){return tasks.filter(t=>(!f.stage||t.stage===Number(f.stage))&&(!f.status||t.status===f.status)&&(!f.assignment||f.assignment==='unassigned'&&isUnassigned(t)||f.assignment==='assigned'&&!!t.assignee)&&(f.cohort!=='unassigned'||isUnassigned(t))&&(f.cohort!=='returned'||t.status==='审核退回'));}
+ export function ordersInFilter(orders,tasks,f,now,schedule=false){return orders.filter(o=>{
+- const own=tasks.filter(t=>t.orderId===o.id),created=o.created?.slice(0,10);
++ const own=tasks.filter(t=>t.orderId===o.id),created=o.created?businessDay(o.created):'';
+  return (!schedule||!!o.projectId)&&(!f.number||o.businessNo?.toLowerCase().includes(f.number.trim().toLowerCase()))&&(!f.range[0]||created>=f.range[0])&&(!f.range[1]||created<=f.range[1])&&(!f.hospital||o.hospitalId===f.hospital)&&(!f.department||o.department===f.department)&&(!f.stage||(o.plannedStages||[]).some(s=>s.replaceAll(' ','')===stageNames[Number(f.stage)]?.replaceAll(' ','')))&&(!schedule?!f.status||o.status===f.status:tasksInFilter(own,f).length>0)&&(!f.cohort||({pending:o.status==='待审核',processing:o.status==='处理中',risk:isOverdue(o,now),unassigned:own.some(isUnassigned),returned:own.some(t=>t.status==='审核退回')})[f.cohort]);
+- }).sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated));}
++ }).sort((a,b)=>f.cohort==='pending'?Date.parse(a.submittedAt||a.created)-Date.parse(b.submittedAt||b.created)||identity(a,b):schedule?String(a.confirmedDeliveryDate||'9999').localeCompare(String(b.confirmedDeliveryDate||'9999'))||identity(a,b):Date.parse(b.updated)-Date.parse(a.updated)||identity(a,b));}
++export function assignmentChange(task,assignee,plannedDate){if(!task.assignee)return 'assigned';const owner=task.assignee!==assignee,plan=task.plannedDate!==plannedDate;return owner&&plan?'assignment-and-plan-adjusted':owner?'assignee-adjusted':plan?'plan-adjusted':'unchanged';}
++export const assignmentTitles={assigned:'专业任务已分配','assignee-adjusted':'任务负责人已调整','plan-adjusted':'计划完成时间已调整','assignment-and-plan-adjusted':'任务负责人和计划完成时间已调整',unchanged:'任务分配未发生变化'};
++// A notification is a current actionable condition or the latest relevant result, not a copy of the timeline.
++export function leaderNotifications(orders,tasks,events,now,actorId){
++ const notices=[],orderMap=new Map(orders.map(o=>[o.id,o])),taskMap=new Map(tasks.map(t=>[t.id,t]));
++ const latest=new Map();for(const e of [...events].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||identity(a,b))){const o=orderMap.get(e.orderId),t=taskMap.get(e.taskId);if(!o)continue;
++  if(e.type==='order-submit'&&o.status==='待审核')latest.set('pending:'+o.id,{...e,title:e.resubmitted?'订单已重新提交审核':'新待审核订单',priority:2});
++  if(e.type==='review-return'&&t?.status==='审核退回')latest.set('return:'+t.id,{...e,title:'专业成果审核退回',priority:0});
++  if(['assigned','assignment-adjusted','assignee-adjusted','plan-adjusted','assignment-and-plan-adjusted'].includes(e.type)&&t&&o.status==='处理中'&&Date.parse(now)-Date.parse(e.at)<=7*86400000)latest.set('assignment:'+t.id,{...e,priority:4});
++ }
++ notices.push(...latest.values());
++ for(const o of orders.filter(o=>o.status==='处理中'&&o.confirmedDeliveryDate)){
++  const days=(Date.parse(o.confirmedDeliveryDate)-Date.parse(businessDay(now)))/86400000;
++  if(days<=3)notices.push({id:`due:${o.id}:${o.confirmedDeliveryDate}:${days<0?'overdue':'near'}`,orderId:o.id,title:days<0?'订单已超过预计交付时间':'订单临近预计交付时间',at:o.confirmedDeliveryDate,priority:days<0?0:1,reason:`预计交付时间：${o.confirmedDeliveryDate}`});
++ }
++ for(const t of tasks.filter(t=>t.status==='未开始'&&t.assignee&&t.upstreamId&&!t.upstreamReady))notices.push({id:`blocked:${t.id}:${t.upstreamId}`,orderId:t.orderId,taskId:t.id,title:'专业任务等待上游成果',at:t.updatedAt,priority:3,reason:`${stageNames[t.stage]}等待${stageNames[t.upstreamStage??0]}正式成果审核通过并锁定`});
++ return notices.map(n=>({...n,own:n.actorId===actorId})).sort((a,b)=>a.priority-b.priority||Date.parse(b.at)-Date.parse(a.at)||identity(a,b));
++}
+--- a/src/leader/LeaderOrderDetail.tsx
++++ b/src/leader/LeaderOrderDetail.tsx
+@@ -1,5 +1,5 @@
+ import {useState} from 'react';
+-import {Button,Card,Empty} from 'tdesign-react';
++import {Alert,Button,Card,Empty} from 'tdesign-react';
+ import {PageBack} from '../PageBack';
+ import {AdminTable} from '../admin/AdminTable';
+ import type {Column} from '../admin/AdminTable';
+@@ -13,13 +13,13 @@
+ import type {LeaderData,LeaderOrder,LeaderTask,LeaderCommand} from './model';
+ import {Fields,Stages,OrderStatus,History,date,stamp} from './LeaderUI';
+ import {stageNames,riskReasons} from './leaderRules.mjs';
+-export function LeaderOrderDetail({order,data,onBack,backLabel,onCommand,onTask,disabled}:{order:LeaderOrder;data:LeaderData;onBack:()=>void;backLabel:string;onCommand:(c:LeaderCommand)=>void;onTask:(t:LeaderTask)=>void;disabled:boolean}){
++export function LeaderOrderDetail({order,data,onBack,backLabel,onCommand,onTask,disabled,success,onSchedule}:{order:LeaderOrder;data:LeaderData;onBack:()=>void;backLabel:string;onCommand:(c:LeaderCommand)=>void;onTask:(t:LeaderTask)=>void;disabled:boolean;success?:string;onSchedule:()=>void}){
+  const [preview,setPreview]=useState<Attachment|null>(null),tasks=data.tasks.filter(t=>t.orderId===order.id).sort((a,b)=>a.stage-b.stage),demand=designDemand(order);
+  const files:Column<Attachment>[]=[{key:'name',label:'文件名',width:210,render:f=>f.name},{key:'category',label:'类别',width:120,render:f=>fileCategory(f)},{key:'format',label:'格式',width:100,render:f=>fileFormat(f)},{key:'size',label:'大小',width:110,render:f=>fileSize(f)},{key:'uploader',label:'上传人',width:130,render:f=>f.uploadedByName||f.uploadedBy||'-'},{key:'time',label:'上传时间',width:180,render:f=>stamp(f.uploadedAt)},{key:'status',label:'状态',width:110,render:f=>f.status==='success'?'已上传':'-'},{key:'actions',label:'操作',width:100,render:f=><Button variant="text" theme="primary" onClick={()=>setPreview(f)}>预览</Button>}];
+  const warnings=riskReasons(order,tasks,data.asOf);
+- return <><PageBack label={backLabel} onBack={onBack}/><Card bordered={false} className="project-info-card"><div className="section-heading"><h2>订单概览</h2>{order.status==='待审核'&&<div className="admin-actions"><Button variant="outline" disabled={disabled} onClick={()=>onCommand({kind:'return',order})}>审核退回</Button><Button theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'accept',order})}>审核通过并受理</Button></div>}</div><Fields items={[["订单编号",order.businessNo],["手术项目名称",order.name],["医院",order.hospital],["科室",order.department],["医生",order.doctor],["患者",order.patientName],["设计阶段",<Stages order={order}/>],["订单状态",<OrderStatus status={order.status}/>],["需求数量",order.quantity],["设计需求",<ClinicalReadOnly owner={order.ownerSalesId||''} value={demand.content||undefined} fallback={demand.text||'-'}/>],["预计交付时间",deliveryDisplay(order)],["创建时间",stamp(order.created)],["最近更新时间",stamp(order.updated)],["负责组长",order.leader]]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核意见</span><p>{order.reason||'未记录'}</p></div>}</Card>
++ return <><PageBack label={backLabel} onBack={onBack}/><Card bordered={false} className="project-info-card"><div className="section-heading"><h2>订单概览</h2>{order.status==='待审核'&&<div className="admin-actions"><Button variant="outline" disabled={disabled} onClick={()=>onCommand({kind:'return',order})}>审核退回</Button><Button theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'accept',order})}>审核通过并受理</Button></div>}</div>{success&&<Alert className="leader-accept-feedback" theme="success" message={success} operation={<Button variant="text" theme="primary" onClick={onSchedule}>去分配任务</Button>}/>}<Fields items={[["订单编号",order.businessNo],["手术项目名称",order.name],["医院",order.hospital],["科室",order.department],["医生",order.doctor],["患者",order.patientName],["设计阶段",<Stages order={order}/>],["订单状态",<OrderStatus status={order.status}/>],["负责组长",order.leader],["需求数量",order.quantity],["设计需求",<ClinicalReadOnly owner={order.ownerSalesId||''} value={demand.content||undefined} fallback={demand.text||'-'}/>],["预计交付时间",deliveryDisplay(order)],["创建时间",stamp(order.created)],["最近更新时间",stamp(order.updated)]]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核意见</span><p>{order.reason||'未记录'}</p></div>}</Card>
+   <Card bordered={false} className="project-info-card leader-attachments"><div className="section-heading"><h2>资料附件</h2></div><AdminTable rows={order.materials||[]} columns={files} paginate={false}/></Card>
+-  <Card bordered={false} className="project-stages-card"><div className="section-heading"><h2>设计阶段</h2></div>{warnings.length>0&&<p className="leader-risk-summary">{warnings.join('；')}</p>}<div className="project-stages">{order.plannedStages?.map(name=>{const index=stageNames.findIndex(n=>n.replaceAll(' ','')===name.replaceAll(' ','')),task=tasks.find(t=>t.stage===index);return <article key={name} className="project-stage admin-design-stage"><div className="project-stage-title"><h3>{String(index+1).padStart(2,'0')} {stageNames[index]}</h3>{task?<ProjectStatus status={task.status}/>:<OrderStatus status={order.status==='审核退回'?'审核退回':'待受理'}/>}</div><div className="leader-stage-meta"><p>负责人：{task?.owner||'-'}</p><p>计划时间：<time>{date(task?.plannedDate)}</time></p></div><p className="leader-stage-progress">{!task?'订单受理后建立专业任务':task.status==='未开始'?task.upstreamReady?task.assignee?'任务已分配，具备开始条件':'尚未分配工程师':'等待上游正式成果审核通过并锁定':task.status==='待审核'?'成果已提交，等待实际审核人处理':task.status==='审核退回'?'查看实际审核意见并协调修改':task.status==='已完成'?'专业任务已完成':'设计师正在处理'}</p>{task&&<div className="leader-stage-actions">{task.status==='未开始'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'assign',order,task})}>{task.assignee?'调整分配':'分配任务'}</Button>}<Button variant="text" theme="primary" onClick={()=>onTask(task)}>查看详情</Button></div>}</article>;})}</div>{!order.plannedStages?.length&&<Empty title="暂无设计阶段" description={null}/>}</Card>
++  <Card bordered={false} className="project-stages-card"><div className="section-heading"><h2>设计阶段</h2></div>{warnings.length>0&&<p className="leader-risk-summary">{warnings.join('；')}</p>}<div className="project-stages">{order.plannedStages?.map(name=>{const index=stageNames.findIndex(n=>n.replaceAll(' ','')===name.replaceAll(' ','')),task=tasks.find(t=>t.stage===index);return <article key={name} className="project-stage admin-design-stage"><div className="project-stage-title"><h3>{String(index+1).padStart(2,'0')} {stageNames[index]}</h3>{task?<ProjectStatus status={task.status}/>:<OrderStatus status={order.status==='审核退回'?'审核退回':'待受理'}/>}</div><div className="leader-stage-meta"><p>负责人：{task?.owner||'-'}</p><p>计划完成时间：<time>{date(task?.plannedDate)}</time></p></div><p className="leader-stage-progress">{!task?'订单受理后建立专业任务':task.status==='未开始'?task.upstreamReady?task.assignee?'任务已分配，具备开始条件':'尚未分配工程师':'等待上游正式成果审核通过并锁定':task.status==='待审核'?'成果已提交，等待实际审核人处理':task.status==='审核退回'?'查看实际审核意见并协调修改':task.status==='已完成'?'专业任务已完成':'设计师正在处理'}</p>{task&&<div className="leader-stage-actions">{task.status==='未开始'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'assign',order,task})}>{task.assignee?'调整分配':'分配任务'}</Button>}<Button variant="text" theme="primary" onClick={()=>onTask(task)}>查看详情</Button></div>}</article>;})}</div>{!order.plannedStages?.length&&<Empty title="暂无设计阶段" description={null}/>}</Card>
+   <Card bordered={false} className="project-flow-card"><div className="section-heading"><h2>操作记录</h2></div><History events={data.events.filter(e=>e.orderId===order.id)} tasks={tasks}/></Card>
+   {preview&&<AdminOrderAttachmentPreview orderId={order.id} file={preview} onClose={()=>setPreview(null)}/>}
+  </>;
+--- a/src/leader/model.ts
++++ b/src/leader/model.ts
+@@ -3,7 +3,8 @@
+ import type {DateRange,Period} from '../projects/projectModel';
+ export type LeaderOrder=Order&{leaderId:string;leader:string;hospital:string;doctor:string;version:number;plannedStages:string[]};
+ export type LeaderTask={id:string;orderId:string;projectId:string;stage:number;status:TaskStatus;assignee:string|null;owner:string;plannedDate:string;version:number;upstreamId:string|null;upstreamReady:boolean;upstreamStage?:number;updatedAt:string;review:{time:string;actor:string;status:string;note:string;submissionId?:string}[];formalResult:{id:string;version:string;reviewStatus:string;reviewedAt?:string}|null};
+-export type LeaderEvent={id:string;orderId:string;taskId?:string;at:string;actor:string;actorId?:string;title:string;type:string;reason?:string;previousAssignee?:string;assigneeName?:string};
++export type LeaderEvent={id:string;orderId:string;taskId?:string;at:string;actor:string;actorId?:string;title:string;type:string;reason?:string;previousAssignee?:string;assigneeName?:string;previousPlannedDate?:string;plannedDate?:string;resubmitted?:boolean;changedFields?:string[]};
++export type LeaderNotice=LeaderEvent&{priority:number;own:boolean};
+ export type Engineer={id:string;name:string;stages:number[];workload:{processing:number;reviewing:number;unstarted:number}};
+ export type LeaderData={actor:{id:string;name:string;regions:string[]};orders:LeaderOrder[];tasks:LeaderTask[];projects:{id:string;orderId:string;taskIds:string[]}[];events:LeaderEvent[];engineers:Engineer[];permissions:string[];asOf:string};
+ export type Cohort=''|'pending'|'unassigned'|'processing'|'returned'|'risk';
+--- a/src/leader/LeaderUI.tsx
++++ b/src/leader/LeaderUI.tsx
+@@ -11,9 +11,9 @@
+ export function OrderStatus({status}:{status:string}){return <Tag theme={status==='待审核'?'warning':status==='审核退回'?'danger':status==='已完成'?'success':status==='处理中'?'primary':'default'} variant="light" className={status==='处理中'?'status-in-progress':undefined}>{status}</Tag>}
+ export function Stages({order,icons=false}:{order:LeaderOrder;icons?:boolean}){return <div className="project-stage-tags">{stageNames.filter(s=>order.plannedStages?.some(n=>n.replaceAll(' ','')===s.replaceAll(' ',''))).map(stage=>icons?<StageTypeIcon key={stage} stage={stage}/>:<StageLabel key={stage} stage={stage}/>)}</div>}
+ export function Fields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} className={label==='设计需求'?'admin-field-demand':undefined}><dt>{label}</dt><dd>{value===undefined||value===null||value===''?'-':value}</dd></div>)}</dl>}
+-export function History({events,tasks}:{events:LeaderEvent[];tasks:LeaderTask[]}){const sorted=[...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));return sorted.length?<ol className="timeline">{sorted.map(e=>{const task=tasks.find(t=>t.id===e.taskId);return <li className="timeline-item" key={e.id}><i/><div><strong>{e.title}{task&&<span className="flow-source">{stageNames[task.stage]}</span>}</strong><p><span className="timeline-meta">{stamp(e.at)} · {e.actor||'身份未记录'}</span>{e.previousAssignee&&<span className="timeline-note">{e.previousAssignee} → {e.assigneeName}</span>}{e.reason&&<span className="timeline-note">{e.reason}</span>}</p></div></li>})}</ol>:<Empty title="暂无操作记录" description={null}/>}
+-export function TaskRows({tasks,onAssign,onInspect,disabled=false}:{tasks:LeaderTask[];onAssign:(t:LeaderTask)=>void;onInspect:(t:LeaderTask)=>void;disabled?:boolean}){
+- const columns:Column<LeaderTask>[]=[{key:'stage',label:'设计阶段',width:130,render:t=><StageTypeIcon stage={stageNames[t.stage]}/>},{key:'status',label:'当前任务状态',width:135,render:t=><ProjectStatus status={t.status}/>},{key:'owner',label:'任务负责人',width:150,render:t=>t.owner||'待分配'},{key:'planned',label:'计划时间',width:140,render:t=>date(t.plannedDate)},{key:'upstream',label:'上游执行条件',width:260,render:t=>!t.upstreamId?'无上游依赖':t.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[t.upstreamStage??0].replaceAll(' ','')}正式成果`},{key:'actions',label:'操作',width:190,render:t=><div className="admin-actions">{t.status==='未开始'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onAssign(t)}>{isUnassigned(t)?'分配任务':'调整分配'}</Button>}<Button variant="text" theme="primary" onClick={()=>onInspect(t)}>查看详情</Button></div>}];
+- return <div className="leader-task-rows"><AdminTable rows={tasks} columns={columns} paginate={false}/></div>;
++export function History({events,tasks}:{events:LeaderEvent[];tasks:LeaderTask[]}){const sorted=[...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));return sorted.length?<ol className="timeline">{sorted.map(e=>{const task=tasks.find(t=>t.id===e.taskId);return <li className="timeline-item" key={e.id}><i/><div><strong>{e.title}{task&&<span className="flow-source">{stageNames[task.stage]}</span>}</strong><p><span className="timeline-meta">{stamp(e.at)} · {e.actor||'身份未记录'}</span>{e.previousAssignee&&e.previousAssignee!==e.assigneeName&&<span className="timeline-note">负责人：{e.previousAssignee} → {e.assigneeName}</span>}{e.previousPlannedDate&&e.previousPlannedDate!==e.plannedDate&&<span className="timeline-note">计划完成时间：{date(e.previousPlannedDate)} → {date(e.plannedDate)}</span>}{e.reason&&<span className="timeline-note">{e.reason}</span>}</p></div></li>})}</ol>:<Empty title="暂无操作记录" description={null}/>}
++export function TaskRows({tasks,onAssign,onInspect,disabled=false,total=tasks.length,filtered=false,showingAll=false,onToggleAll}:{tasks:LeaderTask[];onAssign:(t:LeaderTask)=>void;onInspect:(t:LeaderTask)=>void;disabled?:boolean;total?:number;filtered?:boolean;showingAll?:boolean;onToggleAll?:()=>void}){
++ const columns:Column<LeaderTask>[]=[{key:'stage',label:'设计阶段',width:130,render:t=><StageTypeIcon stage={stageNames[t.stage]}/>},{key:'status',label:'当前任务状态',width:135,render:t=><ProjectStatus status={t.status}/>},{key:'owner',label:'任务负责人',width:150,render:t=>t.owner||'待分配'},{key:'planned',label:'计划完成时间',width:140,render:t=>date(t.plannedDate)},{key:'upstream',label:'上游执行条件',width:260,render:t=>!t.upstreamId?'无上游依赖':t.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[t.upstreamStage??0].replaceAll(' ','')}正式成果`},{key:'actions',label:'操作',width:190,render:t=><div className="admin-actions">{t.status==='未开始'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onAssign(t)}>{isUnassigned(t)?'分配任务':'调整分配'}</Button>}<Button variant="text" theme="primary" onClick={()=>onInspect(t)}>查看详情</Button></div>}];
++ return <div className="leader-task-rows"><div className="leader-expanded-summary"><span>{filtered&&!showingAll?`当前显示${tasks.length}项符合条件的任务，共${total}项专业任务。`:`共${total}项专业任务。`}</span>{filtered&&<Button variant="text" theme="primary" onClick={onToggleAll}>{showingAll?'仅显示符合条件的任务':'查看全部任务'}</Button>}</div><AdminTable rows={tasks} columns={columns} paginate={false} fixedLeadingColumns={1}/></div>;
+ }
+ export function FullLabel({text}:{text:string}){return <Tooltip content={text} attach="body"><span>{text}</span></Tooltip>}
+--- a/src/leader/LeaderWorkspace.tsx
++++ b/src/leader/LeaderWorkspace.tsx
+@@ -13,12 +13,12 @@
+ import {periodRange} from '../projects/projectModel';
+ import {ProjectStatus,StageLabel} from '../projects/ProjectPages';
+ import {deliveryDisplay} from '../sales/orderRules.mjs';
+-import {formatDate} from '../dateTime';
++import {formatDate,localDay} from '../dateTime';
+ import {LeaderCommandDialog} from './LeaderCommandDialog';
+ import {LeaderOrderDetail} from './LeaderOrderDetail';
+ import {leaderRequest,LeaderFailure} from './model';
+ import type {LeaderData,LeaderOrder,LeaderTask,LeaderFilters,LeaderCommand,Cohort} from './model';
+-import {dashboardCounts,isUnassigned,ordersInFilter,stageNames,tasksInFilter,taskState,riskReasons} from './leaderRules.mjs';
++import {dashboardCounts,isUnassigned,ordersInFilter,stageNames,tasksInFilter,taskState,riskReasons,oldestPending,assignmentPriority,leaderNotifications,assignmentTitles} from './leaderRules.mjs';
+ import {Fields,History,OrderStatus,Stages,TaskRows,date,stamp} from './LeaderUI';
+ import '../admin/admin.css';
+ import './leader.css';
+@@ -32,7 +32,7 @@
+  const [route,setRoute]=useState(readRoute),section=route.split('/')[0],detailId=decodeURIComponent(route.split('/')[1]||'');
+  const [data,setData]=useState<LeaderData|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[configuration,setConfiguration]=useState(false);
+  const [collapsed,setCollapsed]=useState(storage.getItem('leader-collapsed')==='1'),[dark,setDark]=useState(document.documentElement.getAttribute('theme-mode')==='dark');
+- const [command,setCommand]=useState<LeaderCommand|null>(null),[inspectId,setInspectId]=useState(''),[notices,setNotices]=useState(false),[resultAsset,setResultAsset]=useState<Asset|null>(null),[expanded,setExpanded]=useState<string[]>([]);
++ const [command,setCommand]=useState<LeaderCommand|null>(null),[inspectId,setInspectId]=useState(''),[notices,setNotices]=useState(false),[resultAsset,setResultAsset]=useState<Asset|null>(null),[expanded,setExpanded]=useState<string[]>([]),[showAllTasks,setShowAllTasks]=useState<string[]>([]),[focusedOrder,setFocusedOrder]=useState(''),[success,setSuccess]=useState<{orderId:string;message:string}|null>(null);
+  const [readIds,setReadIds]=useState<string[]>(()=>{try{return JSON.parse(storage.getItem('leader-read-events')||'[]')}catch{return []}});
+  const [preferences,setPreferences]=useState({taskAssigned:true,reviewResult:true,doctorComments:true,systemMessages:true});
+  const [filters,setFilters]=useState<Record<string,LeaderFilters>>(()=>{try{const saved=JSON.parse(storage.getItem('leader-filters-v1')||'{}');return {orders:{...defaultFilters(),...saved.orders},tasks:{...defaultFilters(),...saved.tasks}}}catch{return {orders:defaultFilters(),tasks:defaultFilters()}}});
+@@ -56,21 +56,36 @@
+  const openOrder=(o:LeaderOrder)=>{backRoute.current=['orders','tasks'].includes(section)?section:'home';storage.setItem('leader-detail-origin',backRoute.current);go('order/'+encodeURIComponent(o.id));};
+  const theme=(value:'light'|'dark'|'system')=>{const resolved=value==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):value;localStorage.setItem('clinivol-theme-preference',value);document.documentElement.setAttribute('theme-mode',resolved);document.documentElement.dataset.theme=resolved;setDark(resolved==='dark');};
+  const f=filters[section==='tasks'?'tasks':'orders'];
+- const updateFilter=(patch:Partial<LeaderFilters>)=>{setFilters(previous=>({...previous,[section]:{...previous[section],...patch}}));setExpanded([]);window.dispatchEvent(new Event('clinivol-admin-reset-pages'));};
++ const updateFilter=(patch:Partial<LeaderFilters>)=>{setFilters(previous=>({...previous,[section]:{...previous[section],...patch}}));setExpanded([]);setShowAllTasks([]);setFocusedOrder('');window.dispatchEvent(new Event('clinivol-admin-reset-pages'));};
+  const openCohort=(cohort:Cohort,scope='orders')=>{
+-  const oldest=data?.orders.reduce((day,o)=>o.created.slice(0,10)<day?o.created.slice(0,10):day,new Date().toISOString().slice(0,10))||periodRange('3m')[0];
+-  setFilters(previous=>({...previous,[scope]:{...defaultFilters(),period:'custom',range:[oldest,new Date().toISOString().slice(0,10)],cohort}}));setExpanded([]);window.dispatchEvent(new Event('clinivol-admin-reset-pages'));go(scope);
++  const oldest=data?.orders.reduce((day,o)=>o.created.slice(0,10)<day?o.created.slice(0,10):day,localDay(new Date()))||periodRange('3m')[0];
++  setFilters(previous=>({...previous,[scope]:{...defaultFilters(),period:'custom',range:[oldest,localDay(new Date())],cohort}}));setExpanded([]);setShowAllTasks([]);setFocusedOrder('');window.dispatchEvent(new Event('clinivol-admin-reset-pages'));go(scope);
+  };
+  const counts=useMemo(()=>data?dashboardCounts(data.orders,data.tasks,data.asOf):null,[data]);
+  const rows=useMemo(()=>data?ordersInFilter(data.orders,data.tasks,f,data.asOf,section==='tasks'):[],[data,f,section]);
+  const ownTasks=(o:LeaderOrder)=>data?.tasks.filter(t=>t.orderId===o.id).sort((a,b)=>a.stage-b.stage)||[];
+- const orderColumns:Column<LeaderOrder>[]=[{key:'number',label:'订单编号',width:168,render:o=>o.businessNo},{key:'name',label:'手术项目名称',width:210,render:o=>o.name},{key:'hospital',label:'医院',width:285,render:o=>o.hospital},{key:'department',label:'科室',width:165,render:o=>o.department},{key:'doctor',label:'医生',width:120,render:o=>o.doctor},{key:'patient',label:'患者',width:120,render:o=>o.patientName},{key:'stages',label:'设计阶段',width:190,render:o=><Stages order={o} icons/>},{key:'status',label:'订单状态',width:130,render:o=><OrderStatus status={o.status}/>},{key:'leader',label:'负责组长',width:120,render:o=>o.leader},{key:'created',label:'创建时间',width:195,render:o=>stamp(o.created)},{key:'due',label:'预计交付时间',width:145,render:o=>deliveryDisplay(o)},{key:'actions',label:'操作',width:115,render:o=><Button variant="text" theme="primary" onClick={()=>openOrder(o)}>查看详情</Button>}];
++ const orderIdentity:Column<LeaderOrder>[]=[{key:'number',label:'订单编号',width:148,render:o=>o.businessNo},{key:'name',label:'手术项目名称',width:166,render:o=>o.name},{key:'hospital',label:'医院',width:200,render:o=>o.hospital}];
++ const departmentColumn:Column<LeaderOrder>={key:'department',label:'科室',width:140,render:o=>o.department};
++ const patientColumn:Column<LeaderOrder>={key:'patient',label:'患者',width:90,render:o=>o.patientName};
++ const stageColumn:Column<LeaderOrder>={key:'stages',label:'设计阶段',width:148,render:o=><Stages order={o} icons/>};
++ const statusColumn:Column<LeaderOrder>={key:'status',label:'订单状态',width:110,render:o=><OrderStatus status={o.status}/>};
++ const dueColumn:Column<LeaderOrder>={key:'due',label:'预计交付时间',width:124,render:o=>deliveryDisplay(o)};
++ const actionColumn:Column<LeaderOrder>={key:'actions',label:'操作',width:96,render:o=><Button variant="text" theme="primary" onClick={()=>openOrder(o)}>查看详情</Button>};
++ const orderColumns=[...orderIdentity,patientColumn,stageColumn,statusColumn,dueColumn,actionColumn];
+  const assignmentCount=(o:LeaderOrder)=>{const tasks=ownTasks(o);return `${tasks.filter(t=>!!t.assignee).length} / ${tasks.length} 已分配`;};
+- const scheduleColumns:Column<LeaderOrder>[]=[...orderColumns.slice(0,3),{key:'stages',label:'设计阶段',width:195,render:o=><Stages order={o} icons/>},{key:'assignment',label:'分配进度',width:150,render:assignmentCount},{key:'status',label:'当前状态',width:140,render:o=><ProjectStatus status={taskState(ownTasks(o))}/>},{key:'due',label:'预计交付时间',width:150,render:o=>deliveryDisplay(o)},{key:'actions',label:'操作',width:180,render:o=><div className="admin-actions"><Button variant="text" theme="primary" onClick={()=>setExpanded(old=>old.includes(o.id)?old.filter(id=>id!==o.id):[...old,o.id])}>{expanded.includes(o.id)?'收起任务':'展开任务'}</Button><Button variant="text" theme="primary" onClick={()=>openOrder(o)}>查看详情</Button></div>}];
+- const settings=['profile','security','preferences'].includes(section),inspected=data?.tasks.find(t=>t.id===inspectId),inspectedOrder=data?.orders.find(o=>o.id===inspected?.orderId),pending=data?.orders.filter(o=>o.status==='待审核').sort((a,b)=>Date.parse(b.submittedAt||b.updated)-Date.parse(a.submittedAt||a.updated))||[],unassigned=data?.orders.filter(o=>ownTasks(o).some(isUnassigned))||[];
+- const unread=data?.events.filter(e=>!readIds.includes(e.id)&&e.actorId!==account.id).length||0;
++ const assignmentColumn:Column<LeaderOrder>={key:'assignment',label:'分配进度',width:120,render:assignmentCount};
++ const taskStatusColumn:Column<LeaderOrder>={key:'status',label:'当前状态',width:100,render:o=><ProjectStatus status={taskState(ownTasks(o))}/>};
++ const scheduleColumns=[...orderIdentity,stageColumn,assignmentColumn,taskStatusColumn,dueColumn,actionColumn];
++ const openSchedule=(o:LeaderOrder)=>{
++  const oldest=data?.orders.reduce((day,row)=>row.created.slice(0,10)<day?row.created.slice(0,10):day,o.created.slice(0,10))||o.created.slice(0,10);
++  setFilters(previous=>({...previous,tasks:{...defaultFilters(),period:'custom',range:[oldest,localDay(new Date())],number:o.businessNo||''}}));
++  setShowAllTasks([]);setExpanded([o.id]);setFocusedOrder(o.id);window.dispatchEvent(new Event('clinivol-admin-reset-pages'));go('tasks');
++ };
++ const settings=['profile','security','preferences'].includes(section),inspected=data?.tasks.find(t=>t.id===inspectId),inspectedOrder=data?.orders.find(o=>o.id===inspected?.orderId),pending=oldestPending(data?.orders||[]),unassigned=assignmentPriority(data?.orders||[],data?.tasks||[],data?.asOf||new Date().toISOString());
++ const notifications=useMemo(()=>data?leaderNotifications(data.orders,data.tasks,data.events,data.asOf,account.id):[],[data,account.id]);
++ const unread=notifications.filter(n=>!n.own&&!readIds.includes(n.id)).length;
+  const markRead=(ids:string[])=>setReadIds(previous=>{const next=[...new Set([...previous,...ids])];storage.setItem('leader-read-events',JSON.stringify(next));return next;});
+- const tableFilters=<div className="project-filters admin-filters admin-order-filters leader-filters"><label><span>订单编号</span><Input aria-label="订单编号" value={f.number} placeholder="搜索订单编号" onChange={v=>updateFilter({number:v})}/></label><div className="project-filter-date"><span>订单创建时间</span><RangeControl ariaLabel="订单创建时间范围" period={f.period} range={f.range} maxDate={new Date().toISOString().slice(0,10)} onChange={(period,range)=>updateFilter({period,range})}/></div><label><span>医院</span><Select aria-label="医院" value={f.hospital||'all'} filterable options={[{label:'全部',value:'all'},...Array.from(new Map(data?.orders.map(o=>[o.hospitalId,{label:o.hospital,value:o.hospitalId}])).values())]} onChange={v=>updateFilter({hospital:v==='all'?'':String(v),department:''})}/></label><label><span>科室</span><Select aria-label="科室" value={f.department||'all'} options={[{label:'全部',value:'all'},...[...new Set(data?.orders.filter(o=>!f.hospital||o.hospitalId===f.hospital).map(o=>o.department))].map(value=>({label:value,value}))]} onChange={v=>updateFilter({department:v==='all'?'':String(v)})}/></label><label><span>设计阶段</span><Select aria-label="设计阶段" value={f.stage||'all'} options={[{label:'全部',value:'all'},...stageNames.map((label,i)=>({label,value:String(i)}))]} onChange={v=>updateFilter({stage:v==='all'?'':String(v)})}/></label><label><span>{section==='tasks'?'任务状态':'订单状态'}</span><Select aria-label={section==='tasks'?'任务状态':'订单状态'} value={f.status||'all'} options={[{label:'全部',value:'all'},...(section==='tasks'?['未开始','进行中','待审核','审核退回','已完成']:['待审核','审核退回','处理中','已完成','已取消']).map(value=>({label:value,value}))]} onChange={v=>updateFilter({status:v==='all'?'':String(v),cohort:''})}/></label>{section==='tasks'&&<label><span>分配情况</span><Select aria-label="分配情况" value={f.assignment||'all'} options={[{label:'全部',value:'all'},{label:'未分配',value:'unassigned'},{label:'已分配',value:'assigned'}]} onChange={v=>updateFilter({assignment:v==='all'?'':String(v),cohort:''})}/></label>}<Button variant="outline" onClick={()=>updateFilter(defaultFilters())}>重置筛选</Button></div>;
++ const tableFilters=<div className="project-filters admin-filters admin-order-filters leader-filters"><label><span>订单编号</span><Input aria-label="订单编号" value={f.number} placeholder="搜索订单编号" onChange={v=>updateFilter({number:v})}/></label><div className="project-filter-date"><span>订单创建时间</span><RangeControl ariaLabel="订单创建时间范围" period={f.period} range={f.range} maxDate={localDay(new Date())} onChange={(period,range)=>updateFilter({period,range})}/></div><label><span>医院</span><Select aria-label="医院" value={f.hospital||'all'} filterable options={[{label:'全部',value:'all'},...Array.from(new Map(data?.orders.map(o=>[o.hospitalId,{label:o.hospital,value:o.hospitalId}])).values())]} onChange={v=>updateFilter({hospital:v==='all'?'':String(v),department:''})}/></label><label><span>科室</span><Select aria-label="科室" value={f.department||'all'} options={[{label:'全部',value:'all'},...[...new Set(data?.orders.filter(o=>!f.hospital||o.hospitalId===f.hospital).map(o=>o.department))].map(value=>({label:value,value}))]} onChange={v=>updateFilter({department:v==='all'?'':String(v)})}/></label><label><span>设计阶段</span><Select aria-label="设计阶段" value={f.stage||'all'} options={[{label:'全部',value:'all'},...stageNames.map((label,i)=>({label,value:String(i)}))]} onChange={v=>updateFilter({stage:v==='all'?'':String(v)})}/></label><label><span>{section==='tasks'?'任务状态':'订单状态'}</span><Select aria-label={section==='tasks'?'任务状态':'订单状态'} value={f.status||'all'} options={[{label:'全部',value:'all'},...(section==='tasks'?['未开始','进行中','待审核','审核退回','已完成']:['待审核','审核退回','处理中','已完成','已取消']).map(value=>({label:value,value}))]} onChange={v=>updateFilter({status:v==='all'?'':String(v),cohort:''})}/></label>{section==='tasks'&&<label><span>分配情况</span><Select aria-label="分配情况" value={f.assignment||'all'} options={[{label:'全部',value:'all'},{label:'未分配',value:'unassigned'},{label:'已分配',value:'assigned'}]} onChange={v=>updateFilter({assignment:v==='all'?'':String(v),cohort:''})}/></label>}<Button variant="outline" onClick={()=>updateFilter(defaultFilters())}>重置筛选</Button></div>;
+  let content:ReactNode;
+  if(settings)content=<SettingsPage section={section as 'profile'|'security'|'preferences'} onSectionChange={go} onBack={()=>go('home')} returnLabel="返回工作台" user={user} onUserChange={v=>auth.updateProfile({name:v.name,email:v.email,avatar:v.avatar})} themePreference={dark?'dark':'light'} onThemePreferenceChange={theme} notificationPreferences={preferences} onNotificationPreferencesChange={setPreferences} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/>;
+  else if(resultAsset)content=<AssetResultViewer asset={resultAsset} backLabel="返回专业任务详情" onBack={()=>{setInspectId(resultAsset.taskId);setResultAsset(null)}}/>;
+@@ -78,18 +93,20 @@
+  else if(!data)content=<Card bordered={false}><div className="leader-service-state"><Empty title={configuration?'等待权限配置':'业务记录暂不可用'} description={error}/><Button theme="primary" onClick={()=>{setLoading(true);void refresh().catch(()=>{});}}>刷新状态</Button>{configuration&&<Button variant="text" onClick={()=>auth.addAccount()}>切换账号</Button>}</div></Card>;
+  else if(section==='home'&&counts){
+   const stats=[{key:'pending',label:'待审核订单',count:counts.pending,note:'笔订单等待受理',Icon:TimeFilledIcon,tone:'pending'},{key:'unassigned',label:'待分配任务',count:counts.unassigned,note:'项专业任务待分配',Icon:TaskFilledIcon,tone:'review'},{key:'processing',label:'进行中订单',count:counts.processing,note:'笔已受理订单',Icon:WorkFilledIcon,tone:'progress'},{key:'returned',label:'审核退回任务',count:counts.returned,note:'项任务需要修改',Icon:AssignmentErrorFilledIcon,tone:'returned'},{key:'risk',label:'交付风险',count:counts.risk,note:'笔订单超过确认交期',Icon:TaskCheckedFilledIcon,tone:'returned'}] as const;
+-  const homePendingColumns=[...orderColumns.slice(0,3),orderColumns[3],orderColumns[7],orderColumns[10],orderColumns[11]];
+-  const homeTaskColumns:Column<LeaderOrder>[]=[...orderColumns.slice(0,3),orderColumns[6],{key:'unassigned',label:'待分配情况',width:145,render:o=>`${ownTasks(o).filter(isUnassigned).length} 项待分配`},orderColumns[11]];
+-  content=<><section className="dashboard-welcome"><div className="dashboard-welcome-copy"><h1>{new Date().getHours()<12?'上午好':new Date().getHours()<18?'下午好':'晚上好'}，{account.name}</h1><p>有 {counts.pending} 笔订单等待审核，{counts.unassigned} 项专业任务等待分配。</p></div><time className="dashboard-date-text">{formatDate(data.asOf)}</time></section><section className="stat-grid" aria-label="业务组长统计">{stats.map(s=><Card bordered={false} className={`stat-card stat-${s.tone}`} key={s.key}><button className="project-stat-action" aria-label={`${s.label} ${s.count}`} onClick={()=>openCohort(s.key,['unassigned','returned'].includes(s.key)?'tasks':'orders')}><div className="stat-card-head"><span>{s.label}</span><i><s.Icon size={20}/></i></div><strong>{s.count}</strong><small>{s.note}</small></button></Card>)}</section><section className="dashboard-grid leader-home-grid">{[{title:'待审核订单',records:pending,columns:homePendingColumns,cohort:'pending'},{title:'待分配任务',records:unassigned,columns:homeTaskColumns,cohort:'unassigned'}].map(s=><Card bordered={false} className="dashboard-card table-card" key={s.title}><div className="section-heading"><h2>{s.title}</h2><Button className="view-all-button" theme="primary" variant="text" onClick={()=>openCohort(s.cohort as Cohort,s.cohort==='unassigned'?'tasks':'orders')}><span>查看全部</span><ChevronRightIcon size={15}/></Button></div><AdminTable rows={s.records.slice(0,7)} columns={s.columns} paginate={false}/></Card>)}</section></>;
++  const homePendingColumns:Column<LeaderOrder>[]=[...orderIdentity,departmentColumn,{key:'doctor',label:'医生',width:90,render:o=>o.doctor},patientColumn,stageColumn,statusColumn,{key:'created',label:'创建时间',width:154,render:o=>stamp(o.created)},dueColumn,actionColumn];
++  const homeTaskColumns:Column<LeaderOrder>[]=[...orderIdentity,departmentColumn,patientColumn,stageColumn,assignmentColumn,taskStatusColumn,dueColumn,{...actionColumn,render:o=><Button variant="text" theme="primary" onClick={()=>openSchedule(o)}>分配任务</Button>}];
++  content=<><section className="dashboard-welcome"><div className="dashboard-welcome-copy"><h1>{new Date().getHours()<12?'上午好':new Date().getHours()<18?'下午好':'晚上好'}，{account.name}</h1><p>有 {counts.pending} 笔订单等待审核，{counts.unassigned} 项专业任务等待分配。</p></div><time className="dashboard-date-text">{formatDate(data.asOf)}</time></section><section className="stat-grid" aria-label="业务组长统计">{stats.map(s=><Card bordered={false} className={`stat-card stat-${s.tone}`} key={s.key}><button className="project-stat-action" aria-label={`${s.label} ${s.count}`} onClick={()=>openCohort(s.key,['unassigned','returned'].includes(s.key)?'tasks':'orders')}><div className="stat-card-head"><span>{s.label}</span><i><s.Icon size={20}/></i></div><strong>{s.count}</strong><small>{s.note}</small></button></Card>)}</section><section className="dashboard-grid leader-home-grid">{[{title:'待审核订单',records:pending,columns:homePendingColumns,cohort:'pending'},{title:'待分配任务',records:unassigned,columns:homeTaskColumns,cohort:'unassigned'}].map(s=><Card bordered={false} className="dashboard-card table-card" key={s.title}><div className="section-heading"><h2>{s.title}</h2><Button className="view-all-button" theme="primary" variant="text" onClick={()=>openCohort(s.cohort as Cohort,s.cohort==='unassigned'?'tasks':'orders')}><span>查看全部</span><ChevronRightIcon size={15}/></Button></div><AdminTable rows={s.records.slice(0,7)} columns={s.columns} paginate={false} fixedLeadingColumns={1}/></Card>)}</section></>;
+  }else if(section==='order'){
+-  const order=data.orders.find(o=>o.id===detailId);content=order?<LeaderOrderDetail key={order.id} data={data} order={order} onBack={()=>go(backRoute.current)} backLabel={`返回${backRoute.current==='tasks'?'任务调度':backRoute.current==='home'?'工作台':'订单管理'}`} onCommand={setCommand} onTask={openTask} disabled={!!error}/>:<><PageBack label="返回订单管理" onBack={()=>go('orders')}/><Card bordered={false}><div className="leader-service-state"><Empty title="订单不存在或无访问权限" description={null}/></div></Card></>;
++  const order=data.orders.find(o=>o.id===detailId);content=order?<LeaderOrderDetail key={order.id} data={data} order={order} onBack={()=>go(backRoute.current)} backLabel={`返回${backRoute.current==='tasks'?'任务调度':backRoute.current==='home'?'工作台':'订单管理'}`} onCommand={setCommand} onTask={openTask} success={success?.orderId===order.id?success.message:undefined} onSchedule={()=>openSchedule(order)} disabled={!!error}/>:<><PageBack label="返回订单管理" onBack={()=>go('orders')}/><Card bordered={false}><div className="leader-service-state"><Empty title="订单不存在或无访问权限" description={null}/></div></Card></>;
+  }else{
+   const taskCount=rows.flatMap(o=>tasksInFilter(ownTasks(o),f)).length;
+-  content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>{section==='tasks'?'任务调度':'订单管理'}</h1></div>{tableFilters}{(f.cohort||section==='tasks')&&<div className="leader-cohort-summary"><span>{f.cohort?cohortLabels[f.cohort]:'当前查询'}：{section==='tasks'?`${taskCount} 项任务，涉及 `:''}{rows.length} 笔订单</span>{f.cohort&&<Button variant="text" theme="primary" onClick={()=>updateFilter({cohort:''})}>查看全部范围</Button>}</div>}{section==='tasks'?<AdminTable rows={rows} columns={scheduleColumns} expandedRowKeys={expanded} onExpandChange={setExpanded} expandedRow={o=><TaskRows tasks={tasksInFilter(ownTasks(o),f)} disabled={!!error} onAssign={task=>setCommand({kind:'assign',task,order:o})} onInspect={openTask}/>}/>:<AdminTable rows={rows} columns={orderColumns}/>}</Card>;
++  content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>{section==='tasks'?'任务调度':'订单管理'}</h1></div>{tableFilters}{f.period!=='custom'&&data.orders.some(o=>['待审核','处理中','审核退回'].includes(o.status)&&o.created.slice(0,10)<f.range[0])&&<div className="leader-cohort-summary"><span>更早创建的未完成订单也可查看。</span><Button variant="text" theme="primary" onClick={()=>{const oldest=data.orders.reduce((day,o)=>o.created.slice(0,10)<day?o.created.slice(0,10):day,f.range[0]);updateFilter({period:'custom',range:[oldest,localDay(new Date())]})}}>包含更早订单</Button></div>}{(f.cohort||section==='tasks')&&<div className="leader-cohort-summary"><span>{f.cohort?cohortLabels[f.cohort]:'当前查询'}：{section==='tasks'?`${taskCount} 项任务，涉及 `:''}{rows.length} 笔订单</span>{f.cohort&&<Button variant="text" theme="primary" onClick={()=>updateFilter({cohort:''})}>查看全部范围</Button>}</div>}{section==='tasks'?<AdminTable rows={rows} columns={scheduleColumns} fixedLeadingColumns={1} showExpandIcon focusRowKey={focusedOrder} expandedRowKeys={expanded} onExpandChange={setExpanded} expandedRow={o=>{const all=ownTasks(o),matching=tasksInFilter(all,f),showing=showAllTasks.includes(o.id)?all:matching;return <TaskRows tasks={showing} total={all.length} filtered={matching.length<all.length} showingAll={showAllTasks.includes(o.id)} onToggleAll={()=>setShowAllTasks(old=>old.includes(o.id)?old.filter(id=>id!==o.id):[...old,o.id])} disabled={!!error} onAssign={task=>setCommand({kind:'assign',task,order:o})} onInspect={openTask}/>}}/>:<AdminTable rows={rows} columns={orderColumns} fixedLeadingColumns={1}/>}</Card>;
+  }
+  return <div className="app admin-app leader-app" style={{'--layout-sidebar-width':'224px','--layout-sidebar-collapsed-width':'64px'} as CSSProperties}><GlobalHeader showTaskTabs={false} screen={{kind:'home'}} openTabs={[]} tasks={[]} user={user} theme={dark?'dark':'light'} goHome={()=>go('home')} openWorkspace={()=>{}} closeTab={()=>{}} unreadCount={unread} onThemeToggle={()=>theme(dark?'light':'dark')} onNotifications={()=>setNotices(true)} onLock={()=>void auth.lock()} onOpenSettings={go} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/><div className="content-stage"><div className={`platform-shell${collapsed?' nav-collapsed':''}`}><aside className={`business-nav${collapsed?' is-collapsed':''}`}><Menu value={section==='order'?backRoute.current:section} collapsed={collapsed} width={[224,64]}>{menus.map(([value,label,Icon])=><Menu.MenuItem key={value} value={value} icon={<span className="nav-menu-icon"><Icon size={20}/></span>} onClick={()=>go(value)}>{label}</Menu.MenuItem>)}</Menu><Tooltip content={collapsed?'展开导航':'收起导航'} placement="right"><button className="nav-collapse" aria-label={collapsed?'展开导航':'收起导航'} onClick={()=>{storage.setItem('leader-collapsed',collapsed?'0':'1');setCollapsed(!collapsed)}}><ViewListIcon size={20}/></button></Tooltip></aside><main className="platform-main" ref={main}>{settings?content:<div className={`page admin-page leader-page ${section==='home'?'dashboard-page':'project-page'}${section==='order'?' project-detail-page admin-order-page':''}`}>{error&&data&&<Alert theme="error" message={`记录更新失败：${error}`} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>} {content}</div>}</main></div></div>
+- {command&&data&&<LeaderCommandDialog key={command.kind+command.order.id+(command.kind==='assign'?command.task.id:'')} initial={command} engineers={data.engineers} onClose={()=>{setCommand(null);if(drawerTransfer.current){drawerTransfer.current=false;requestAnimationFrame(()=>{if(taskTrigger.current?.isConnected)taskTrigger.current.focus()})}}} onSubmit={async body=>{await leaderRequest('leader-command',body);await refresh();void MessagePlugin.success('业务记录已保存');}} onRebase={async target=>{const latest=await refresh(),order=latest.orders.find(o=>o.id===target.order.id);if(!order)throw new Error('责任归属已变更，当前无订单访问权限。');if(target.kind!=='assign')return {...target,order};const task=latest.tasks.find(t=>t.id===target.task.id);if(!task)throw new Error('当前任务不存在或无访问权限。');return {...target,order,task};}}/>}
+- <Drawer visible={!!inspected&&!!inspectedOrder} header="专业任务详情" size="640px" closeOnEscKeydown closeBtn={<button className="admin-close-button" aria-label="关闭专业任务详情"><CloseIcon size={16}/></button>} footer={<div className="leader-drawer-footer"><Button variant="outline" onClick={closeTask}>关闭</Button>{inspected?.status==='未开始'&&<Button theme="primary" disabled={!!error} onClick={()=>{if(inspected&&inspectedOrder){drawerTransfer.current=true;setCommand({kind:'assign',task:inspected,order:inspectedOrder});setInspectId('')}}}>{inspected?.assignee?'调整分配':'分配任务'}</Button>}</div>} onClose={closeTask} className="leader-task-drawer">{inspected&&inspectedOrder&&<div className="admin-drawer-content"><section><h2>基本资料</h2><Fields items={[["订单编号",inspectedOrder.businessNo],["手术项目名称",inspectedOrder.name],["医院",inspectedOrder.hospital],["设计阶段",<StageLabel stage={stageNames[inspected.stage]}/>],["当前任务状态",<ProjectStatus status={inspected.status}/>],["任务负责人",inspected.owner||'待分配'],["计划时间",date(inspected.plannedDate)],["预计交付时间",deliveryDisplay(inspectedOrder)],["上游执行条件",!inspected.upstreamId?'无上游依赖':inspected.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[inspected.upstreamStage??0]}正式成果审核通过并锁定`]]}/></section><section><h2>审核情况</h2>{inspected.review.length?<ol className="timeline">{[...inspected.review].reverse().map((r,i)=><li key={r.submissionId+':'+i} className="timeline-item"><i/><div><strong>{r.status}</strong><p><span className="timeline-meta">{stamp(r.time)} · {r.actor||'身份未记录'}</span>{r.note&&r.note!==r.status&&<span className="timeline-note">{r.note}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}</section><section><h2>专业成果</h2>{inspected.formalResult?<><Fields items={[["成果版本",inspected.formalResult.version],["审核状态",inspected.formalResult.reviewStatus],["审核时间",stamp(inspected.formalResult.reviewedAt)]]}/>{data?.permissions.includes('assets:read')?<Button variant="text" theme="primary" onClick={()=>{const r=inspected.formalResult!;setResultAsset({id:r.id,version:r.version,orderId:inspected.orderId,projectId:inspected.projectId,taskId:inspected.id,stage:inspected.stage,name:stageNames[inspected.stage],reviewStatus:r.reviewStatus,type:'model',source:'isolated-shared',sourceFileAvailable:false,revision:1});setInspectId('')}}>查看成果</Button>:<p className="admin-muted">请联系管理员配置专业成果查看权限。</p>}</>:<p className="admin-muted">暂无正式成果</p>}</section><section><h2>风险提示</h2>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').length?<ul>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').map(s=><li key={s}>{s}</li>)}</ul>:<p className="admin-muted">暂无风险提示</p>}</section><section><h2>操作记录</h2><History events={data?.events.filter(e=>e.taskId===inspected.id)||[]} tasks={[inspected]}/></section></div>}</Drawer>
+- <Drawer visible={notices} header="通知中心" size="640px" footer={false} onClose={()=>setNotices(false)}><div className="leader-notices"><div className="section-heading"><h2>业务动态</h2><Button variant="text" theme="primary" onClick={()=>markRead(data?.events.map(e=>e.id)||[])}>全部标为已读</Button></div>{data?.events.length?[...data.events].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).map(e=><button className={`leader-notice${readIds.includes(e.id)?' is-read':''}`} key={e.id} onClick={()=>{markRead([e.id]);setNotices(false);const o=data.orders.find(o=>o.id===e.orderId);if(o)openOrder(o)}}><strong>{e.title}</strong><span>{data.orders.find(o=>o.id===e.orderId)?.businessNo}</span><time>{stamp(e.at)} · {e.actor}</time></button>):<Empty title="暂无通知" description={null}/>}</div></Drawer>
++ {command&&data&&<LeaderCommandDialog key={command.kind+command.order.id+(command.kind==='assign'?command.task.id:'')} initial={command} engineers={data.engineers} tasks={data.tasks} asOf={data.asOf} onClose={()=>{setCommand(null);if(drawerTransfer.current){drawerTransfer.current=false;requestAnimationFrame(()=>{if(taskTrigger.current?.isConnected)taskTrigger.current.focus()})}}} onSubmit={async body=>{const result=await leaderRequest<{change?:string}>('leader-command',body);const completed=command;let latest:LeaderData|undefined;try{latest=await refresh()}catch{/* The write succeeded; the page error preserves the separate refresh failure. */}
++   if(completed.kind==='accept'){const taskCount=latest?.tasks.filter(t=>t.orderId===completed.order.id).length??completed.order.plannedStages.length;setSuccess({orderId:completed.order.id,message:`订单已受理，已创建${taskCount}项专业任务。`});}
++   else void MessagePlugin.success(completed.kind==='return'?'订单已审核退回，已同步销售。':assignmentTitles[result.change||'assigned']||'任务分配已保存');}} onRebase={async target=>{const latest=await refresh(),order=latest.orders.find(o=>o.id===target.order.id);if(!order)throw new Error('责任归属已变更，当前无订单访问权限。');if(target.kind!=='assign')return {...target,order};const task=latest.tasks.find(t=>t.id===target.task.id);if(!task)throw new Error('当前任务不存在或无访问权限。');return {...target,order,task};}}/>}
++ <Drawer visible={!!inspected&&!!inspectedOrder} header="专业任务详情" size="640px" closeOnEscKeydown closeBtn={<button className="admin-close-button" aria-label="关闭专业任务详情"><CloseIcon size={16}/></button>} footer={<div className="leader-drawer-footer"><Button variant="outline" onClick={closeTask}>关闭</Button>{inspected?.status==='未开始'&&<Button theme="primary" disabled={!!error} onClick={()=>{if(inspected&&inspectedOrder){drawerTransfer.current=true;setCommand({kind:'assign',task:inspected,order:inspectedOrder});setInspectId('')}}}>{inspected?.assignee?'调整分配':'分配任务'}</Button>}</div>} onClose={closeTask} className="leader-task-drawer">{inspected&&inspectedOrder&&<div className="admin-drawer-content"><section><h2>基本资料</h2><Fields items={[["订单编号",inspectedOrder.businessNo],["手术项目名称",inspectedOrder.name],["医院",inspectedOrder.hospital],["设计阶段",<StageLabel stage={stageNames[inspected.stage]}/>],["当前任务状态",<ProjectStatus status={inspected.status}/>],["任务负责人",inspected.owner||'待分配'],["计划完成时间",date(inspected.plannedDate)],["预计交付时间",deliveryDisplay(inspectedOrder)],["上游执行条件",!inspected.upstreamId?'无上游依赖':inspected.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[inspected.upstreamStage??0]}正式成果审核通过并锁定`]]}/></section><section><h2>审核情况</h2>{inspected.review.length?<ol className="timeline">{[...inspected.review].reverse().map((r,i)=><li key={r.submissionId+':'+i} className="timeline-item"><i/><div><strong>{r.status}</strong><p><span className="timeline-meta">{stamp(r.time)} · {r.actor||'身份未记录'}</span>{r.note&&r.note!==r.status&&<span className="timeline-note">{r.note}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}</section><section><h2>专业成果</h2>{inspected.formalResult?<><Fields items={[["成果版本",inspected.formalResult.version],["审核状态",inspected.formalResult.reviewStatus],["审核时间",stamp(inspected.formalResult.reviewedAt)]]}/>{data?.permissions.includes('assets:read')?<Button variant="text" theme="primary" onClick={()=>{const r=inspected.formalResult!;setResultAsset({id:r.id,version:r.version,orderId:inspected.orderId,projectId:inspected.projectId,taskId:inspected.id,stage:inspected.stage,name:stageNames[inspected.stage],reviewStatus:r.reviewStatus,type:'model',source:'isolated-shared',sourceFileAvailable:false,revision:1});setInspectId('')}}>查看成果</Button>:<p className="admin-muted">请联系管理员配置专业成果查看权限。</p>}</>:<p className="admin-muted">暂无正式成果</p>}</section><section><h2>风险提示</h2>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').length?<ul>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').map(s=><li key={s}>{s}</li>)}</ul>:<p className="admin-muted">暂无风险提示</p>}</section><section><h2>操作记录</h2><History events={data?.events.filter(e=>e.taskId===inspected.id)||[]} tasks={[inspected]}/></section></div>}</Drawer>
++ <Drawer visible={notices} header="通知中心" size="640px" footer={false} onClose={()=>setNotices(false)}><div className="leader-notices"><div className="section-heading"><h2>业务提醒</h2><Button variant="text" theme="primary" onClick={()=>markRead(notifications.map(n=>n.id))}>全部标为已读</Button></div>{notifications.length?notifications.map(n=><button className={`leader-notice${n.own||readIds.includes(n.id)?' is-read':''}`} key={n.id} onClick={()=>{markRead([n.id]);setNotices(false);const o=data?.orders.find(o=>o.id===n.orderId);if(o){if(n.taskId)openSchedule(o);else openOrder(o)}}}><strong>{n.title}</strong><span>{data?.orders.find(o=>o.id===n.orderId)?.businessNo}</span>{n.reason&&<span>{n.reason}</span>}<time>{n.id.startsWith('due:')?date(n.at):stamp(n.at)}{n.actor?` · ${n.actor}`:''}</time></button>):<Empty title="暂无通知" description={null}/>}</div></Drawer>
+  </div>;
+ }
+--- a/src/leader/leaderRules.d.mts
++++ b/src/leader/leaderRules.d.mts
+@@ -1,4 +1,4 @@
+-import type {LeaderOrder,LeaderTask,LeaderFilters} from './model';
++import type {LeaderOrder,LeaderTask,LeaderFilters,LeaderEvent,LeaderNotice} from './model';
+ export const stageNames:readonly ['三维重建','CAD 设计','有限元分析','3D 打印'];
+ export function isUnassigned(t:LeaderTask):boolean;
+ export function isOverdue(o:LeaderOrder,now:string):boolean;
+@@ -7,3 +7,10 @@
+ export function dashboardCounts(orders:LeaderOrder[],tasks:LeaderTask[],now:string):Record<'pending'|'unassigned'|'processing'|'returned'|'risk',number>;
+ export function tasksInFilter(tasks:LeaderTask[],f:LeaderFilters):LeaderTask[];
+ export function ordersInFilter(orders:LeaderOrder[],tasks:LeaderTask[],f:LeaderFilters,now:string,schedule?:boolean):LeaderOrder[];
++
++export function businessDay(value:string|number):string;
++export function oldestPending(orders:LeaderOrder[]):LeaderOrder[];
++export function assignmentPriority(orders:LeaderOrder[],tasks:LeaderTask[],now:string):LeaderOrder[];
++export function assignmentChange(task:LeaderTask,assignee:string,plannedDate:string):string;
++export const assignmentTitles:Record<string,string>;
++export function leaderNotifications(orders:LeaderOrder[],tasks:LeaderTask[],events:LeaderEvent[],now:string,actorId:string):LeaderNotice[];
+--- a/server/unified/service.mjs
++++ b/server/unified/service.mjs
+@@ -1,3 +1,4 @@
++import {assignmentChange,assignmentTitles} from '../../src/leader/leaderRules.mjs';
+ import {hasManagementPermission} from '../../src/auth/memberAccess.mjs';
+ import {restoreFormalLocks,formalArtifact,formalReference,guardFormalVersions} from './formalResults.mjs';
+ import {eligibleHospitalLeaders} from '../../src/admin/institutionRules.mjs';
+@@ -171,7 +172,7 @@
+     salesOrder(o) { const tasks = this.state.tasks.filter(t => t.orderId === o.id); return { ...copy(o), taskIds: tasks.map(t => t.id), stages: tasks.map(t => ({ name: designStages[t.stage], status: t.status, taskId: t.id, owner: this.directoryProvider().engineers.find(e => e.id === t.assignee)?.name || '', artifactId: t.approvedModel?.id })) }; }
+     salesSnapshot(actor) { this.reload(); this.sales(actor); const orders = this.state.orders.filter(o => o.ownerSalesId === actor.id && (o.hospitalId ? this.sales(actor).includes(o.hospitalId) : o.status === '草稿')), ids = new Set(orders.map(o => o.id)); return { catalogMode: this.state.catalogMode, orders: orders.map(o => this.salesOrder(o)), projects: copy(this.state.projects.filter(p => ids.has(p.orderId))), events: copy(this.state.events.filter(e => ids.has(e.orderId)).map(e => ({ ...e, target: e.orderId, detail: e.reason || '', read: false }))) }; }
+     adminSnapshot(actor) { this.reload(); if (!actor || actor.status !== 'approved' || !['super_admin', 'admin', 'leader'].includes(actor.role) || !actor.permissions?.includes('orders:read'))
+-        throw new BusinessFailure('无订单访问权限。', 403); const directory = this.directoryProvider(), orders = this.state.orders.filter(o => o.status !== '草稿' && o.businessNo && (actor.role === 'super_admin' || actor.hospitalIds?.includes(o.hospitalId) && (actor.role !== 'leader' || o.leaderId === actor.id))), ids = new Set(orders.map(o => o.id)); return { orders: orders.map(o => ({ ...copy(o), salesId: o.ownerSalesId, requestedStages: o.plannedStages.map(s => designStages.indexOf(s)), createdAt: o.created, patientRef: o.patientIdentityRef, version: o.version })), tasks: copy(this.state.tasks.filter(t => ids.has(t.orderId))), hospitals: copy(directory.hospitals.filter(h => actor.role === 'super_admin' || actor.hospitalIds?.includes(h.id))), doctors: copy(directory.doctors.filter(d => orders.some(o => o.doctorId === d.id))), people: copy(directory.people || []), assets: copy(this.state.artifacts.filter(a => actor.permissions.includes('assets:read') && ids.has(a.orderId)).map(a => ({ ...a, name: a.name || '专业提交成果', stage: this.state.tasks.find(t => t.id === a.taskId)?.stage ?? null, sourceFileAvailable: false, revision: 1 }))), events: copy(this.state.events.filter(e => actor.permissions.includes('audit:read') && ids.has(e.orderId)).map(e => ({ ...e, objectId: e.taskId || e.orderId, category: e.type === 'assignment-adjusted' ? '任务分配' : e.taskId ? '任务调度' : '订单审核', result: '成功', reason: e.reason || '' }))) }; }
++        throw new BusinessFailure('无订单访问权限。', 403); const directory = this.directoryProvider(), orders = this.state.orders.filter(o => o.status !== '草稿' && o.businessNo && (actor.role === 'super_admin' || actor.hospitalIds?.includes(o.hospitalId) && (actor.role !== 'leader' || o.leaderId === actor.id))), ids = new Set(orders.map(o => o.id)); return { orders: orders.map(o => ({ ...copy(o), salesId: o.ownerSalesId, requestedStages: o.plannedStages.map(s => designStages.indexOf(s)), createdAt: o.created, patientRef: o.patientIdentityRef, version: o.version })), tasks: copy(this.state.tasks.filter(t => ids.has(t.orderId))), hospitals: copy(directory.hospitals.filter(h => actor.role === 'super_admin' || actor.hospitalIds?.includes(h.id))), doctors: copy(directory.doctors.filter(d => orders.some(o => o.doctorId === d.id))), people: copy(directory.people || []), assets: copy(this.state.artifacts.filter(a => actor.permissions.includes('assets:read') && ids.has(a.orderId)).map(a => ({ ...a, name: a.name || '专业提交成果', stage: this.state.tasks.find(t => t.id === a.taskId)?.stage ?? null, sourceFileAvailable: false, revision: 1 }))), events: copy(this.state.events.filter(e => actor.permissions.includes('audit:read') && ids.has(e.orderId)).map(e => ({ ...e, objectId: e.taskId || e.orderId, category: ['assigned','assignment-adjusted','assignee-adjusted','plan-adjusted','assignment-and-plan-adjusted'].includes(e.type) ? '任务分配' : e.taskId ? '任务调度' : '订单审核', result: '成功', reason: e.reason || '' }))) }; }
+     manage(actor, { action, id, version, ...input }) {
+         return this.transaction(() => {
+             const isTask = action === 'assign-task', task = isTask ? this.state.tasks.find(t => t.id === id) : null, o = this.order(actor, task?.orderId || id);
+@@ -188,8 +189,8 @@
+             // Replay only the exact previous assignment, by its original version and payload.
+             // A changed stale request must still conflict; an executing task cannot be reassigned.
+             if (isTask && task?.status === '未开始' && o.leaderId === actor.id && task.version === version + 1 && task.assignee === input.assignee && task.plannedDate === input.plannedDate) {
+-                const last = this.state.events.filter(e => e.taskId === task.id && ['assigned', 'assignment-adjusted'].includes(e.type)).at(-1);
+-                if (last?.actorId === actor.id && last.before?.version === version && (last.reason || '') === (input.reason?.trim() || '')) return { ok: true, taskId: task.id, version: task.version };
++                const last = this.state.events.filter(e => e.taskId === task.id && ['assigned','assignment-adjusted','assignee-adjusted','plan-adjusted','assignment-and-plan-adjusted'].includes(e.type)).at(-1);
++                if (last?.actorId === actor.id && last.before?.version === version && (last.reason || '') === (input.reason?.trim() || '')) return { ok: true, taskId: task.id, version: task.version, change:last.type };
+             }
+             this.version(task || o, version);
+             const before = copy(task || o);
+@@ -250,15 +251,16 @@
+                     throw new BusinessFailure('工程师不具备对应专业能力。', 403);
+                 if (!date(input.plannedDate) || input.plannedDate > o.confirmedDeliveryDate)
+                     throw new BusinessFailure('计划时间不得晚于预计交付时间。');
+-                if (task.assignee === engineer.id && task.plannedDate === input.plannedDate) return { ok: true, taskId: task.id, version: task.version };
++                const change=assignmentChange(task,engineer.id,input.plannedDate);
++                if(change==='unchanged')return {ok:true,taskId:task.id,version:task.version,change};
+                 const adjusting = !!task.assignee;
+                 if (adjusting && !input.reason?.trim()) throw new BusinessFailure('请填写分配调整原因。');
+                 task.assignee = engineer.id;
+                 task.plannedDate = input.plannedDate;
+                 task.updatedAt = new Date(this.now()).toISOString();
+                 task.version++;
+-                this.event(actor, o, adjusting ? '专业任务分配已调整' : '专业任务已分配', adjusting ? 'assignment-adjusted' : 'assigned', { taskId: task.id, assignee: engineer.id, reason: input.reason?.trim() || '', before, after: copy(task) });
+-                return { ok: true };
++                this.event(actor,o,assignmentTitles[change],change,{taskId:task.id,assignee:engineer.id,reason:input.reason?.trim()||'',changedFields:[...(before.assignee!==task.assignee?['assignee']:[]),...(before.plannedDate!==task.plannedDate?['plannedDate']:[])],before,after:copy(task)});
++                return {ok:true,taskId:task.id,version:task.version,change};
+             }
+             throw new BusinessFailure('当前共享业务不支持此操作。', 400);
+         });
+--- a/server/leader/service.mjs
++++ b/server/leader/service.mjs
+@@ -1,3 +1,4 @@
++import {businessDay} from '../../src/leader/leaderRules.mjs';
+ import {isBusinessLeader,isAdministrator} from '../../src/auth/memberAccess.mjs';
+ import {coversRegion} from '../../src/admin/regions.mjs';
+ import {formalArtifact} from '../unified/formalResults.mjs';
+@@ -32,7 +33,7 @@
+   orders:orders.map(o=>({...copy(o),hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',doctor:directory.doctors.find(d=>d.id===o.doctorId)?.name||'',leader:actor.name})),
+   tasks:tasks.map(t=>{const up=shared.state.tasks.find(u=>u.id===t.upstreamId),result=formalArtifact(shared.state,t);return {...copy(t),owner:directory.people.find(p=>p.id===t.assignee)?.name||'',upstreamReady:!up||up.status==='已完成'&&!!formalArtifact(shared.state,up),upstreamStage:up?.stage,formalResult:result?{id:result.id,version:result.version,reviewStatus:result.reviewStatus,reviewedAt:result.reviewedAt}:null};}),
+   projects:copy(shared.state.projects.filter(p=>ids.has(p.orderId))),
+-  events:copy(shared.state.events.filter(e=>ids.has(e.orderId)).map(e=>{const safe={...e};delete safe.before;delete safe.after;return {...safe,...(e.before?.assignee||e.after?.assignee?{previousAssignee:directory.people.find(p=>p.id===e.before?.assignee)?.name||'',assigneeName:directory.people.find(p=>p.id===e.after?.assignee)?.name||''}:{})};})),
++  events:copy(shared.state.events.filter(e=>ids.has(e.orderId)).map(e=>{const safe={...e};delete safe.before;delete safe.after;return {...safe,resubmitted:e.type==='order-submit'&&e.before?.status==='审核退回',previousPlannedDate:e.before?.plannedDate,plannedDate:e.after?.plannedDate,...(e.before?.assignee||e.after?.assignee?{previousAssignee:directory.people.find(p=>p.id===e.before?.assignee)?.name||'',assigneeName:directory.people.find(p=>p.id===e.after?.assignee)?.name||''}:{})};})),
+   engineers:qualifiedEngineers(service),permissions:[...actor.permissions],asOf:new Date(service.now()).toISOString()};
+ }
+ export function leaderCommand(service,sessionAccount,input){
+@@ -43,6 +44,7 @@
+   const task=service.shared.state.tasks.find(t=>t.id===input.id);
+   if(!task)fail('任务不存在或无访问权限。',404);
+   service.shared.order(actor,task.orderId);
++  if(typeof input.plannedDate==='string'&&input.plannedDate<businessDay(service.now())&&!(task.assignee===input.assignee&&input.plannedDate===task.plannedDate))fail('计划完成时间不得早于今天。',400);
+   if(!qualifiedEngineers(service).some(e=>e.id===input.assignee&&e.stages.includes(task.stage)))fail('请选择已启用且具备对应专业能力的工程师。');
+  }
+  return service.shared.manage(actor,input);
+--- a/server/leader/demo.mjs
++++ b/server/leader/demo.mjs
+@@ -6,7 +6,7 @@
+ import {fixtureAttachments} from '../../src/sales/orderFixtures.mjs';
+ const source='isolated-leader-v38';
+ const stages=['三维重建','CAD设计','有限元分析','3D打印'];
+-// Explicit local opt-in only. No resets, renumbering, account substitution or clinical approvals.
++// Explicit local opt-in only. No resets, renumbering, account substitution or production clinical decisions.
+ export function supplementLeaderExamples(service){
+  const auth=service.authService;
+  if(auth?.mode!=='local'||!auth.demoMode||auth.publicOrigin||process.env.NODE_ENV==='production'||process.env.VERCEL)return;
+@@ -51,23 +51,34 @@
+  if(!leader)continue;
+  let actor;try{actor=leaderActor(service,leader)}catch{continue;}
+  const now=new Date(service.now()),day=delta=>{const d=new Date(now);d.setDate(d.getDate()+delta);return d.toISOString().slice(0,10)};
+- const specs=[...Array.from({length:9},(_,i)=>['pending-'+(i+1),['颌面结构评估','术前骨性结构模型','下颌骨定位导板','颅面缺损修复规划'][i%4],'pending',i%2?2:1]),['returned','颌面结构修复规划','returned',2],['unassigned','个体化定位导板','accepted',2],['four-stages','颅骨缺损数字修复','partial',4],['risk','术前骨性结构评估','risk',2],['reviewing','颌面三维结构模型','reviewing',1]];
++ const specs=[...Array.from({length:9},(_,i)=>['pending-'+(i+1),['颌面结构评估','术前骨性结构模型','下颌骨定位导板','颅面缺损修复规划'][i%4],'pending',i%2?2:1]),['returned','颌面结构修复规划','returned',2],['unassigned','个体化定位导板','accepted',2],['four-stages','颅骨缺损数字修复','partial',4],['risk','术前骨性结构评估','risk',2],['reviewing','颌面三维结构模型','reviewing',1],['result-returned','骨缺损边界与定位复核','review-returned',2]];
+  for(const [key,name,state,count] of specs){
+   const id='LEADER-V38-'+prefix+key;service.shared.reload();if(service.shared.state.orders.some(o=>o.id===id))continue;
++  const priorClock=service.shared.now;let tick=0;if(state==='review-returned')service.shared.now=()=>service.now()-300000+(++tick)*1000;
++  try{
+   let order=service.shared.save(seller,{order:{id,name,hospitalId:hospital.id,doctorId:doctor.id,department:doctor.department,quantity:1,patientName:['苏予宁','林清禾','周承安'][specs.findIndex(s=>s[0]===key)%3],patientSex:'女',patientIdentityRef:'protected-leader-'+key,requirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',clinicalRequirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',requestedDueDate:day(21),plannedStages:stages.slice(0,count),materials:fixtureAttachments(seller.name,id,new Date(service.now()).toISOString())}},{submit:true});
+   if(state==='returned')service.shared.manage(actor,{action:'review-order',id,version:order.version,result:'returned',reason:'请补充影像检查日期及需重建的解剖范围。'});
+   if(!['pending','returned'].includes(state)){
+    const due=state==='risk'?day(-2):day(14);
+    service.shared.manage(actor,{action:'review-order',id,version:order.version,result:'approved',confirmedDeliveryDate:due});
+    const tasks=service.shared.state.tasks.filter(t=>t.orderId===id).sort((a,b)=>a.stage-b.stage);
+-   if(['partial','risk','reviewing'].includes(state))for(const t of tasks.filter(t=>state==='partial'?t.stage<2:t.stage===0))service.shared.manage(actor,{action:'assign-task',id:t.id,version:t.version,assignee:'LEADER-E-CAD',plannedDate:due});
+-   if(['risk','reviewing'].includes(state)){
++   if(['partial','risk','reviewing','review-returned'].includes(state))for(const t of tasks.filter(t=>state==='partial'?t.stage<2:t.stage===0))service.shared.manage(actor,{action:'assign-task',id:t.id,version:t.version,assignee:'LEADER-E-CAD',plannedDate:due});
++   if(['risk','reviewing','review-returned'].includes(state)){
+     let t=service.shared.state.tasks.find(t=>t.id===tasks[0].id);const engineer=auth.accounts.find(a=>a.id==='LEADER-E-CAD');
+     service.shared.taskCommand(engineer,{id:t.id,version:t.version,action:'start'});
+-    if(state==='reviewing'){t=service.shared.state.tasks.find(row=>row.id===tasks[0].id);service.shared.taskCommand(engineer,{id:t.id,version:t.version,action:'submit',artifact:{id:'LEADER-RESULT-'+prefix+key,version:'V01'}});}
++    if(['reviewing','review-returned'].includes(state)){t=service.shared.state.tasks.find(row=>row.id===tasks[0].id);service.shared.taskCommand(engineer,{id:t.id,version:t.version,action:'submit',artifact:{id:'LEADER-RESULT-'+prefix+key,version:'V01'}});}
+    }
+   }
++  if(state==='review-returned')service.shared.transaction(()=>{
++   const t=service.shared.state.tasks.find(t=>t.orderId===id&&t.stage===0),a=service.shared.state.artifacts.find(a=>a.taskId===t.id&&a.version==='V01'),o=service.shared.state.orders.find(o=>o.id===id);
++   // A new explicitly synthetic local fixture only; never edits any existing clinical history.
++   const at=new Date(service.shared.now()).toISOString(),note='请复核左侧骨缺损边界连续性，并补充定位区域标注。';
++   Object.assign(a,{reviewStatus:'审核退回',reviewedAt:at,reviewerId:doctor.id,reviewerName:doctor.name,synthetic:true,demoScenario:source,auditOrigin:'isolated-scenario'});
++   t.status='审核退回';t.version++;t.updatedAt=at;t.review.push({time:at,actor:doctor.name,status:'审核退回',note,version:a.version,submissionId:a.id,reviewerIdentity:{id:doctor.id,name:doctor.name,role:'doctor'},synthetic:true,demoScenario:source});
++   service.shared.event({id:doctor.id,name:doctor.name,role:'doctor'},o,'专业成果审核退回','review-return',{taskId:t.id,resultId:a.id,resultVersion:a.version,submissionId:a.id,version:a.version,reason:note,at,synthetic:true,demoScenario:source,auditOrigin:'isolated-scenario'});
++  });
+   service.shared.transaction(()=>{for(const collection of ['orders','projects','tasks','events','artifacts'])for(const row of service.shared.state[collection].filter(r=>r.id===id||r.orderId===id))Object.assign(row,{demoScenario:source,synthetic:true,auditOrigin:'isolated-scenario'});});
++  }finally{service.shared.now=priorClock;}
+  }
+  }
+ }
+--- /dev/null
++++ b/tests/leader-ui-r3.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {AuthService} from '../server/auth/service.mjs';
++import {AdminService} from '../server/admin/service.mjs';
++import {seedSuperAdmin} from '../server/admin/seedAccount.mjs';
++import {leaderCommand,leaderSnapshot} from '../server/leader/service.mjs';
++import {supplementLeaderExamples} from '../server/leader/demo.mjs';
++import {assignmentPriority,oldestPending,leaderNotifications,tasksInFilter,ordersInFilter,businessDay} from '../src/leader/leaderRules.mjs';
++const now=Date.parse('2026-11-30T08:00:00Z');
++function setup(t){const dir=mkdtempSync(join(tmpdir(),'cv-leader-ui-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));const auth=new AuthService({directory:join(dir,'auth'),mode:'local',demoMode:true,now:()=>now});auth.seedLocal();seedSuperAdmin(auth,{enabled:true});const service=new AdminService({directory:join(dir,'admin'),authService:auth,now:()=>now,leaderExamples:true});return {auth,service,leader:auth.accounts.find(a=>a.id==='ADM-L01')};}
++test('pending FIFO, stable identity ties and unassigned priority by actual due date',()=>{const orders=[{id:'b',status:'待审核',created:'2026-10-01',submittedAt:'2026-11-01'},{id:'a',status:'待审核',created:'2026-10-01',submittedAt:'2026-11-01'},{id:'c',status:'待审核',created:'2026-10-01',submittedAt:'2026-11-02'}];assert.deepEqual(oldestPending(orders).map(o=>o.id),['a','b','c']);const accepted=['2026-12-12','2026-11-29','2026-12-02'].map((due,i)=>({id:String(i),status:'处理中',created:'2026-11-01',confirmedDeliveryDate:due}));const tasks=accepted.map(o=>({id:o.id,orderId:o.id,status:'未开始',assignee:null}));assert.deepEqual(assignmentPriority(accepted,tasks,new Date(now).toISOString()).map(o=>o.id),['1','2','0']);assert.equal(businessDay('2026-11-30T23:00:00Z'),'2026-12-01');});
++test('date-only, owner-only, combined and no-op assignments preserve exact audits, retries and identities',t=>{const {service:s,leader,auth}=setup(t),d=leaderSnapshot(s,leader),o=d.orders.find(o=>o.id==='LEADER-V38-unassigned'),task=d.tasks.find(t=>t.orderId===o.id&&t.stage===0);let current=task;const send=(assignee,plannedDate,reason='按交期协调资源')=>{const body={action:'assign-task',id:current.id,version:current.version,assignee,plannedDate,reason};const result=leaderCommand(s,leader,body);current=leaderSnapshot(s,leader).tasks.find(t=>t.id===current.id);return {body,result};};
++ assert.throws(()=>send('LEADER-E-CAD','2026-11-29'),/不得早于今天/);send('LEADER-E-CAD','2026-12-10');assert.equal(s.shared.state.events.at(-1).type,'assigned');
++ const date=send('LEADER-E-CAD','2026-12-09'),e=s.shared.state.events.at(-1);assert.equal(e.type,'plan-adjusted');assert.deepEqual(e.changedFields,['plannedDate']);assert.equal(e.before.assignee,e.after.assignee);const count=s.shared.state.events.length;leaderCommand(s,leader,date.body);assert.equal(s.shared.state.events.length,count);send('LEADER-E-CAD','2026-12-09');assert.equal(s.shared.state.events.length,count);
++ send('chen-yu','2026-12-09');assert.equal(s.shared.state.events.at(-1).type,'assignee-adjusted');send('LEADER-E-CAD','2026-12-08');assert.equal(s.shared.state.events.at(-1).type,'assignment-and-plan-adjusted');const projection=leaderSnapshot(s,leader).events.at(-1);assert.equal(projection.previousAssignee,'陈屿');assert.equal(projection.previousPlannedDate,'2026-12-09');assert.equal(projection.plannedDate,'2026-12-08');const designer=s.shared.designerSnapshot(auth.accounts.find(a=>a.id==='LEADER-E-CAD')).tasks.find(t=>t.id===task.id);assert.equal(designer.deadline,'2026-12-08');assert.equal(designer.businessNo,o.businessNo);assert.equal(designer.projectId,o.projectId);
++ const cad=d.tasks.find(t=>t.orderId===o.id&&t.stage===1);leaderCommand(s,leader,{action:'assign-task',id:cad.id,version:cad.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-07'});const live=s.shared.state.tasks.find(t=>t.id===cad.id);assert.throws(()=>s.shared.taskCommand(auth.accounts.find(a=>a.id==='LEADER-E-CAD'),{action:'start',id:cad.id,version:live.version}),/上游正式成果/);
++});
++test('filtered expansion keeps all true stages and older unfinished orders remain available outside default dates',t=>{const {service:s,leader}=setup(t),d=leaderSnapshot(s,leader),o=d.orders.find(o=>o.id==='LEADER-V38-four-stages'),all=d.tasks.filter(t=>t.orderId===o.id),f={number:'',range:['2000-01-01','2100-01-01'],hospital:'',department:'',stage:'',status:'',assignment:'unassigned',cohort:''};assert.equal(all.length,4);assert.equal(tasksInFilter(all,f).length,2);assert(ordersInFilter(d.orders,d.tasks,{...f,number:o.businessNo},d.asOf,true).some(row=>row.id===o.id));assert.equal(all.length,4);const older={...o,id:'older',created:'2025-01-01'};assert.equal(ordersInFilter([older],[],{...f,assignment:'',range:['2026-09-01','2026-11-30']},d.asOf).length,0);assert.equal(ordersInFilter([older],[],{...f,assignment:''},d.asOf).length,1);});
++test('isolated doctor-return fixture has actual submission, exact artifact review and downstream remains blocked',t=>{const {service:s,leader,auth}=setup(t),d=leaderSnapshot(s,leader),o=d.orders.find(o=>o.id==='LEADER-V38-result-returned'),tasks=d.tasks.filter(t=>t.orderId===o.id),t0=tasks.find(t=>t.stage===0),a=s.shared.state.artifacts.find(a=>a.taskId===t0.id);assert.equal(o.status,'处理中');assert.equal(t0.status,'审核退回');assert.equal(t0.review.length,2);assert.equal(t0.review[1].submissionId,a.id);assert.equal(a.reviewStatus,'审核退回');assert.equal(a.reviewerId,o.doctorId);assert(t0.review[1].note.includes('左侧骨缺损'));assert(Date.parse(t0.review[1].time)>Date.parse(t0.review[0].time));assert.equal(t0.formalResult,null);assert.equal(tasks.find(t=>t.stage===1).upstreamReady,false);const engineer=s.shared.designerSnapshot(auth.accounts.find(a=>a.id==='LEADER-E-CAD')).tasks.find(t=>t.id===t0.id);assert.equal(engineer.review[1].note,t0.review[1].note);const before=structuredClone(s.shared.state);supplementLeaderExamples(s);assert.deepEqual(s.shared.state,before);});
++test('notifications select live conditions and latest relevant results without manufacturing business events',t=>{const {service:s,leader}=setup(t),d=leaderSnapshot(s,leader),before=s.shared.state.events.length,n=leaderNotifications(d.orders,d.tasks,d.events,d.asOf,leader.id);assert(n.some(n=>n.type==='review-return'));assert(n.some(n=>n.id.startsWith('due:')));assert(n.some(n=>n.id.startsWith('blocked:')));assert.equal(new Set(n.map(n=>n.id)).size,n.length);assert(!n.some(n=>['draft-save','started','review-submit','order-review'].includes(n.type)));const read=new Set(n.filter(n=>!n.own).map(n=>n.id));assert.equal(n.filter(n=>!n.own&&!read.has(n.id)).length,0);assert.equal(s.shared.state.events.length,before);});
+--- a/tests/leader-workspace.test.mjs
++++ b/tests/leader-workspace.test.mjs
+@@ -19,7 +19,7 @@
+ const accept=(s,a,o)=>leaderCommand(s,a,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2026-12-18'});
+ test('real leader roles resolve from account, active organization and current configured regions, never body role',t=>{const {service:s,auth,leader,other}=setup(t);assert.equal(leader.role,'member');assert.equal(leaderActor(s,leader).role,'leader');for(const a of [auth.accounts.find(a=>a.role==='super_admin'),auth.accounts.find(a=>a.id==='chen-yu')])assert.throws(()=>leaderActor(s,{...a,role:'leader',permissions:['*']}),e=>e.status===403);const row=leaderSnapshot(s,leader);assert(row.orders.length>=14);assert(row.tasks.length);assert(row.events.length);assert(row.orders.every(o=>o.leaderId===leader.id));assert(!JSON.stringify(row).includes('passwordHash'));assert(!row.orders.some(o=>leaderSnapshot(s,other).orders.some(p=>p.id===o.id)));});
+ test('return, edit/resubmit with same number, accept once, assign actual linked task, restart persistence',t=>{const {dir,service:s,auth,leader,seller}=setup(t);let o=order(s,seller);const no=o.businessNo;assert.throws(()=>leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'returned',reason:' '}),/退回原因/);leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'returned',reason:'补充解剖范围'});o=s.shared.salesSnapshot(seller).orders.find(x=>x.id===o.id);assert.equal(o.status,'审核退回');assert.equal(o.reason,'补充解剖范围');assert(!o.projectId);o=s.shared.save(seller,{order:{...o,requirements:'已补充解剖范围'},version:o.version},{submit:true});assert.equal(o.businessNo,no);const accepted=accept(s,leader,o);const events=s.shared.state.events.length;assert.equal(accept(s,leader,o).projectId,accepted.projectId);assert.equal(s.shared.state.events.length,events);assert.equal(s.shared.state.projects.filter(p=>p.orderId===o.id).length,1);assert.equal(s.shared.state.tasks.filter(t=>t.orderId===o.id).length,2);const task=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===0);leaderCommand(s,leader,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'});const engineer=auth.accounts.find(a=>a.id==='LEADER-E-CAD'),projection=s.shared.designerSnapshot(engineer).tasks.find(t=>t.id===task.id);assert.equal(projection.businessNo,no);assert.equal(projection.projectId,accepted.projectId);const reloaded=new AdminService({directory:join(dir,'admin'),authService:auth,now:()=>time,leaderExamples:true});assert.equal(reloaded.shared.designerSnapshot(engineer).tasks.find(t=>t.id===task.id).businessNo,no);assert.equal(reloaded.shared.state.projects.filter(p=>p.orderId===o.id).length,1);});
+-test('assignment retry idempotence, stale conflicts, reasoned adjustment, and immutable executing assignment',t=>{const {service:s,leader,seller,auth}=setup(t),o=order(s,seller);accept(s,leader,o);let task=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===0);const input={action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'};leaderCommand(s,leader,input);const count=s.shared.state.events.length;leaderCommand(s,leader,input);assert.equal(s.shared.state.events.length,count);assert.throws(()=>leaderCommand(s,leader,{...input,plannedDate:'2026-12-14'}),e=>e.status===409);task=s.shared.state.tasks.find(t=>t.id===input.id);assert.throws(()=>leaderCommand(s,leader,{...input,version:task.version,assignee:'chen-yu'}),/调整原因/);leaderCommand(s,leader,{...input,version:task.version,assignee:'chen-yu',reason:'按专业资源安排调整'});const e=s.shared.state.events.at(-1);assert.equal(e.type,'assignment-adjusted');assert.equal(e.before.assignee,'LEADER-E-CAD');assert.equal(e.after.assignee,'chen-yu');assert.equal(e.actorId,leader.id);const audit=s.shared.adminSnapshot(auth.accounts.find(a=>a.role==='super_admin'));assert.equal(auditBusinessType(audit.events.find(row=>row.id===e.id),audit),'任务分配');task=s.shared.state.tasks.find(t=>t.id===input.id);s.shared.taskCommand(auth.accounts.find(a=>a.id==='chen-yu'),{action:'start',id:task.id,version:task.version});task=s.shared.state.tasks.find(t=>t.id===input.id);assert.throws(()=>leaderCommand(s,leader,{...input,version:task.version,reason:'改分配'}),/不能重新分配/);});
++test('assignment retry idempotence, stale conflicts, reasoned adjustment, and immutable executing assignment',t=>{const {service:s,leader,seller,auth}=setup(t),o=order(s,seller);accept(s,leader,o);let task=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===0);const input={action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'};leaderCommand(s,leader,input);const count=s.shared.state.events.length;leaderCommand(s,leader,input);assert.equal(s.shared.state.events.length,count);assert.throws(()=>leaderCommand(s,leader,{...input,plannedDate:'2026-12-14'}),e=>e.status===409);task=s.shared.state.tasks.find(t=>t.id===input.id);assert.throws(()=>leaderCommand(s,leader,{...input,version:task.version,assignee:'chen-yu'}),/调整原因/);leaderCommand(s,leader,{...input,version:task.version,assignee:'chen-yu',reason:'按专业资源安排调整'});const e=s.shared.state.events.at(-1);assert.equal(e.type,'assignee-adjusted');assert.equal(e.before.assignee,'LEADER-E-CAD');assert.equal(e.after.assignee,'chen-yu');assert.equal(e.actorId,leader.id);const audit=s.shared.adminSnapshot(auth.accounts.find(a=>a.role==='super_admin'));assert.equal(auditBusinessType(audit.events.find(row=>row.id===e.id),audit),'任务分配');task=s.shared.state.tasks.find(t=>t.id===input.id);s.shared.taskCommand(auth.accounts.find(a=>a.id==='chen-yu'),{action:'start',id:task.id,version:task.version});task=s.shared.state.tasks.find(t=>t.id===input.id);assert.throws(()=>leaderCommand(s,leader,{...input,version:task.version,reason:'改分配'}),/不能重新分配/);});
+ test('preassign downstream leaves state unstarted and real formal-lock gate rejects CAD start',t=>{const {service:s,leader,seller,auth}=setup(t),o=order(s,seller);accept(s,leader,o);const cad=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===1);leaderCommand(s,leader,{action:'assign-task',id:cad.id,version:cad.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'});const current=s.shared.state.tasks.find(t=>t.id===cad.id);assert.equal(current.status,'未开始');assert.equal(leaderSnapshot(s,leader).tasks.find(t=>t.id===cad.id).upstreamReady,false);assert.throws(()=>s.shared.taskCommand(auth.accounts.find(a=>a.id==='LEADER-E-CAD'),{action:'start',id:cad.id,version:current.version}),/上游正式成果/);});
+ test('foreign/current owner, revoked region/permission, disabled accounts and engineers are denied server-side',t=>{const {service:s,auth,leader,other,seller}=setup(t),o=order(s,seller);assert.throws(()=>accept(s,other,o),e=>e.status===403);const p=s.state.people.find(p=>p.id===other.id);p.regions.push('合肥');const admin=auth.accounts.find(a=>a.role==='super_admin');s.command(admin,{action:'reassign',id:o.id,version:o.version,leaderId:other.id,reason:'责任调整'});assert(!leaderSnapshot(s,leader).orders.some(r=>r.id===o.id));assert.throws(()=>accept(s,leader,o),e=>e.status===403);assert(leaderSnapshot(s,other).orders.some(r=>r.id===o.id));leader.permissions=leader.permissions.filter(p=>p!=='tasks:assign');assert.throws(()=>leaderSnapshot(s,leader),e=>e.code==='LEADER_CONFIGURATION_REQUIRED');leader.status='disabled';assert.throws(()=>leaderActor(s,leader),e=>e.status===403);const otherOrder=order(s,seller,'other-test-order');otherOrder.leaderId=other.id;/* the actual responsibility write below stays in the transaction */s.shared.transaction(()=>{s.shared.state.orders.find(r=>r.id===otherOrder.id).leaderId=other.id});accept(s,other,otherOrder);const task=s.shared.state.tasks.find(t=>t.orderId===otherOrder.id);auth.accounts.find(a=>a.id==='LEADER-E-CAD').status='disabled';assert(!leaderSnapshot(s,other).engineers.some(e=>e.id==='LEADER-E-CAD'));assert.throws(()=>leaderCommand(s,other,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'}),e=>e.status===403);});
+ test('invalid date/qualification and changed acceptance cannot mutate data or consume a number',t=>{const {service:s,leader,seller}=setup(t),o=order(s,seller);for(const confirmedDeliveryDate of ['','2026-02-30','invalid'])assert.throws(()=>leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate}),/有效预计/);accept(s,leader,o);assert.throws(()=>leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2026-12-19'}),e=>e.status===409);const task=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===0);assert.throws(()=>leaderCommand(s,leader,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-FEA',plannedDate:'2026-12-15'}),e=>e.status===403);assert.throws(()=>leaderCommand(s,leader,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-19'}),/晚于/);});
+--- a/design-system/ui-ux-consistency.md
++++ b/design-system/ui-ux-consistency.md
+@@ -75,7 +75,7 @@
+ - **操作列标题与每行第一项操作文字起点严格左对齐**，检查列align、单元格Padding与文字按钮Padding，禁止用位移伪装；查看详情为品牌链接色，删除为Danger/Error；按钮状态取决于真实权限与操作能力，不因`Pxxx-x`等演示ID前缀误禁用。
+ - 首页摘要与完整表共享业务源，各角色每张首页表格最多7条；销售我的待办/我的业务范围、设计师最近项目/重要通知四张摘要卡最多3条，均保留查看全部进入完整列表；不足则展示真实数量，通过“查看全部”进入完整列表，不强制分页、不补造数据。最近项目字段为项目编号、手术项目名称、医院、最近操作。
+ - 不把不同表类型的已有尺寸当成新全局硬编码：项目表头48px、项目行70px；首页最近项目/重要通知保留既有表头、行高及标题区节奏，内容按真实数量展示。其他销售表保持自己的既定行高，不能机械改成项目行高。
+-- 存在横向滚动的业务表格统一固定前三列和最后一列，中间列横向滚动；按实际列顺序配置，不按字段名猜测。固定单元格保持原有左对齐、行高、Hover及Light/Dark表面色。不得改变已确认字段顺序。
++- 除下文业务组长端专项明确的首列/操作列固定方案外，存在横向滚动的业务表格统一固定前三列和最后一列，中间列横向滚动；按实际列顺序配置，不按字段名猜测。固定单元格保持原有左对齐、行高、Hover及Light/Dark表面色。不得改变已确认字段顺序。
+ - 完整列表使用TDesign Pagination，实测视口、Header、标题/筛选、Card内边距、表头、数据行及分页区，计算可完整容纳的行数；不固定6/10/12条、不增加行高或空白行。数据足够时利用页面高度，分页靠近Card底部；稀疏数据及末页Card自然收缩，单页隐藏分页导航。窗口变化保留原首条所在位置并校正有效页，筛选变化回第一页；无每页数选择器、跳页框，不嵌套多层滚动。首页不应用此测量机制。医生详情“关联订单”为明确例外：固定每页6条，20条为4页，6条及以下隐藏分页，Card按真实行数自然收缩；按Doctor.id关联，进入订单再返回保留医生ID与页码。医院详情的关联表使用独立内嵌分页，不从页面剩余高度计算容量。
+ 
+ ### 跨角色业务字段顺序
+@@ -369,16 +369,27 @@
+ - 操作角色/开关时仅联动待保存配置；保存变更先显示确认，服务端成功后才更新实际授权并反馈。旧记录不一致时使用字段区警告，明确原授权仍有效；不得将预览配置伪装成实际已授权。待审核原权限申请须先处理，不自动覆盖。
+ - 管理权限与职业能力分离，不显示CAD/三维重建等职业开关；不因为管理员全开就允许日常受理或专业任务分配绕过负责组长。固定footer、32px组间/12px标题内容间/8px标签控件间距继续执行，仅作用于成员Drawer。默认筛选在职，离职归档需确认并完成业务交接，重新入职需本人核验后重新审核。
+ 
+-## 业务组长端（2026-11-30）
+-
+-业务组长复用稳定的 GlobalHeader（56px）、Sidebar（224/64px）、PageBack、TDesign Card/Table/RangeControl。一级菜单固定为工作台、订单管理、任务调度。无专业岗位的组长默认进入该端，有职业工作台的组长通过账号菜单进入；不能以管理员会话代替组长身份。授权不完整使用“等待权限配置”提示。
+-
+-首页统计依次为待审核订单（订单数）、待分配任务（任务数）、进行中订单（订单数）、审核退回任务（任务数）、交付风险（确认交期已过且未完成的订单数）。统计及跳转共用同一函数；跳转覆盖全部授权历史，明确任务数与涉及订单数，不受默认近三个月截断。两种摘要各最多7笔订单，任务按订单分组。统计卡等高；摘要采用全宽纵向排列，确保前三列及操作冻结后其余字段仍可读，少量数据自然收缩，首页空状态紧凑。
+-
+-订单表顺序为订单编号、手术项目名称、医院、科室、医生、患者、设计阶段、订单状态、负责组长、创建时间、预计交付时间、操作。前三列和末列冻结。筛选顺序为订单编号、订单创建时间、医院、科室、设计阶段、订单状态、重置筛选；近3/6/12个月与自定义共用RangeControl，显式“全部”，AND筛选先于动态分页；默认及重置近三个月。返回保持筛选、分页及滚动上下文，各账号隔离。
+-
+-订单详情为订单概览、资料附件、设计阶段、操作记录四张纵向Card。需求复用ClinicalReadOnly，附件复用现有受控预览，不新增下载。审核操作放概览标题右侧，主操作在右。退回原因、受理交期必填；申请阶段只读。阶段标题用“01 三维重建”等普通标题；未受理不伪造任务。
+-
+-调度表一笔订单一行，展开实际专业任务。主表为订单编号、手术项目名称、医院、设计阶段、分配进度、当前状态、预计交付时间、操作；展开表为设计阶段、当前任务状态、任务负责人、计划时间、上游执行条件、操作。实际阶段按三维/CAD/有限元/打印排序。“已分配”是分配进度，不是任务状态；风险提示与状态分开。
+-
+-分配Dialog候选须为启用且具备专业能力的真实内部工程账号，可搜索；负载仅为真实进行中、待审核、已分配未开始任务数。计划不得晚于确认交期；已分配未开始任务调整必须有原因，执行后不可普通重新分配。提前分配不解除上游正式成果门禁，不授予专业审核资格。Footer固定、Body滚动；Loading防重，失败保留输入，409提供“载入最新记录”。操作记录按事件ID去重、最新在上，保留实际身份和时间。通知读同一授权事件源，本地轮询不等于生产推送。
++## 业务组长端（2026-11-30，leader-r3专项）
++
++业务组长复用稳定的 GlobalHeader（56px）、Sidebar（224/64px）、24px安全边距、PageBack、TDesign Card/Table/RangeControl。一级菜单为工作台、订单管理、任务调度。无专业岗位的组长默认进入，有职业工作台的组长通过账号菜单进入；实际会话、当前订单负责关系、区域及三项必要权限缺一不可，不能以管理员会话代替。
++
++首页五张等高统计卡：待审核订单（订单数）、待分配任务（任务数）、进行中订单（订单数）、审核退回任务（任务数）、交付风险（确认交期已过的处理中订单数）。统计及跳转共用同口径、覆盖全部授权历史。下面继续为两张全宽纵向Card：待审核订单、待分配任务；各最多7笔真实订单，无分页器、无固定高度、不补空行。待审核按当前提交时间升序、稳定ID次序，重提按本次提交时间排队；待分配按逾期优先、确认交期升序、创建时间与稳定ID排序。
++
++- 待审核摘要：订单编号｜手术项目名称｜医院｜科室｜医生｜患者｜设计阶段｜订单状态｜创建时间｜预计交付时间｜操作（查看详情）。创建时间来自created，待审核交期为待排期。
++- 待分配摘要：订单编号｜手术项目名称｜医院｜科室｜患者｜设计阶段｜分配进度｜当前状态｜预计交付时间｜操作（分配任务）。按订单聚合，分配进度为真实已分配/总任务数；入口直接进入调度、定位并展开该订单。
++- 二级订单管理：订单编号｜手术项目名称｜医院｜患者｜设计阶段｜订单状态｜预计交付时间｜操作。其余身份字段保留详情，不机械复制管理员的完整列。
++- 任务调度：行首展开箭头＋订单编号｜手术项目名称｜医院｜设计阶段｜分配进度｜当前状态｜预计交付时间｜操作（仅查看详情）。箭头只展开任务，不跳详情。
++
++上述组长表为本轮明确的固定列例外：只固定订单编号和操作列，调度另用TDesign原生展开箭头；中间内容可单层横向滚动。1440宽度完整列表优先完整可见，医院合理省略并带Tooltip，不能缩小字号或行高塞列。其他端仍执行前三列及末列冻结。操作表头和首项操作实际文字起点一致，编号深色左对齐，表格阶段Icon-only、状态用既有Tag。
++
++订单筛选顺序为订单编号、订单创建时间、医院、科室、设计阶段、订单状态、重置筛选；近3/6/12个月与自定义共用RangeControl，全部为真实选项，AND筛选先于动态分页，默认及重置近三个月。历史未完成订单可通过全部历史待办入口或“包含更早订单”明确找到，不静默扩大接口授权。返回恢复筛选、分页、展开与滚动，上下文按账号隔离。
++
++详情保持订单概览、资料附件、设计阶段、操作记录四张纵向Card。概览三列五行：①订单编号/手术项目名称/医院；②科室/医生/患者；③设计阶段/订单状态/负责组长；④需求数量/设计需求（跨两列）；⑤预计交付时间/创建时间/最近更新时间。同排顶部对齐，Label/Value间8px、行间24px。ClinicalReadOnly和受控附件不重做。阶段卡标题为01 三维重建等普通标题。审核动作放概览标题右侧，主操作在右。受理成功明确显示实际任务数量及“去分配任务”，进入调度定位展开；退回原因必填，重提保留原号。
++
++展开表为设计阶段、当前任务状态、任务负责人、计划完成时间、上游执行条件、操作，按真实阶段排序。父表保留全量申请阶段，子任务筛选时说明“当前显示N项符合条件的任务，共M项专业任务”，可切换查看全部任务；此切换只影响显示，不改关联或状态。
++
++“计划完成时间”为当前专业阶段的目标完成日期，不是实际完成时间或订单预计交付时间。新的分配/调整不早于业务日期今天、不晚于确认交期；未变化的历史分配不生成事件。展示实际前序计划日期，下游早于前序明确提醒，同日可安排。提前分配永不解除上游正式成果审核通过并锁定的执行门禁。候选为具备能力的启用内部工程账号，显示姓名、能力及真实进行中/待审核/已分配未开始数量，不冒充工时。
++
++首次分配、只换负责人、只改计划、同时修改分别保存真实事件与前后值；已有分配调整必填原因，执行后不能普通改分配。Dialog固定Footer、Body滚动，Loading防重、失败保留输入、409载入最新记录。成功写入后的快照刷新失败单独提示，不伪装保存失败。任务Drawer保持固定Footer、键盘焦点和精确成果权限。
++
++通知只投影当前待审核/重提、最近有效分配结果、成果退回、上游阻塞与临近/超过确认交期，按优先级排序。复用事件稳定ID，派生提醒用稳定条件ID，不制造第二条业务事件；未读按当前账号实际未读集合计算，自己执行的结果不计未读，本地已读跨刷新保存。轮询和本地已读不是生产推送与跨设备通知服务。
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -206,7 +206,8 @@
+ ## 业务组长组件边界（2026-11-30）
+ 
+ - 新页面位于src/leader，样式仅作用于leader-app及专用Dialog/Drawer。继承当前A方案Card 6px、24px安全边距、标题和字段Token，不改Header及专业界面。
+-- AdminTable新增可选expandedRow、expandedRowKeys、onExpandChange；默认行为不变。调度通过操作文字按钮展开，不额外增加冻结列前的图标列。内嵌任务复用同一Table。
++- AdminTable新增可选expandedRow、expandedRowKeys、onExpandChange；默认行为不变。调度使用原生行首箭头展开，操作列只保留查看详情；内嵌任务复用同一Table。新增可选fixedLeadingColumns、showExpandIcon、focusRowKey只为本次组长列表指定首列固定、箭头及定位页码；默认仍为前三列/操作列固定、无箭头、无定位，既有端不变。
++- 组长首页两张纵向全宽Card各最多7笔、不分页；首页完整字段与二级精简字段按ui-ux-consistency.md专项执行，不共用错误列子集。受理成功反馈实际专业任务数，并提供去分配任务入口。
+ - 表格StageTypeIcon，详情字段StageLabel，阶段卡普通编号标题。未分配负责人显示“待分配”，缺数据用短横线“-”。
+ - LeaderCommandDialog创建独立输入草稿，成功后读取服务端快照；失败不丢失选择。409手动载入新版本并核对输入，状态已变则不可继续。错误及恢复操作放固定Footer上方，不能藏在Body下方。字段修正后清除过期必填提示。取消不保存。
+ - 任务Drawer各标题距内容20px、Section间32px，固定Footer包含次要关闭按钮，并仅对未开始任务提供主要分配/调整按钮；Escape关闭、Tab约束焦点、关闭后回到原操作入口。成果预览仍需assets:read、精确版本及真实可用资源，不借其他模型替代。
+--- a/docs/product/field-dictionary.md
++++ b/docs/product/field-dictionary.md
+@@ -472,11 +472,12 @@
+ | AuthAccount.accessRoles / Person.regions | 实际会话的leader角色及管理员维护的负责区域；同时需要orders:read、orders:review、tasks:assign及有效内部组织，不能用Body/URL/缓存声明 |
+ | Order.leaderId | 当前唯一审核/调度责任；查询同时校验此ID和区域医院范围。医院默认组长作用于新单，历史责任由显式reassign变更，旧组长即时失权 |
+ | Order.projectId / Project.orderId | 受理事务内唯一关联；只创建plannedStages对应任务，退回不建项目，重复受理不新建项目或事件 |
+-| Task.assignee / plannedDate / version | 分配身份、阶段计划及并发版本。仅未开始可普通分配/调整，计划不晚于confirmedDeliveryDate，已有分配调整必填reason |
++| Task.assignee / plannedDate / version | 分配身份、专业任务计划完成时间及并发版本。plannedDate是本阶段目标日期，非实际完成/订单交付日期。仅未开始可分配/调整；新计划不早于业务今天、不晚于confirmedDeliveryDate，已有分配实际调整必填reason；无变化不产生版本或事件。 |
+ | Task.upstreamId / upstreamReady | 实际前一申请阶段任务；ready仅在上游已完成且formalArtifact有效时成立，不按已分配推断 |
+ | Engineer.workload | 当前权威任务中的processing、reviewing、unstarted三类真实计数，仅供参考，不代表产能百分比 |
+-| Event.type=assignment-adjusted | 实际调整，before/after保留原新负责人及计划，actorId/actor/at/reason来自当前会话和服务时间；assigned为首次分配 |
++| Event.type / changedFields | assigned首次分配、assignee-adjusted仅负责人、plan-adjusted仅计划、assignment-and-plan-adjusted同时修改；旧assignment-adjusted只读兼容。changedFields只列真实变化，before/after保留完整快照，actorId/actor/at/reason来自实际会话与服务时间。 |
+ | Dashboard.pending / unassigned / processing / returned / risk | 待审核订单数、未分配任务数、处理中订单数、审核退回任务数、确认交期已过处理中订单数；分组不改变单位 |
++| Leader notifications | 由当前状态、最新相关事件及稳定条件ID派生，不新增操作记录；已读按账号本地保存，自己执行的结果不计未读。 |
+ | riskReasons | 逾期、未分配、任务退回、上游阻塞的计算提示，不写入Task.status；待排期不算逾期 |
+ 
+ 业务组长通过#leader/home和GET /api/admin/business/leader进入，使用自身有效AuthService会话，不使用localLeaderActor，不允许超级管理员伪装。四端展示同一个Order.businessNo，内部Order/Project/Task身份独立。生产身份服务、影像归档和专业审核写入仍需接入。
+--- a/docs/leader/v38/HANDOFF.md
++++ b/docs/leader/v38/HANDOFF.md
+@@ -16,10 +16,10 @@
+ ## 页面和业务
+ 
+ - 工作台五项统计使用明确订单/任务单位，点击后同口径筛选全部授权历史；待审核与待分配摘要按订单组织，各最多7条。
+-- 订单表、日期筛选、动态分页、前三列及末列冻结、详情四张Card沿用A规范。退回原因与受理交期必填，取消不保存。
++- leader-r3订单表为8列、首页摘要保留完整字段；组长专项仅冻结编号与操作列，其余端保持原固定规则。日期筛选、动态分页和详情四张Card沿用A规范。退回原因与受理交期必填，取消不保存。
+ - 调度一笔受理订单一行，可展开实际任务，阶段固定排序；负责人搜索、真实工作量参考、计划交期校验。未开始任务允许调整，已有分配调整必填原因并记录前后快照。开始后不提供普通重新分配。
+ - 可以预分配下游，但未通过和锁定的上游正式成果仍阻止开始；组长只能看审核历史，没有医学审核写权。
+-- 保存失败保留输入，409提供加载最新版本；不把请求失败当成功。通知与操作记录读取同一授权事件，按稳定ID去重。
++- 保存失败保留输入，409提供加载最新版本；不把请求失败当成功。通知读取同一授权事件并按当前待处理状态、临近交期和上游阻塞投影，按稳定ID去重；不再把全部历史事件作为通知。
+ 
+ ## 数据、安全与幂等
+ 
+@@ -27,7 +27,7 @@
+ 
+ 受理事务只生成一个主项目和申请阶段任务；重复受理不增加记录。任务分配精确重试不新增事件；改变过期版本409。已有负责人调整保留原新负责人、实际操作者、时间及原因。
+ 
+-`leaderExamples`仅由官方本地开发入口显式启用，补充两个负责区域的独立场景、实际工程账号、稳定关联订单和任务。初始化只补缺、不覆盖编辑或重编号；隔离来源写入数据，页面名称不添加演示标签。场景提供待审核、退回、受理未分配、四阶段部分分配、进行中、待审核成果及交付逾期。没有新造医学审核通过决定。原有审核退回/完成任务保留原责任与历史，不转归新组长冒充新业务。
++`leaderExamples`仅由官方本地开发入口显式启用，补充两个负责区域的独立场景、实际工程账号、稳定关联订单和任务。初始化只补缺、不覆盖编辑或重编号；隔离来源写入数据，页面名称不添加演示标签。场景提供待审核、退回、受理未分配、四阶段部分分配、进行中、待审核成果及交付逾期。新增独立result-returned场景包含实际提交成果、关联医生的合成退回决定和完整意见；只在显式本地初始化中新增，synthetic/demoScenario/auditOrigin标识贯穿关系。不覆盖已有医学历史，也不生成通过决定。原有审核退回/完成任务保留原责任与历史，不转归新组长冒充新业务。
+ 
+ ## 真实限制
+ 
+@@ -38,3 +38,5 @@
+ ## 验收与文件
+ 
+ 测试结果、跨角色ID证据、截图矩阵、冻结文件哈希与本轮Diff见本目录的验收报告和证据文件。历史测试失败与本轮测试分开列明，不将旧快照失败标成通过。
++
++最新leader-r3专项字段、交互、验收证据与本轮变更见[UI_UX_R3.md](UI_UX_R3.md)。
+--- a/docs/leader/v38/ACCEPTANCE.md
++++ b/docs/leader/v38/ACCEPTANCE.md
+@@ -1,6 +1,8 @@
+-# CliniVol A V3.8 业务组长端验收报告
++# CliniVol A V3.8 业务组长端初版验收记录（leader-r2）
+ 
+ 日期：2026-11-30。基准：review-r7及当前有效未提交修改。完成本地代码、真实交互、测试和规范更新；未Push、未部署、未迁移线上数据。
++
++> 本文记录初版验收。当前字段、固定列、展开、计划完成时间及通知规则已由[leader-r3专项验收](UI_UX_R3.md)替代；以下历史结果不作为当前UI规范。
+ 
+ ## 本地使用
+ 
+--- /dev/null
++++ b/docs/leader/v38/UI_UX_R3.md
+@@ -0,0 +1,56 @@
++# 业务组长端 UI/UX 与任务调度专项交付（leader-r3）
++
++日期：2026-11-30。基准为 `CliniVol-A-V3.8-20261130-leader-r2`；实际工作目录为 `clinivol-a-v38-sales-designer`。保留原未提交修改，不执行 Git Push、线上部署或线上数据变更。
++
++## 已完成的页面与流程
++
++- 首页保留五张等高统计卡，以及上下排列的待审核订单、待分配任务两张全宽 Card。每张最多7笔订单、不分页、不设固定高度。待审核按当前提交时间先到先审、稳定ID排序；待分配按逾期、确认交期、创建时间与ID排序。
++- 待审核摘要补齐11列；待分配摘要为10列，按订单聚合真实专业任务。“分配任务”直接定位调度订单并展开；两张卡的查看全部继承统一按钮。创建时间取真实created，待审核交期为待排期。
++- 二级订单管理精简为8列；调度为8个业务列＋原生行首展开箭头，操作列仅查看详情。组长专项只冻结编号和操作列，其他端仍保留原默认固定规则。1440宽度订单、调度均无横向溢出；首页保留单层横向滚动，右端截图展示创建/交付字段，不缩字号或行高。
++- 日期筛选沿用RangeControl，默认/重置近三个月，全部为真实选项。全部历史待办入口和“包含更早订单”用于访问三个月前仍有效订单；接口权限不扩大。筛选、动态分页、PageBack与展开上下文保留。
++- 详情保留四张Card。概览按三列五行排列：编号/项目名称/医院；科室/医生/患者；阶段/订单状态/负责组长；需求数量/设计需求跨两列；预计交付/创建/最近更新时间。Label到Value实测8px，行间24px，同排顶部对齐。
++- 受理后明确反馈实际创建的专业任务数量，提供“去分配任务”，不自动指定工程师。退回仍必填原因，销售修改重提保留原号。
++- 展开区域显示符合筛选任务数与总数，可查看全部再返回筛选结果；全量阶段保持在父表，切换只改变显示。
++- 计划时间统一改为计划完成时间，代表本专业阶段目标日期。新计划不早于业务今天、不晚于订单确认交期，展示前序计划；早于前序时明确提醒，同日不阻断。专业任务是否可开始仍检查上游正式成果通过并锁定。
++- 工程师候选展示真实姓名、能力和进行中/待审核/已分配未开始数量。首次分配、仅负责人、仅计划、同时调整使用不同事件、反馈与前后值；无变化不增加有效事件或版本。重试幂等、过期版本409、失败保留输入。
++- 通知只展示当前待审核/重提、最近分配结果、专业成果退回、上游阻塞和临近/逾期交付条件。复用稳定事件或条件ID，不制造第二条操作记录；自己执行的结果不计未读，已读按当前账号持久保存。
++- 显式本地初始化补充两个区域各一笔独立的专业成果退回场景。每笔均有Order→Project→Task→Artifact、提交审核和关联医生退回意见；设计师与组长读取同条记录。synthetic、demoScenario、auditOrigin标记贯穿，不覆盖原有医学审核，也没有生成通过决定。
++
++## 验收证据
++
++| 验收项 | 结果及证据 |
++|---|---|
++| 两张上下业务卡前后对照 | [leader-r2之前](r3-evidence/before-home-both-cards.png)、[leader-r3之后](r3-evidence/after-home-both-cards.png) |
++| 首页完整字段 | [左端及业务身份](r3-evidence/after-home-both-cards.png)、[横向滚动后的时间和操作](r3-evidence/after-home-complete-fields-right.png) |
++| 1440订单与调度 | [订单列表](r3-evidence/orders-light-1440.png)、[调度展开全部阶段](r3-evidence/expanded-all-four.png)；Table可见宽/滚动宽均为1168px |
++| 详情布局 | [三列五行概览](r3-evidence/order-detail-layout.png)；字段坐标和8px间距见browser-matrix.json |
++| 受理衔接 | [成功提示与下一步](r3-evidence/04b-accepted-next-step.png)、[实际流程](r3-evidence/browser-flow.json) |
++| 筛选和展开 | [2/4说明](r3-evidence/filtered-two-of-four.png)、[全部4项](r3-evidence/expanded-all-four.png)，箭头Enter可展开/收起，返回保持筛选 |
++| 计划与异常恢复 | [前序计划提醒](r3-evidence/upstream-plan-warning.png)、[网络失败保留输入](r3-evidence/network-error-retains-input.png)、[409固定Footer](r3-evidence/conflict-fixed-footer.png)；[记录](r3-evidence/browser-recovery.json) |
++| 医生退回场景 | [专业任务详情与完整意见](r3-evidence/doctor-return-task.png)，同一提交成果ID/版本与设计师意见匹配 |
++| Light/Dark及1366/1440/1920 | 每个尺寸覆盖首页/订单/调度、Header稳定、侧栏224/64、五卡等高；截图和[批量测量](r3-evidence/browser-matrix.json) |
++| 操作列实际文字起点 | 表头x=1336px，首项操作文字x=1336px，差0px；编号/操作实际sticky，中间列实际滚动 |
++| 跨角色与重启 | 销售提交→退回→原号重提→受理→定位→三维/CAD分配→三种调整→工程师接收→管理员/销售同号；实际服务进程重启后再登录验证，见[身份](r3-evidence/flow-identity.json)与[回归](r3-evidence/browser-regression.json) |
++| 冻结端保护 | 相对leader-r2，除显式可选Table适配外157个既有src文件SHA256完全一致；销售、管理员成员/资产、设计师项目实际渲染通过，[哈希记录](r3-evidence/frozen-verification.json) |
++| 原本地预览数据保护 | 重载原5278/5279端口后，原53订单、27项目、64任务、259事件、16成果逐条不变；仅增2订单/2项目/4任务/12事件/2成果，见[记录](r3-evidence/main-preservation.json) |
++
++## 业务身份与测试
++
++本轮隔离浏览器新建业务编号：`CV-2026-0055`，Order `SO-50ced38f`，Project `PRJ-4fe684d2-e8e7-49be-b2e4-5fd73df53095`。阶段与任务ID、最新计划、负责人见上面的身份文件。没有复制销售/设计师/管理员演示记录伪造联动；三端读取同一业务库。
++
++- TypeScript与Vite生产构建通过；保留既有大chunk体积提示，不为此调整冻结模块。
++- 本轮相关业务、权限、计划、退回和审计测试29项全部通过。
++- 完整套件346项：334通过、12失败。12项失败名称与leader-r2交付记录完全相同，无新增失败；不是全套测试全绿。历史失败列表见[test-summary.json](r3-evidence/test-summary.json)。本轮未调整冻结模块去修复历史测试。
++- 浏览器主链路13组、展示/布局9组、恢复5组、重启与冻结页面回归4组通过，均无pageerror。完整列表Empty顶部120px、低视口动态页容量、固定Dialog/Footer、原生禁用按钮和展开键盘可达均已检查。
++
++## 规范、Diff和使用
++
++修改冲突现行条款：[一致性规范](../../../design-system/ui-ux-consistency.md)、[组件规则](../../../design-system/component-rules.md)、[字段字典](../../product/field-dictionary.md)、[组长交接](HANDOFF.md)。初版验收保留为历史记录并明确指向本专项，不再作为当前字段和冻结规则。
++
++本轮变更文件：[CHANGE_FILES_R3.json](CHANGE_FILES_R3.json)。相对leader-r2的源码、测试、规范Diff：[source-changes-r3.patch](source-changes-r3.patch)。既有Git工作区修改全部保留。
++
++本地预览：[赵启明业务组长端](http://127.0.0.1:5278/#leader/home)，仅本机可访问。原头像、登录流程、演示数据按钮保留。账号19900008101通过原手机号验证码流程登录；私有密码、验证码和运行数据库不放入交付资料。
++
++## 能力边界
++
++这是本地真实认证与共享持久化原型。新增医生审核退回为明确隔离的合成生命周期，不代表生产医生实际签署或新增医学审核写入服务。生产审核写入、短信/微信、影像归档与可靠推送仍需原有后续接入；已读当前为账号隔离的本地持久状态，非跨设备通知服务。超过确认交期的任务不能以过去日期重新安排，须先协调交期；不能通过计划日期绕过正式成果门禁。
+--- a/.impeccable/surfaces/src-leader-leaderworkspace-tsx.md
++++ b/.impeccable/surfaces/src-leader-leaderworkspace-tsx.md
+@@ -28,9 +28,9 @@
+ 
+ 首屏顺序为欢迎区、五张等高统计卡、两组全宽纵向摘要。统计依次为待审核订单（笔订单）、待分配任务（项任务）、进行中订单（笔订单）、审核退回任务（项任务）、交付风险（笔逾期未完成订单）。值与跳转使用同一集合；点击覆盖全部授权历史，任务页同时说明任务数与涉及订单数，不被默认三个月截断。不将截图中的样本数量写成固定产品数据。
+ 
+-待审核订单、待分配任务各最多显示 7 笔订单，待分配任务按订单聚合；不足自然收缩，不补空行。摘要上下排列，让冻结前三列及操作列后仍有可用阅读宽度。完整列表保留可见筛选 Label、RangeControl、动态分页和真实 Empty；默认/重置为近三个月，筛选先于分页。返回保留来源、筛选、页码和滚动上下文，各账号独立。
++待审核订单、待分配任务各最多显示 7 笔订单，待分配任务按订单聚合；不足自然收缩，不补空行。摘要上下排列，让仅冻结编号及操作列后仍有可用阅读宽度。完整列表保留可见筛选 Label、RangeControl、动态分页和真实 Empty；默认/重置为近三个月，筛选先于分页。返回保留来源、筛选、页码和滚动上下文，各账号独立。
+ 
+-**本表面的记忆点：** 调度先看一笔订单，再由操作区“展开任务”看它的真实专业阶段，不额外插入展开图标列。父表展示分配进度；内嵌表按三维重建、CAD 设计、有限元分析、3D 打印排序，分别展示实际任务状态、负责人、计划时间、上游条件及操作。“已分配”不等于“进行中”，预分配不解除执行门禁。
++**本表面的记忆点：** 调度先看一笔订单，再由行首原生展开箭头查看真实专业阶段，操作列只保留查看详情。父表展示分配进度；内嵌表按三维重建、CAD 设计、有限元分析、3D 打印排序，分别展示实际任务状态、负责人、计划完成时间、上游条件及操作。“已分配”不等于“进行中”，预分配不解除执行门禁。
+ 
+ 详情保持订单概览、资料附件、设计阶段、操作记录四张纵向 Card。需求复用只读内容，附件复用受控预览，不增加下载。审核动作位于概览标题右侧。阶段卡把负责人、完整日期、可换行的依赖/进度、操作拆成独立行；已复核 1366px 下四阶段重排为两列，1440/1920px 保持四列，顺序不变。未受理只展示实际申请阶段，不伪造专业任务。列表 Hover 覆盖有效整行，文字按钮 Hover 仅反馈自身。
+ 

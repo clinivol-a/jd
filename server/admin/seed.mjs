@@ -17,9 +17,9 @@ export function initialAdminState() {
   {id:'ADM-M01',name:'顾清和',role:'管理员',organization:'平台管理中心',status:'已启用',stages:[],permissions:['orders:read'],scope:['ADM-H01'],version:1}
  ];
  const doctors = [
-  {id:'ADM-D01',name:'周明哲',hospitalId:'ADM-H01',department:'口腔颌面外科',title:'主任医师',phone:'199****1001',status:'待审核',source:'销售建档',submittedBy:'李明',salesId:'li-ming',invitedBy:null,materials:['ADM-F01','ADM-F02'],version:1},
-  {id:'ADM-D02',name:'林致远',hospitalId:'ADM-H02',department:'骨科',title:'副主任医师',phone:'199****1002',status:'审核退回',source:'医生自主建档',submittedBy:'林致远',salesId:null,invitedBy:'li-ming',materials:['ADM-F03'],version:1},
-  {id:'ADM-D03',name:'张予安',hospitalId:'ADM-H03',department:'整形外科',title:'主治医师',phone:'199****1003',status:'审核通过',source:'医生自主建档',submittedBy:'张予安',salesId:'li-ming',invitedBy:'li-ming',materials:['ADM-F04'],version:1}
+  {id:'ADM-D01',name:'周明哲',hospitalId:'ADM-H01',department:'口腔颌面外科',title:'主任医师',phone:'13900009101',status:'待审核',source:'销售建档',submittedBy:'李明',salesId:'li-ming',invitedBy:null,materials:['ADM-F01','ADM-F02'],version:1},
+  {id:'ADM-D02',name:'林致远',hospitalId:'ADM-H02',department:'骨科',title:'副主任医师',phone:'13900009102',status:'审核退回',source:'医生自主建档',submittedBy:'林致远',salesId:null,invitedBy:'li-ming',materials:['ADM-F03'],version:1},
+  {id:'ADM-D03',name:'张予安',hospitalId:'ADM-H03',department:'整形外科',title:'主治医师',phone:'13900009103',status:'审核通过',source:'医生自主建档',submittedBy:'张予安',salesId:'li-ming',invitedBy:'li-ming',materials:['ADM-F04'],version:1}
  ];
  const orders = Array.from({length:18},(_,i)=>{
   const status=i<5?'待审核':i<14?'处理中':i<16?'已完成':'审核退回',hospital=hospitals[i%3];

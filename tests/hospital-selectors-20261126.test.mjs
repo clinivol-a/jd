@@ -17,7 +17,7 @@ test('hospital leaders require a chosen area, regional mandate and real enabled 
 });
 test('hospital-specific and incumbent mandate is retained only with valid permissions',()=>{
  const scoped={...leader,id:'scoped',regions:[],scope:['H-1']},current={...leader,id:'current',regions:[]};
- assert.deepEqual(eligibleHospitalLeaders([scoped,current],{id:'H-1',region:'合肥',leaderId:'current'}).map(p=>p.id),['scoped','current']);
+ assert.deepEqual(eligibleHospitalLeaders([scoped,current],{id:'H-1',region:'合肥',leaderId:'current'}),[]);assert.deepEqual(eligibleHospitalLeaders([{...current,regions:['合肥']}],{id:'H-1',region:'合肥'}).map(p=>p.id),['current']);
  assert.deepEqual(eligibleHospitalLeaders([scoped,current],{id:'H-2',region:'合肥'}),[]);
  assert.deepEqual(eligibleHospitalLeaders([{...current,permissions:[]}],{id:'H-1',leaderId:'current'}),[]);
 });

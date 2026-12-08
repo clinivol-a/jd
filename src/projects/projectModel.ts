@@ -1,3 +1,5 @@
+import {deliveryEventTitle} from '../deliveryTerminology.mjs';
+import {taskUpstreamReady} from './taskRemaining.mjs';
 import {patientDisplayName} from './patientDisplay'
 import { localDay, parseTimestamp, timestamp, formatAuditTime, formatDynamicTime, formatDateTime } from '../dateTime'
 export { formatDate } from '../dateTime'
@@ -120,12 +122,11 @@ export function projectNoticeFields(notice:Notice,projects:Project[],events:Flow
 }
 export function sortedNotices(notices:Notice[],events:FlowEvent[] = []) {return [...notices].sort((a,b)=>(parseTimestamp(noticeTimestamp(b,events))?.getTime()??-Infinity)-(parseTimestamp(noticeTimestamp(a,events))?.getTime()??-Infinity)||b.id-a.id)}
 export function canEnter(task:Task,tasks:Task[]) {
-  if(task.sharedBusiness)return !!task.accessible&&(!task.upstreamTaskId||task.upstreamApproved===true)
+  if(task.sharedBusiness)return !!task.accessible&&(task.status!=='未开始'||task.orderAssignmentReady!==false)&&taskUpstreamReady(task,tasks)
   if(task.status==='未开始')return false
   if(['已完成','待审核'].includes(task.status))return true
   if(!owns(task))return false
-  if(task.taskType==='CAD 设计') {const upstream=tasks.find(t=>t.id===task.upstreamTaskId);return upstream?.status==='已完成'&&!!upstream.approvedModel}
-  return true
+  return taskUpstreamReady(task,tasks)
 }
 export function taskAction(task:Task){return task.status==='已完成'?'查看成果':task.status==='待审核'?'查看提交成果':task.status==='审核退回'?'查看意见并修改':'继续设计'}
 export function projectEvents(project:Project,events:FlowEvent[]) {
@@ -138,7 +139,7 @@ export function projectEventPresentation(event:FlowEvent,project:Project){
  const orderLevel=event.source==='isolated-shared'&&['draft-save','order-submit','order-review','takeover','reassign'].includes(event.type);
  const task=orderLevel||event.name==='项目已创建'?undefined:project.tasks.find(t=>t.id===event.taskId);
  const stage=task?compactText(task.taskType):'';
- let name=event.name,description=event.description;
+ let name=deliveryEventTitle(event.name,event.type),description=event.description;
  if(event.type==='assigned')name='任务已分配';
  if(event.type==='started'&&stage)name=`${stage}任务已开始`;
  if(event.type==='review-submit')name='成果已提交审核';

@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "documentation and local verification output do not reload the frontend page",
+    "backend source edit restarts only the backend worker",
+    "backend reload does not navigate or reload the frontend tab",
+    "all existing unexpired verified sessions retain their exact active account and expiry",
+    "main business data is unchanged"
+  ],
+  "frontendProcessPreserved": true,
+  "sessionsPreserved": true
+}

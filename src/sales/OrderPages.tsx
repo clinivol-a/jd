@@ -1,5 +1,10 @@
+import {orderTimeFields} from '../business/orderTimes.mjs';
+import {SalesDoctorAssistance} from '../doctor/SalesDoctorAssistance';
+import {saveFile} from './files';
+import {SharedResultPreview,type ResultRef} from '../business/SharedResultPreview';
+import {deliveryEventTitle} from '../deliveryTerminology.mjs';
 import {OrderSteps} from './OrderSteps';
-import {ImagingPreview} from './business/ImagingPreview';
+import {IndexedImagingPreview} from '../imaging/IndexedImagingPreview';
 import {validIdentity} from './patientRules.mjs';
 import {PatientInsuranceFields} from './business/PatientInsuranceFields';
 import {business} from './business/client';
@@ -8,7 +13,6 @@ import {ClinicalEditor,ClinicalReadOnly,initialClinicalContent} from "./Clinical
 import {clinicalText,designDemand} from "./clinicalContent.mjs";
 import {orderNumber} from './orderNumber.mjs';
 import {PageBack} from '../PageBack';
-import { deliveryDisplay } from "./orderRules.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
@@ -197,6 +201,7 @@ export function OrderEditor({
   const uploading = Object.values(busy).some(Boolean);
   const validate = (page: number) => {
     const all = orderErrors(o, patientName);
+    if(!o.projectNameId&&!(initial&&!initial.projectNamePolicy&&!initial.projectNameId&&o.name===initial.name&&o.name))all.name='请选择项目名称。';
     if(!o.patientSex)all.patientSex='请选择性别。';
     if(identity&&!validIdentity(identity)||!o.patientIdentityRef&&!validIdentity(identity))all.patientIdentity='请输入有效的18位居民身份证号码。';
     const fields =
@@ -323,7 +328,6 @@ export function OrderEditor({
                   onChange={(v) => changeDoctor(String(v))}
                 />
               </Field>
-              {o.hospitalId&&o.department&&!(data.orderDoctors||data.doctors).some(d=>(d.orderSelectable||d.owner===data.ownerId)&&d.status==='审核通过'&&d.hospitalId===o.hospitalId&&d.department===o.department)&&<div className="sales-doctor-empty"><p>该科室暂无可选择的已审核医生。</p><Button variant="text" theme="primary" onClick={()=>{sessionStorage.setItem('v31-manual:'+data.ownerId,JSON.stringify({...o,patientName}));sessionStorage.setItem('clinivol-doctor-prefill',JSON.stringify({hospitalId:o.hospitalId,department:o.department}));location.hash='sales/doctor-new'}}>新建医生档案</Button><Button variant="text" theme="primary" onClick={()=>window.dispatchEvent(new Event('clinivol-sales-open-invite'))}>邀请医生完善档案</Button></div>}
               <Field label="患者姓名" required error={errors.patientName}>
                 <Input
                   aria-label="患者姓名"
@@ -337,12 +341,8 @@ export function OrderEditor({
           )}
           {step === 1 && (
             <>
-              <Field label="手术项目名称" required error={errors.name}>
-                <Input
-                  aria-label="手术项目名称"
-                  value={o.name}
-                  onChange={(name) => update({ name })}
-                />
+              <Field label="项目名称" required error={errors.name}>
+                <Select aria-label="项目名称" filterable clearable value={o.projectNameId|| (initial&&o.name===initial.name&&o.name?'legacy:'+o.id:'')} placeholder="选择项目名称" options={[...(data.projectNames||[]).filter(item=>item.status==='已启用').map(item=>({label:item.name,value:item.id})),...(initial&&o.name&&!(data.projectNames||[]).some(item=>item.id===o.projectNameId&&item.status==='已启用')?[{label:o.projectNameSnapshot||o.name,value:o.projectNameId||'legacy:'+o.id,disabled:true}]:[])]} onChange={value=>{const item=data.projectNames?.find(item=>item.id===value&&item.status==='已启用');update({projectNameId:item?.id||'',projectNameSnapshot:item?.name||'',name:item?.name||''})}} />
               </Field>
               <Field
                 label="设计需求"
@@ -397,10 +397,12 @@ export function OrderEditor({
                   owner={data.ownerId}
                   value={imagingFiles}
                   category="imaging"
-                  help="支持 DICOM、NIfTI 或 ZIP 影像文件。"
+                  orderId={o.id}
+                  save={(file,_category,progress)=>saveFile(data.ownerId,file,{id:o.id,category:'imaging',onProgress:progress})}
+                  help="支持 DICOM、ZIP、NIfTI，单个文件不超过 2 GB。"
                   accept=".dcm,.dicom,.nii,.nii.gz,.zip"
                   validate={(file) =>
-                    /\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(file.name)
+                    (/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(file.name)||!file.name.includes('.'))
                       ? ""
                       : "请选择DICOM、NIfTI或影像ZIP文件。"
                   }
@@ -415,6 +417,9 @@ export function OrderEditor({
                   owner={data.ownerId}
                   value={otherFiles}
                   category="order-other"
+                  orderId={o.id}
+                  save={(file,_category,progress)=>saveFile(data.ownerId,file,{id:o.id,category:'order-other',onProgress:progress})}
+                  help="支持 PDF、图片、文本，单个文件不超过 2 GB。"
                   accept=".pdf,.png,.jpg,.jpeg,.txt"
                   validate={(file) =>
                     /\.(pdf|png|jpe?g|txt)$/i.test(file.name)
@@ -442,7 +447,7 @@ export function OrderEditor({
                   [...(data.orderDoctors||[]),...data.doctors].find((d) => d.id === o.doctorId)?.name,
                 ],
                 ["患者姓名", patientName],
-                ["手术项目名称", o.name],
+                ["项目名称", o.name],
                 ["设计需求", <ClinicalReadOnly owner={data.ownerId} value={designDemand(o).content} fallback={designDemand(o).text||"—"}/>],
                 ["设计阶段", <OrderIcons stages={o.plannedStages || []} />],
                 ["需求数量", String(o.quantity)],
@@ -532,6 +537,7 @@ export function OrderDetail({
   onEdit: () => void;
   status: ReactNode;
 }) {
+  const [sharedResult,setSharedResult]=useState<ResultRef|null>(null);
   const [imaging,setImaging]=useState<Attachment|null>(null);
   const clinicalCase = data.cases.find((c) => c.id === order.caseId);
   const project = data.projects?.find(p=>p.id===order.projectId && p.orderId===order.id);
@@ -551,6 +557,7 @@ export function OrderDetail({
   const showFile = async (file: Attachment) => {
     try {
       if(isImaging(file)){setImaging(file);return;}
+      if(file.storage==='shared-order'){setPreview({url:'/api/admin/business/order-file?id='+encodeURIComponent(file.id)+'&inline=1',image:file.type.startsWith('image/')});return;}
       const blob = await getFile(data.ownerId, file);
       setPreview({
         url: URL.createObjectURL(blob),
@@ -591,7 +598,7 @@ export function OrderDetail({
         </div>
         <dl className="project-info-grid">
           <Info label="订单编号">{orderNumber(order)}</Info>
-          <Info label="手术项目名称">{order.name}</Info>
+          <Info label="项目名称">{order.name}</Info>
           <Info label="医院">
             {data.hospitals.find((h) => h.id === order.hospitalId)?.name}
           </Info>
@@ -611,9 +618,7 @@ export function OrderDetail({
           <Info label="设计需求" wide>
             <ClinicalReadOnly owner={data.ownerId} value={designDemand(order).content} fallback={designDemand(order).text||"—"}/>
           </Info>
-          <Info label="最近更新时间">{formatDateTime(order.updated)}</Info>
-          <Info label="创建时间">{formatDateTime(order.created)}</Info>
-          <Info label="预计交付时间">{deliveryDisplay(order,formatDate)}</Info>
+          {orderTimeFields(order,formatDateTime,formatDate).map(([label,value],i)=><div key={label} style={i===0?{gridColumn:1}:undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
       </Card>
       <Card bordered={false} className="project-info-card">
@@ -636,7 +641,7 @@ export function OrderDetail({
               colKey: "type", fixed: "left",
               title: "格式",
               width: 85,
-              cell: ({ row }) => row.name.split(".").at(-1)?.toUpperCase(),
+              cell: ({ row }) => /\.(dcm|dicom)$/i.test(row.name)?"DICOM":row.name.split(".").at(-1)?.toUpperCase(),
             },
             {
               colKey: "size",
@@ -693,6 +698,7 @@ export function OrderDetail({
       <Card bordered={false} className="project-stages-card">
         <div className="section-heading">
           <h2>设计阶段</h2>
+          {order.source==='isolated-shared'&&order.stages.some(s=>s.status==='待审核')&&<SalesDoctorAssistance orderId={order.id} businessNo={orderNumber(order)} materials={order.materials}/>}
         </div>
         <div className="project-stages">
           {stages.map((name, index) => {
@@ -704,7 +710,7 @@ export function OrderDetail({
               (f) => stage?.status === "已完成" && f.id === stage?.artifactId && f.status === "success" && (f.type.startsWith("image/") || f.type === "application/pdf"),
             );
             return (
-              <section className="project-stage sales-design-stage" key={name}>
+              <section className="project-stage sales-design-stage" data-design-stage={name.replaceAll(" ","")} key={name}>
                 <div className="project-stage-title">
                   <h3>
                     {String(index + 1).padStart(2, "0")} {name}
@@ -716,7 +722,7 @@ export function OrderDetail({
                   />
                 </div>
                 <p>负责人：{stage?.owner || (state==="进行中"?"待核实":"待分配")}</p>
-                <div className="sales-stage-progress"><Tooltip content={stageProgress(state,index)}><span>{stageProgress(state,index)}</span></Tooltip><StageShare orderId={order.id} stage={name} completed={state==="已完成"} data={data}/></div>
+                <div className="sales-stage-progress"><Tooltip content={stageProgress(state,index)}><span>{stageProgress(state,index)}</span></Tooltip>{stage?.artifactId&&stage.artifactVersion&&<Button theme="primary" variant="text" onClick={()=>setSharedResult({id:stage.artifactId!,version:stage.artifactVersion!})}>查看成果</Button>}<StageShare orderId={order.id} stage={name} completed={state==="已完成"} data={data}/></div>
               </section>
             );
           })}
@@ -732,7 +738,7 @@ export function OrderDetail({
                 <i />
                 <div>
                   <strong>
-                    {event.title}
+                    {deliveryEventTitle(event.title)}
                     {event.stage && (
                       <span className="flow-source">{event.stage}</span>
                     )}
@@ -754,7 +760,8 @@ export function OrderDetail({
           )}
         </div>
       </Card>
-      {imaging&&<ImagingPreview owner={data.ownerId} file={imaging} onClose={()=>setImaging(null)}/>}
+      {sharedResult&&<SharedResultPreview result={sharedResult} onClose={()=>setSharedResult(null)}/>}
+      {imaging&&<IndexedImagingPreview orderId={order.id} fileId={imaging.id} onClose={()=>setImaging(null)}/>}
       <Dialog
         visible={!!preview}
         header="资料预览"

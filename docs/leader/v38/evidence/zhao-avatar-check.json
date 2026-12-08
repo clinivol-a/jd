@@ -1,0 +1,11 @@
+{
+  "accountId": "ADM-L01",
+  "name": "赵启明",
+  "source": "/account-auth/avatars/portrait-07.jpg",
+  "sourceSha256": "d2e8e2c7b17b7f1d2d222f0f90ed89b760bd5d88725fa8cdedff65bee7239e62",
+  "headerLoaded": true,
+  "accountMenuLoaded": true,
+  "persistedAcrossReload": true,
+  "permissionsUnchanged": true,
+  "pageErrors": []
+}

@@ -1,0 +1,162 @@
+{
+  "checks": [
+    "light 1366 shows four whole stage icons",
+    "light 1440 shows four whole stage icons",
+    "light 1920 shows four whole stage icons",
+    "light 1024 shows four whole stage icons",
+    "dark 1440 shows four whole stage icons",
+    "dark 1024 shows four whole stage icons",
+    "one order retains independent reconstruction and CAD review events",
+    "approval comments use plain business wording in both rows",
+    "review detail and timeline use the same readable approval wording",
+    "case stage uses the same approval wording",
+    "metric condition explicitly describes order status",
+    "closing the condition restores all order statuses",
+    "reset clears the metric condition",
+    "pending remains one exact artifact per row",
+    "original audit events remain unchanged",
+    "main business state remains byte-identical",
+    "no browser errors"
+  ],
+  "metrics": [
+    {
+      "theme": "light",
+      "width": 1366,
+      "labels": [
+        "三维重建",
+        "CAD设计",
+        "有限元分析",
+        "3D打印"
+      ],
+      "widths": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "left": 927,
+      "right": 1041,
+      "cellWidth": 160,
+      "fixedRight": 736,
+      "actionLeft": 1232,
+      "clipped": false,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "labels": [
+        "三维重建",
+        "CAD设计",
+        "有限元分析",
+        "3D打印"
+      ],
+      "widths": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "left": 948,
+      "right": 1062,
+      "cellWidth": 160,
+      "fixedRight": 736,
+      "actionLeft": 1306,
+      "clipped": false,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 1920,
+      "labels": [
+        "三维重建",
+        "CAD设计",
+        "有限元分析",
+        "3D打印"
+      ],
+      "widths": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "left": 948,
+      "right": 1062,
+      "cellWidth": 160,
+      "fixedRight": 736,
+      "actionLeft": 1786,
+      "clipped": false,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 1024,
+      "labels": [
+        "三维重建",
+        "CAD设计",
+        "有限元分析",
+        "3D打印"
+      ],
+      "widths": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "left": 756,
+      "right": 870,
+      "cellWidth": 160,
+      "fixedRight": 736,
+      "actionLeft": 890,
+      "clipped": false,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "labels": [
+        "三维重建",
+        "CAD设计",
+        "有限元分析",
+        "3D打印"
+      ],
+      "widths": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "left": 948,
+      "right": 1062,
+      "cellWidth": 160,
+      "fixedRight": 736,
+      "actionLeft": 1306,
+      "clipped": false,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 1024,
+      "labels": [
+        "三维重建",
+        "CAD设计",
+        "有限元分析",
+        "3D打印"
+      ],
+      "widths": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "left": 756,
+      "right": 870,
+      "cellWidth": 160,
+      "fixedRight": 736,
+      "actionLeft": 890,
+      "clipped": false,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,1562 @@
+{
+  "pending-light": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "pending-dark": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "returned-light": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 56px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 48.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "returned-dark": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 56px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 48.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "processing-light": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 226
+    },
+    "cards": [
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 54px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 75.5938px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      }
+    ]
+  },
+  "processing-dark": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 226
+    },
+    "cards": [
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 54px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 75.5938px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      }
+    ]
+  },
+  "completed-light": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 54px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 75.5938px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "completed-dark": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 54px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 75.5938px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "cancelled-light": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "cancelled-dark": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 182
+    },
+    "cards": [
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 158,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "158px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      }
+    ]
+  },
+  "processing-two-light": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 226
+    },
+    "cards": [
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      }
+    ]
+  },
+  "processing-two-dark": {
+    "grid": {
+      "gap": "16px",
+      "rowGap": "16px",
+      "columnGap": "16px",
+      "gridTemplateColumns": "268px 268px 268px 268px",
+      "width": 1168,
+      "height": 226
+    },
+    "cards": [
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 70px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": []
+      },
+      {
+        "height": 202,
+        "width": 268,
+        "box": {
+          "padding": "20px",
+          "margin": "0px",
+          "gap": "12px",
+          "minHeight": "0px",
+          "height": "202px",
+          "borderWidth": "1px",
+          "borderRadius": "6px",
+          "display": "flex"
+        },
+        "title": {
+          "font": "500 16px / 24px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "0px",
+          "padding": "0px",
+          "lineHeight": "24px",
+          "gap": "4px"
+        },
+        "owner": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "description": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "margin": "12px 0px 0px",
+          "padding": "0px",
+          "lineHeight": "22px"
+        },
+        "tag": {
+          "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+          "padding": "0px 8px",
+          "margin": "0px 0px 0px 62.7188px",
+          "height": "24px",
+          "borderWidth": "1px",
+          "borderRadius": "4px"
+        },
+        "buttons": [
+          {
+            "text": "调整分配",
+            "font": "14px / 22px \"PingFang SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "padding": "0px 15px",
+            "margin": "0px",
+            "height": "32px",
+            "width": "88px"
+          }
+        ]
+      }
+    ]
+  }
+}

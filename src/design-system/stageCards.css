@@ -1,0 +1,13 @@
+/* Approved leader palette, shared by explicitly marked stage cards in every role.
+   Color only: dimensions, typography, spacing and actions stay with existing rules. */
+.project-stage[data-design-stage="三维重建"]{--cv-stage-card-bg:var(--cv-stage-cyan-light);--cv-stage-card-ink:var(--cv-stage-cyan)}
+.project-stage[data-design-stage="CAD设计"]{--cv-stage-card-bg:var(--cv-stage-purple-light);--cv-stage-card-ink:var(--cv-stage-purple)}
+.project-stage[data-design-stage="有限元分析"]{--cv-stage-card-bg:var(--cv-stage-yellow-light);--cv-stage-card-ink:var(--cv-stage-yellow)}
+.project-stage[data-design-stage="3D打印"]{--cv-stage-card-bg:var(--cv-stage-pink-light);--cv-stage-card-ink:var(--cv-stage-pink)}
+.project-stage[data-design-stage]{background:var(--cv-stage-card-bg);border-color:color-mix(in srgb, var(--cv-stage-card-ink) 16%, var(--cv-stage-card-bg))}
+.project-stage[data-design-stage] .project-stage-title h3{color:var(--cv-stage-card-ink)}
+.project-stage[data-design-stage] .project-stage-title .t-tag--default{background:var(--cv-bg-color-component);color:var(--cv-text-color-primary);border-color:var(--cv-component-border)}
+.project-stage[data-design-stage] .project-stage-title .t-tag--warning{border-color:color-mix(in srgb, var(--td-warning-color) 16%, var(--td-warning-color-light))}
+.project-stage[data-design-stage] .project-stage-title .t-tag--danger{border-color:color-mix(in srgb, var(--td-error-color) 16%, var(--td-error-color-light))}
+.project-stage[data-design-stage] .project-stage-title .t-tag--success{border-color:color-mix(in srgb, var(--td-success-color) 16%, var(--td-success-color-light))}
+.project-stage[data-design-stage] .project-stage-title .status-in-progress{border-color:color-mix(in srgb, var(--td-info-color) 16%, var(--td-info-color-light))}

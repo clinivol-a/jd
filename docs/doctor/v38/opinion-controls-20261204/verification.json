@@ -1,0 +1,33 @@
+{
+  "checks": [
+    "doctor removes gray issue subtitles",
+    "doctor assigns A B C only to actual points",
+    "doctor A reveals actual selected model point",
+    "doctor keeps complete original text discussion without a false point number",
+    "text discussion does not switch current result or pretend to move the camera",
+    "designer removes gray issue subtitles",
+    "designer assigns A B C only to actual points",
+    "designer A reveals actual selected model point",
+    "designer keeps complete original text discussion without a false point number",
+    "add suggestion uses primary text and Edit icon",
+    "placing uses icon-free neutral cancel",
+    "cancel exits point mode and restores suggestion icon",
+    "approval title-to-subtitle is 8px and subtitle-to-input is 16px",
+    "pending task correctly locks both designer mutation actions",
+    "disabled designer action explains its actual pending-state reason",
+    "after doctor returns, designer can actually mark each point modified",
+    "after all points are marked, submit action opens existing real-file submission dialog",
+    "review fits viewport 1024",
+    "review fits viewport 1920",
+    "no browser runtime errors",
+    "main business state unchanged by all workflow checks"
+  ],
+  "measurements": [
+    {
+      "titleToSubtitle": 8,
+      "subtitleToInput": 16
+    }
+  ],
+  "errors": [],
+  "isolated": true
+}

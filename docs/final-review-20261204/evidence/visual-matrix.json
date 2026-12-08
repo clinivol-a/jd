@@ -1,0 +1,2029 @@
+{
+  "outcome": "passed",
+  "rows": [
+    {
+      "role": "sales",
+      "width": 1366,
+      "theme": "light",
+      "page": "home",
+      "name": "sales-1366-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        },
+        {
+          "rows": 3,
+          "width": 539
+        },
+        {
+          "rows": 3,
+          "width": 539
+        }
+      ],
+      "bodyText": "下午好，李明当前有 4 项业务需要处理。2026 年 12 月 4 日 · 星期五待处理订单11草稿、待审核与审核退回进行中订单23专业设计处理中本月新增订单17本月创建本月已完成订单0本月完成近期订"
+    },
+    {
+      "role": "sales",
+      "width": 1366,
+      "theme": "light",
+      "page": "list",
+      "name": "sales-1366-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": "订单管理医保填报汇总新建订单订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态最近更新时间创建时间订"
+    },
+    {
+      "role": "sales",
+      "width": 1366,
+      "theme": "light",
+      "page": "detail",
+      "name": "sales-1366-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1046
+        }
+      ],
+      "bodyText": "返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印"
+    },
+    {
+      "role": "sales",
+      "width": 1366,
+      "theme": "dark",
+      "page": "home",
+      "name": "sales-1366-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        },
+        {
+          "rows": 3,
+          "width": 539
+        },
+        {
+          "rows": 3,
+          "width": 539
+        }
+      ],
+      "bodyText": "下午好，李明当前有 4 项业务需要处理。2026 年 12 月 4 日 · 星期五待处理订单11草稿、待审核与审核退回进行中订单23专业设计处理中本月新增订单17本月创建本月已完成订单0本月完成近期订"
+    },
+    {
+      "role": "sales",
+      "width": 1366,
+      "theme": "dark",
+      "page": "list",
+      "name": "sales-1366-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": "订单管理医保填报汇总新建订单订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态最近更新时间创建时间订"
+    },
+    {
+      "role": "sales",
+      "width": 1366,
+      "theme": "dark",
+      "page": "detail",
+      "name": "sales-1366-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1046
+        }
+      ],
+      "bodyText": "返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印"
+    },
+    {
+      "role": "sales",
+      "width": 1440,
+      "theme": "light",
+      "page": "home",
+      "name": "sales-1440-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        },
+        {
+          "rows": 3,
+          "width": 576
+        },
+        {
+          "rows": 3,
+          "width": 576
+        }
+      ],
+      "bodyText": "下午好，李明当前有 4 项业务需要处理。2026 年 12 月 4 日 · 星期五待处理订单11草稿、待审核与审核退回进行中订单23专业设计处理中本月新增订单17本月创建本月已完成订单0本月完成近期订"
+    },
+    {
+      "role": "sales",
+      "width": 1440,
+      "theme": "light",
+      "page": "list",
+      "name": "sales-1440-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": "订单管理医保填报汇总新建订单订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态最近更新时间创建时间订"
+    },
+    {
+      "role": "sales",
+      "width": 1440,
+      "theme": "light",
+      "page": "detail",
+      "name": "sales-1440-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1120
+        }
+      ],
+      "bodyText": "返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印"
+    },
+    {
+      "role": "sales",
+      "width": 1440,
+      "theme": "dark",
+      "page": "home",
+      "name": "sales-1440-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        },
+        {
+          "rows": 3,
+          "width": 576
+        },
+        {
+          "rows": 3,
+          "width": 576
+        }
+      ],
+      "bodyText": "下午好，李明当前有 4 项业务需要处理。2026 年 12 月 4 日 · 星期五待处理订单11草稿、待审核与审核退回进行中订单23专业设计处理中本月新增订单17本月创建本月已完成订单0本月完成近期订"
+    },
+    {
+      "role": "sales",
+      "width": 1440,
+      "theme": "dark",
+      "page": "list",
+      "name": "sales-1440-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": "订单管理医保填报汇总新建订单订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态最近更新时间创建时间订"
+    },
+    {
+      "role": "sales",
+      "width": 1440,
+      "theme": "dark",
+      "page": "detail",
+      "name": "sales-1440-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1120
+        }
+      ],
+      "bodyText": "返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印"
+    },
+    {
+      "role": "sales",
+      "width": 1920,
+      "theme": "light",
+      "page": "home",
+      "name": "sales-1920-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        },
+        {
+          "rows": 3,
+          "width": 816
+        },
+        {
+          "rows": 3,
+          "width": 816
+        }
+      ],
+      "bodyText": "下午好，李明当前有 4 项业务需要处理。2026 年 12 月 4 日 · 星期五待处理订单11草稿、待审核与审核退回进行中订单23专业设计处理中本月新增订单17本月创建本月已完成订单0本月完成近期订"
+    },
+    {
+      "role": "sales",
+      "width": 1920,
+      "theme": "light",
+      "page": "list",
+      "name": "sales-1920-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": "订单管理医保填报汇总新建订单订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态最近更新时间创建时间订"
+    },
+    {
+      "role": "sales",
+      "width": 1920,
+      "theme": "light",
+      "page": "detail",
+      "name": "sales-1920-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1600
+        }
+      ],
+      "bodyText": "返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印"
+    },
+    {
+      "role": "sales",
+      "width": 1920,
+      "theme": "dark",
+      "page": "home",
+      "name": "sales-1920-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        },
+        {
+          "rows": 3,
+          "width": 816
+        },
+        {
+          "rows": 3,
+          "width": 816
+        }
+      ],
+      "bodyText": "下午好，李明当前有 4 项业务需要处理。2026 年 12 月 4 日 · 星期五待处理订单11草稿、待审核与审核退回进行中订单23专业设计处理中本月新增订单17本月创建本月已完成订单0本月完成近期订"
+    },
+    {
+      "role": "sales",
+      "width": 1920,
+      "theme": "dark",
+      "page": "list",
+      "name": "sales-1920-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": "订单管理医保填报汇总新建订单订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态最近更新时间创建时间订"
+    },
+    {
+      "role": "sales",
+      "width": 1920,
+      "theme": "dark",
+      "page": "detail",
+      "name": "sales-1920-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1600
+        }
+      ],
+      "bodyText": "返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印"
+    },
+    {
+      "role": "leader",
+      "width": 1366,
+      "theme": "light",
+      "page": "home",
+      "name": "leader-1366-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        },
+        {
+          "rows": 7,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 下午好，赵启明有 7 笔订单等待审核，12 项专业任务等待分配。2026-12-04待审核订单7笔订单等待受理待分配任务12项专业任务待分配进行中订单35笔已受理订单审核退回任务3项任务需要修改交付"
+    },
+    {
+      "role": "leader",
+      "width": 1366,
+      "theme": "light",
+      "page": "list",
+      "name": "leader-1366-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售最近更新时间创建时间订单预计交付"
+    },
+    {
+      "role": "leader",
+      "width": 1366,
+      "theme": "light",
+      "page": "detail",
+      "name": "leader-1366-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打"
+    },
+    {
+      "role": "leader",
+      "width": 1366,
+      "theme": "dark",
+      "page": "home",
+      "name": "leader-1366-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        },
+        {
+          "rows": 7,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 下午好，赵启明有 7 笔订单等待审核，12 项专业任务等待分配。2026-12-04待审核订单7笔订单等待受理待分配任务12项专业任务待分配进行中订单35笔已受理订单审核退回任务3项任务需要修改交付"
+    },
+    {
+      "role": "leader",
+      "width": 1366,
+      "theme": "dark",
+      "page": "list",
+      "name": "leader-1366-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售最近更新时间创建时间订单预计交付"
+    },
+    {
+      "role": "leader",
+      "width": 1366,
+      "theme": "dark",
+      "page": "detail",
+      "name": "leader-1366-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打"
+    },
+    {
+      "role": "leader",
+      "width": 1440,
+      "theme": "light",
+      "page": "home",
+      "name": "leader-1440-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        },
+        {
+          "rows": 7,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 下午好，赵启明有 7 笔订单等待审核，12 项专业任务等待分配。2026-12-04待审核订单7笔订单等待受理待分配任务12项专业任务待分配进行中订单35笔已受理订单审核退回任务3项任务需要修改交付"
+    },
+    {
+      "role": "leader",
+      "width": 1440,
+      "theme": "light",
+      "page": "list",
+      "name": "leader-1440-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售最近更新时间创建时间订单预计交付"
+    },
+    {
+      "role": "leader",
+      "width": 1440,
+      "theme": "light",
+      "page": "detail",
+      "name": "leader-1440-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打"
+    },
+    {
+      "role": "leader",
+      "width": 1440,
+      "theme": "dark",
+      "page": "home",
+      "name": "leader-1440-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        },
+        {
+          "rows": 7,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 下午好，赵启明有 7 笔订单等待审核，12 项专业任务等待分配。2026-12-04待审核订单7笔订单等待受理待分配任务12项专业任务待分配进行中订单35笔已受理订单审核退回任务3项任务需要修改交付"
+    },
+    {
+      "role": "leader",
+      "width": 1440,
+      "theme": "dark",
+      "page": "list",
+      "name": "leader-1440-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售最近更新时间创建时间订单预计交付"
+    },
+    {
+      "role": "leader",
+      "width": 1440,
+      "theme": "dark",
+      "page": "detail",
+      "name": "leader-1440-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打"
+    },
+    {
+      "role": "leader",
+      "width": 1920,
+      "theme": "light",
+      "page": "home",
+      "name": "leader-1920-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        },
+        {
+          "rows": 7,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 下午好，赵启明有 7 笔订单等待审核，12 项专业任务等待分配。2026-12-04待审核订单7笔订单等待受理待分配任务12项专业任务待分配进行中订单35笔已受理订单审核退回任务3项任务需要修改交付"
+    },
+    {
+      "role": "leader",
+      "width": 1920,
+      "theme": "light",
+      "page": "list",
+      "name": "leader-1920-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售最近更新时间创建时间订单预计交付"
+    },
+    {
+      "role": "leader",
+      "width": 1920,
+      "theme": "light",
+      "page": "detail",
+      "name": "leader-1920-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打"
+    },
+    {
+      "role": "leader",
+      "width": 1920,
+      "theme": "dark",
+      "page": "home",
+      "name": "leader-1920-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        },
+        {
+          "rows": 7,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 下午好，赵启明有 7 笔订单等待审核，12 项专业任务等待分配。2026-12-04待审核订单7笔订单等待受理待分配任务12项专业任务待分配进行中订单35笔已受理订单审核退回任务3项任务需要修改交付"
+    },
+    {
+      "role": "leader",
+      "width": 1920,
+      "theme": "dark",
+      "page": "list",
+      "name": "leader-1920-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售最近更新时间创建时间订单预计交付"
+    },
+    {
+      "role": "leader",
+      "width": 1920,
+      "theme": "dark",
+      "page": "detail",
+      "name": "leader-1920-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 返回订单管理订单概览订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打"
+    },
+    {
+      "role": "designer",
+      "width": 1366,
+      "theme": "light",
+      "page": "home",
+      "name": "designer-1366-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        }
+      ],
+      "bodyText": "下午好，陈屿今天有 19 项任务需要处理，5 项成果等待医生审核。2026 年 12 月 4 日 · 星期五待处理任务8含退回修改进行中任务8当前工作项待审核任务2已提交审核审核退回任务0需要修改已完"
+    },
+    {
+      "role": "designer",
+      "width": 1366,
+      "theme": "light",
+      "page": "list",
+      "name": "designer-1366-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 9,
+          "width": 1094
+        }
+      ],
+      "bodyText": "我的项目项目视角任务视角项目编号项目创建时间2026-10-01 — 2026-12-04设计阶段任务状态重置筛选项目编号手术项目名称医院患者设计阶段当前状态创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "designer",
+      "width": 1366,
+      "theme": "light",
+      "page": "detail",
+      "name": "designer-1366-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [],
+      "bodyText": "返回我的项目项目基本信息项目编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院患者合成验收患者任务负责人陈屿设计阶段三维重建CAD设计设计需求合成模型用于审核流"
+    },
+    {
+      "role": "designer",
+      "width": 1366,
+      "theme": "dark",
+      "page": "home",
+      "name": "designer-1366-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        }
+      ],
+      "bodyText": "下午好，陈屿今天有 19 项任务需要处理，5 项成果等待医生审核。2026 年 12 月 4 日 · 星期五待处理任务8含退回修改进行中任务8当前工作项待审核任务2已提交审核审核退回任务0需要修改已完"
+    },
+    {
+      "role": "designer",
+      "width": 1366,
+      "theme": "dark",
+      "page": "list",
+      "name": "designer-1366-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 9,
+          "width": 1094
+        }
+      ],
+      "bodyText": "我的项目项目视角任务视角项目编号项目创建时间2026-10-01 — 2026-12-04设计阶段任务状态重置筛选项目编号手术项目名称医院患者设计阶段当前状态创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "designer",
+      "width": 1366,
+      "theme": "dark",
+      "page": "detail",
+      "name": "designer-1366-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [],
+      "bodyText": "返回我的项目项目基本信息项目编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院患者合成验收患者任务负责人陈屿设计阶段三维重建CAD设计设计需求合成模型用于审核流"
+    },
+    {
+      "role": "designer",
+      "width": 1440,
+      "theme": "light",
+      "page": "home",
+      "name": "designer-1440-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        }
+      ],
+      "bodyText": "下午好，陈屿今天有 19 项任务需要处理，5 项成果等待医生审核。2026 年 12 月 4 日 · 星期五待处理任务8含退回修改进行中任务8当前工作项待审核任务2已提交审核审核退回任务0需要修改已完"
+    },
+    {
+      "role": "designer",
+      "width": 1440,
+      "theme": "light",
+      "page": "list",
+      "name": "designer-1440-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 9,
+          "width": 1168
+        }
+      ],
+      "bodyText": "我的项目项目视角任务视角项目编号项目创建时间2026-10-01 — 2026-12-04设计阶段任务状态重置筛选项目编号手术项目名称医院患者设计阶段当前状态创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "designer",
+      "width": 1440,
+      "theme": "light",
+      "page": "detail",
+      "name": "designer-1440-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [],
+      "bodyText": "返回我的项目项目基本信息项目编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院患者合成验收患者任务负责人陈屿设计阶段三维重建CAD设计设计需求合成模型用于审核流"
+    },
+    {
+      "role": "designer",
+      "width": 1440,
+      "theme": "dark",
+      "page": "home",
+      "name": "designer-1440-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        }
+      ],
+      "bodyText": "下午好，陈屿今天有 19 项任务需要处理，5 项成果等待医生审核。2026 年 12 月 4 日 · 星期五待处理任务8含退回修改进行中任务8当前工作项待审核任务2已提交审核审核退回任务0需要修改已完"
+    },
+    {
+      "role": "designer",
+      "width": 1440,
+      "theme": "dark",
+      "page": "list",
+      "name": "designer-1440-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 9,
+          "width": 1168
+        }
+      ],
+      "bodyText": "我的项目项目视角任务视角项目编号项目创建时间2026-10-01 — 2026-12-04设计阶段任务状态重置筛选项目编号手术项目名称医院患者设计阶段当前状态创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "designer",
+      "width": 1440,
+      "theme": "dark",
+      "page": "detail",
+      "name": "designer-1440-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [],
+      "bodyText": "返回我的项目项目基本信息项目编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院患者合成验收患者任务负责人陈屿设计阶段三维重建CAD设计设计需求合成模型用于审核流"
+    },
+    {
+      "role": "designer",
+      "width": 1920,
+      "theme": "light",
+      "page": "home",
+      "name": "designer-1920-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        }
+      ],
+      "bodyText": "下午好，陈屿今天有 19 项任务需要处理，5 项成果等待医生审核。2026 年 12 月 4 日 · 星期五待处理任务8含退回修改进行中任务8当前工作项待审核任务2已提交审核审核退回任务0需要修改已完"
+    },
+    {
+      "role": "designer",
+      "width": 1920,
+      "theme": "light",
+      "page": "list",
+      "name": "designer-1920-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": "我的项目项目视角任务视角项目编号项目创建时间2026-10-01 — 2026-12-04设计阶段任务状态重置筛选项目编号手术项目名称医院患者设计阶段当前状态创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "designer",
+      "width": 1920,
+      "theme": "light",
+      "page": "detail",
+      "name": "designer-1920-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [],
+      "bodyText": "返回我的项目项目基本信息项目编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院患者合成验收患者任务负责人陈屿设计阶段三维重建CAD设计设计需求合成模型用于审核流"
+    },
+    {
+      "role": "designer",
+      "width": 1920,
+      "theme": "dark",
+      "page": "home",
+      "name": "designer-1920-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        }
+      ],
+      "bodyText": "下午好，陈屿今天有 19 项任务需要处理，5 项成果等待医生审核。2026 年 12 月 4 日 · 星期五待处理任务8含退回修改进行中任务8当前工作项待审核任务2已提交审核审核退回任务0需要修改已完"
+    },
+    {
+      "role": "designer",
+      "width": 1920,
+      "theme": "dark",
+      "page": "list",
+      "name": "designer-1920-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": "我的项目项目视角任务视角项目编号项目创建时间2026-10-01 — 2026-12-04设计阶段任务状态重置筛选项目编号手术项目名称医院患者设计阶段当前状态创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "designer",
+      "width": 1920,
+      "theme": "dark",
+      "page": "detail",
+      "name": "designer-1920-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [],
+      "bodyText": "返回我的项目项目基本信息项目编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院患者合成验收患者任务负责人陈屿设计阶段三维重建CAD设计设计需求合成模型用于审核流"
+    },
+    {
+      "role": "doctor",
+      "width": 1366,
+      "theme": "light",
+      "page": "home",
+      "name": "doctor-1366-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 你好，林知远查看关联病例，处理专业成果审核。待我审核病例2共2项成果待审核进行中病例5正在处理的关联病例本月已审核病例5本月本人作出过审核决定的病例我的病例查看全部订单编号订单创建时间选择日期范围医"
+    },
+    {
+      "role": "doctor",
+      "width": 1366,
+      "theme": "light",
+      "page": "list",
+      "name": "doctor-1366-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 我的病例订单编号订单创建时间选择日期范围医院设计阶段成果审核状态只看待我审核重置筛选订单编号手术项目名称医院科室患者设计阶段订单状态成果审核概况最近更新时间创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "doctor",
+      "width": 1366,
+      "theme": "light",
+      "page": "detail",
+      "name": "doctor-1366-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [],
+      "bodyText": " 返回我的病例病例基本信息订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印订单"
+    },
+    {
+      "role": "doctor",
+      "width": 1366,
+      "theme": "dark",
+      "page": "home",
+      "name": "doctor-1366-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 你好，林知远查看关联病例，处理专业成果审核。待我审核病例2共2项成果待审核进行中病例5正在处理的关联病例本月已审核病例5本月本人作出过审核决定的病例我的病例查看全部订单编号订单创建时间选择日期范围医"
+    },
+    {
+      "role": "doctor",
+      "width": 1366,
+      "theme": "dark",
+      "page": "list",
+      "name": "doctor-1366-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": " 我的病例订单编号订单创建时间选择日期范围医院设计阶段成果审核状态只看待我审核重置筛选订单编号手术项目名称医院科室患者设计阶段订单状态成果审核概况最近更新时间创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "doctor",
+      "width": 1366,
+      "theme": "dark",
+      "page": "detail",
+      "name": "doctor-1366-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [],
+      "bodyText": " 返回我的病例病例基本信息订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印订单"
+    },
+    {
+      "role": "doctor",
+      "width": 1440,
+      "theme": "light",
+      "page": "home",
+      "name": "doctor-1440-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 你好，林知远查看关联病例，处理专业成果审核。待我审核病例2共2项成果待审核进行中病例5正在处理的关联病例本月已审核病例5本月本人作出过审核决定的病例我的病例查看全部订单编号订单创建时间选择日期范围医"
+    },
+    {
+      "role": "doctor",
+      "width": 1440,
+      "theme": "light",
+      "page": "list",
+      "name": "doctor-1440-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 我的病例订单编号订单创建时间选择日期范围医院设计阶段成果审核状态只看待我审核重置筛选订单编号手术项目名称医院科室患者设计阶段订单状态成果审核概况最近更新时间创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "doctor",
+      "width": 1440,
+      "theme": "light",
+      "page": "detail",
+      "name": "doctor-1440-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [],
+      "bodyText": " 返回我的病例病例基本信息订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印订单"
+    },
+    {
+      "role": "doctor",
+      "width": 1440,
+      "theme": "dark",
+      "page": "home",
+      "name": "doctor-1440-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 你好，林知远查看关联病例，处理专业成果审核。待我审核病例2共2项成果待审核进行中病例5正在处理的关联病例本月已审核病例5本月本人作出过审核决定的病例我的病例查看全部订单编号订单创建时间选择日期范围医"
+    },
+    {
+      "role": "doctor",
+      "width": 1440,
+      "theme": "dark",
+      "page": "list",
+      "name": "doctor-1440-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": " 我的病例订单编号订单创建时间选择日期范围医院设计阶段成果审核状态只看待我审核重置筛选订单编号手术项目名称医院科室患者设计阶段订单状态成果审核概况最近更新时间创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "doctor",
+      "width": 1440,
+      "theme": "dark",
+      "page": "detail",
+      "name": "doctor-1440-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [],
+      "bodyText": " 返回我的病例病例基本信息订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印订单"
+    },
+    {
+      "role": "doctor",
+      "width": 1920,
+      "theme": "light",
+      "page": "home",
+      "name": "doctor-1920-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 你好，林知远查看关联病例，处理专业成果审核。待我审核病例2共2项成果待审核进行中病例5正在处理的关联病例本月已审核病例5本月本人作出过审核决定的病例我的病例查看全部订单编号订单创建时间选择日期范围医"
+    },
+    {
+      "role": "doctor",
+      "width": 1920,
+      "theme": "light",
+      "page": "list",
+      "name": "doctor-1920-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 我的病例订单编号订单创建时间选择日期范围医院设计阶段成果审核状态只看待我审核重置筛选订单编号手术项目名称医院科室患者设计阶段订单状态成果审核概况最近更新时间创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "doctor",
+      "width": 1920,
+      "theme": "light",
+      "page": "detail",
+      "name": "doctor-1920-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [],
+      "bodyText": " 返回我的病例病例基本信息订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印订单"
+    },
+    {
+      "role": "doctor",
+      "width": 1920,
+      "theme": "dark",
+      "page": "home",
+      "name": "doctor-1920-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 你好，林知远查看关联病例，处理专业成果审核。待我审核病例2共2项成果待审核进行中病例5正在处理的关联病例本月已审核病例5本月本人作出过审核决定的病例我的病例查看全部订单编号订单创建时间选择日期范围医"
+    },
+    {
+      "role": "doctor",
+      "width": 1920,
+      "theme": "dark",
+      "page": "list",
+      "name": "doctor-1920-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": " 我的病例订单编号订单创建时间选择日期范围医院设计阶段成果审核状态只看待我审核重置筛选订单编号手术项目名称医院科室患者设计阶段订单状态成果审核概况最近更新时间创建时间订单预计交付时间操作CV-2026"
+    },
+    {
+      "role": "doctor",
+      "width": 1920,
+      "theme": "dark",
+      "page": "detail",
+      "name": "doctor-1920-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [],
+      "bodyText": " 返回我的病例病例基本信息订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科患者合成验收患者设计阶段三维重建CAD设计有限元分析3D打印订单"
+    },
+    {
+      "role": "admin",
+      "width": 1366,
+      "theme": "light",
+      "page": "home",
+      "name": "admin-1366-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        },
+        {
+          "rows": 3,
+          "width": 1094
+        }
+      ],
+      "bodyText": "下午好，周景明当前有 39 项事项需要关注，其中 3 项审核待处理。2026-12-04待审核订单19由当前负责组长处理待分配任务14已受理订单中的专业任务待审核事项3账号、资质及权限申请进行中订单4"
+    },
+    {
+      "role": "admin",
+      "width": 1366,
+      "theme": "light",
+      "page": "list",
+      "name": "admin-1366-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": "订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态负责组长重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售负责组长最近更新时间创建时"
+    },
+    {
+      "role": "admin",
+      "width": 1366,
+      "theme": "light",
+      "page": "detail",
+      "name": "admin-1366-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1046
+        }
+      ],
+      "bodyText": "返回订单管理订单概览查看成果订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析"
+    },
+    {
+      "role": "admin",
+      "width": 1366,
+      "theme": "dark",
+      "page": "home",
+      "name": "admin-1366-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1094
+        },
+        {
+          "rows": 3,
+          "width": 1094
+        }
+      ],
+      "bodyText": "下午好，周景明当前有 39 项事项需要关注，其中 3 项审核待处理。2026-12-04待审核订单19由当前负责组长处理待分配任务14已受理订单中的专业任务待审核事项3账号、资质及权限申请进行中订单4"
+    },
+    {
+      "role": "admin",
+      "width": 1366,
+      "theme": "dark",
+      "page": "list",
+      "name": "admin-1366-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1094
+        }
+      ],
+      "bodyText": "订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态负责组长重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售负责组长最近更新时间创建时"
+    },
+    {
+      "role": "admin",
+      "width": 1366,
+      "theme": "dark",
+      "page": "detail",
+      "name": "admin-1366-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1046
+        }
+      ],
+      "bodyText": "返回订单管理订单概览查看成果订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析"
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "theme": "light",
+      "page": "home",
+      "name": "admin-1440-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        },
+        {
+          "rows": 3,
+          "width": 1168
+        }
+      ],
+      "bodyText": "下午好，周景明当前有 39 项事项需要关注，其中 3 项审核待处理。2026-12-04待审核订单19由当前负责组长处理待分配任务14已受理订单中的专业任务待审核事项3账号、资质及权限申请进行中订单4"
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "theme": "light",
+      "page": "list",
+      "name": "admin-1440-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": "订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态负责组长重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售负责组长最近更新时间创建时"
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "theme": "light",
+      "page": "detail",
+      "name": "admin-1440-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1120
+        }
+      ],
+      "bodyText": "返回订单管理订单概览查看成果订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析"
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "theme": "dark",
+      "page": "home",
+      "name": "admin-1440-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1168
+        },
+        {
+          "rows": 3,
+          "width": 1168
+        }
+      ],
+      "bodyText": "下午好，周景明当前有 39 项事项需要关注，其中 3 项审核待处理。2026-12-04待审核订单19由当前负责组长处理待分配任务14已受理订单中的专业任务待审核事项3账号、资质及权限申请进行中订单4"
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "theme": "dark",
+      "page": "list",
+      "name": "admin-1440-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1168
+        }
+      ],
+      "bodyText": "订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态负责组长重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售负责组长最近更新时间创建时"
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "theme": "dark",
+      "page": "detail",
+      "name": "admin-1440-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1120
+        }
+      ],
+      "bodyText": "返回订单管理订单概览查看成果订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "theme": "light",
+      "page": "home",
+      "name": "admin-1920-light-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        },
+        {
+          "rows": 3,
+          "width": 1648
+        }
+      ],
+      "bodyText": "下午好，周景明当前有 39 项事项需要关注，其中 3 项审核待处理。2026-12-04待审核订单19由当前负责组长处理待分配任务14已受理订单中的专业任务待审核事项3账号、资质及权限申请进行中订单4"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "theme": "light",
+      "page": "list",
+      "name": "admin-1920-light-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": "订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态负责组长重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售负责组长最近更新时间创建时"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "theme": "light",
+      "page": "detail",
+      "name": "admin-1920-light-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(245, 247, 249)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1600
+        }
+      ],
+      "bodyText": "返回订单管理订单概览查看成果订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "theme": "dark",
+      "page": "home",
+      "name": "admin-1920-dark-home",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 7,
+          "width": 1648
+        },
+        {
+          "rows": 3,
+          "width": 1648
+        }
+      ],
+      "bodyText": "下午好，周景明当前有 39 项事项需要关注，其中 3 项审核待处理。2026-12-04待审核订单19由当前负责组长处理待分配任务14已受理订单中的专业任务待审核事项3账号、资质及权限申请进行中订单4"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "theme": "dark",
+      "page": "list",
+      "name": "admin-1920-dark-list",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 10,
+          "width": 1648
+        }
+      ],
+      "bodyText": "订单管理订单编号订单创建时间2026-10-01 — 2026-12-04医院科室设计阶段订单状态负责组长重置筛选订单编号手术项目名称医院科室医生患者设计阶段订单状态负责销售负责组长最近更新时间创建时"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "theme": "dark",
+      "page": "detail",
+      "name": "admin-1920-dark-detail",
+      "header": {
+        "height": 56,
+        "y": 0
+      },
+      "navWidth": 224,
+      "documentOverflow": false,
+      "mainOverflow": false,
+      "surface": "rgb(24, 24, 24)",
+      "tables": [
+        {
+          "rows": 1,
+          "width": 1600
+        }
+      ],
+      "bodyText": "返回订单管理订单概览查看成果订单编号CV-2026-0077手术项目名称12月7日完整演示验收医院安徽医科大学第一附属医院科室口腔颌面外科医生林知远患者合成验收患者设计阶段三维重建CAD设计有限元分析"
+    }
+  ],
+  "checks": [
+    "sales sidebar collapse preserves header and 64px rail",
+    "leader sidebar collapse preserves header and 64px rail",
+    "designer sidebar collapse preserves header and 64px rail",
+    "doctor sidebar collapse preserves header and 64px rail",
+    "admin sidebar collapse preserves header and 64px rail"
+  ],
+  "errors": []
+}

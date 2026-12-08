@@ -1,0 +1,10 @@
+{
+  "baseline": "review-r7",
+  "frozenSourceFiles": 155,
+  "changedFrozenSourceFiles": [],
+  "allowedSharedChanges": [
+    "src/auth/IntegrationRoot.tsx",
+    "src/auth/AccountMenu.tsx",
+    "src/admin/AdminTable.tsx"
+  ]
+}

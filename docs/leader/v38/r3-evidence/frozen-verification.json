@@ -1,0 +1,6 @@
+{
+  "baseline": "CliniVol-A-V3.8-20261130-leader-r2",
+  "protectedSourceFiles": 157,
+  "changedFrozenFiles": [],
+  "sharedAdapterException": "src/admin/AdminTable.tsx; defaults unchanged; optional leader expansion/fixed-column/focus props only"
+}

@@ -33,11 +33,13 @@ test('production authentication mode does not migrate hospital catalog',t=>{
  migrateAnhuiDemo({mode:'production',demoMode:true},admin.state,admin.institutions);
  assert.equal(h.name,hospitalFixtures['H-A'].old);assert.equal(h.contact,'保留原资料');
 });
-test('member organizations resolve stable directory IDs; all seeded organizations are company or Anhui hospitals',t=>{
+test('member organizations resolve stable directory IDs without syncing hospitals into registration',t=>{
  const {auth,admin}=setup(t),snapshot=admin.snapshot(actor);
- assert(snapshot.organizations.length>=15);
- assert(snapshot.organizations.every(o=>o.name==='科立沃'||o.name.includes('医院')));
- for(const p of snapshot.people){assert.equal(p.organization,auth.organizationDirectory.find(p.organizationId)?.name||'-');assert(!/数字工程中心|设计中心|平台管理中心|销售中心/.test(p.organization));}
+ assert(snapshot.organizations.some(o=>o.kind==='外部机构'));
+ assert(auth.organizations().items.every(o=>o.kind==='内部组织'));
+ assert(auth.organizations('doctor').items.some(o=>o.hospitalId==='H-A'));
+ assert(snapshot.organizations.every(o=>o.kind==='内部组织'||o.name.includes('医院')));
+ for(const p of snapshot.people){assert.equal(p.organization,p.positionId==='doctor'?(p.medicalIdentity?.hospitalNames.join('、')||'医院身份待核验'):auth.organizationDirectory.find(p.organizationId)?.name||'-');assert(!/数字工程中心|设计中心|平台管理中心|销售中心/.test(p.organization));}
  const member=snapshot.people.find(p=>p.id==='chen-yu');assert.equal(member.organization,'科立沃');
 });
 test('member and role filters combine exact role, organization ID and status with visible name search',()=>{

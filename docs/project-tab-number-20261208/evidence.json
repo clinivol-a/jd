@@ -1,0 +1,30 @@
+{
+  "outcome": "passed",
+  "pendingOrderId": "LEADER-V38-reviewing",
+  "tasks": [
+    {
+      "id": "TASK-64aa79f2-7d46-4f68-a562-d63c198f9699",
+      "businessNo": "CV-2026-0006",
+      "title": "颌面缺损修复规划"
+    },
+    {
+      "id": "TASK-fdca6afa-886d-457c-a3ef-32ba0a6931fa",
+      "businessNo": "CV-2026-0007",
+      "title": "个体化定位导板"
+    }
+  ],
+  "checks": [
+    "use two existing tasks with actual project numbers",
+    "visible task tab uses actual project number CV-2026-0006",
+    "visible task tab omits internal task UUID",
+    "hover text matches the same project number and project name",
+    "visible task tab uses actual project number CV-2026-0007",
+    "visible task tab omits internal task UUID",
+    "hover text matches the same project number and project name",
+    "tab click still opens original task ID",
+    "closing an inactive task removes only that tab",
+    "actual pending review tag keeps warning border light",
+    "actual pending review tag keeps warning border dark",
+    "no uncaught browser errors"
+  ]
+}

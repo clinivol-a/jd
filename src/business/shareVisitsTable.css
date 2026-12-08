@@ -1,0 +1,4 @@
+.share-visits-table{width:100%;min-width:0}
+.share-visits-table .t-table th{color:var(--td-text-color-secondary);background:var(--td-bg-color-container);font:var(--td-font-body-medium)}
+.share-visits-table .t-table__empty{padding:120px 0}
+.share-visits-table .table-pagination{padding:var(--td-comp-paddingTB-l) 0 0}

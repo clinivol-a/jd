@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "name": "四阶段完整日期、可换行依赖和独立操作",
+      "width": 1366,
+      "height": 720,
+      "passed": true
+    },
+    {
+      "name": "四阶段完整日期、可换行依赖和独立操作",
+      "width": 1440,
+      "height": 1000,
+      "passed": true
+    },
+    {
+      "name": "四阶段完整日期、可换行依赖和独立操作",
+      "width": 1920,
+      "height": 1000,
+      "passed": true
+    },
+    {
+      "name": "抽屉Tab/ShiftTab约束、Escape、焦点回归及转入Dialog",
+      "passed": true
+    },
+    {
+      "name": "固定Footer内可见的校验/失败/409恢复，输入保留及Loading",
+      "height": 720,
+      "passed": true
+    },
+    {
+      "name": "固定Footer内可见的校验/失败/409恢复，输入保留及Loading",
+      "height": 1000,
+      "passed": true
+    },
+    {
+      "name": "填写原因后清除过期必填提示，取消不保存",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

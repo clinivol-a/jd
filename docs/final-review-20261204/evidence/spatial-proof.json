@@ -1,0 +1,22 @@
+{
+  "outcome": "passed",
+  "checks": [
+    "all four viewports enter crosshair placement 0",
+    "all four viewports enter crosshair placement 1",
+    "all four viewports enter crosshair placement 2",
+    "designer cannot see or discuss draft points before return",
+    "three spatial points still cannot replace required text",
+    "spatial opinions retain A B C labels",
+    "text review is separate from three positioned issues",
+    "locating restores visible marker 0",
+    "locating restores visible marker 1",
+    "locating restores visible marker 2",
+    "list and discussion divider resizes vertically",
+    "modified issues allow a new exact-file submission",
+    "old result and spatial anchors remain immutable",
+    "doctor can review retained modified issues against their original version",
+    "main business remained untouched by spatial exercise",
+    "no uncaught browser errors"
+  ],
+  "errors": []
+}

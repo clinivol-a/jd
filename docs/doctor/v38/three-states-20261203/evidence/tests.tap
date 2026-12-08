@@ -1,0 +1,43 @@
+✔ sales drafts in legacy storage stay private from management lists, related projections and direct reads (527.952292ms)
+✔ safe seed is opt-in, idempotent, preserves old users/hashes and no professional qualification (487.740208ms)
+✔ seed forbidden in production and conflicts never alter accounts (431.617083ms)
+✔ statistics use the same business records and stages respect request/dependency (390.077833ms)
+✔ sales role spoofing, no permission, and out-of-scope actors rejected server side (400.794333ms)
+✔ only current leader accepts, superclass cannot take over or review, stale review rejected (384.629ms)
+✔ hospital leader change preserves existing order responsibility and audit before/after (410.071209ms)
+✔ assignment enforces order owner, stage qualification and due date; waiting dependency stays blocked (373.196166ms)
+✔ doctor review uses mandatory return reason / written approval and system default note; readonly preview (378.023875ms)
+✔ permission approval preserves basis, scope, approver, executor and no automatic professional authority (375.54875ms)
+✔ persistent actual actions and filtered metadata export; no fabricated share revoke (435.265458ms)
+✔ new sales receipt uses current hospital leader, no duplicate order, no premature tasks (368.495542ms)
+✔ actual local auth pending account approval requires evidence and grants only requested sales role (374.71825ms)
+✔ professional review authority is never implied; metadata export is separately scoped (417.544291ms)
+✔ public registration and amendment reject doctor IDs while the internal professional directory retains doctor (1849.444125ms)
+✔ qualification approval creates one passwordless pending account with an explicit verified identity and no professional review grant (1505.598375ms)
+✔ first verified SMS activates exactly once; password and WeChat then use the same account across service restart (1621.34325ms)
+✔ invalid, stopped or mismatched medical identity cannot activate and wrong/replayed phone proofs do not grant a session (1473.367833ms)
+✔ same-phone internal identity conflicts preserve qualification, accounts and all previous credentials (1414.326667ms)
+✔ existing doctor requires explicit account/version confirmation, then preserves its ID, password, WeChat and activated state (1376.458417ms)
+✔ provision failure rolls back qualification, binding, account, admin person and success audit (1432.404125ms)
+✔ historical approved records automatically prepare one pending account and never require a manual command (1485.366708ms)
+✔ SMS discovers an approved historical doctor without an administrator opening the list first (1371.10875ms)
+✔ automatic preparation preserves conflicting history and the existing staff SMS login (1406.091458ms)
+✔ automatic history linking preserves existing credentials, activation time and the original account ID (1401.560583ms)
+✔ duplicate doctor phones never generate competing login accounts or fabricated activation facts (1352.066125ms)
+✔ automatic preparation rolls back partial writes and can retry without another approval (1413.271125ms)
+✔ ambiguous login accounts remain blocked even when one is a staff identity (1361.923792ms)
+✔ legacy demo phone repair fills required phones and preserves qualification and existing credentials (1415.431958ms)
+✔ account display uses only three states without re-enabling a disabled doctor (1465.6935ms)
+✔ explicit doctor preparation preserves existing records and passwords, links six real scenarios and is idempotent (6654.975875ms)
+✔ all three doctor entrances share required fields and evidence validation (0.70075ms)
+✔ V26 doctor fixtures are complete, stable, isolated and safely repeatable (18.691583ms)
+✔ draft deletion checks actor, state, review history, cases and orders without cascading (11.95825ms)
+✔ doctor creation is recorded once, subsequent saves remain updates (12.132166ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23503.273458

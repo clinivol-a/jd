@@ -1,0 +1,35 @@
+[
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/src/doctor/doctor.css",
+    "line": 34,
+    "snippet": "Undocumented color #000 is outside DESIGN.md colors",
+    "ignoreValue": "#000"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/src/doctor/doctor.css",
+    "line": 34,
+    "snippet": "Undocumented color rgba(255,255,255,.9) is outside DESIGN.md colors",
+    "ignoreValue": "rgba(255,255,255,.9)"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/src/doctor/doctor.css",
+    "line": 38,
+    "snippet": "Undocumented color rgba(255,255,255,.9) is outside DESIGN.md colors",
+    "ignoreValue": "rgba(255,255,255,.9)"
+  }
+]

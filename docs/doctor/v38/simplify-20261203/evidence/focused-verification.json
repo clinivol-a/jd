@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "joint CAD and pending filter selects actual 0066 only",
+    "hospital filter uses the authorized second hospital",
+    "explicit date filter combines with hospital",
+    "clearing date preserves the independent hospital condition",
+    "detail return preserves selected hospital",
+    "approved CAD card selects its own stage",
+    "material selector switches to actual reconstruction result",
+    "readonly model rotation changes the real scene",
+    "readonly model pan remains operational",
+    "slice slider changes the actual plane index",
+    "case-only projected stage has no unauthorized review or view action",
+    "no focused-interaction script errors"
+  ],
+  "errors": [],
+  "fixture": "last check is an isolated clipped permission projection; actual service denials covered by rule/service tests"
+}

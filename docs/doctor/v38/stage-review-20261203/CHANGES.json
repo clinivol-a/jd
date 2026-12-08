@@ -1,0 +1,140 @@
+{
+  "baseline": "per-turn file snapshots in .local/doctor-stages-20261203/before",
+  "files": [
+    {
+      "file": ".impeccable/surfaces/src-doctor-doctorworkspace-tsx.md",
+      "type": "modified",
+      "added": 6,
+      "removed": 8,
+      "sha256": "648706f33f7f1b06e49e61ea2e2d110cb24b95c6d6452943b9a3b04c1a67084e"
+    },
+    {
+      "file": "design-system/component-rules.md",
+      "type": "modified",
+      "added": 12,
+      "removed": 12,
+      "sha256": "be2a43424f7f12933ae7af0972330fe53701c94467ebd0a4fb8c6cd1e5bd47a0"
+    },
+    {
+      "file": "design-system/ui-ux-consistency.md",
+      "type": "modified",
+      "added": 9,
+      "removed": 9,
+      "sha256": "f417c1c3f3fc57d47036a56555ea626e51f9998be122194df1b771d6505b8fef"
+    },
+    {
+      "file": "docs/DATA_AND_API_HANDOFF.md",
+      "type": "modified",
+      "added": 6,
+      "removed": 2,
+      "sha256": "8eb880fee3ea0674fbe822ce23a270c50d58515d0fa2aa7a90329555d4f1035b"
+    },
+    {
+      "file": "docs/doctor/v38/HANDOFF.md",
+      "type": "modified",
+      "added": 8,
+      "removed": 6,
+      "sha256": "08761d4f0e42b5efad83dfefa380f5258efc6e63652b48951cfff1f8386d385c"
+    },
+    {
+      "file": "docs/doctor/v38/ux-20261203.md",
+      "type": "modified",
+      "added": 10,
+      "removed": 10,
+      "sha256": "2e9eed6c1f64786358de1711883c19d1ada044668204fbf2478559f4b2ed2a15"
+    },
+    {
+      "file": "docs/product/field-dictionary.md",
+      "type": "modified",
+      "added": 13,
+      "removed": 4,
+      "sha256": "313c87144f96212b8681490ef8ebda736303c0556c511dbb2b129cf2f91acae0"
+    },
+    {
+      "file": "server/doctor/service.mjs",
+      "type": "modified",
+      "added": 3,
+      "removed": 1,
+      "sha256": "45d40208bc22485017df4d19dcbc70d5dcd8245c20e605bfe474d2ac0cfee476"
+    },
+    {
+      "file": "server/doctor/stageSummaries.mjs",
+      "type": "added",
+      "added": 24,
+      "removed": 0,
+      "sha256": "adea38ca037fd107466ee8c9d065e40b1d46ad3873fff7151b51654aa1e9fe01"
+    },
+    {
+      "file": "src/doctor/DoctorCaseMaterials.tsx",
+      "type": "added",
+      "added": 27,
+      "removed": 0,
+      "sha256": "0578639378212d8770a1ba7bd904ecb454f5b4dc3412085a9e722a2c346a2887"
+    },
+    {
+      "file": "src/doctor/DoctorResultViewer.tsx",
+      "type": "modified",
+      "added": 8,
+      "removed": 0,
+      "sha256": "ae46af9ab159846fe3d5f6e78a2bbcf0943c1d4e473f9726257f8a329b7f575e"
+    },
+    {
+      "file": "src/doctor/DoctorStageSummary.tsx",
+      "type": "added",
+      "added": 23,
+      "removed": 0,
+      "sha256": "64135f41b6b99e17f39225fb3d629f5c3a568a25bd00199eb09b312f5aa81a84"
+    },
+    {
+      "file": "src/doctor/DoctorWorkspace.tsx",
+      "type": "modified",
+      "added": 18,
+      "removed": 23,
+      "sha256": "f4a784b00d7e0189f61537f59ffe56ff5cf877cc95d4318647adbe3d5170fc40"
+    },
+    {
+      "file": "src/doctor/doctor.css",
+      "type": "modified",
+      "added": 21,
+      "removed": 0,
+      "sha256": "a764921ea17a9e3b59dd91ca2da9ac08e917ab70c456f3c61865904f552056dd"
+    },
+    {
+      "file": "src/doctor/model.ts",
+      "type": "modified",
+      "added": 16,
+      "removed": 7,
+      "sha256": "7153a55239a39cae5efd177a57ce2529a0606ee1f0ef2d91f63f383eaf9fc57d"
+    },
+    {
+      "file": "src/doctor/orderPresentation.tsx",
+      "type": "modified",
+      "added": 3,
+      "removed": 3,
+      "sha256": "6d2950c5003c577d7db549df6ae9fe89ba1392c1299add29bbc9137efb0fb44c"
+    },
+    {
+      "file": "tests/doctor-case-review-state-20261203.test.mjs",
+      "type": "modified",
+      "added": 4,
+      "removed": 48,
+      "sha256": "4a6a9b22bbf31ccbc1bfae958c99728737fee4ff9dc589bdf02ab7cef7cec47b"
+    },
+    {
+      "file": "tests/doctor-stage-summary-20261203.test.mjs",
+      "type": "added",
+      "added": 27,
+      "removed": 0,
+      "sha256": "b80d9bb04f0e941e2fc4d625e9c5e2c855234f3771ad47c77b6ba54c18cfbb03"
+    },
+    {
+      "file": "tests/doctor-workflow-20261202.test.mjs",
+      "type": "modified",
+      "added": 11,
+      "removed": 0,
+      "sha256": "df3a8afbc1fa8fc49e04c020abe1cb792df2c13e37d2dd564d72600173dfd859"
+    }
+  ],
+  "supportingDelivery": "docs/doctor/v38/stage-review-20261203",
+  "screenshots": 61
+}

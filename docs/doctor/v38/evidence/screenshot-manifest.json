@@ -1,0 +1,306 @@
+[
+  {
+    "file": "01-home-1440.png",
+    "width": 1440,
+    "height": 1400,
+    "sha256": "6b4a7c2ce413444643a791a5968e35791de5a0ce13d30f788b18839ab479992a",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "02-home-1024.png",
+    "width": 1024,
+    "height": 900,
+    "sha256": "a0aab04347d134f448707ffc7816f30db3b7e05c530b97a0dc7ae20a503febd5",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "02-home-1366.png",
+    "width": 1366,
+    "height": 900,
+    "sha256": "acae3bcc08c95dc7ae057831001c5633ceef8a1fb19deebead5e7e7711e56f5e",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "02-home-1440.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "11db0eeb22b06f5cb85049b9cbfead0e065c111affc43a81b9a1c488c7694465",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "02-home-1920.png",
+    "width": 1920,
+    "height": 900,
+    "sha256": "80aaf3309621f7979608df9a9af92219e0d2a9f2b4e964032d9f13e4db2927ac",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "03-pending-results.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "b89f1d316913009a6b97f323b1798d1bab597089db5a8e515db8fa3f64868a68",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "04-review-history.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "a0996ebcc25dbc561c4397dd76dabc9e4983572dcb4235b2eddce5235eb40cf8",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "05-cases-filtered.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "91e249ee7eb69893fca069a72c0b8ef2fc20b31394cde5a264a8a25f83035d2d",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "06-cases-list.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "2fdcf5632fbd58851770a503507e855c926639437739da37593f1879e2b740d0",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "07-case-detail-model.png",
+    "width": 1440,
+    "height": 1100,
+    "sha256": "ba5672a262dc340e745745a7e31ebbfcec22d6e299a5bfab923ee1e278f6875a",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "08-mpr-1440.png",
+    "width": 1440,
+    "height": 1100,
+    "sha256": "0e909d28c9b2d915146aec9df2fe99cbd84ffcc2893758b9f2351687ba1832ec",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "09-mpr-tablet.png",
+    "width": 1024,
+    "height": 1100,
+    "sha256": "54cdc94227eb1bb2e95329f2235122c15c7918587b6113baadf5f7e6c21269cd",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "10-patient-report-preview.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "eb278190109e58282eaa65462da8f51c9953db37a21b7a79be4a02fdfa04378d",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "10-report-tablet.png",
+    "width": 1024,
+    "height": 800,
+    "sha256": "e479440326e49910844d4f11fde376887e6fc5a5ece3a3624c5176f417e00641",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "11-no-formal-model.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "1d47d96f9085b10e96e8b16b0306654e156bf13edf76e7a65a01baa07473a332",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "12-no-report.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "a8f3554c6e1b460410e2345621a7772ac94c84053523ce473e5f5287cdc543d0",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "13-review-detail.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "2edca39777c8d319ea3cc8d02960b4cb9abb7813b5233168178057b54193eb47",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "14-approve-dialog.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "f5b0c1418a50e25f17cd40ac5bc4d90956a6e7ca900d12a39de197829e09c835",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "15-return-validation.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "997580888efe530bb49bd3e9f9d1c28d26b0a9e7530240867ded7fd22b3c08c3",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "16-return-dialog.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "1d5fdee3dc1742b17f37f39d8c493c1dee08aafbbd3325c35937a232285a4eca",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "17-review-network-error.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "ecb1f0636a22def0a97e40ca9e370482791ccd33e4feeec75af328712dc06756",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "18-designer-actual-text-opinion.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "b64f032a2b40f9d11e3a94997fcd8e48fb591b52281c058222d5a1af1985ee28",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "19-dark-home.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "6bcda7941d2aa7e0d868f176c80598ac505ec1a1ac6995e5d9a0cea8c7bd154f",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "20-account-switch-doctor.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "f1fb8f5da6ec3007d1c1ea43395178c39a3d4ac974fd57b7f64bdc89f658895a",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "21-resubmitted-approve.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "660e45dc5dabacf5357b841ab6612ac902ca3e31cc32786017118193a15ba805",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "22-approved-version-locked.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "ccbae5fa6d82bd3265168373765c83fa7ef0ea96d500bb59fe85c72359942d31",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "23-assistance-tablet.png",
+    "width": 1024,
+    "height": 800,
+    "sha256": "01a30c73bbd2a80e9379de88d4e6ffc25c99c40a2ac665abcb9cb999adc7aa85",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "23-sales-doctor-assistance.png",
+    "width": 1180,
+    "height": 1000,
+    "sha256": "ead962253faae262be197511effc7c927d8d729f0920a4f5d376b2cc9cc4ddfd",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "24-doctor-identity-gate.png",
+    "width": 1180,
+    "height": 1000,
+    "sha256": "df0fcf4548594e383d83f079e35a6841754f5b706f9c943fb84c080c5551ecff",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "25-doctor-assistance-confirmed.png",
+    "width": 1180,
+    "height": 1000,
+    "sha256": "c976888e60f8ca8bb1ec760dd34cf4447abeb238620ce71e3ae1b72628084f2f",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "26-assisted-approved.png",
+    "width": 1180,
+    "height": 1000,
+    "sha256": "83aa45bcebb823ed234c0c2923ccc290fecbc964f5cd17e520a1cb8a0579e7e5",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "27-readonly-doctor.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "a30f909bc5ac735a6789e2225db26a5b2f2baf8b0d0eaaccd8a74ced083570b4",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "28-sales-regression.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "6db84db3661dd7444099bf8c86d64da16a1e915dfff83f9a84054d4b0ee9fa91",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "29-leader-regression.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "cb4297a27303a86c3beac6a595e42233c4e1448d5cc47b515603213e3d480c36",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "30-designer-regression.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "54c2d9976fbdb0de09aca98a4e27dd71a47fd57a298867e2dbbec5b860eb7de1",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "31-admin-regression.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "e11983782508b522b6dd6e699f7fbd99cf2761dac839f159903e924946c24300",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "isolatedQA6290"
+  },
+  {
+    "file": "32-main-preview-doctor.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "d5bc67fa6484701628fb9c41e70eefd2dd5cbe94b5ff5f7b24cbd41510df8251",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "main5278"
+  },
+  {
+    "file": "33-main-doctor-switcher.png",
+    "width": 1440,
+    "height": 1000,
+    "sha256": "f715fc17bd0142333a46552bf87c299933c8c0e40634e2ec334f5654ac14df97",
+    "origin": "local preview browser capture; isolated synthetic data",
+    "environment": "main5278"
+  }
+]

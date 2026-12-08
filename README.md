@@ -1,3 +1,11 @@
+> **当前开发交付（2026-12-08）**：先读[本次开发交付](docs/HANDOFF_20261208_DEVELOPMENT.md)及[最新四项收尾验收](docs/final-four-20261208/REPORT.md)。分支 `codex/developer-handoff-20261208`，固定Tag `dev-handoff-v3.8-20261208`。本分支禁用自动部署，原机私有数据和登录不随Git上传。
+>
+> **完整启动**：Node.js 24、pnpm 11.25.0、Python 3.10+；运行 `pnpm install --frozen-lockfile`、`pnpm imaging:setup`，再执行 `CV_DEV_PORT=5260 CV_AUTH_PORT=5261 pnpm admin:dev`。`pnpm dev`只启动前端；全部安装、账号和能力边界见最新交付说明。
+
+以下保留历史交付和原型说明；涉及旧的端口、角色范围、未接DICOM、清空本地存储等描述，不作为当前操作依据。
+
+> **最新验收（2026-12-04）**：先读[START_HERE](START_HERE.md)及[最终报告](docs/final-review-20261204/REPORT.md)。488项测试通过，保留9笔历史源影像限制清单；早期交付说明作为历史保留。本轮未部署。
+
 > **最新全模块开发交付（2026-11-27）**：请先阅读 [本次开发交付说明](docs/HANDOFF_20261127_ALL_MODULES.md)。分支 `codex/developer-handoff-20261127`，固定版本 `dev-handoff-20261127`，包含设计师、销售、管理员、账号及配套本地服务的当前全部源码。下文 V1/V2 的范围和状态为历史记录，以本次说明为准。本分支禁用 Git 自动部署，交付不代表生产系统已完成。
 
 > **第二次设计交付（2026-11-23）**：开发请先读 [V2交付说明](docs/HANDOFF_20261123_V2.md) 与 [设计师V1→V2差异](docs/DESIGNER_DELTA_V1_TO_V2.md)。设计师端按增量合并，不覆盖已开发代码；销售与账号交互为本轮新增交付。**超级管理员UI未定稿，不作为开发基准。** 下文及旧交付文档中的历史发布/认证状态不代表V2现状。运行私有数据不随源码上传，本分支不自动部署。

@@ -1,0 +1,9 @@
+{
+  "preview": "http://127.0.0.1:5278/",
+  "oldAccountsUnchanged": 37,
+  "newHistoricalDoctorAccountsPending": 0,
+  "oldCredentialsAndWechatPreserved": true,
+  "qualificationDirectoryUnchanged": true,
+  "originalBusinessRecordsAndAuditPreserved": true,
+  "unexpiredSessionsPreservedWithOriginalExpiry": 5
+}

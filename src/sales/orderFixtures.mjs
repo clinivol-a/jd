@@ -1,3 +1,4 @@
+import {dicomCTFixture} from './dicomFixture.mjs';
 export const professionalDesignRequirements = {
   "颌骨修复数字模型": "请根据颌面部CT影像完成颌骨及缺损区域三维重建，准确保留骨缺损边界、牙根及下牙槽神经管等关键结构。缺损区域与正常骨组织需清晰区分，模型表面保持完整、连续，输出可用于后续CAD设计的三维模型。",
   "下颌骨导板设计": "请依据下颌骨三维模型设计个体化定位导板，确保导板接触面与预定骨面稳定贴合。固定孔位置需避开牙根及下牙槽神经管，导板边缘做平滑过渡，保留必要的操作空间，输出导板三维模型及定位示意。",
@@ -68,10 +69,11 @@ export function orderFixtures(ownerId, doctors, cases, now = new Date(), prefix 
     return { orders, events, projects };
 }
 export function fixtureAttachments(owner, order, at) {
-    return ['影像资料.nii', '需求说明.pdf', '附件说明图.png'].map((name, i) => ({ id: `${order}:fixture-file:${i}`, name, type: ['application/octet-stream', 'application/pdf', 'image/png'][i], size: fixtureBytes(i).length, category: i === 0 ? 'imaging' : 'order-other', uploadedAt: at, uploadedBy: owner, status: 'success', storage: 'demo-fixture' }));
+    return ['影像资料.nii', '需求说明.pdf', '附件说明图.png', 'CT影像.dcm'].map((name, i) => ({ id: `${order}:fixture-file:${i}`, name, type: ['application/octet-stream', 'application/pdf', 'image/png', 'application/dicom'][i], size: fixtureBytes(i).length, category: i === 0 || i === 3 ? 'imaging' : 'order-other', uploadedAt: at, uploadedBy: owner, status: 'success', storage: 'demo-fixture' }));
 }
 /** No patient identifiers. Files are deterministic and readable, not placeholder URLs. */
 export function fixtureBytes(kind) {
+    if(kind===3)return dicomCTFixture();
     if (kind === 0) {
         const b = new Uint8Array(360), v = new DataView(b.buffer);
         v.setInt32(0, 348, true);

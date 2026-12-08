@@ -1,0 +1,160 @@
+{
+  "checks": [
+    {
+      "name": "crosshair links the other actual planes",
+      "pass": true
+    },
+    {
+      "name": "nested detail returns to preserved case filter",
+      "pass": true
+    },
+    {
+      "name": "original browser return and V02 approval persisted",
+      "pass": true
+    },
+    {
+      "name": "doctor locks the approved exact version",
+      "pass": true
+    },
+    {
+      "name": "CAD uses the approved upstream version",
+      "pass": true
+    },
+    {
+      "name": "sales cannot approve at doctor identity gate",
+      "pass": true
+    },
+    {
+      "name": "assistance records the real doctor and original sales identities",
+      "pass": true
+    },
+    {
+      "name": "view-only doctor gets doctor workspace with zero review items",
+      "pass": true
+    },
+    {
+      "name": "view-only doctor has no review action",
+      "pass": true
+    },
+    {
+      "name": "unrelated patient file access denied",
+      "pass": true
+    },
+    {
+      "name": "28-sales-regression loads original shell",
+      "pass": true
+    },
+    {
+      "name": "29-leader-regression loads original shell",
+      "pass": true
+    },
+    {
+      "name": "30-designer-regression loads original shell",
+      "pass": true
+    },
+    {
+      "name": "31-admin-regression loads original shell",
+      "pass": true
+    },
+    {
+      "name": "no browser script errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "evidence": {
+    "revision": {
+      "orderId": "DOCTOR-DEMO-ORDER-01",
+      "taskId": "TASK-67520c84-de8c-4901-b21a-cf2630f50a77",
+      "oldArtifactId": "DOCTOR-DEMO-ARTIFACT-d7c689d427c20deb",
+      "oldVersion": "V01",
+      "oldHash": "6a0be80fa430583baf0eb3ceb4a1c5cf937bb861175f5b3c7bd9c0f426bec9a0",
+      "newArtifactId": "3c43ab7a-1ca3-4833-ab1e-65b80a142618",
+      "newVersion": "V02",
+      "newHash": "98b6313b7ee064f9d62789df6353ad7849a978b3be8cb3da40eac652498f2ffb",
+      "locked": true,
+      "downstream": {
+        "id": "TASK-8c8238d1-f491-45e6-997b-6d75555a075c",
+        "projectId": "PRJ-0349e13b-99ef-4a96-a410-2f34c4af51cd",
+        "orderId": "DOCTOR-DEMO-ORDER-01",
+        "stage": 1,
+        "imagingAssetId": "IA-11684f3fa245470d28ad4a78c55ab929184967c8",
+        "status": "进行中",
+        "assignee": "chen-yu",
+        "upstreamId": "TASK-67520c84-de8c-4901-b21a-cf2630f50a77",
+        "plannedDate": "2026-12-11",
+        "version": 3,
+        "createdAt": "2026-12-02T08:22:18.469Z",
+        "updatedAt": "2026-12-02T08:31:39.485Z",
+        "review": [],
+        "source": "isolated-shared",
+        "inputArtifact": {
+          "id": "3c43ab7a-1ca3-4833-ab1e-65b80a142618",
+          "version": "V02",
+          "taskId": "TASK-67520c84-de8c-4901-b21a-cf2630f50a77",
+          "projectId": "PRJ-0349e13b-99ef-4a96-a410-2f34c4af51cd",
+          "orderId": "DOCTOR-DEMO-ORDER-01"
+        },
+        "workOpenedAt": "2026-12-02T08:31:39.485Z"
+      }
+    },
+    "assistance": {
+      "record": {
+        "id": "24d7c025-54a0-4d2a-af2a-f8eedd2d0611",
+        "orderId": "DOCTOR-DEMO-ORDER-02",
+        "taskId": "TASK-c23f6436-340e-4545-9bd0-bb45af9f78dc",
+        "artifactId": "DOCTOR-DEMO-ARTIFACT-cc80744eab658fcb",
+        "resultVersion": "V01",
+        "resultRevision": 2,
+        "fileHash": "6a0be80fa430583baf0eb3ceb4a1c5cf937bb861175f5b3c7bd9c0f426bec9a0",
+        "doctorAccountId": "DOCTOR-DEMO-05",
+        "salesId": "DEMO-R3-sales-east",
+        "status": "consumed",
+        "createdAt": "2026-12-02T08:31:41.583Z",
+        "expiresAt": "2026-12-02T08:46:41.583Z",
+        "mode": "controlled-local-assistance",
+        "doctorId": "DOCTOR-DEMO-RECORD-05",
+        "confirmedAt": "2026-12-02T08:31:43.426Z",
+        "authenticationEventId": "v382dweZmo9sxRWZEHuXeNmI-t2ZiswZhd22iJDbMUI",
+        "confirmationEventId": "c4e51589-7f61-43bf-bf6e-e7236fcb6084",
+        "decidedAt": "2026-12-02T08:31:44.428Z"
+      },
+      "artifact": {
+        "id": "DOCTOR-DEMO-ARTIFACT-cc80744eab658fcb",
+        "version": "V01",
+        "stage": 1,
+        "revision": 3,
+        "submittedTaskVersion": 3,
+        "fileId": "94143bbe-2f86-4e98-adc0-e7ba844bf56a",
+        "fileHash": "6a0be80fa430583baf0eb3ceb4a1c5cf937bb861175f5b3c7bd9c0f426bec9a0",
+        "name": "合成-CAD成果.stl",
+        "format": "STL",
+        "size": 10238484,
+        "taskId": "TASK-c23f6436-340e-4545-9bd0-bb45af9f78dc",
+        "orderId": "DOCTOR-DEMO-ORDER-02",
+        "projectId": "PRJ-532eac8b-303b-40e6-b329-c492c25e6a3d",
+        "reviewStatus": "审核通过",
+        "source": "isolated-shared",
+        "submittedBy": "chen-yu",
+        "submittedAt": "2026-12-02T08:22:19.395Z",
+        "reviewerId": "DOCTOR-DEMO-05",
+        "reviewerName": "林知远",
+        "reviewResponsibility": {
+          "reviewMethod": "controlled-local-assistance",
+          "reviewerAccountId": "DOCTOR-DEMO-05",
+          "doctorId": "DOCTOR-DEMO-RECORD-05",
+          "identityVerification": "controlled-local-demo",
+          "authenticationEventId": "v382dweZmo9sxRWZEHuXeNmI-t2ZiswZhd22iJDbMUI",
+          "assistingSalesId": "DEMO-R3-sales-east",
+          "assistanceId": "24d7c025-54a0-4d2a-af2a-f8eedd2d0611",
+          "confirmationEventId": "c4e51589-7f61-43bf-bf6e-e7236fcb6084"
+        },
+        "reviewedAt": "2026-12-02T08:31:44.428Z",
+        "locked": true,
+        "lockedAt": "2026-12-02T08:31:44.428Z",
+        "lockedBy": "DOCTOR-DEMO-05",
+        "lockOrigin": "professional-review"
+      }
+    }
+  }
+}

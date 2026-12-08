@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-07",
+  "directory": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/.local/urgent-review-20261207/runtime-1796612337164",
+  "checks": [
+    "stage 2 uses exact locked preceding approved file",
+    "stage 2 automatically routes to qualified order doctor",
+    "whole order is not complete before stage 2 approval",
+    "stage 2 actual archived simulation file is approved and locked",
+    "stage 3 uses exact locked preceding approved file",
+    "stage 3 automatically routes to qualified order doctor",
+    "whole order is not complete before stage 3 approval",
+    "stage 3 actual archived simulation file is approved and locked",
+    "all four required tasks finish before order complete",
+    "sales shows identical order number and final completed state after refresh",
+    "sales real logout succeeds",
+    "sales real relogin retains business data",
+    "leader shows identical order number and final completed state after refresh",
+    "leader real logout succeeds",
+    "leader real relogin retains business data",
+    "designer shows identical order number and final completed state after refresh",
+    "designer real logout succeeds",
+    "designer real relogin retains business data",
+    "doctor shows identical order number and final completed state after refresh",
+    "doctor real logout succeeds",
+    "doctor real relogin retains business data",
+    "admin shows identical order number and final completed state after refresh",
+    "admin real logout succeeds",
+    "admin real relogin retains business data"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "accountId": "ADM-E02",
+      "path": "/api/admin/business/task",
+      "body": {
+        "id": "TASK-2f0e8413-9057-49dc-ae27-35437f8b3aec",
+        "action": "start",
+        "version": 3
+      }
+    },
+    {
+      "accountId": "ADM-E02",
+      "path": "/api/admin/business/result-upload",
+      "body": {
+        "taskId": "TASK-2f0e8413-9057-49dc-ae27-35437f8b3aec",
+        "file": {
+          "name": "QA-有限元业务流转模拟说明.txt",
+          "content": "UUEt5pyJ6ZmQ5YWD5Lia5Yqh5rWB6L2s5qih5ouf6K+05piOLnR4dArku4Xpqozor4HkuJrliqHmtYHovazjgIHmlofku7blvZLmoaPkuI7lrqHmoLjlhbPns7vjgIIK5pyq6L+b6KGM5a6e6ZmF5pyJ6ZmQ5YWD5rGC6Kej5oiW5Yi26YCg44CCCuS4iua4uOato+W8j+aIkOaenO+8mjMwZjYxZDVjLTBhZjQtNGMyMC1hYjhjLWY0NzExMTliNzNmYSAvIFYwMiAvIDcxMTg3ZGZkNWNjYmZkMmU0ZmNmNzI1YWRlNGMzMjQ5ZjYxZDBlMGVkMjk4NGNmZTM1ODM0ZjZkY2EzYzE5ZDY="
+        }
+      }
+    },
+    {
+      "accountId": "ADM-E02",
+      "path": "/api/admin/business/task",
+      "body": {
+        "id": "TASK-2f0e8413-9057-49dc-ae27-35437f8b3aec",
+        "action": "submit",
+        "version": 4,
+        "artifact": {
+          "id": "a8561ecf-fb5e-4c73-98d2-91a234cff820",
+          "version": "server",
+          "fileId": "39509d87-bd9d-42c7-82eb-a2538bbde9e4"
+        }
+      }
+    },
+    {
+      "accountId": "DOCTOR-DEMO-05",
+      "path": "/api/admin/business/review-result",
+      "body": {
+        "id": "a8561ecf-fb5e-4c73-98d2-91a234cff820",
+        "resultVersion": "V01",
+        "version": 1,
+        "result": "approved",
+        "reason": "业务流转模拟验收通过，未进行实际有限元求解。"
+      }
+    },
+    {
+      "accountId": "ADM-E02",
+      "path": "/api/admin/business/task",
+      "body": {
+        "id": "TASK-964aaf27-5a88-46ff-8dcb-b12a33f0328f",
+        "action": "start",
+        "version": 3
+      }
+    },
+    {
+      "accountId": "ADM-E02",
+      "path": "/api/admin/business/result-upload",
+      "body": {
+        "taskId": "TASK-964aaf27-5a88-46ff-8dcb-b12a33f0328f",
+        "file": {
+          "name": "QA-3D打印业务流转模拟说明.txt",
+          "content": "UUEtM0TmiZPljbDkuJrliqHmtYHovazmqKHmi5/or7TmmI4udHh0CuS7hemqjOivgeS4muWKoea1gei9rOOAgeaWh+S7tuW9kuaho+S4juWuoeaguOWFs+ezu+OAggrmnKrov5vooYzlrp7pmYXmnInpmZDlhYPmsYLop6PmiJbliLbpgKDjgIIK5LiK5ri45q2j5byP5oiQ5p6c77yaYTg1NjFlY2YtZmI1ZS00YzczLTk4ZDItOTFhMjM0Y2ZmODIwIC8gVjAxIC8gMjg4ZmI0MDdjZGU5Y2U4Mjc2OWFkMjBlOWU1ZTExNmE3MjViZDBmMDIzMjUzZDYyMDM3NjkyMjQwYzUyODU5MQ=="
+        }
+      }
+    },
+    {
+      "accountId": "ADM-E02",
+      "path": "/api/admin/business/task",
+      "body": {
+        "id": "TASK-964aaf27-5a88-46ff-8dcb-b12a33f0328f",
+        "action": "submit",
+        "version": 4,
+        "artifact": {
+          "id": "68045d12-9ec2-44f1-8e61-ed1f257fe47e",
+          "version": "server",
+          "fileId": "514f6165-5471-4355-a894-8716ac85f0d2"
+        }
+      }
+    },
+    {
+      "accountId": "DOCTOR-DEMO-05",
+      "path": "/api/admin/business/review-result",
+      "body": {
+        "id": "68045d12-9ec2-44f1-8e61-ed1f257fe47e",
+        "resultVersion": "V01",
+        "version": 1,
+        "result": "approved",
+        "reason": "业务流转模拟验收通过，未进行实际3D打印制造。"
+      }
+    }
+  ],
+  "outcome": "passed"
+}

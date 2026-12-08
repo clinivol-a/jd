@@ -7,9 +7,9 @@ import {installRegistrationRevision} from './registrationRevision.mjs'
 export function installRegistrationSupport(s){
  s.riskPermits=new Map();s.challenges=new Map();s.phoneSendAttempts=new Map()
  s.roleDirectory=new RoleDirectory({directory:s.directory,now:()=>s.now()})
- s.applicationRoles=function(){this.assertEnabled();return {items:this.roleDirectory.options(),registrationOptions:[...this.roleDirectory.options(),this.roleDirectory.find(NO_POSITION)]}}
+ s.applicationRoles=function(){this.assertEnabled();return {items:this.roleDirectory.options().filter(r=>r.id!=='doctor'),registrationOptions:[...this.roleDirectory.options().filter(r=>r.id!=='doctor'),this.roleDirectory.find(NO_POSITION)]}}
  s.organizationDirectory=new OrganizationDirectory({directory:s.directory,now:()=>s.now()})
- s.organizations=function(){this.assertEnabled();if(this.mode!=='local')throw new AuthFailure('组织目录暂不可用。',503);return {source:'isolated-organizations',items:this.organizationDirectory.options()}}
+ s.organizations=function(position){this.assertEnabled();if(this.mode!=='local')throw new AuthFailure('组织目录暂不可用。',503);return {source:'isolated-organizations',items:position==='doctor'?this.organizationDirectory.hospitalOptions():this.organizationDirectory.options()}}
  s.requestOrganization=function(d,input){this.assertEnabled();return this.organizationDirectory.request(d,input)}
  installRegistrationRevision(s)
  s.issueRiskPermit=function(d,phone,purpose){const token=random();this.riskPermits.set(hash(token),{device:d.id,phone,purpose,expires:this.now()+90000});return {required:false,permit:token}}

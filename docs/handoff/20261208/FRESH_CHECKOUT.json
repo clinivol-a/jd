@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "sourceTree": "15b51295600c19a9ca449e174438ccea0872d299",
+  "checks": [
+    "staged application source contains no original local runtime",
+    "fresh complete frontend and auth/admin API start from staged files",
+    "fresh checkout generates its own private administrator credentials",
+    "new local administrator can log in without original account files",
+    "fresh real project catalog exposes all seven standard names",
+    "fresh administrator order page loads",
+    "fresh browser has no uncaught page errors"
+  ],
+  "errors": [],
+  "dependencies": "Reused installed node_modules by temporary symlink; no new dependency download or runtime copy",
+  "python": "Reused installed interpreter; no clinical assets copied",
+  "data": "All fresh auth/admin/business files generated only within the managed temporary checkout",
+  "artifactBudgetMiB": 200
+}

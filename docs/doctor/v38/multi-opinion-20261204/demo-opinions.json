@@ -1,0 +1,15 @@
+{
+  "case": "CV-2026-0068",
+  "added": 3,
+  "comments": 4,
+  "checks": [
+    "three concrete opinions added only to existing CV-2026-0068 demonstration submission",
+    "existing orders projects tasks and submitted artifacts are unchanged",
+    "all existing audit events are unchanged",
+    "only point creation events were added",
+    "existing opinions and replies preserved",
+    "review list shows all four opinions without return tag or synchronization row",
+    "no browser runtime errors"
+  ],
+  "errors": []
+}

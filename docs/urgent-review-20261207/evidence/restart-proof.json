@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-07",
+  "directory": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/.local/urgent-review-20261207/runtime-1796612337164",
+  "checks": [
+    "real restarted server reads exact final tasks",
+    "real restarted server preserves all artifact decisions and historical point discussions",
+    "sales authenticates after real service restart and reads same completed order",
+    "leader authenticates after real service restart and reads same completed order",
+    "designer authenticates after real service restart and reads same completed order",
+    "doctor authenticates after real service restart and reads same completed order",
+    "admin authenticates after real service restart and reads same completed order",
+    "V01 TASK-d2c8acef-6bea-4951-9065-94b04a872e31 archived file hash survives restart",
+    "V02 TASK-d2c8acef-6bea-4951-9065-94b04a872e31 archived file hash survives restart",
+    "V03 TASK-d2c8acef-6bea-4951-9065-94b04a872e31 archived file hash survives restart",
+    "V01 TASK-710b008c-9778-4be7-9b74-804b6884b9e1 archived file hash survives restart",
+    "V02 TASK-710b008c-9778-4be7-9b74-804b6884b9e1 archived file hash survives restart",
+    "V01 TASK-2f0e8413-9057-49dc-ae27-35437f8b3aec archived file hash survives restart",
+    "V01 TASK-964aaf27-5a88-46ff-8dcb-b12a33f0328f archived file hash survives restart",
+    "original clinical data stays byte identical to prechange backup"
+  ],
+  "errors": [],
+  "requests": [],
+  "outcome": "passed"
+}

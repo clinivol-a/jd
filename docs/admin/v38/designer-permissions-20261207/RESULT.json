@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-07",
+  "outcome": "passed",
+  "checks": [
+    "legacy checkbox 三维重建 is preserved",
+    "legacy checkbox CAD设计 is preserved",
+    "legacy checkbox 有限元分析 is preserved",
+    "legacy checkbox 3D打印 is preserved",
+    "four independent Chinese design permissions",
+    "all four saved in shared canonical projection",
+    "reopened checkbox 三维重建 matches list",
+    "reopened checkbox CAD设计 matches list",
+    "reopened checkbox 有限元分析 matches list",
+    "reopened checkbox 3D打印 matches list",
+    "clear all keeps own-task base and role",
+    "member list contains only selected Chinese permissions",
+    "member list has actual empty scope",
+    "unfinished-task withdrawal is blocked before confirmation",
+    "stage 0 candidates match member selection",
+    "stage 1 candidates match member selection",
+    "stage 2 candidates match member selection",
+    "stage 3 candidates match member selection",
+    "no eligible designer shows explicit empty state",
+    "empty candidate input is disabled",
+    "no uncaught browser errors"
+  ],
+  "browserErrors": [],
+  "tests": {
+    "total": 533,
+    "passed": 533,
+    "failed": 0
+  },
+  "build": "passed",
+  "preview": "http://127.0.0.1:5278"
+}

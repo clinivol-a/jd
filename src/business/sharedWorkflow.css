@@ -1,0 +1,14 @@
+.shared-task-main { width:100%; min-width:0; overflow:auto; }
+.shared-submission-form { display:grid; gap:16px; }
+.shared-submission-form p { margin:0; }
+.shared-submission-form label { display:grid; gap:8px; }
+.shared-submission-form em { color:var(--td-error-color); font-style:normal; }
+.shared-submission-form input[type=file] { max-width:100%; padding:8px 0; }
+.reviewer-app .shared-review-decision { display:grid; gap:16px; margin-top:24px; }
+.reviewer-app .shared-review-actions { display:flex; justify-content:flex-end; gap:8px; padding:24px; }
+.reviewer-app .shared-review-actions .t-button+.t-button { margin-left:0; }
+.shared-task-main .project-info-wide { grid-column:1 / -1; }
+.shared-text-review-opinions{overflow:auto;padding:16px;flex:1;min-height:0}
+.shared-text-review-opinions article+article{margin-top:20px}
+.shared-text-review-opinions p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.shared-text-review-opinions span{color:var(--td-text-color-secondary);font:var(--td-font-body-small)}

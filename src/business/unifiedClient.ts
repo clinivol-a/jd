@@ -1,3 +1,4 @@
+import {publishBusinessChange} from './businessSync';
 import type { SalesData, Order, Doctor, Hospital } from '../sales/model';
 import type { Task, FlowEvent } from '../App';
 export async function unifiedRequest<T>(action: string, body?: unknown): Promise<T> {
@@ -7,6 +8,7 @@ export async function unifiedRequest<T>(action: string, body?: unknown): Promise
     const result = await response.json();
     if (!response.ok)
         throw new Error(result.error || '业务记录保存失败，请重试。');
+    if(body!==undefined)publishBusinessChange();
     return result;
 }
 export type SharedSales = {
@@ -20,12 +22,12 @@ export type SharedDesigner = {
     tasks: Task[];
     events: FlowEvent[];
 };
-export type SalesDirectory={hospitals:Hospital[];orderDoctors:Doctor[];ownDoctors:(Doctor&{salesId?:string})[];events?:{id:string;objectId:string;at:string;actor:string;title:string;reason?:string;note?:string;noteSource?:'system-default'|'reviewer'}[]};
+export type SalesDirectory={projectNames?:SalesData["projectNames"];hospitals:Hospital[];orderDoctors:Doctor[];ownDoctors:(Doctor&{salesId?:string})[];events?:{id:string;objectId:string;at:string;actor:string;title:string;reason?:string;note?:string;noteSource?:'system-default'|'reviewer'}[]};
 export function mergeSalesDirectory(current:SalesData,directory:SalesDirectory):SalesData{
  const doctors=[...current.doctors];
  for(const row of directory.ownDoctors){const index=doctors.findIndex(d=>d.id===row.id);const editedLocalFixture=row.seedOrigin==='existing-sales-synthetic-fixtures'&&row.version===1&&index>=0&&current.events.some(e=>e.target===row.id&&!e.id.startsWith('doctor-fixture:')&&e.source!=='institution-directory');if(editedLocalFixture)continue;if(index>=0)doctors[index]={...doctors[index],...row,owner:row.salesId||null};else if(row.phone)doctors.push({...row,owner:row.salesId||null});}
  const events=(directory.events||[]).map(e=>({id:e.id,target:e.objectId,at:e.at,actor:e.actor,title:e.title,detail:e.reason||e.note||'',read:current.events.find(old=>old.id===e.id)?.read??false,source:'institution-directory',reviewNoteSource:e.noteSource}));
- return {...current,hospitals:directory.hospitals,orderDoctors:directory.orderDoctors,doctors,events:[...current.events.filter(e=>!events.some(row=>row.id===e.id)),...events]};
+ return {...current,projectNames:directory.projectNames||[],hospitals:directory.hospitals,orderDoctors:directory.orderDoctors,doctors,events:[...current.events.filter(e=>!events.some(row=>row.id===e.id)),...events]};
 }
 export function mergeSharedSales(current: SalesData, shared: SharedSales): SalesData {
     if(shared.catalogMode==='linked-only'){const oldOrderTargets=new Set([...(current.orders||[]).map(o=>o.id),...(current.projects||[]).map(p=>p.id)]);return {...current,presentationRevision:28,orders:shared.orders,projects:shared.projects,events:[...current.events.filter(e=>!oldOrderTargets.has(e.target)&&e.source!=='isolated-shared'),...shared.events.map(e=>({...e,read:current.events.find(old=>old.id===e.id)?.read??e.read}))]};}

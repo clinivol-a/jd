@@ -1,0 +1,26 @@
+✔ real leader roles resolve from account, active organization and current configured regions, never body role (717.328667ms)
+✔ return, edit/resubmit with same number, accept once, assign actual linked task, restart persistence (797.320667ms)
+✔ assignment retry idempotence, stale conflicts, reasoned adjustment, and immutable executing assignment (745.740875ms)
+✔ preassign downstream leaves state unstarted and real formal-lock gate rejects CAD start (721.68575ms)
+✔ foreign/current owner, revoked region/permission, disabled accounts and engineers are denied server-side (733.12075ms)
+✔ invalid date/qualification and changed acceptance cannot mutate data or consume a number (717.088542ms)
+✔ additive seed never duplicates or overwrites edited fixtures, actor history, credentials or business numbers (785.138958ms)
+✔ stat cohorts use exact shared counts with history-inclusive dates and grouped task rows (698.964958ms)
+✔ real cookie HTTP leader entry excludes superadmin, arbitrary body roles, unowned attachments and legacy admin entry (824.805416ms)
+✔ draft is visible only to its sales owner; every management role sees it only after actual submission (21.166667ms)
+✔ draft save, first submit, retries, return/resubmit, acceptance and four assigned tasks use one record (67.035625ms)
+✔ validation and atomic failure never consume a number, and stale versions cannot overwrite state (10.914ms)
+✔ unrelated accounts, unsupported capabilities and cross-hospital users are denied (9.61675ms)
+✔ task entry, dependency gates and submissions keep order/project/task/result/event identity (39.335541ms)
+✔ independent service instances share a unique monotonic allocator (9.828917ms)
+✔ partial drafts persist without a formal number and deletion preserves their identity audit (9.829416ms)
+✔ verified isolated legacy return preserves original number; unknown history is never renumbered (12.141584ms)
+✔ server project status includes other assignees without leaking their tasks or granting audit access (14.530958ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7119.508125

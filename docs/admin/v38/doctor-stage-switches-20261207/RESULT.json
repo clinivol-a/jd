@@ -1,0 +1,22 @@
+{
+  "outcome": "passed",
+  "checks": [
+    "only one heading and exactly four stage rows",
+    "old master switch and stage dropdown removed",
+    "三维重建 reflects existing review grant",
+    "CAD设计 reflects existing review grant",
+    "有限元分析 reflects existing review grant",
+    "3D打印 reflects existing review grant",
+    "one stage changes without affecting other grants",
+    "saved stage states restore when reopened",
+    "all four off persist as no professional review grant",
+    "one stage on restores only that review stage",
+    "unverified 三维重建 cannot be enabled",
+    "unverified CAD设计 cannot be enabled",
+    "unverified 有限元分析 cannot be enabled",
+    "unverified 3D打印 cannot be enabled",
+    "no uncaught browser errors"
+  ],
+  "tests": 8,
+  "build": "passed"
+}

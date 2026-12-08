@@ -1,0 +1,371 @@
+--- before/design-system/component-rules.md
++++ after/design-system/component-rules.md
+@@ -64,7 +64,7 @@
+ - 阶段外层标题右侧唯一“查看审核记录”文本按钮＋ChevronRight；不在每阶段重复。打开订单级Drawer，标题审核记录＋订单编号，固定Header、Body独立滚动、无确认Footer；只显示实际通过/退回决定，最新在前。第一行阶段与决定，第二行完整YYYY-MM-DD HH:mm·实际审核人，真实意见接在同一行并按内容自然换行；直接复用DoctorTimeline及其样式；无记录紧凑Empty。不显示版本编号、阶段筛选或二次详情操作。
+ - 历史行内部保留Order/Task/Artifact/Version/Event精确关联，每次通过或退回独立、不覆盖；Drawer只展示审核操作信息，保留滚动。旧精确历史路由仍按原授权只读打开。原三条隔离通过文案只读映射“已核对设计成果，同意通过。”，其他实际意见和底层审计保留。通知的提交/指派直达精确当前成果，完成通知打开病例历史并定位该Event。
+ - 具体“审核成果”按实际阶段进入对应原专业组件：三维重建复用App.Workspace的模式组、Icon工具栏、四视窗与对象面板；CAD复用CadWorkspace/CadScene、模型树、原工具栏、视图控件及属性面板；报告类保留真实文件预览。不得以三维重建四视窗代替CAD。复用实际源影像、提交成果模型及原审核意见讨论面板；医生点击真实表面或切片后填写建议，设计师按同一建议定位、回复、标记修改，医生复核单条建议不等于审批整份成果。共享讨论经服务端授权和持久化；原先只有文字的真实退回/通过意见也作为对应审核事件的讨论，恢复回复和语音输入，不给无坐标记录伪造定位点。空间建议保留展开/收起、标题展开、定位、未读、回复、失败重试、标记已修改及复核。设计师工具栏移除额外查看提交成果按钮，旧本地示例链路保留隔离。
+-- 医生专业审核页顶部仅保留PageBack箭头与返回病例详情，移除重复的阶段和订单编号；移除本次成果下拉、审核意见文字按钮和另造的层切/平移/缩放等文字工具行。添加建议使用带Edit Icon的primary/text入口；进入打点后使用无Icon的default/text“取消”，取消后恢复原入口，不创建意见。返回与添加建议按钮不叠加全局gap及官方图标margin，Icon与文字净距8px，返回箭头距左侧24px。医生与设计师共用的审核意见面板隐藏审核退回Tag和整行同步时间，意见行删除灰色副标题，单行56px。实际定位意见按A/B/C编号并排在前；无坐标的真实审核文字意见使用ChatMessage Icon，点击只查看原文和讨论，不生成字母定位点或虚构坐标。保留逐条聊天和现有修改/复核动作；设计师按钮按真实任务状态及逐条处理状态禁用，悬停展示原因，待审核不放开成果修改，退回后可逐项标记并重新提交。退回为outline、通过为primary/base，间距8px，文字继承TDesign anti语义，禁止通过容器span选择器覆盖按钮内部颜色。
++- 医生专业审核页顶部仅保留PageBack箭头与返回病例详情，移除重复的阶段和订单编号；移除本次成果下拉、审核意见文字按钮和另造的层切/平移/缩放等文字工具行。添加建议使用带Edit Icon的primary/text入口；进入打点后使用无Icon的default/text“取消”，取消后恢复原入口，不创建意见。打点时已有定位标记不拦截表面点击。返回与添加建议按钮不叠加全局gap及官方图标margin，Icon与文字净距8px，返回箭头距左侧24px。医生与设计师共用的审核意见面板隐藏审核退回Tag和整行同步时间，意见行删除灰色副标题，单行56px。所有意见按A/B/C/D连续编号，保留实际定位意见在前的现有顺序；无坐标的真实审核文字意见也保留字母编号和完整讨论，但不伪造模型或切片坐标。意见列表与讨论区之间的横线支持row-resize上下拖动及键盘调节，上下限保留列表和讨论输入区。医生本轮意见在精确当前成果审核退回前仅医生可见；设计师数据、定位点和相关通知均不提前展示。正式退回成功后出现审核意见按钮，由设计师点击打开，不自动弹出；再次提交新成果后隐藏该入口并关闭旧面板，下一轮重新等待正式退回。保留逐条聊天和现有修改/复核动作，按真实任务状态与逐条处理状态控制按钮。退回为outline、通过为primary/base，间距8px，文字继承TDesign anti语义，禁止通过容器span选择器覆盖按钮内部颜色。
+ - 病例资料成果选择只显示实际阶段名称，不向医生展示正式成果/本次成果等修饰。
+ - “我的病例”标题区沿用其他工作台的64px标题行，筛选上内边距按通用16px；Checkbox保留TDesign内部8px标签间距，根label清除通用筛选gap，避免叠加16px。
+ - 病例资料保持上一轮已确认的标题→三维重建/MPR/病人报告Tab→选择及工具→真实内容，24px边界、内容自然伸缩；仅有真实模型时保留响应式视窗及加载/重置稳定性。原模型操作、源体MPR和同区报告、caseLayout/inline默认隔离保持，本轮不改查看器。
+--- before/docs/doctor/v38/HANDOFF.md
++++ after/docs/doctor/v38/HANDOFF.md
+@@ -1,4 +1,6 @@
+ # 医生端 V3.8 本地交付
++
++最新交互：[连续编号、可拖动分界线及退回后发布意见](review-release-20261204/HANDOFF.md)。本轮意见仅在正式退回后向设计师开放，由审核意见按钮主动打开；重新提交后开启新一轮隐藏。意见列表统一连续字母编号，保留真实坐标及原讨论。
+ 
+ 最新修正：[意见定位、按钮与弹窗间距](opinion-controls-20261204/HANDOFF.md)：删除双端意见灰色副标题；仅有坐标的意见编号A/B/C，旧文字讨论用聊天Icon；设计师禁用按钮提供实际原因，仍按待审核/退回状态控制；添加建议进入打点后为无Icon常规色取消。
+ 
+--- before/server/unified/reviewCollaboration.mjs
++++ after/server/unified/reviewCollaboration.mjs
+@@ -1,3 +1,4 @@
++import {taskFeedbackAvailable,resultFeedbackReturned} from './reviewFeedback.mjs';
+ import {randomUUID} from 'node:crypto';
+ import {resultAccess,reviewerSnapshot} from './professionalReview.mjs';
+ import {stlModel} from './files.mjs';
+@@ -9,8 +10,9 @@
+  if(!t||!o||t.orderId!==o.id||t.projectId!==o.projectId||a.projectId!==t.projectId)fail('审核对象关联无效。',409);
+  if(actor.role==='designer'&&t.assignee!==actor.id)fail('仅本任务设计师可查看讨论。',403);
+  const latest=service.state.artifacts.find(a=>a.id===t.review.at(-1)?.submissionId),qualified=actor.role==='doctor'&&actor.permissions?.includes('professional:review')&&reviewerSnapshot(service,actor).artifacts.some(r=>r.id===latest?.id&&r.version===latest?.version);
+- const canTalk=t.status!=='已完成'&&(actor.role==='designer'||qualified);
+- return {a,t,o,file,qualified,canTalk,canCreate:qualified&&a.id===latest?.id&&a.version===latest?.version&&a.reviewStatus==='待审核'&&t.status==='待审核'&&!a.locked};
++ const feedbackAvailable=taskFeedbackAvailable(service.state,t);
++ const canTalk=t.status!=='已完成'&&(actor.role==='designer'?feedbackAvailable:qualified);
++ return {a,t,o,file,qualified,canTalk,feedbackAvailable,canCreate:qualified&&a.id===latest?.id&&a.version===latest?.version&&a.reviewStatus==='待审核'&&t.status==='待审核'&&!a.locked};
+ }
+ function anchorFor(service,actor,ctx,input){
+  if(input?.kind==='model'){
+@@ -33,16 +35,17 @@
+ export function reviewCollaboration(service,actor,{resultId,version}){
+  const ctx=context(service,actor,resultId,version),visible=new Map([[ctx.a.id+':'+ctx.a.version,ctx]]);
+  const saved=service.state.reviewComments||[],all=[...saved,...decisionThreads(service,ctx).filter(c=>!saved.some(row=>row.id===c.id))];
+- const rows=all.filter(c=>c.taskId===ctx.t.id&&c.orderId===ctx.o.id&&c.projectId===ctx.t.projectId).flatMap(c=>{
++ const rows=all.filter(c=>c.taskId===ctx.t.id&&c.orderId===ctx.o.id&&c.projectId===ctx.t.projectId&&(actor.role!=='designer'||ctx.feedbackAvailable&&resultFeedbackReturned(service.state,c.taskId,c.resultId,c.resultVersion))).flatMap(c=>{
+   const key=c.resultId+':'+c.resultVersion;let access=visible.get(key);
+   if(!access){try{access=context(service,actor,c.resultId,c.resultVersion);visible.set(key,access)}catch{return []}}
+   return [{id:c.id,taskId:c.taskId,resultId:c.resultId,resultVersion:c.resultVersion,revision:c.revision,round:c.round,version:c.resultVersion,author:c.author,authorRole:c.authorRole||'doctor',time:c.at,title:c.title,content:c.content,status:c.status,submitted:ctx.t.status==='待审核',unread:!c.reads?.[actor.id]||Date.parse(c.reads[actor.id])<Date.parse(c.updatedAt),view:c.anchor?.kind==='slice'?['Axial','Coronal','Sagittal'][c.anchor.axis]:'3D View',seriesId:c.anchor?.kind==='slice'?c.anchor.assetId+':'+c.anchor.seriesId:'',position:{x:50,y:50},...(c.anchor?{anchor:structuredClone(c.anchor)}:{}),reviewEventId:c.reviewEventId,replies:structuredClone(c.replies),canReply:access.canTalk,canMarkModified:actor.role==='designer'&&access.canTalk&&['审核退回','进行中'].includes(ctx.t.status)&&['待修改','审核退回'].includes(c.status),canResolve:actor.role==='doctor'&&access.qualified&&access.canTalk&&c.status==='已修改 · 待复核'}];
+  }).sort((a,b)=>Number(!!b.anchor)-Number(!!a.anchor)||Date.parse(a.time)-Date.parse(b.time)||a.id.localeCompare(b.id));
+- return {result:{id:ctx.a.id,version:ctx.a.version,name:ctx.a.name,stage:ctx.t.stage,reviewStatus:ctx.a.reviewStatus},canCreate:ctx.canCreate,comments:rows,asOf:new Date(service.now()).toISOString()};
++ return {result:{id:ctx.a.id,version:ctx.a.version,name:ctx.a.name,stage:ctx.t.stage,reviewStatus:ctx.a.reviewStatus},canCreate:ctx.canCreate,canView:actor.role==='doctor'||ctx.feedbackAvailable,comments:rows,asOf:new Date(service.now()).toISOString()};
+ }
+ export function reviewCommentCommand(service,actor,input){
+  const result=service.transaction(()=>{
+   const ctx=context(service,actor,input.resultId,input.version),now=new Date(service.now()).toISOString(),rows=service.state.reviewComments||=[];
++  if(actor.role==='designer'&&!ctx.feedbackAvailable)fail('医生尚未退回本轮成果，审核意见暂不可查看。',403);
+   if(input.action==='create'){
+    if(!ctx.canCreate)fail('当前成果不可添加审核建议，请刷新核对审核资格和版本。',403);
+    if(typeof input.requestId!=='string'||input.requestId.length>100||!input.requestId)fail('请求标识无效。',422);
+--- before/server/unified/service.mjs
++++ after/server/unified/service.mjs
+@@ -1,3 +1,4 @@
++import {designerFeedbackEventVisible} from './reviewFeedback.mjs';
+ import {ImagingService} from '../imaging/service.mjs';
+ import {OrderUploadStore} from '../imaging/storage.mjs';
+ import {validateOrderFiles,storedFile} from './files.mjs';
+@@ -283,7 +284,7 @@
+             throw new BusinessFailure('当前共享业务不支持此操作。', 400);
+         });
+     }
+-    designerSnapshot(actor) { this.reload(); this.actor(actor, 'designer', 'projects:own'); const own = this.state.tasks.filter(t => t.assignee === actor.id), projectIds = new Set(own.map(t => t.projectId)), projects = this.state.projects.filter(p => projectIds.has(p.id)); const tasks = own.map(t => { const p = projects.find(p => p.id === t.projectId), o = this.state.orders.find(o => o.id === p.orderId), up = this.state.tasks.find(u => u.id === t.upstreamId); return { ...copy(t),workOpenedAt:taskWorkOpenedAt(this.state,t), imaging:this.imaging?.summary(o), materials:copy(o.materials||[]), workNotes:t.workNotes||'', submissions:copy(this.state.artifacts.filter(a=>a.taskId===t.id).map(a=>({id:a.id,version:a.version,name:a.name,reviewStatus:a.reviewStatus,submittedAt:a.submittedAt,fileId:a.fileId}))), businessNo: o.businessNo, title: o.name, patient: o.patientIdentityRef, patientName: o.patientName, orderNo: p.id, surgery: designDemand(o).text, designDemandContent: designDemand(o).content, designDemandOwnerId: o.ownerSalesId, taskType: ['三维重建', 'CAD 设计', '有限元分析', '3D 打印'][t.stage], owner: actor.name, updated: t.updatedAt, deadline: t.plannedDate, series: copy(t.workspace?.series || []), catalogDemo: t.demoScenario === 'linked-business-20261123-v1' && t.workspace?.assetId === 'shared-jaw-demonstration', source: '订单关联资料', hospital: this.directoryProvider().hospitals.find(h => h.id === o.hospitalId)?.name || '', dataOrigin: 'demo', sharedBusiness: true, orderAssignmentReady:orderAssignmentReady(this.state,o.id), projectStatus: aggregate(this.state.tasks.filter(row => row.projectId === p.id)), accessible: true, assigneeId: t.assignee, projectCreatedAt: p.createdAt, orderCreatedAt: o.created, agreedDueAt: o.confirmedDeliveryDate, upstreamTaskId: t.upstreamId, upstreamApproved: !!formalArtifact(this.state,up) && up.status === '已完成', approvedModel: formalArtifact(this.state,t)?t.approvedModel:formalArtifact(this.state,up)?up.approvedModel:undefined }; }); const ids = new Set(own.map(t => t.id)), byOrder = new Map(projects.map(p => [p.orderId, p])); return { catalogMode: this.state.catalogMode, tasks, events: copy(this.state.events.filter(e => byOrder.has(e.orderId) && (!e.taskId || ids.has(e.taskId))).map(e => ({ ...e, orderNo: byOrder.get(e.orderId).id, taskId: e.taskId || '', type: e.type, name: e.title, description: e.reason || '' }))) }; }
++    designerSnapshot(actor) { this.reload(); this.actor(actor, 'designer', 'projects:own'); const own = this.state.tasks.filter(t => t.assignee === actor.id), projectIds = new Set(own.map(t => t.projectId)), projects = this.state.projects.filter(p => projectIds.has(p.id)); const tasks = own.map(t => { const p = projects.find(p => p.id === t.projectId), o = this.state.orders.find(o => o.id === p.orderId), up = this.state.tasks.find(u => u.id === t.upstreamId); return { ...copy(t),workOpenedAt:taskWorkOpenedAt(this.state,t), imaging:this.imaging?.summary(o), materials:copy(o.materials||[]), workNotes:t.workNotes||'', submissions:copy(this.state.artifacts.filter(a=>a.taskId===t.id).map(a=>({id:a.id,version:a.version,name:a.name,reviewStatus:a.reviewStatus,submittedAt:a.submittedAt,fileId:a.fileId}))), businessNo: o.businessNo, title: o.name, patient: o.patientIdentityRef, patientName: o.patientName, orderNo: p.id, surgery: designDemand(o).text, designDemandContent: designDemand(o).content, designDemandOwnerId: o.ownerSalesId, taskType: ['三维重建', 'CAD 设计', '有限元分析', '3D 打印'][t.stage], owner: actor.name, updated: t.updatedAt, deadline: t.plannedDate, series: copy(t.workspace?.series || []), catalogDemo: t.demoScenario === 'linked-business-20261123-v1' && t.workspace?.assetId === 'shared-jaw-demonstration', source: '订单关联资料', hospital: this.directoryProvider().hospitals.find(h => h.id === o.hospitalId)?.name || '', dataOrigin: 'demo', sharedBusiness: true, orderAssignmentReady:orderAssignmentReady(this.state,o.id), projectStatus: aggregate(this.state.tasks.filter(row => row.projectId === p.id)), accessible: true, assigneeId: t.assignee, projectCreatedAt: p.createdAt, orderCreatedAt: o.created, agreedDueAt: o.confirmedDeliveryDate, upstreamTaskId: t.upstreamId, upstreamApproved: !!formalArtifact(this.state,up) && up.status === '已完成', approvedModel: formalArtifact(this.state,t)?t.approvedModel:formalArtifact(this.state,up)?up.approvedModel:undefined }; }); const ids = new Set(own.map(t => t.id)), byOrder = new Map(projects.map(p => [p.orderId, p])); return { catalogMode: this.state.catalogMode, tasks, events: copy(this.state.events.filter(e => byOrder.has(e.orderId) && (!e.taskId || ids.has(e.taskId)) && designerFeedbackEventVisible(this.state,e)).map(e => ({ ...e, orderNo: byOrder.get(e.orderId).id, taskId: e.taskId || '', type: e.type, name: e.title, description: e.reason || '' }))) }; }
+     taskCommand(actor, { id, action, version, artifact, notes }, {requireFile=false}={}) { return this.transaction(() => { this.actor(actor, 'designer', 'projects:own'); const t = this.state.tasks.find(t => t.id === id && t.assignee === actor.id); if (!t)
+         throw new BusinessFailure('无任务访问权限。', 403); if(action==='submit'&&artifact?.id&&artifact?.fileId){const prior=this.state.artifacts.find(a=>a.id===artifact.id&&a.taskId===t.id&&a.fileId===artifact.fileId&&a.submittedTaskVersion===version);if(prior)return {ok:true,resultId:prior.id,resultVersion:prior.version};}this.version(t, version); const o = this.state.orders.find(o => o.id === t.orderId), up = this.state.tasks.find(u => u.id === t.upstreamId); if (up && (up.status !== '已完成' || !formalArtifact(this.state,up)))
+         throw new BusinessFailure('等待上游正式成果审核通过。', 409); if(action==='save-work'){if(!['进行中','审核退回'].includes(t.status)||typeof notes!=='string'||notes.length>20000)throw new BusinessFailure('当前任务不可保存工作记录。',409);t.workNotes=notes;t.version++;t.updatedAt=new Date(this.now()).toISOString();return {ok:true};} if (action === 'start') {
+--- before/src/App.tsx
++++ after/src/App.tsx
+@@ -820,6 +820,7 @@
+   }, [onSave, readOnly])
+   useEffect(() => {
+     if (!reviewFocus || inputTask.sharedBusiness&&!sharedReview.loaded) return
++    if(inputTask.sharedBusiness&&!sharedReview.canView){onReviewFocusConsumed();return}
+     const nextCommentId = reviewFocus.commentId ?? comments[0]?.id ?? null
+     setCommentsOpen(true)
+     setSelectedCommentId(nextCommentId)
+@@ -872,8 +873,9 @@
+   }
+   const feedbackResult=reviewPresentation?.result||(selectedComment?.anchor&&selectedComment.resultId?{id:selectedComment.resultId,version:selectedComment.resultVersion!}:latestResult)
+   const spatialReview:SpatialReview={placing:false,marks:comments.flatMap((c,i)=>c.anchor&&c.resultId===feedbackResult?.id&&c.resultVersion===feedbackResult?.version?[{id:c.id,label:String.fromCharCode(65+i),status:c.status,anchor:c.anchor}]:[]),selectedId:selectedCommentId,focusRequest:reviewFocusRequest,onPick:()=>{},onSelect:id=>{const c=comments.find(c=>c.id===id);if(c){locateComment(c);setCommentsOpen(true)}}}
+-  useEffect(()=>{if(task.sharedBusiness&&(comments.length||textReviews.length))setCommentsOpen(true)},[task.id,comments.length,textReviews.length,task.sharedBusiness])
++  useEffect(()=>{if(task.sharedBusiness&&!sharedReview.canView){setCommentsOpen(false);setSelectedCommentId(null)}},[task.id,sharedReview.canView,task.sharedBusiness])
+   const openCommentsPanel = (commentId?: string) => {
++    if(task.sharedBusiness&&!sharedReview.canView)return;
+     const nextComment = comments.find((comment) => comment.id === commentId) ?? selectedComment ?? comments[0]
+     if (nextComment) locateComment(nextComment)
+     setCommentsOpen(true)
+@@ -926,7 +928,7 @@
+       <div className="context-tools" aria-label={`${currentMode.label}工具`}>{visibleTools.map((definition) => { const mutationTool = mode === 'segment' || ['测量距离', '测量角度', '图像高级预处理'].includes(definition.label); return <ToolControl key={definition.label} definition={definition} activeTool={tool} disabled={definition.available===false || (definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId) || readOnly && mutationTool || !!reviewPresentation&&mode==='ai'} disabledReason={definition.available===false?definition.unavailableReason??'当前操作不可用':definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId?'当前任务没有可读取的 STL 文件':reviewPending?'当前成果待审核，暂不可修改':'当前成果已锁定，暂不可修改'} onChoose={chooseTool} /> })}</div>
+ 
+ 
+-      <div className="workspace-task-actions">{!reviewPresentation&&<>{(task.sharedBusiness||reviewOpinionCount > 0) && <Button className={commentsOpen ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} size="small" variant="text" theme="primary" aria-expanded={commentsOpen} onClick={toggleCommentsPanel}><span className="review-opinion-icon"><ListDemandIcon size={16} />{unreadReviewCount > 0 && <i aria-label={`${unreadReviewCount} 条未读审核意见`} />}</span>审核意见 {reviewOpinionCount}</Button>}<WorkspaceTaskActions saveState={engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty || engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={readOnly ? '当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : ''} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} /></>}</div>
++      <div className="workspace-task-actions">{!reviewPresentation&&<>{(task.sharedBusiness?sharedReview.canView:reviewOpinionCount>0) && <Button className={commentsOpen ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} size="small" variant="text" theme="primary" aria-expanded={commentsOpen} onClick={toggleCommentsPanel}><span className="review-opinion-icon"><ListDemandIcon size={16} />{unreadReviewCount > 0 && <i aria-label={`${unreadReviewCount} 条未读审核意见`} />}</span>审核意见 {reviewOpinionCount}</Button>}<WorkspaceTaskActions saveState={engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty || engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={readOnly ? '当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : ''} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} /></>}</div>
+     </section>
+     <div className="workspace-banner-slot">{!reviewPresentation&&<>{task.status === '审核退回' && returnAlertVisible && <ReturnedReviewAlert onClose={() => setReturnAlertVisible(false)} />}{readOnly && <div className="locked-banner"><LockKeyhole size={17} /><span>{reviewPending ? '当前成果正在审核：影像浏览与视图操作可用，分割、模型及测量修改已锁定。' : '当前成果版本已锁定，仅可查看。'}</span></div>}</>}</div>
+     <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像序列" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像序列" onClick={() => setPanelOpen('left', true)}><ChevronRight size={15} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel source={source.enabled?{loading:source.loading,retry:source.retry,errors:source.items.filter(item=>item.error).length}:undefined} task={task} activeSeriesId={selectedSeries?.id ?? ''} onSeriesChange={onSeriesChange} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div>{source.enabled?<SourceImagingViews taskId={task.id} item={selectedSource} loading={source.loading} retry={source.retry} result={feedbackResult} review={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} tool={toolAction} toolRevision={toolRevision} onDirty={()=>{if(!readOnly)onDirty()}}/>:<ViewGrid hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} />}<div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}><ProfessionalPanel onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={setProfessionalTab} readOnly={readOnly} onDirty={onDirty} /></div>{!rightOpen && <Tooltip content="展开对象面板" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象面板" onClick={() => setPanelOpen('right', true)}><ChevronLeft size={15} /></button></Tooltip>}{reviewPresentation?reviewPresentation.panel:commentsOpen && <ReviewCommentsPanel collaboration={task.sharedBusiness?sharedReview.collaboration:undefined} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} textReviews={textReviews} comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={() => setCommentsOpen(false)} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
+--- before/src/index.css
++++ after/src/index.css
+@@ -512,7 +512,7 @@
+ .review-panel-header .review-reset-button.t-button { width: auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding-inline: 6px; color: var(--td-text-color-secondary); font-size: var(--type-body-size); line-height: var(--type-body-line-height); font-weight: 400; white-space: nowrap; }
+ .review-panel-header .review-reset-button.t-button:hover { color: var(--td-brand-color); }
+ .review-issue-list { min-height: 0; flex: 0 1 auto; overflow-y: auto; border-bottom: 1px solid var(--td-border-level-1-color); }
+-.review-issue-list-expanded { max-height: min(34vh, 280px); }
++.review-issue-list-expanded { border-bottom:0; max-height: min(34vh, 280px); }
+ .review-issue-list-collapsed { flex: 0 0 auto; overflow: hidden; }
+ .review-issue-item { width: 100%; min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; color: var(--td-text-color-primary); background: transparent; border-bottom: 1px solid var(--td-border-level-1-color); text-align: left; }
+ .review-issue-list-expanded .review-issue-item { grid-template-columns: minmax(0, 1fr) 36px; }
+@@ -810,14 +810,14 @@
+   .toolbar-more, .toolbar-focus { min-width: 58px; }
+   .save-state { min-width: 104px; }
+   .review-comments-panel { width: 420px; }
+-  .review-issue-list-expanded { max-height: 190px; }
++  .review-issue-list-expanded { border-bottom:0; max-height: 190px; }
+   .review-thread-messages { padding-block: 10px; }
+   .approved-model-card { grid-template-columns: minmax(0, 1fr); }
+   .approved-model-card > .t-button { justify-self: start; }
+ }
+ 
+ @media (max-height: 700px) {
+-  .review-issue-list-expanded { max-height: 144px; }
++  .review-issue-list-expanded { border-bottom:0; max-height: 144px; }
+   .review-thread-messages { min-height: 64px; padding-block: 8px; }
+   .review-composer { margin-bottom: 8px; }
+   .review-composer .t-textarea__inner { min-height: 72px !important; }
+@@ -885,5 +885,11 @@
+ .page-back.t-button:hover {background:var(--td-bg-color-container-hover);color:var(--td-text-color-primary);}
+ .page-back.t-button:focus-visible {outline:2px solid var(--td-brand-color);outline-offset:2px;}
+ 
+-.review-issue-select > .review-issue-discussion{background:var(--td-bg-color-component);color:var(--td-text-color-primary)}
+ .review-action-target{display:block;min-width:0}
++
++.review-thread-resizer{height:6px;flex:0 0 6px;display:grid;align-items:center;cursor:row-resize;touch-action:none;background:var(--td-bg-color-container)}
++.review-thread-resizer::before{content:'';height:1px;width:100%;background:var(--td-border-level-1-color)}
++.review-thread-resizer:hover{background:var(--td-bg-color-container-hover)}
++.review-thread-resizer:hover::before{background:var(--td-text-color-secondary)}
++.review-thread-resizer:focus-visible{outline:2px solid var(--td-brand-color);outline-offset:-2px}
++.review-split-resizing,.review-split-resizing *{cursor:row-resize!important;user-select:none}
+--- before/src/review/ProfessionalReviewWorkspace.tsx
++++ after/src/review/ProfessionalReviewWorkspace.tsx
+@@ -3,7 +3,7 @@
+ import {Workspace,type Task,type WorkspaceMode} from '../App';
+ import {useAuth} from '../auth/AuthContext';
+ import {PageBack} from '../PageBack';
+-import {EditIcon,ChevronLeftIcon} from '../design-system/tdesign';
++import {EditIcon,ChevronLeftIcon,ListDemandIcon} from '../design-system/tdesign';
+ import {SharedResultContent,type ResultRef} from '../business/SharedResultPreview';
+ import {ReviewCommentsPanel} from './ReviewCommentsPanel';
+ import {useReviewCollaboration} from './useReviewCollaboration';
+@@ -12,17 +12,18 @@
+ const CadWorkspace=lazy(()=>import('../cad/CadWorkspace'));
+ export function ProfessionalReviewWorkspace({task,result,readOnly=false,onBack,onApprove,onReturn,onSubmit,backLabel}:{task:Task;result:ResultRef;readOnly?:boolean;onBack:()=>void;onApprove?:()=>void;onReturn?:()=>void;onSubmit?:()=>void;backLabel?:string}){
+  const {user}=useAuth(),doctor=user?.role==='doctor',review=useReviewCollaboration(result),[series,setSeries]=useState(''),[shown,setShown]=useState(result),[mode,setMode]=useState<WorkspaceMode>('view');
+- const [selected,setSelected]=useState<string|null>(null),[focusRequest,focus]=useState(0),[open,setOpen]=useState(true),[placing,setPlacing]=useState(false),[anchor,setAnchor]=useState<ReviewAnchor|null>(null),[note,setNote]=useState('');
++ const [selected,setSelected]=useState<string|null>(null),[focusRequest,focus]=useState(0),[open,setOpen]=useState(doctor),[placing,setPlacing]=useState(false),[anchor,setAnchor]=useState<ReviewAnchor|null>(null),[note,setNote]=useState('');
+  useEffect(()=>{setShown(result);setSelected(null);setPlacing(false)},[result.id,result.version]);
++ useEffect(()=>{if(!doctor&&!review.canView){setOpen(false);setSelected(null)}},[doctor,review.canView]);
+  const comments=review.comments.map(c=>readOnly?{...c,canReply:false,canMarkModified:false,canResolve:false}:c);
+  const choose=(c:ReviewComment)=>{setSelected(c.id);if(c.anchor){setShown({id:c.resultId!,version:c.resultVersion!,name:task.submissions?.find(a=>a.id===c.resultId)?.name});if(c.seriesId)setSeries(c.seriesId);focus(n=>n+1)}setOpen(true);if(c.unread&&!review.busy)void review.read(c.id).catch(()=>{})};
+  const spatial:SpatialReview={placing,marks:comments.flatMap((c,i)=>c.anchor&&c.resultId===shown.id&&c.resultVersion===shown.version?[{id:c.id,label:String.fromCharCode(65+i),status:c.status,anchor:c.anchor}]:[]),selectedId:selected,focusRequest,onPick:a=>{setAnchor(a);setPlacing(false);setNote('')},onSelect:id=>{const c=comments.find(c=>c.id===id);if(c)choose(c)}};
+- const panel=open?<ReviewCommentsPanel comments={comments} selectedCommentId={selected} textReviews={[]} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} readOnly={readOnly||!onSubmit||!['进行中','审核退回'].includes(task.status)} syncState={review.busy?'syncing':'synced'} syncedAt={review.collaboration.asOf} resetEnabled={false} onSelect={choose} onClose={()=>{setOpen(false);setShown(result);setSelected(null)}} onUpdate={()=>{}} onQueueSync={()=>{}} onReset={()=>{}} onSubmit={()=>onSubmit?.()} collaboration={review.collaboration}/>:<Tooltip content="展开审核意见"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开审核意见" onClick={()=>setOpen(true)}><ChevronLeftIcon size={16}/></button></Tooltip>;
++ const panel=(doctor||review.canView)&&open?<ReviewCommentsPanel comments={comments} selectedCommentId={selected} textReviews={[]} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} readOnly={readOnly||!onSubmit||!['进行中','审核退回'].includes(task.status)} syncState={review.busy?'syncing':'synced'} syncedAt={review.collaboration.asOf} resetEnabled={false} onSelect={choose} onClose={()=>{setOpen(false);setShown(result);setSelected(null)}} onUpdate={()=>{}} onQueueSync={()=>{}} onReset={()=>{}} onSubmit={()=>onSubmit?.()} collaboration={review.collaboration}/>:doctor?<Tooltip content="展开审核意见"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开审核意见" onClick={()=>setOpen(true)}><ChevronLeftIcon size={16}/></button></Tooltip>:null;
+  const presentation:ReviewPresentation={result:shown,comments,spatial,panel,onSelect:choose};
+  const decide=(action:()=>void)=>{if(shown.id!==result.id||shown.version!==result.version){setShown(result);setSelected(null);void MessagePlugin.info('请核对待审核成果后再确认。');return}action()};
+  const noop=()=>{};
+  return <section className={'professional-review-workspace'+(placing?' review-placing':'')} aria-label={doctor?'成果专业审核工作区':'成果与医生意见工作区'} data-stage={task.taskType} data-result-id={shown.id} data-result-version={shown.version}>
+-  <div className="review-workspace-heading"><div className="review-workspace-context"><PageBack label={backLabel||('返回'+(doctor?'病例':'任务'))} onBack={onBack}/></div><div className="review-workspace-actions">{doctor&&review.canCreate&&!readOnly&&<Button className="review-add-suggestion" theme={placing?'default':'primary'} variant="text" icon={placing?undefined:<EditIcon size={16}/>} onClick={()=>{setShown(result);setSelected(null);setPlacing(!placing)}}>{placing?'取消':'添加建议'}</Button>}{!doctor&&!readOnly&&onSubmit&&<Button theme="primary" disabled={review.busy||comments.some(c=>c.status==='待修改')} onClick={onSubmit}>提交审核</Button>}{doctor&&!readOnly&&(onReturn||onApprove)&&<div className="admin-actions">{onReturn&&<Button variant="outline" onClick={()=>decide(onReturn)}>审核退回</Button>}{onApprove&&<Button theme="primary" onClick={()=>decide(onApprove)}>审核通过</Button>}</div>}</div></div>
++  <div className="review-workspace-heading"><div className="review-workspace-context"><PageBack label={backLabel||('返回'+(doctor?'病例':'任务'))} onBack={onBack}/></div><div className="review-workspace-actions">{!doctor&&review.canView&&<Button className={open?'review-opinion-trigger review-opinion-trigger-active':'review-opinion-trigger'} theme="primary" variant="text" icon={<ListDemandIcon size={16}/>} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>审核意见 {comments.length}</Button>}{doctor&&review.canCreate&&!readOnly&&<Button className="review-add-suggestion" theme={placing?'default':'primary'} variant="text" icon={placing?undefined:<EditIcon size={16}/>} onClick={()=>{setShown(result);setSelected(null);setPlacing(!placing)}}>{placing?'取消':'添加建议'}</Button>}{!doctor&&!readOnly&&onSubmit&&<Button theme="primary" disabled={review.busy||comments.some(c=>c.status==='待修改')} onClick={onSubmit}>提交审核</Button>}{doctor&&!readOnly&&(onReturn||onApprove)&&<div className="admin-actions">{onReturn&&<Button variant="outline" onClick={()=>decide(onReturn)}>审核退回</Button>}{onApprove&&<Button theme="primary" onClick={()=>decide(onApprove)}>审核通过</Button>}</div>}</div></div>
+   {review.error&&!open&&<Alert theme="error" message={review.error}/>}
+   {task.taskType==='三维重建'?<Workspace task={task} reviewPresentation={presentation} dirty={false} mode={mode} activeSeriesId={series} comments={comments} reviewFocus={null} reviewResetEnabled={false} onReviewFocusConsumed={noop} onUpdateComment={noop} onResetReview={noop} onSeriesChange={setSeries} onModeChange={setMode} onDirty={noop} onSave={()=>true} onSubmit={noop} onSubmitSalesperson={noop}/>:task.taskType==='CAD 设计'?<Suspense fallback={<div role="status">正在打开CAD工作区…</div>}><CadWorkspace task={task} reviewPresentation={presentation} comments={comments} reviewFocus={null} onReviewFocusConsumed={noop} onBack={onBack} onSubmit={onSubmit||noop} onSubmitSalesperson={noop} renderReviewPanel={()=>panel}/></Suspense>:<div className="review-document-body"><SharedResultContent result={shown} review={spatial}/>{panel}</div>}
+   <Dialog visible={!!anchor} header="添加修改建议" width={480} confirmBtn={{content:'发送建议',loading:review.busy,disabled:!note.trim()||review.busy}} cancelBtn={{content:'取消',disabled:review.busy}} onClose={()=>{if(!review.busy)setAnchor(null)}} onConfirm={()=>{if(anchor)void review.create(note,anchor).then(()=>{setAnchor(null);setOpen(true)}).catch(()=>{})}}><Textarea aria-label="修改建议" value={note} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={setNote} placeholder="请描述需要修改的内容"/>{review.error&&<Alert theme="error" message={review.error}/>}</Dialog>
+--- before/src/review/ReviewCommentsPanel.tsx
++++ after/src/review/ReviewCommentsPanel.tsx
+@@ -1,7 +1,8 @@
+ import {useEffect,useRef,useState} from 'react';
+ import {Alert,Button,Dialog,MessagePlugin,Tag,Textarea,Tooltip} from 'tdesign-react';
+-import {ChatMessageIcon,RefreshIcon,CloseIcon,Microphone1Icon,SendIcon as TSendIcon} from '../design-system/tdesign';
++import {RefreshIcon,CloseIcon,Microphone1Icon,SendIcon as TSendIcon} from '../design-system/tdesign';
+ import {ChevronUp,ChevronDown} from '../design-system/lucide';
++import {useReviewSplit} from './useReviewSplit';
+ import {useAuth} from '../auth/AuthContext';
+ import {formatAuditTime,legacyTimestamp} from '../dateTime';
+ import type {Task} from '../App';
+@@ -30,10 +31,10 @@
+   const threadReadOnly=collaboration?!selected?.canReply:readOnly;
+   const selectedIndex = Math.max(0, comments.findIndex((comment) => comment.id === selected?.id))
+   const selectedKey = String.fromCharCode(65 + selectedIndex)
++  const split=useReviewSplit(expanded&&comments.length>0,[selected?.id,collaboration?.role,comments.length].join(':'));
+ 
+   const pendingCount = comments.filter((comment) => comment.status === '待修改').length
+   const modifiedCount = comments.filter((comment) => comment.status === '已修改 · 待复核').length
+-  const selectedHasPoint=!!selected?.anchor||!selected?.resultId;
+   const lockedReason=readOnly?(readOnlyReason||'当前成果为只读状态。'):'';
+   const markDisabledReason=collaboration?.busy?'正在保存，请稍候。':lockedReason||(!selected?.canMarkModified?(selected?.status==='已修改 · 待复核'?'此问题已标记修改。':selected?.status==='审核通过'?'此意见已复核。':'当前问题不可标记修改。'):'');
+   const submitDisabledReason=collaboration?.busy?'正在保存，请稍候。':lockedReason||(pendingCount>0?'请先将所有待修改意见标记为已修改。':'');
+@@ -94,13 +95,14 @@
+     onQueueSync()
+     void MessagePlugin.success(`问题 ${selectedKey} 已标记为已修改，尚未通知医生`)
+   }
+-  return <aside className="review-comments-panel" aria-label="审核意见">
++  return <aside ref={split.panelRef} className={'review-comments-panel'+(split.resizing?' review-split-resizing':'')} aria-label="审核意见">
+     <header className="review-panel-header"><div><strong>审核意见</strong><Tag size="small" variant="outline">{comments.length + textReviews.length} 条</Tag></div><span>{resetEnabled && <Button className="review-reset-button" variant="text" size="small" icon={<RefreshIcon size={15} />} onClick={() => setResetVisible(true)}>重置示例数据</Button>}<Tooltip content={expanded ? '收起问题列表' : '展开全部问题'}><button type="button" aria-label={expanded ? '收起问题列表' : '展开全部问题'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button></Tooltip><Tooltip content="关闭审核意见"><button type="button" aria-label="关闭审核意见" onClick={onClose}><CloseIcon size={16} /></button></Tooltip></span></header>
+     {collaboration?.error&&<Alert theme="error" message={collaboration.error} operation={<Button variant="text" onClick={collaboration.retry}>重试</Button>}/>}
+     {textReviews.length > 0 && <section className="shared-text-review-opinions" aria-label="文字审核意见">{[...textReviews].reverse().map((r,index)=><article key={(r.submissionId||r.time)+r.status+index}><header><strong>{r.status}</strong></header><p>{r.note}</p><span>{r.reviewerIdentity?.name||r.actor} · {formatAuditTime(r.time)}</span></article>)}</section>}
+     {comments.length === 0 ? <div className="review-comments-empty">暂无审核意见</div> : <>
+-      <div className={expanded ? 'review-issue-list review-issue-list-expanded' : 'review-issue-list review-issue-list-collapsed'}>{visibleComments.map((comment) => { const index = comments.findIndex((item) => item.id === comment.id); const issueKey = String.fromCharCode(65 + index); const titleExpanded = expanded && expandedTitleId === comment.id; return <div key={comment.id} className={comment.id === selected?.id ? 'review-issue-item review-issue-active' : 'review-issue-item'}><button type="button" className="review-issue-select" aria-label={(comment.anchor||!comment.resultId?`定位意见 ${issueKey}：`:'查看审核意见：')+comment.title} aria-pressed={comment.id === selected?.id} onClick={() => onSelect(comment)}><i className={comment.anchor||!comment.resultId?undefined:'review-issue-discussion'} aria-hidden="true">{comment.anchor||!comment.resultId?issueKey:<ChatMessageIcon size={16}/>}</i><span className="review-issue-copy"><strong className={titleExpanded ? 'review-issue-title-expanded' : ''} title={titleExpanded ? undefined : comment.title}>{comment.title}</strong></span>{comment.status!=='审核退回'&&<Tag className="review-issue-status" size="small" variant="light" theme={statusThemeFor(comment.status)}>{comment.status}</Tag>}</button>{expanded && <Tooltip content={titleExpanded ? '收起问题标题' : '展开完整标题'}><button type="button" className="review-issue-title-toggle" aria-label={comment.anchor||!comment.resultId?(titleExpanded ? `收起问题 ${issueKey} 标题` : `展开问题 ${issueKey} 完整标题`):(titleExpanded?'收起审核意见标题':'展开审核意见完整标题')} aria-expanded={titleExpanded} onClick={(event) => { event.stopPropagation(); toggleIssueTitle(comment.id) }}>{titleExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button></Tooltip>}</div> })}</div>
+-      {selected && <section className="review-thread"><header><strong>{selectedHasPoint?`问题 ${selectedKey} · 讨论`:'审核意见 · 讨论'}</strong><span>{selected.replies.length + 1} 条消息</span></header><div className="review-thread-messages" aria-live="polite"><article className="review-thread-message review-thread-doctor"><span className="review-thread-avatar">{selected.author.slice(0, 1)}</span><div><header><strong>{selected.author}</strong><Tag size="small" variant="light">{!selected.authorRole||selected.authorRole==='doctor'?'医生':'审核人'}</Tag><time>{formatAuditTime(legacyTimestamp(selected.time))}</time></header><p>{selected.content}</p></div></article>{selected.replies.map((item) => <article className={`review-thread-message review-thread-${item.role}`} key={item.id}>{item.role === 'designer'&&item.author===user.name&&user.avatar ? <img className="review-thread-avatar" src={user.avatar} alt="" /> : <span className="review-thread-avatar">{item.author.slice(0, 1)}</span>}<div><header><strong>{item.author}</strong><Tag size="small" variant="light">{item.role === 'doctor' ? '医生' : '设计师'}</Tag><time>{formatAuditTime(legacyTimestamp(item.time))}</time></header><p>{item.content}</p></div></article>)}</div><div className="review-composer"><Textarea className="review-composer-input" value={reply} onChange={(value) => setReply(String(value))} placeholder={threadReadOnly?'当前讨论为只读状态':collaboration?.role==='doctor'?'回复设计师…':'回复医生，说明修改位置或处理方式…'} maxlength={240} count={false} autosize={{ minRows: 2, maxRows: 4 }} disabled={threadReadOnly} /><div className="review-composer-actions"><span>{reply.length}/240</span><Tooltip content={listening ? '停止语音识别' : '语音输入'}><button type="button" className={listening ? 'review-voice-button review-voice-active' : 'review-voice-button'} aria-label={listening ? '停止语音识别' : '开始语音输入'} aria-pressed={listening} disabled={threadReadOnly} onClick={toggleSpeech}><Microphone1Icon size={18} /></button></Tooltip><Tooltip content="发送回复"><Button tag="button" shape="circle" theme="primary" aria-label="发送回复" icon={<TSendIcon size={17} />} loading={collaboration?.busy} disabled={threadReadOnly || !reply.trim() || collaboration?.busy} onClick={submitReply} /></Tooltip></div>{listening && <span className="review-listening-state" role="status">正在识别中文，点击麦克风可停止</span>}</div></section>}
++      <div ref={split.listRef} style={split.listStyle} className={expanded ? 'review-issue-list review-issue-list-expanded' : 'review-issue-list review-issue-list-collapsed'}>{visibleComments.map((comment) => { const index = comments.findIndex((item) => item.id === comment.id); const issueKey = String.fromCharCode(65 + index); const titleExpanded = expanded && expandedTitleId === comment.id; return <div key={comment.id} className={comment.id === selected?.id ? 'review-issue-item review-issue-active' : 'review-issue-item'}><button type="button" className="review-issue-select" aria-label={(comment.anchor||!comment.resultId?`定位意见 ${issueKey}：`:'查看审核意见：')+comment.title} aria-pressed={comment.id === selected?.id} onClick={() => onSelect(comment)}><i aria-hidden="true">{issueKey}</i><span className="review-issue-copy"><strong className={titleExpanded ? 'review-issue-title-expanded' : ''} title={titleExpanded ? undefined : comment.title}>{comment.title}</strong></span>{comment.status!=='审核退回'&&<Tag className="review-issue-status" size="small" variant="light" theme={statusThemeFor(comment.status)}>{comment.status}</Tag>}</button>{expanded && <Tooltip content={titleExpanded ? '收起问题标题' : '展开完整标题'}><button type="button" className="review-issue-title-toggle" aria-label={comment.anchor||!comment.resultId?(titleExpanded ? `收起问题 ${issueKey} 标题` : `展开问题 ${issueKey} 完整标题`):(titleExpanded?'收起审核意见标题':'展开审核意见完整标题')} aria-expanded={titleExpanded} onClick={(event) => { event.stopPropagation(); toggleIssueTitle(comment.id) }}>{titleExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button></Tooltip>}</div> })}</div>
++      {expanded&&selected&&<div className="review-thread-resizer" {...split.resizerProps}/>}
++      {selected && <section className="review-thread"><header><strong>问题 {selectedKey} · 讨论</strong><span>{selected.replies.length + 1} 条消息</span></header><div className="review-thread-messages" aria-live="polite"><article className="review-thread-message review-thread-doctor"><span className="review-thread-avatar">{selected.author.slice(0, 1)}</span><div><header><strong>{selected.author}</strong><Tag size="small" variant="light">{!selected.authorRole||selected.authorRole==='doctor'?'医生':'审核人'}</Tag><time>{formatAuditTime(legacyTimestamp(selected.time))}</time></header><p>{selected.content}</p></div></article>{selected.replies.map((item) => <article className={`review-thread-message review-thread-${item.role}`} key={item.id}>{item.role === 'designer'&&item.author===user.name&&user.avatar ? <img className="review-thread-avatar" src={user.avatar} alt="" /> : <span className="review-thread-avatar">{item.author.slice(0, 1)}</span>}<div><header><strong>{item.author}</strong><Tag size="small" variant="light">{item.role === 'doctor' ? '医生' : '设计师'}</Tag><time>{formatAuditTime(legacyTimestamp(item.time))}</time></header><p>{item.content}</p></div></article>)}</div><div className="review-composer"><Textarea className="review-composer-input" value={reply} onChange={(value) => setReply(String(value))} placeholder={threadReadOnly?'当前讨论为只读状态':collaboration?.role==='doctor'?'回复设计师…':'回复医生，说明修改位置或处理方式…'} maxlength={240} count={false} autosize={{ minRows: 2, maxRows: 4 }} disabled={threadReadOnly} /><div className="review-composer-actions"><span>{reply.length}/240</span><Tooltip content={listening ? '停止语音识别' : '语音输入'}><button type="button" className={listening ? 'review-voice-button review-voice-active' : 'review-voice-button'} aria-label={listening ? '停止语音识别' : '开始语音输入'} aria-pressed={listening} disabled={threadReadOnly} onClick={toggleSpeech}><Microphone1Icon size={18} /></button></Tooltip><Tooltip content="发送回复"><Button tag="button" shape="circle" theme="primary" aria-label="发送回复" icon={<TSendIcon size={17} />} loading={collaboration?.busy} disabled={threadReadOnly || !reply.trim() || collaboration?.busy} onClick={submitReply} /></Tooltip></div>{listening && <span className="review-listening-state" role="status">正在识别中文，点击麦克风可停止</span>}</div></section>}
+       {collaboration ? (collaboration.role==='designer'||selected?.canResolve) && <footer className="review-action-dock">
+         {collaboration.role==='designer'?<>
+           {selected&&<Tooltip content={markDisabledReason} disabled={!markDisabledReason}><span className="review-action-target"><Button tag="button" block variant="outline" loading={collaboration.busy} disabled={!!markDisabledReason} onClick={()=>void markModified()}>{selected.status==='已修改 · 待复核'?'当前问题已标记修改':selected.status==='审核通过'?'当前问题已复核':'标记当前问题已修改'}</Button></span></Tooltip>}
+--- before/src/review/review.css
++++ after/src/review/review.css
+@@ -10,3 +10,5 @@
+ .doctor-app.doctor-professional .business-nav{display:none}.doctor-app.doctor-professional .platform-shell{grid-template-columns:minmax(0,1fr)}.doctor-app.doctor-professional .platform-main{padding:0;overflow:hidden}.doctor-app.doctor-professional .doctor-page{height:100%;padding:0;max-width:none;display:block}.doctor-app.doctor-professional .content-stage{overflow:hidden}
+ 
+ .review-workspace-heading :is(.page-back,.review-add-suggestion).t-button{gap:0}
++
++.review-placing .review-marker{pointer-events:none}
+--- before/src/review/useReviewCollaboration.ts
++++ after/src/review/useReviewCollaboration.ts
+@@ -4,14 +4,15 @@
+ import {useAuth} from '../auth/AuthContext';
+ import type {ReviewAnchor,ReviewComment,ReviewCollaboration} from './types';
+ import type {ResultRef} from '../business/SharedResultPreview';
+-type Snapshot={canCreate:boolean;comments:ReviewComment[];asOf:string};
++type Snapshot={result:ResultRef;canView:boolean;canCreate:boolean;comments:ReviewComment[];asOf:string};
+ export function useReviewCollaboration(result?:ResultRef){
+  const {user}=useAuth(),[data,setData]=useState<Snapshot|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),mounted=useRef(true),seq=useRef(0),flight=useRef(false);
+  const requests=useRef(new Map<string,string>());
+  const ref=useRef(result);ref.current=result;
+  const refresh=useCallback(async()=>{if(!result)return;const n=++seq.current;try{const next=await unifiedRequest<Snapshot>('review-collaboration?'+new URLSearchParams({resultId:result.id,version:result.version}));if(mounted.current&&seq.current===n){setData(next);setError('')}return next}catch(e){if(mounted.current&&seq.current===n)setError((e as Error).message);throw e}},[result?.id,result?.version]);
+  useEffect(()=>{mounted.current=true;setData(null);setError('');const load=()=>void refresh().catch(()=>{});load();const id=setInterval(()=>{if(!document.hidden)load()},4000),off=subscribeBusinessChanges(load);window.addEventListener('focus',load);return()=>{mounted.current=false;seq.current++;clearInterval(id);off();window.removeEventListener('focus',load)}},[refresh]);
+- const command=async(action:string,id?:string,extra?:Record<string,unknown>)=>{if(!ref.current||flight.current)throw Error('正在保存，请稍候。');const selected=data?.comments.find(c=>c.id===id),selectedResult=selected?.resultId?{id:selected.resultId,version:selected.resultVersion!}:ref.current;const requestKey=JSON.stringify([action,selectedResult.id,selectedResult.version,id,extra]);const requestId=requests.current.get(requestKey)||crypto.randomUUID();requests.current.set(requestKey,requestId);flight.current=true;setBusy(true);setError('');try{const next=await unifiedRequest<Snapshot>('review-comment',{resultId:selectedResult.id,version:selectedResult.version,action,id,revision:selected?.revision,requestId,...extra});requests.current.delete(requestKey);if(mounted.current)setData(current=>({comments:next.comments,asOf:next.asOf,canCreate:selectedResult.id===ref.current?.id&&selectedResult.version===ref.current?.version?next.canCreate:current?.canCreate||false}));void refresh().catch(()=>{})}catch(e){setError((e as Error).message);throw e}finally{flight.current=false;if(mounted.current)setBusy(false)}};
++ const command=async(action:string,id?:string,extra?:Record<string,unknown>)=>{if(!ref.current||flight.current)throw Error('正在保存，请稍候。');const requested=ref.current;const selected=data?.comments.find(c=>c.id===id),selectedResult=selected?.resultId?{id:selected.resultId,version:selected.resultVersion!}:ref.current;const requestKey=JSON.stringify([action,selectedResult.id,selectedResult.version,id,extra]);const requestId=requests.current.get(requestKey)||crypto.randomUUID();requests.current.set(requestKey,requestId);flight.current=true;setBusy(true);setError('');try{const next=await unifiedRequest<Snapshot>('review-comment',{resultId:selectedResult.id,version:selectedResult.version,action,id,revision:selected?.revision,requestId,...extra});requests.current.delete(requestKey);if(mounted.current&&ref.current?.id===requested.id&&ref.current.version===requested.version)setData(current=>({result:requested,canView:next.canView,comments:next.comments,asOf:next.asOf,canCreate:selectedResult.id===ref.current?.id&&selectedResult.version===ref.current?.version?next.canCreate:current?.canCreate||false}));void refresh().catch(()=>{})}catch(e){setError((e as Error).message);throw e}finally{flight.current=false;if(mounted.current)setBusy(false)}};
+  const collaboration:ReviewCollaboration={role:user?.role==='doctor'?'doctor':'designer',busy,error,asOf:data?.asOf||'',onReply:(id,content)=>command('reply',id,{content}),onModified:id=>command('modified',id),onResolve:id=>command('resolve',id),retry:()=>void refresh().catch(()=>{})};
+- return {comments:data?.comments||[],canCreate:!!data?.canCreate,busy,error,loaded:!!data,collaboration,refresh,create:(content:string,anchor:ReviewAnchor)=>command('create',undefined,{content,anchor}),read:(id:string)=>command('read',id)};
++ const currentData=data?.result.id===result?.id&&data?.result.version===result?.version?data:null;
++ return {canView:!!currentData?.canView,comments:currentData?.comments||[],canCreate:!!currentData?.canCreate,busy,error,loaded:!!currentData,collaboration,refresh,create:(content:string,anchor:ReviewAnchor)=>command('create',undefined,{content,anchor}),read:(id:string)=>command('read',id)};
+ }
+--- before/tests/review-collaboration-20261204.test.mjs
++++ after/tests/review-collaboration-20261204.test.mjs
+@@ -24,19 +24,23 @@
+ const rejects=(fn,status)=>assert.throws(fn,e=>e.status===status);
+ 
+ const anchor={kind:'model',face:0,barycentric:[.2,.3,.5],point:[999,999,999],camera:[10,-10,20],target:[0,0,0]};
+-test('actual model anchor, author, chat and read receipts persist without altering the formal workflow',t=>{
+- const x=setup(t,{persist:true}),a=x.submit(),before=structuredClone([x.service.state.orders,x.service.state.tasks,x.service.state.artifacts]),send=(actor,input)=>reviewCommentCommand(x.service,actor,{resultId:a.id,version:a.version,...input});
+- assert.equal(reviewCollaboration(x.service,x.doctor,{resultId:a.id,version:a.version}).canCreate,true);
++test('draft points remain doctor-only; returned points support actual author, chat and persisted read receipts',t=>{
++ const x=setup(t,{persist:true}),a=x.submit(),send=(actor,input)=>reviewCommentCommand(x.service,actor,{resultId:a.id,version:a.version,...input});
++ const formalBefore=structuredClone([x.service.state.orders,x.service.state.tasks,x.service.state.artifacts]);
+  const added=send(x.doctor,{action:'create',requestId:'create-1',content:'请检查此处边界。',anchor,author:'伪造医生',status:'审核通过'}),id=added.id;
+  assert.deepEqual(added.comments[0].anchor.point,[6,10,0]);assert.equal(added.comments[0].author,x.doctor.name);assert.equal(added.comments[0].status,'待修改');
+  assert.equal(send(x.doctor,{action:'create',requestId:'create-1',content:'重试',anchor}).comments.length,1);
++ const hidden=reviewCollaboration(x.service,x.engineer,{resultId:a.id,version:a.version});assert.equal(hidden.canView,false);assert.deepEqual(hidden.comments,[]);
++ rejects(()=>send(x.engineer,{action:'reply',id,requestId:'early',content:'不得提前回复'}),403);rejects(()=>send(x.engineer,{action:'read',id}),403);
+  rejects(()=>send(x.engineer,{action:'create',requestId:'illegal',content:'非法',anchor}),403);
+  for(const foreign of [x.sales,x.other,{...x.engineer,id:'foreign'}])rejects(()=>reviewCollaboration(x.service,foreign,{resultId:a.id,version:a.version}),403);
++ assert.deepEqual([x.service.state.orders,x.service.state.tasks,x.service.state.artifacts],formalBefore);
++ reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned'},x.authentication);const after=structuredClone([x.service.state.orders,x.service.state.tasks,x.service.state.artifacts]);
+  const msg={action:'reply',id,requestId:'reply-1',content:'已收到，准备检查。',role:'doctor',author:'伪造作者'};send(x.engineer,msg);send(x.engineer,msg);
+  const snapshot=reviewCollaboration(x.service,x.doctor,{resultId:a.id,version:a.version});assert.equal(snapshot.comments[0].replies.length,1);assert.equal(snapshot.comments[0].replies[0].author,x.engineer.name);assert.equal(snapshot.comments[0].replies[0].role,'designer');
+- assert.equal(snapshot.comments[0].canMarkModified,false);rejects(()=>send(x.engineer,{action:'modified',id,revision:2}),403);
++ assert.equal(snapshot.comments[0].canMarkModified,false);rejects(()=>send(x.engineer,{action:'modified',id,revision:1}),409);
+  send(x.doctor,{action:'read',id});assert.equal(reviewCollaboration(x.service,x.doctor,{resultId:a.id,version:a.version}).comments[0].unread,false);
+- x.service.reload();assert.equal(x.service.state.reviewComments.length,1);assert.deepEqual([x.service.state.orders,x.service.state.tasks,x.service.state.artifacts],before);
++ x.service.reload();assert.equal(x.service.state.reviewComments.length,1);assert.deepEqual([x.service.state.orders,x.service.state.tasks,x.service.state.artifacts],after);
+ });
+ test('return and resubmit retain original point and discussions on original file; completion locks chat',t=>{
+  const x=setup(t),a=x.submit(),command=(actor,action,id,extra={})=>reviewCommentCommand(x.service,actor,{resultId:a.id,version:a.version,action,id,...extra});
+@@ -47,7 +51,7 @@
+  command(x.doctor,'resolve',id,{revision:2});assert.equal(reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version}).comments.find(c=>c.id===id).status,'审核通过');
+  rejects(()=>command(x.doctor,'create',undefined,{requestId:'old',content:'旧版本',anchor}),403);
+  reviewResult(x.service,x.doctor,{id:b.id,resultVersion:b.version,version:b.revision,result:'approved',reason:'同意通过。'},x.authentication);
+- rejects(()=>command(x.engineer,'reply',id,{requestId:'locked',content:'不能写入'}),403);assert.equal(reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}).comments.find(c=>c.id===id).canReply,false);
++ rejects(()=>command(x.engineer,'reply',id,{requestId:'locked',content:'不能写入'}),403);assert.equal(reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}).canView,false);assert.deepEqual(reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}).comments,[]);
+ });
+ test('invalid or foreign anchors fail atomically and slice anchors validate against actual indexed dimensions',t=>{
+  const x=setup(t),a=x.submit(),send=anchor=>reviewCommentCommand(x.service,x.doctor,{resultId:a.id,version:a.version,action:'create',requestId:crypto.randomUUID(),content:'请核对。',anchor});
+@@ -59,8 +63,8 @@
+  assert.equal(x.service.state.reviewComments.length,1);
+ });
+ test('ordinary previous return opinions provide real chat without invented spatial locations or read-time writes',t=>{
+- const x=setup(t,{persist:true}),a=x.submit();reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'请复核左侧边界。'},x.authentication);const original=structuredClone(x.service.state.events.find(e=>e.resultId===a.id&&e.type==='review-return')),b=x.submit('new-submission'),before=structuredClone(x.service.state);
+- const view=reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}),thread=view.comments.find(c=>c.id==='decision:'+original.id);assert(thread);assert.equal(thread.content,original.reason);assert.equal(thread.author,original.actor);assert.equal(thread.status,'审核退回');assert.equal(thread.resultId,a.id);assert.equal(thread.anchor,undefined);assert.equal(thread.canReply,true);assert.equal(thread.canMarkModified,false);assert.deepEqual(x.service.state,before);
++ const x=setup(t,{persist:true}),a=x.submit();reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'请复核左侧边界。'},x.authentication);const original=structuredClone(x.service.state.events.find(e=>e.resultId===a.id&&e.type==='review-return')),b=x.submit('new-submission');assert.equal(reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}).canView,false);reviewResult(x.service,x.doctor,{id:b.id,resultVersion:b.version,version:b.revision,result:'returned'},x.authentication);const before=structuredClone(x.service.state);
++ const view=reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}),thread=view.comments.find(c=>c.id==='decision:'+original.id);assert(thread);assert.equal(thread.content,original.reason);assert.equal(thread.author,original.actor);assert.equal(thread.status,'审核退回');assert.equal(thread.resultId,a.id);assert.equal(thread.anchor,undefined);assert.equal(thread.canReply,true);assert.equal(thread.canMarkModified,true);assert.deepEqual(x.service.state,before);
+  const reply=reviewCommentCommand(x.service,x.engineer,{resultId:a.id,version:a.version,action:'reply',id:thread.id,requestId:'ordinary-chat',content:'已按要求修改，请查看新提交的模型。'});assert.equal(reply.comments.find(c=>c.id===thread.id).replies[0].author,x.engineer.name);x.service.reload();assert.equal(reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version}).comments.find(c=>c.id===thread.id).replies[0].content,'已按要求修改，请查看新提交的模型。');assert.deepEqual(x.service.state.events.find(e=>e.id===original.id),original);assert.equal(x.service.state.reviewComments.find(c=>c.id===thread.id).anchor,undefined);
+ });
+ test('CAD orthographic camera state is validated and retained on the exact STL anchor',t=>{
+@@ -80,3 +84,15 @@
+  assert.equal(view.comments.length,3);assert(view.comments[0].anchor);assert(view.comments[1].anchor);assert.equal(view.comments.at(-1).id,'decision:'+old.id);assert.equal(view.comments.at(-1).anchor,undefined);assert.equal(view.comments.at(-1).content,old.reason);
+  assert.deepEqual(x.service.state,before);assert.deepEqual(x.service.state.events.find(e=>e.id===old.id),old);
+ });
++
++test('each submission round releases all feedback only after its exact successful return; drafts do not leak in designer events',t=>{
++ const x=setup(t),a=x.submit();for(const n of [1,2,3])reviewCommentCommand(x.service,x.doctor,{resultId:a.id,version:a.version,action:'create',requestId:'draft-'+n,content:'定位意见'+n,anchor});
++ const view=()=>reviewCollaboration(x.service,x.engineer,{resultId:a.id,version:a.version});
++ assert.equal(view().canView,false);assert.deepEqual(view().comments,[]);assert.equal(x.service.designerSnapshot(x.engineer).events.some(e=>e.type==='review-comment-added'),false);
++ rejects(()=>reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:99,result:'returned'},x.authentication),409);assert.equal(view().canView,false);
++ reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned'},x.authentication);assert.equal(view().canView,true);assert.equal(view().comments.length,3);assert.equal(x.service.designerSnapshot(x.engineer).events.filter(e=>e.type==='review-comment-added').length,3);
++ const b=x.submit('round-two');reviewCommentCommand(x.service,x.doctor,{resultId:b.id,version:b.version,action:'create',requestId:'new-draft',content:'下一轮私有意见',anchor});
++ assert.equal(reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}).canView,false);assert.deepEqual(view().comments,[]);assert.equal(x.service.designerSnapshot(x.engineer).events.some(e=>e.type.startsWith('review-comment-')),false);
++ const first=x.service.state.reviewComments[0];rejects(()=>reviewCommentCommand(x.service,x.engineer,{resultId:a.id,version:a.version,action:'read',id:first.id}),403);
++ reviewResult(x.service,x.doctor,{id:b.id,resultVersion:b.version,version:b.revision,result:'approved'},x.authentication);assert.equal(view().canView,false);assert.deepEqual(view().comments,[]);assert.equal(x.service.state.reviewComments.length,4);
++});
+--- /dev/null
++++ after/server/unified/reviewFeedback.mjs
+@@ -0,0 +1,13 @@
++// Current-round feedback is released only by the existing exact-version return decision.
++export function resultFeedbackReturned(state,taskId,resultId,resultVersion){
++ return state.events.some(e=>e.type==='review-return'&&e.taskId===taskId&&e.resultId===resultId&&e.resultVersion===resultVersion);
++}
++export function taskFeedbackAvailable(state,task){
++ const latest=state.artifacts.find(a=>a.taskId===task?.id&&a.id===task?.review?.at(-1)?.submissionId);
++ return !!latest&&resultFeedbackReturned(state,task.id,latest.id,latest.version);
++}
++export function designerFeedbackEventVisible(state,event){
++ if(!event.type?.startsWith('review-comment-'))return true;
++ const task=state.tasks.find(t=>t.id===event.taskId);
++ return taskFeedbackAvailable(state,task)&&resultFeedbackReturned(state,event.taskId,event.resultId,event.resultVersion);
++}
+--- /dev/null
++++ after/src/review/useReviewSplit.ts
+@@ -0,0 +1,35 @@
++import {useLayoutEffect,useRef,useState} from 'react';
++import type {CSSProperties,KeyboardEvent,PointerEvent} from 'react';
++const minimum=56,handleSize=6;
++export function useReviewSplit(enabled:boolean,layoutKey:string){
++ const panelRef=useRef<HTMLElement>(null),listRef=useRef<HTMLDivElement>(null);
++ const [height,setHeight]=useState<number|null>(null),[resizing,setResizing]=useState(false),[range,setRange]=useState({max:280,current:224});
++ const drag=useRef<{pointerId:number;y:number;height:number}|null>(null);
++ const limits=()=>{
++  const panel=panelRef.current;if(!panel)return {max:280,current:224};
++  const size=(selector:string)=>{const el=panel.querySelector(selector);if(!el)return 0;const style=getComputedStyle(el);return el.getBoundingClientRect().height+(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0)};
++  const fixed=size('.review-panel-header')+size('.t-alert')+size('.shared-text-review-opinions')+size('.review-action-dock')+handleSize;
++  const discussion=size('.review-thread>header')+size('.review-composer')+88;
++  return {max:Math.max(minimum,Math.floor(panel.clientHeight-fixed-discussion)),current:listRef.current?.getBoundingClientRect().height||minimum};
++ };
++ const clamp=(value:number,max:number)=>Math.round(Math.max(minimum,Math.min(max,value)));
++ useLayoutEffect(()=>{
++  if(!enabled||!panelRef.current)return;
++  const update=()=>{const next=limits();setRange(old=>old.max===next.max&&old.current===next.current?old:next);setHeight(current=>current===null?(next.current>next.max?next.max:null):clamp(current,next.max))};
++  const observer=new ResizeObserver(update);observer.observe(panelRef.current);
++  for(const selector of ['.review-panel-header','.review-thread>header','.review-composer','.review-action-dock']){const el=panelRef.current.querySelector(selector);if(el)observer.observe(el)}
++  update();return()=>observer.disconnect();
++ },[enabled,layoutKey]);
++ const onPointerDown=(event:PointerEvent<HTMLDivElement>)=>{
++  if(event.button!==0)return;event.preventDefault();const next=limits(),current=clamp(next.current,next.max);
++  event.currentTarget.focus();event.currentTarget.setPointerCapture(event.pointerId);drag.current={pointerId:event.pointerId,y:event.clientY,height:current};setHeight(current);setResizing(true);
++ };
++ const onPointerMove=(event:PointerEvent<HTMLDivElement>)=>{const start=drag.current;if(start?.pointerId===event.pointerId)setHeight(clamp(start.height+event.clientY-start.y,limits().max))};
++ const stop=(event:PointerEvent<HTMLDivElement>)=>{drag.current=null;setResizing(false);if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId)};
++ const onKeyDown=(event:KeyboardEvent<HTMLDivElement>)=>{
++  const next=limits(),value=height??next.current,keys:Record<string,number>={ArrowUp:value-16,ArrowDown:value+16,Home:minimum,End:next.max};
++  if(event.key in keys){event.preventDefault();setHeight(clamp(keys[event.key],next.max))}
++ };
++ const listStyle:CSSProperties|undefined=enabled&&height!==null?{height,flex:`0 0 ${height}px`,maxHeight:'none'}:undefined;
++ return {panelRef,listRef,listStyle,resizing,resizerProps:{role:'separator' as const,'aria-label':'调整意见列表和讨论区域高度','aria-orientation':'horizontal' as const,'aria-valuemin':minimum,'aria-valuemax':range.max,'aria-valuenow':Math.round(height??range.current),tabIndex:0,onPointerDown,onPointerMove,onPointerUp:stop,onPointerCancel:stop,onLostPointerCapture:stop,onKeyDown}};
++}

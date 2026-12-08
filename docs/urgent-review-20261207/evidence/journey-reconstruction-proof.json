@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-07",
+  "directory": "/Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/.local/urgent-review-20261207/runtime-1796612337164",
+  "checks": [
+    "zero-point return is fully visible to designer",
+    "doctor sees actionable current V02",
+    "designer cannot view doctor draft points before return",
+    "doctor return V02 persisted with required text",
+    "designer locates point A on the original version",
+    "designer locates point B on the original version",
+    "designer locates point C on the original version",
+    "V03 saved as distinct actual test geometry file",
+    "automatic reviewer V03 equals order verified doctor",
+    "doctor sees actionable current V03",
+    "reconstruction V03 locks exact bytes and completes only stage zero",
+    "returned V01 and V02 plus points remain with distinct file hashes",
+    "CAD references exact approved V03"
+  ],
+  "errors": [],
+  "outcome": "created-assigned",
+  "salesId": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+  "orderId": "SO-c166cf25",
+  "businessNo": "CV-2026-0080",
+  "hospitalId": "H-A",
+  "doctorId": "DOCTOR-DEMO-RECORD-05",
+  "leaderId": "ADM-L01",
+  "imaging": {
+    "id": "IA-2d003567bfd72c77fc9bec328fc001e29fefb7e3",
+    "orderId": "SO-c166cf25",
+    "status": "completed",
+    "stage": "影像技术检查与序列索引已完成。",
+    "startedAt": "2026-12-07T02:59:07.054Z",
+    "attachments": [
+      {
+        "id": "567745ff-a79c-4c68-8c57-93c6783a1a33",
+        "orderId": "SO-c166cf25",
+        "ownerId": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+        "uploadedByName": "李明",
+        "taskId": null,
+        "purpose": "order",
+        "name": "complete-series.zip",
+        "type": "application/zip",
+        "size": 58970,
+        "sha256": "4b8c489a8fdcbcc21806ccaf9a8a362e08181447eff9ca81d3d63ac17f51da00",
+        "uploadedAt": "2026-12-07T02:59:06.760Z",
+        "category": "imaging",
+        "relativePath": "",
+        "streamed": true,
+        "linked": false
+      }
+    ],
+    "series": [
+      {
+        "studyId": "2.25.2026120205",
+        "seriesUid": "2.25.202612020501",
+        "patientKey": "ff516d01574a4d019eeb6748ab907f2f98420fe7f27b9fe9deb21cfb90b33877",
+        "attachmentIds": [
+          "567745ff-a79c-4c68-8c57-93c6783a1a33"
+        ],
+        "name": "Synthetic CT phantom",
+        "modality": "CT",
+        "format": "DICOM",
+        "instanceCount": 48,
+        "studyDate": "20261202",
+        "invert": false,
+        "id": "IS-a51976bf80d3c3c50434453af4a00aa6",
+        "x": 128,
+        "y": 128,
+        "z": 48,
+        "slices": 48,
+        "spacing": [
+          0.8,
+          0.8,
+          1.1999999999999993
+        ],
+        "affine": [
+          [
+            -0.8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -0.8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1.1999999999999993,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "windowCenter": 300,
+        "windowWidth": 1600,
+        "usable": true,
+        "byteLength": 3145728,
+        "previewShape": [
+          64,
+          64,
+          48
+        ],
+        "min": -1000,
+        "max": 939,
+        "file": "IS-a51976bf80d3c3c50434453af4a00aa6.f32"
+      }
+    ],
+    "usable": true,
+    "studies": 1,
+    "instanceCount": 48,
+    "ignoredFiles": 0,
+    "patientKeys": [
+      "ff516d01574a4d019eeb6748ab907f2f98420fe7f27b9fe9deb21cfb90b33877"
+    ],
+    "defaultSeriesId": "IS-a51976bf80d3c3c50434453af4a00aa6",
+    "errors": [],
+    "error": null,
+    "warnings": [],
+    "completedAt": "2026-12-07T02:59:08.132Z"
+  },
+  "projectId": "PRJ-758407ea-3096-4614-a764-f77f0aadd981",
+  "taskIds": [
+    "TASK-d2c8acef-6bea-4951-9065-94b04a872e31",
+    "TASK-710b008c-9778-4be7-9b74-804b6884b9e1",
+    "TASK-2f0e8413-9057-49dc-ae27-35437f8b3aec",
+    "TASK-964aaf27-5a88-46ff-8dcb-b12a33f0328f"
+  ],
+  "guardPassed": true,
+  "reconstructionFiles": [
+    {
+      "id": "fecda087-c937-4992-a9e1-3f4e26937202",
+      "version": "V01",
+      "fileId": "6ce25740-f049-496b-8a88-f818f8208998",
+      "hash": "96e979e5be00444861b01c0036a77ad73015b785e52227ccef19545cbc98cafd"
+    },
+    {
+      "id": "e3efd813-12dc-4719-8c97-01df6e04e22b",
+      "version": "V02",
+      "fileId": "138c2dd3-f506-4da7-b0d8-697c90bb5c58",
+      "hash": "fdf8f3623ffcd846809f950b2af35130b0bea4553f35307ecfef228a2200388b"
+    },
+    {
+      "id": "738f37a4-7ad7-42e5-b6cc-533c3ada97d7",
+      "version": "V03",
+      "fileId": "9e337a3b-167a-41b3-999b-a116d4c6f8d9",
+      "hash": "a8f5407cc18715c0124fc0298f4f2a77076eb41a9281d36bb4687d76c393a091"
+    }
+  ],
+  "returnReasons": {
+    "V01": "请修整测试模型边界后重新提交。此轮没有空间定位意见。",
+    "V02": "请按A、B、C定位意见调整测试模型，并重新提交。"
+  },
+  "reconstructionError": "designer cannot view doctor draft points before return",
+  "reconstructionApproved": {
+    "id": "738f37a4-7ad7-42e5-b6cc-533c3ada97d7",
+    "version": "V03",
+    "stage": 0,
+    "revision": 2,
+    "submittedTaskVersion": 7,
+    "reviewerId": "DOCTOR-DEMO-05",
+    "fileId": "9e337a3b-167a-41b3-999b-a116d4c6f8d9",
+    "fileHash": "a8f5407cc18715c0124fc0298f4f2a77076eb41a9281d36bb4687d76c393a091",
+    "name": "QA-业务验收测试几何-V03.stl",
+    "format": "STL",
+    "size": 406,
+    "taskId": "TASK-d2c8acef-6bea-4951-9065-94b04a872e31",
+    "orderId": "SO-c166cf25",
+    "projectId": "PRJ-758407ea-3096-4614-a764-f77f0aadd981",
+    "reviewStatus": "审核通过",
+    "source": "isolated-shared",
+    "submittedBy": "chen-yu",
+    "submittedAt": "2026-12-07T03:05:48.131Z",
+    "reviewResponsibility": {
+      "reviewMethod": "doctor-account",
+      "reviewerAccountId": "DOCTOR-DEMO-05",
+      "doctorId": "DOCTOR-DEMO-RECORD-05",
+      "identityVerification": "controlled-local-demo",
+      "authenticationEventId": "iG7U3901xDzdOeh1P6TJ55SueimR-ZYrhfyyToSyWsk"
+    },
+    "reviewedAt": "2026-12-07T03:05:53.157Z",
+    "reviewerName": "林知远",
+    "locked": true,
+    "lockedAt": "2026-12-07T03:05:53.157Z",
+    "lockedBy": "DOCTOR-DEMO-05",
+    "lockOrigin": "professional-review"
+  },
+  "reconstructionPassed": true
+}

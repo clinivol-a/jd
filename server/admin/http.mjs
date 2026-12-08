@@ -1,10 +1,20 @@
+import {reviewCollaboration,reviewCommentCommand} from '../unified/reviewCollaboration.mjs';
+import {reconstructionModel,submitReconstruction} from '../unified/reconstruction.mjs';
+import {imagingHttp} from '../imaging/http.mjs';
+import {uploadBusinessFile,orderFile,sourceAttachment} from '../unified/files.mjs';
+import {reviewerSnapshot,reviewResult,resultAccess,resultPreview} from '../unified/professionalReview.mjs';
+import {leaderActor,leaderSnapshot,leaderCommand} from '../leader/service.mjs';
+import {isBusinessLeader,isAdministrator} from '../../src/auth/memberAccess.mjs';
 import {adminResultPreview} from './resultPreview.mjs';
 import {renderDoctorPreview} from '../doctor-preview.mjs';
 import {AdminFailure} from './service.mjs';
+import {salesTeamSnapshot} from './salesTeam.mjs';
 import {managementActor} from './memberAccess.mjs';
+import {createHash} from 'node:crypto';
+import {doctorSnapshot,configureDoctorAccess,configureCaseGrant,createAssistance,confirmAssistance,assistanceTargets,assistancePreview,assistanceFile,reportPreview,resultDocumentPreview} from '../doctor/service.mjs';
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function adminHandler(auth,admin,{origin}) {
- return async(req,res)=>{
+ const handler=async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');
   try{
    if(process.env.NODE_ENV==='production'||auth.mode!=='local'||!auth.demoMode)throw new AdminFailure('接口不存在。',404);
@@ -15,25 +25,58 @@ export function adminHandler(auth,admin,{origin}) {
    let actor=auth.require(auth.device(token));const url=new URL(req.url,origin);
    if(url.pathname.startsWith('/api/admin/business/')){
     const action=url.pathname.slice('/api/admin/business/'.length);let body={};
-    if(req.method==='POST'){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(action==='doctor-upload'?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
+    const fileActor=isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor;
+    if(await imagingHttp(admin.shared,fileActor,action,req,res,url))return;
+    if(req.method==='POST'){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(['doctor-upload','order-upload','result-upload'].includes(action)?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
     let result;
-    if(req.method==='GET'&&action==='sales')result=admin.shared.salesSnapshot(actor);
-    else if(req.method==='GET'&&action==='directory')result=admin.institutions.salesSnapshot(actor);
+    const authentication={authenticationEventId:auth.audit.filter(e=>e.accountId===actor.id&&e.deviceId===auth.device(token).id&&['login','scan-confirmed'].includes(e.type)).at(-1)?.id||null,sessionReference:createHash('sha256').update(token).digest('hex')};
+    if(req.method==='GET'&&action==='leader')result=leaderSnapshot(admin,actor);
+    else if(req.method==='POST'&&action==='leader-command')result=leaderCommand(admin,actor,body);
+    else if(req.method==='GET'&&action==='sales')result=admin.shared.salesSnapshot(actor);
+    else if(req.method==='GET'&&action==='sales-team')result=salesTeamSnapshot(admin,actor);
+    else if(req.method==='GET'&&action==='directory')result={...admin.institutions.salesSnapshot(actor),projectNames:admin.projectNames.list(actor).items};
+    else if(req.method==='GET'&&action==='project-names')result=admin.projectNames.list(actor);
+    else if(req.method==='POST'&&action==='project-name-command')result=admin.projectNames.command(actor,body);
     else if(req.method==='POST'&&action==='doctor-upload')result=admin.institutions.upload(actor,body);
     else if(req.method==='GET'&&action==='doctor-file'){const file=admin.institutions.file(actor,url.searchParams.get('id'));const rendered=await renderDoctorPreview(file.bytes,file.type,Number(url.searchParams.get('page')||1));res.setHeader('X-Preview-Pages',String(rendered.pages));res.setHeader('Content-Type','image/png');res.setHeader('X-Content-Type-Options','nosniff');res.end(rendered.bytes);return;}
     else if(req.method==='POST'&&action==='doctor-save')result=admin.institutions.saveDoctor(actor,body);
+    else if(req.method==='POST'&&['order-upload','result-upload'].includes(action))result=uploadBusinessFile(admin.shared,actor,body);
+    else if(req.method==='GET'&&['order-file','task-file','result-file'].includes(action)){const fileActor=isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor;const r=action==='order-file'?orderFile(admin.shared,fileActor,url.searchParams.get('id')):action==='task-file'?sourceAttachment(admin.shared,fileActor,url.searchParams.get('orderId'),url.searchParams.get('fileId')):resultAccess(admin.shared,fileActor,url.searchParams.get('resultId'),url.searchParams.get('version'));res.setHeader('Content-Type',r.type);res.setHeader('Content-Disposition','inline');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox");res.end(Buffer.from(r.bytes));return;}
+    else if(req.method==='GET'&&action==='result-preview')result=resultPreview(admin.shared,isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor,url.searchParams.get('resultId'),url.searchParams.get('version'));
+    else if(req.method==='GET'&&action==='reconstruction-model')result=reconstructionModel(admin.shared,actor,url.searchParams.get('taskId'),url.searchParams.get('fileId'));
+    else if(req.method==='POST'&&action==='reconstruction-submit')result=submitReconstruction(admin.shared,actor,body);
+    else if(req.method==='GET'&&action==='review-collaboration')result=reviewCollaboration(admin.shared,actor,{resultId:url.searchParams.get('resultId'),version:url.searchParams.get('version')});
+    else if(req.method==='POST'&&action==='review-comment')result=reviewCommentCommand(admin.shared,actor,body);
+    else if(req.method==='GET'&&action==='reviewer')result=reviewerSnapshot(admin.shared,actor);
+    else if(req.method==='POST'&&action==='review-result')result=reviewResult(admin.shared,actor,body,authentication);
+    else if(req.method==='GET'&&action==='doctor-desk')result=doctorSnapshot(admin.shared,actor);
+    else if(req.method==='POST'&&action==='doctor-access')result=configureDoctorAccess(admin,actor,body);
+    else if(req.method==='POST'&&action==='doctor-case-grant')result=configureCaseGrant(admin,actor,body);
+    else if(req.method==='POST'&&action==='review-assistance-create')result=createAssistance(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='review-assistance-confirm')result=confirmAssistance(admin.shared,actor,body,authentication);
+    else if(req.method==='GET'&&action==='review-assistance-targets')result=assistanceTargets(admin.shared,actor,url.searchParams.get('orderId'));
+    else if(req.method==='GET'&&action==='review-assistance-preview')result=assistancePreview(admin.shared,actor,url.searchParams.get('assistanceId'));
+    else if(req.method==='GET'&&action==='review-assistance-file'){const r=assistanceFile(admin.shared,actor,url.searchParams.get('assistanceId'));res.setHeader('Content-Type',r.type);res.setHeader('Content-Disposition','inline');res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox");res.end(r.bytes);return;}
+    else if(req.method==='GET'&&action==='doctor-report-preview'){const r=await reportPreview(admin.shared,actor,url.searchParams.get('orderId'),url.searchParams.get('fileId'),Number(url.searchParams.get('page')||1));res.setHeader('Content-Type','image/png');res.setHeader('X-Preview-Pages',String(r.pages));res.end(r.bytes);return;}
+    else if(req.method==='GET'&&action==='doctor-result-document'){const r=await resultDocumentPreview(admin.shared,actor,url.searchParams);res.setHeader('Content-Type','image/png');res.setHeader('X-Preview-Pages',String(r.pages));res.end(r.bytes);return;}
     else if(req.method==='GET'&&action==='designer')result=admin.shared.designerSnapshot(actor);
     else if(req.method==='POST'&&action==='save')result=admin.shared.save(actor,body);
     else if(req.method==='POST'&&action==='submit')result=admin.receiveOrder(actor,body);
     else if(req.method==='POST'&&action==='delete')result=admin.shared.remove(actor,body);
-    else if(req.method==='POST'&&action==='task')result=admin.shared.taskCommand(actor,body);
+    else if(req.method==='POST'&&action==='task')result=admin.shared.taskCommand(actor,body,{requireFile:true});
     else throw new AdminFailure('接口不存在。',404);
     res.end(JSON.stringify(result));return;
    }
-   actor=managementActor(admin,actor);
+   if(isBusinessLeader(actor)&&!isAdministrator(actor)){
+    actor=leaderActor(admin,actor);
+    if(req.method==='GET'&&url.pathname==='/api/admin/state')throw new AdminFailure('请通过业务组长工作台查看本人负责业务。',403);
+    if(req.method==='POST'&&url.pathname==='/api/admin/command')throw new AdminFailure('请通过业务组长工作台提交操作。',403);
+   }else actor=managementActor(admin,actor);
    if(req.method==='GET'&&url.pathname==='/api/admin/state'){res.end(JSON.stringify(admin.snapshot(actor)));return}
    if(req.method==='GET'&&url.pathname==='/api/admin/result-preview'){res.end(JSON.stringify(adminResultPreview(admin,actor,url.searchParams.get('resultId'),url.searchParams.get('resultVersion'))));return}
    if(req.method==='GET'&&url.pathname==='/api/admin/order-attachment'){
+    if(actor.role==='leader'){admin.shared.reload();admin.shared.order(actor,url.searchParams.get('orderId'));}
+    if(await imagingHttp(admin.shared,actor,'task-file',req,res,url))return;
     const result=admin.orderAttachment(actor,url.searchParams.get('orderId'),url.searchParams.get('fileId'));
     res.setHeader('Content-Type',result.type);res.setHeader('Content-Disposition','inline');res.setHeader('X-Content-Type-Options','nosniff');
     res.end(Buffer.from(result.bytes));return;
@@ -45,6 +88,8 @@ export function adminHandler(auth,admin,{origin}) {
     let text='';for await(const chunk of req){text+=chunk;if(Buffer.byteLength(text)>32768)throw new AdminFailure('请求内容过大。',413)}let body;try{body=JSON.parse(text)}catch{throw new AdminFailure('请求格式不正确。')};const result=admin.command(actor,body);if(result.file){res.setHeader('Content-Type',result.mime);res.setHeader('Content-Disposition','attachment; filename="'+result.filename+'"');res.setHeader('X-Content-Type-Options','nosniff');res.end(result.file);return}res.end(JSON.stringify(result));return
    }
    throw new AdminFailure('接口不存在。',404)
-  }catch(error){res.statusCode=error.status||500;res.end(JSON.stringify({error:error.status?error.message:'管理服务暂不可用，请重试。'}))}
- }
+  }catch(error){if(res.headersSent){res.destroy();return;}res.statusCode=error.status||500;res.end(JSON.stringify({error:error.status?error.message:'管理服务暂不可用，请重试。',...(error.code?{code:error.code}:{})}))}
+ };
+ handler.close=()=>admin.shared.imaging?.close();
+ return handler;
 }

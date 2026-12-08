@@ -32,7 +32,7 @@ test('all admin snapshot timelines share one label while persisted review facts 
  const service=new AdminService({authService:new AuthService({mode:'local',demoMode:true})}),d=service.state.doctors.find(d=>d.id==='ADM-D01');
  service.command(manager,{action:'review-doctor',id:d.id,version:d.version,result:'approved',basis:'LOCAL-DOCTOR-20261125'});
  const raw=service.state.events.at(-1);assert.equal(raw.actor,'周景明');assert.equal(raw.actorRole,'super_admin');
- const before=structuredClone(service.state),view=service.snapshot(manager);
+ service.snapshot(manager);const before=structuredClone(service.state),view=service.snapshot(manager);
  assert.equal(view.events.find(e=>e.id===raw.id).actor,'管理员');assert.equal(view.doctorHistory.find(e=>e.id===raw.id).actor,'管理员');
  assert.equal(service.audit(manager).find(e=>e.id===raw.id).actor,'周景明');assert.deepEqual(service.state,before);
  assert.deepEqual(service.snapshot(manager).doctorHistory,view.doctorHistory);

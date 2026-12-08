@@ -1,0 +1,91 @@
+{
+  "businessNo": "CV-2026-0081",
+  "orderId": "SO-da9697e4",
+  "outcome": "passed",
+  "browserChecks": 45,
+  "browserErrors": [],
+  "roles": [
+    {
+      "role": "sales",
+      "accountId": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+      "businessNo": "CV-2026-0081",
+      "status": "已完成"
+    },
+    {
+      "role": "leader",
+      "accountId": "ADM-L01",
+      "businessNo": "CV-2026-0081",
+      "status": "已完成"
+    },
+    {
+      "role": "designer",
+      "accountId": "chen-yu",
+      "businessNo": "CV-2026-0081",
+      "status": "已完成"
+    },
+    {
+      "role": "doctor",
+      "accountId": "DOCTOR-DEMO-05",
+      "businessNo": "CV-2026-0081",
+      "status": "已完成"
+    },
+    {
+      "role": "admin",
+      "accountId": "super-admin",
+      "businessNo": "CV-2026-0081",
+      "status": "已完成"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "2ad15c88-5606-49c3-ac3d-e0f07e8a0620",
+      "version": "V01",
+      "taskId": "TASK-ce111ee0-4cf6-4eb1-bb05-18b0a8da74ce",
+      "reviewStatus": "审核退回",
+      "fileId": "d8e7a88a-25e8-479c-b17d-3e9ee18baa1e",
+      "fileHash": "e932392c5b3cefccb080d520918b8294ccc6d5821a0a2824446f53055c0ab71b",
+      "simulated": true,
+      "submissionKind": "simulation"
+    },
+    {
+      "id": "fdc9f438-88d5-44f1-89c9-7d6510266488",
+      "version": "V02",
+      "taskId": "TASK-ce111ee0-4cf6-4eb1-bb05-18b0a8da74ce",
+      "reviewStatus": "审核通过",
+      "fileId": "729b783b-50b3-4e2f-9801-d3b31c941a2e",
+      "fileHash": "3e63f65346236949655f922dddcc5d4079081b2ee9a55a93cc6890d0ce30ddfc",
+      "simulated": true,
+      "submissionKind": "simulation"
+    },
+    {
+      "id": "cae09760-a048-48f5-9a8c-0947a9433403",
+      "version": "V01",
+      "taskId": "TASK-1df1c470-8b4f-44db-b6e0-30c4f7f23912",
+      "reviewStatus": "审核通过",
+      "fileId": "2787e482-b771-4fba-8f11-f8243c7d93f2",
+      "fileHash": "bc69964006a6199e33e9f01935a20bee401c4980238b06e4987887a123e8b2dc",
+      "simulated": true,
+      "submissionKind": "simulation"
+    },
+    {
+      "id": "e1a8cd6c-cfcf-4e7e-a0b0-9a1702edf97a",
+      "version": "V01",
+      "taskId": "TASK-1529f88f-11f9-4da1-b437-d2c597566cdd",
+      "reviewStatus": "审核通过",
+      "fileId": "07a558ef-6499-4e29-b2fa-04220baaaa89",
+      "fileHash": "31012df5141c5d75575b7757f21afeabc24980a028bf9d4071c895091981e238",
+      "simulated": true,
+      "submissionKind": "simulation"
+    },
+    {
+      "id": "5c404800-a691-4755-b48b-54c22898ecd1",
+      "version": "V01",
+      "taskId": "TASK-3f9d9b23-94c7-4734-b7de-93e5357c80f6",
+      "reviewStatus": "审核通过",
+      "fileId": "421ab573-0f91-4025-8300-4718baf12e52",
+      "fileHash": "cec6ed01412f71a3b24ca0d07a1426e1f8f05e3c2a3a7f791fac40d65a2a991f",
+      "simulated": true,
+      "submissionKind": "simulation"
+    }
+  ]
+}

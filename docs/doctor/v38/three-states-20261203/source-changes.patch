@@ -1,0 +1,769 @@
+--- a/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
++++ b/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
+@@ -51,9 +51,9 @@
+ 
+ 医生不从公开注册或退回补正选择岗位，前后端均排除/拒绝doctor，内部职业目录保留。销售建档或邀请补齐资质后，由管理员审核通过并预开通无初始密码的待激活账号，建立明确verified Account ID↔Doctor ID绑定；本人首次有效短信proof登录才激活一次。激活后同一账号可设置密码或绑定微信，不另建身份，也不自动授予专业审核资格。
+ 
+-管理员在资质审核状态后单列账号状态（未开通/待激活/已激活/已停用/待核对），详情显示实际激活时间及待核对事项。新审核自动准备账号；完整且无冲突的正式历史已通过档案在启动、管理员快照及本人短信登录前自动补齐，不显示“开通账号”，原手动方案及接口已退役。新审核仍确认已有账号ID及版本，历史仅在原档案/医院关系明确时自动关联并保留原凭证/激活事实；脱敏手机号、非正式目录、重复或冲突档案显示实际accountIssue，不造身份。唯一现有员工账号的短信登录不因同号旧医生档案问题受阻，多登录账号ID仍拒绝。确认Dialog继承原TDesign行为，不改全局视觉规则。
++管理员账号状态仅已激活/待激活/未开通，停用凭证投影未开通且不重新启用，资质已停用独立保留。基本资料末尾始终申请时间→激活时间；资质材料与销售共用DoctorMaterials，顺序和值相同：执业证书编号（原值或`-`）、身份证明、执业证明材料、其他附件。销售录入证书编号位于资质材料下，保持380px。新审核及历史已通过档案自动准备，无手动开通；本人首次SMS激活。手机号必填有效且唯一，服务端草稿亦校验；用户明确授权修复已知隔离演示ADM-D01..06及D-QA-DIRECTORY-20261124共7条手机号，按稳定ID保留原资质、旧历史和文件。其余账号关系仍严格核对，旧凭证保留，不扩大真实账号改号或审核权限。唯一员工本人SMS仍可用，多登录账号ID拒绝；沿用原TDesign及恢复行为。
+ 
+-登录“演示数据 → 测试账号”中，既有林知远13800000005紧随赵启明13800000004，支持“复制账号”；原凭证保留。职称只显示正常业务值，读取兼容去除“（合成示例）”，原来源与审计保留，不代表真实临床资质。当前证据见[2026-12-03交接](../../docs/doctor/v38/auto-activation-20261203/HANDOFF.md)；[12-02交接](../../docs/doctor/v38/account-activation/HANDOFF.md)及其review仅证明当日范围，旧手动流程已覆盖。本documenter未重跑浏览器；未接真实短信、官方微信或生产身份核验，未部署。
++登录“演示数据 → 测试账号”中，既有林知远13800000005紧随赵启明13800000004，支持“复制账号”；原凭证保留。职称只显示正常业务值，读取兼容去除“（合成示例）”，原来源与审计保留，不代表真实临床资质。当前证据见[三态及资料交接](../../docs/doctor/v38/three-states-20261203/HANDOFF.md)；[此前自动准备](../../docs/doctor/v38/auto-activation-20261203/HANDOFF.md)和[12-02交接](../../docs/doctor/v38/account-activation/HANDOFF.md)仅证明各自阶段，已由最终规则覆盖。本documenter未重跑浏览器；未接真实短信、官方微信或生产身份核验，未部署。
+ 
+ ## Evidence and completion scope
+ 
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -184,7 +184,7 @@
+ 
+ 医院及科室表单直接使用TDesign Dialog/Form/FormItem/Input/Select，必填和服务错误反馈独立，不扩大通用表单尺寸。受控字段使用明确的本地表单状态，不能被无name的FormItem覆盖。医院Select使用filterable，不允许自由输入创建正式机构。无医生反馈置于医生字段后，不更换全局Empty规则。默认/Hover/Focus/Disabled均继承现有Token，不改数值。
+ 
+-医生客户表和详情基础字段共用`src/doctors/doctorDisplay.mjs`：销售列表9项基本字段+操作、详情前9项；管理员在原前8项中紧随资质审核状态插入“账号状态”，审核列表再追加申请时间，Drawer追加激活时间及审核场景的申请时间。账号状态独立显示未开通/待激活/已激活/已停用/待核对，待激活和待核对为Warning、已激活为Success、其余中性；待核对详情显示实际`accountIssue`，不提供手动开通按钮。未激活时间显示`-`，已激活使用`formatDateTime`。职称仅显示正常业务值，`doctorTitle`读取兼容去除确切“（合成示例）”标记，不改写原资质来源或审计。资质材料共用`DoctorMaterials`的Label→Value、绿色文件名轻预览与正文色提交信息；文件省略+Tooltip，不设重复预览按钮。证书编号位于资质区。操作记录共用`DoctorTimeline`：完整审计时间、真实操作人、两行绿色时间轴、稳定事件ID去重；系统默认通过说明不重复。
++医生客户表和详情基础字段共用`src/doctors/doctorDisplay.mjs`：销售列表9项基本字段+操作、详情前9项；管理员在原前8项中紧随资质审核状态插入“账号状态”，审核列表再追加申请时间，Drawer基本资料末尾始终按“申请时间 → 激活时间”排列。账号状态仅已激活/待激活/未开通：Success/Warning/中性；停用凭证投影未开通，不重新启用，资质“已停用”独立保留。没有实际激活时间显示`-`，实际时间使用`formatDateTime`。职称仅显示正常业务值，`doctorTitle`去除确切“（合成示例）”标记，不改原资质来源或审计。销售和管理员资质详情共用`DoctorMaterials`，字段及顺序一致：执业证书编号（原值或`-`）、身份证明、执业证明材料、其他附件；销售不再隐藏证书编号。沿用Label→Value、绿色文件名轻预览与正文色提交信息，省略+Tooltip，无重复预览按钮。销售录入证书编号位于资质材料下，保持380px输入宽度。操作记录共用`DoctorTimeline`：完整审计时间、真实操作人、两行绿色时间轴、稳定事件ID去重；系统默认通过说明不重复。
+ 
+ 销售和管理员调用同一`deliveryDisplay`展示订单交付日期；状态映射见字段字典。本轮没有调整设计师日期或专业软件保存逻辑。
+ 
+@@ -199,9 +199,9 @@
+ ### 医生账号自动准备与激活（2026-12-03，覆盖原手动开通）
+ 
+ - 管理员医生资质审核通过的确认Dialog复用原TDesign控件，摘要显示医生、手机号、医院、账号状态，明确新账号待本人验证码登录激活；已有医生账号提示保留原登录设置，同手机号其他岗位冲突显示核对提示。提交保留书面依据、Loading、取消及失败输入，版本冲突要求刷新。确认动作携带已有账号ID及版本，不以姓名或手机号直接建立身份绑定。
+-- 新资质审核通过自动准备待激活账号；历史已通过的有效目录档案在服务启动、管理员快照及本人短信登录前自动补齐，不需管理员操作，Footer不再显示“开通账号”。不完整、非正式目录或同手机号冲突档案显示待核对及真实原因，不补造手机号或激活事实；唯一员工账号仍可本人短信登录，旧医生档案保留待核对。资质审核状态、账号状态及专业审核资格独立，自动准备不授予专业审核权限。
++- 新资质审核通过自动准备待激活账号；历史已通过档案在启动、管理员快照及本人短信登录前自动补齐，无“开通账号”按钮。手机号为必填完整有效值，服务端保存草稿亦校验。仅对本轮明确授权的隔离旧演示ADM-D01..06及D-QA-DIRECTORY-20261124修复缺失/重复手机号并记录变更；稳定ID、资质及旧历史保留，不推广为真实账号改号权限。唯一员工账号仍可本人短信登录，多登录账号ID拒绝；自动准备不授予专业审核权限。
+ - 新开通医生首次以有效短信proof登录激活，之后账号安全按`hasPassword`显示“设置密码”或“修改密码”；无密码时先验证绑定手机号，有密码时验证原密码。后续密码与微信凭证仍属于同一Account ID。
+-- 登录“演示数据 → 测试账号”中，既有林知远13800000005紧随赵启明13800000004；“复制账号”仅复制手机号，成功显示“已复制”，失败保留手动复制提示。该既有演示账号保留原密码/绑定，不作为新建无密码待激活样例。布局沿用现有登录插画和控件；当前自动准备与正常职称显示见[本轮交接](../docs/doctor/v38/auto-activation-20261203/HANDOFF.md)，原日期证据保留。
++- 登录“演示数据 → 测试账号”中，既有林知远13800000005紧随赵启明13800000004；“复制账号”仅复制手机号，成功显示“已复制”，失败保留手动复制提示。该既有演示账号保留原密码/绑定，不作为新建无密码待激活样例。布局沿用现有登录插画和控件；当前三态、手机号及资质规则见[本轮交接](../docs/doctor/v38/three-states-20261203/HANDOFF.md)，原日期证据保留。
+ 
+ ### 数据资产双视角与正式版本
+ 
+--- a/design-system/ui-ux-consistency.md
++++ b/design-system/ui-ux-consistency.md
+@@ -246,10 +246,10 @@
+ 
+ ## 医生档案详情与资质记录（V3.8，2026-11-25）
+ 
+-- 销售客户列表固定顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。详情基本资料为同序前9项，沿用三列网格；执业证书编号归资质材料。管理员医生列表为医生、联系电话、医院、科室、职称、资质审核状态、账号状态、建档来源、负责销售；审核列表再加申请时间，最后为操作。Drawer沿用这些基本字段，增加激活时间及实际待核对事项，审核场景再加申请时间。职称仅显示正常业务值，不在字段或Tooltip拼接“（合成示例）”；读取兼容不改写原始来源和审计，也不代表真实临床资质。表头采用显式共享字段配置，操作使用“查看详情”，文字左对齐。
++- 销售客户列表固定顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。详情基本资料为同序前9项，沿用三列网格；执业证书编号归资质材料。管理员医生列表为医生、联系电话、医院、科室、职称、资质审核状态、账号状态、建档来源、负责销售；审核列表再加申请时间，最后为操作。Drawer基本资料末尾始终为申请时间、激活时间，无条件保留此顺序。职称仅显示正常业务值，不在字段或Tooltip拼接“（合成示例）”；读取兼容不改写原始来源和审计，也不代表真实临床资质。表头采用显式共享字段配置，操作使用“查看详情”，文字左对齐。
+ - 负责销售按正式salesId查询实际姓名，尚未关联显示待关联；禁止以当前查看账号补齐。最近更新时间取记录及所属稳定ID事件的最新有效时间，不依赖事件数组原顺序。
+ - 基本资料的建档来源只显示“销售建档”“医生自主建档”。邀请销售、提交人、邀请渠道及Token归属是独立底层字段；邀请不等于资质通过或正式销售归属。仅对指纹匹配且无用户编辑事件的隔离预置记录做来源迁移，不覆盖真实或已编辑档案。
+-- 资质材料使用与基本资料相同的`project-info-grid` Label→Value结构：继承14/22正文、次级Label、组内5px及纵向组间20px，不建立另一套大Margin。身份证明、执业证明材料、其他附件同一层级。
++- 销售与管理员资质详情共用`DoctorMaterials`及相同字段/值：执业证书编号（原值或`-`）、身份证明、执业证明材料、其他附件，顺序固定。使用与基本资料相同的`project-info-grid` Label→Value结构，继承14/22正文、次级Label、组内5px及纵向组间20px，不建立另一套大Margin。销售建档的证书编号输入移至资质材料下，保留380px宽度。
+ - 文件名与提交信息同一行，长文件名单行省略并以Tooltip展示完整名称。销售和管理员复用同一DoctorMaterials布局及服务端授权预览。仅文件名使用品牌绿色，作为轻量文字操作，Pointer并可点击预览；保留键盘Focus，不出现Hover背景、位移或下划线。不另放“预览”按钮。提交信息使用正常正文色，格式“提交人 · 审计时间 提交”，缺项不臆造。
+ - 资质资料仅可授权预览，不提供销售原文件下载。服务端返回受权限校验的衍生预览，不以静态原文件地址或PDF下载工具栏代替权限控制；浏览器本地附件不是正式服务端文件权限体系，不能声称已防止本机取出原始数据。无其他附件时显示正文色“暂无附件”，不使用大型Empty。
+ - 医生档案审核事件使用明确映射：医生档案已提交审核、医生档案审核通过、医生档案审核退回、医生档案已重新提交审核。保留原审计时间、操作人及完整历史，最新在上；不按当前状态重写历史。
+@@ -263,7 +263,7 @@
+ 
+ 用户可见术语一律使用「审核」。旧数据库的审批状态、事件及类别可保留，通过展示适配转换，不能改写原历史事实或状态判断。
+ 
+-审核详情直接使用 TDesign Drawer 固定 Header、滚动 Body、固定 Footer；统一 Body 顶部 Padding、Label→Value 与 Footer 操作节奏，正文不能被 Footer 遮挡。医生基本资料、资质材料、操作记录的 Section Gap 使用 `--td-comp-margin-xxxl`（当前安装版本计算值 32px），不拆嵌套卡片。销售医生资质详情不展示执业证书编号，管理员保留，表单及底层字段不删。
++审核详情直接使用 TDesign Drawer 固定 Header、滚动 Body、固定 Footer；统一 Body 顶部 Padding、Label→Value 与 Footer 操作节奏，正文不能被 Footer 遮挡。医生基本资料、资质材料、操作记录的 Section Gap 使用 `--td-comp-margin-xxxl`（当前安装版本计算值 32px），不拆嵌套卡片。销售与管理员资质详情均显示执业证书编号及相同材料字段，不保留销售隐藏例外。
+ 
+ 待审核显示左侧「审核退回」、右侧 Primary「审核通过」。退回原因必填，通过保留书面依据，备注选填。医生及历史订单访问退回仅提供受控「撤销审核退回」：须权限、当前版本和纠正原因，先恢复待审核，不直接通过。账号注册退回不提供管理员重新审核或撤销入口，须申请人补正组织、岗位等资料并重新提交后才变为待审核，服务端同样禁止管理员重启退回账号。保留原退回事件及意见，新增独立纠正或重新提交事件。账号和权限通过后不显示重复审核按钮。医生通过后可停用，已停用须核对资质有效性及医院/科室关系后恢复，沿用同一医生服务；停用不破坏历史订单关联，且不得作为新订单可选医生。
+ 
+@@ -275,9 +275,9 @@
+ 
+ 医生不走公开注册或退回补正的岗位申请；两处选项均排除医生，伪造doctor提交也由服务端拒绝。销售建档或邀请医生补齐姓名、手机号、医院/科室、职称、执业证书编号及身份证明/执业证明，经管理员资质审核后开通。新账号无初始密码，明确绑定Account ID与Doctor ID，状态为待激活；本人首次有效短信验证码登录才记录一次激活时间并进入医生端。之后可在同一账号设置密码、绑定微信，不重复注册或审核。资质通过和账号激活都不自动授予专业审核权限。
+ 
+-账号状态使用未开通、待激活、已激活、已停用、待核对，独立于资质审核状态；在资质审核状态后显示账号状态，详情显示实际激活时间，未激活为`-`。2026-12-03规则覆盖原手动开通：新审核通过及历史已通过的有效目录档案自动准备账号；历史补齐在服务启动、管理员快照及本人短信登录前执行，不显示“开通账号”按钮。不完整、非正式目录、重复手机号或不明确关联显示待核对及实际原因，不编造身份或激活时间。新审核仍确认已有医生账号ID及版本，保留原ID、密码、微信与激活事实；历史仅在原档案/医院关系明确且无冲突时自动关联。同手机号员工冲突阻止医生准备，不阻断唯一现有员工账号本人的短信登录；多个登录账号ID仍拒绝。审核确认保留原摘要、Loading和失败输入。
+-
+-登录演示数据的测试账号中，林知远13800000005紧随业务组长赵启明13800000004，可“复制账号”后用现有短信登录。此为保留凭证的既有医生演示账号，与新准备的无密码待激活样例分开。当前自动准备及正常职称显示见[医生账号交接](../docs/doctor/v38/auto-activation-20261203/HANDOFF.md)，原2026-12-02证据按日期保留；没有真实短信、官方微信或生产身份保证。
++医生账号状态仅已激活、待激活、未开通，独立于资质审核状态；停用凭证显示未开通且不重新启用，资质已停用仍为原资质状态。新审核通过及历史已通过档案在启动、管理员快照及本人短信登录前自动准备，无手动开通。手机号必须完整有效且唯一，服务端连草稿亦校验；本轮明确授权为已知隔离旧演示ADM-D01..06及D-QA-DIRECTORY-20261124补齐/修复手机号并新增真实变更记录，保留稳定ID、资质及旧历史，不更改任意真实账号。新审核确认已有账号ID及版本，历史核对原档案/医院关系，保留原密码、微信及激活事实；内部准备失败不新增账号显示状态或事项字段，不伪造激活。唯一现有员工账号本人短信登录仍可用，多登录账号ID拒绝。审核确认保留原摘要、Loading和失败输入。
++
++登录演示数据的测试账号中，林知远13800000005紧随业务组长赵启明13800000004，可“复制账号”后用现有短信登录。此为保留凭证的既有医生演示账号，与新准备的无密码待激活样例分开。当前三态、手机号及资质字段见[医生账号交接](../docs/doctor/v38/three-states-20261203/HANDOFF.md)，前期证据按日期保留；没有真实短信、官方微信或生产身份保证。
+ 
+ 核心模块的隔离演示数据必须覆盖所有合法状态及相应 Footer，字段完整、事件时间有序、有来源标记。只允许为明确合成身份预置合成历史；真实记录不能凭现状补造创建、提交、审核人或日期，不删除或覆盖既有历史，同一事件 ID 不重复。测试操作会真实更新隔离服务状态，不因打开抽屉或重启重复补回已处理状态。
+ 
+--- a/docs/DATA_AND_API_HANDOFF.md
++++ b/docs/DATA_AND_API_HANDOFF.md
+@@ -135,21 +135,21 @@
+ 
+ ### 医生账号开通与首次激活
+ 
+-`server/doctor/accounts.mjs`协调本地资质目录、AuthService、统一业务绑定及管理员人员记录。新档案由销售建档/邀请补齐职称、执业证书编号和可读身份证明/执业证明，再由有`doctors:review`及医院范围权限的管理员审核；通过与账号准备保持同一本地失败恢复范围。2026-12-03起，`ensureApprovedDoctorAccounts`在启动、管理员快照及本人有效短信proof登录前自动补齐历史已通过的完整正式目录档案，覆盖原手动开通方案。它不重写原资质决定或历史，不等于生产跨库事务。
++`server/doctor/accounts.mjs`协调本地资质目录、AuthService、统一业务绑定及管理员人员记录。新档案经销售建档/邀请及有权限管理员资质审核，通过与账号准备保持同一本地失败恢复范围。`ensureApprovedDoctorAccounts`在启动、管理员快照及本人短信登录前自动补齐历史已通过档案，无手动开通。2026-12-03最终规则授权`legacyDemoPhones.mjs`仅修复隔离旧演示ADM-D01..06及D-QA-DIRECTORY-20261124的手机号，共7条实际变更；`doctorAccountDirectory`按稳定ID合并旧目录供医生访问，不复制/丢弃原文件或资质，不改旧资质决定/历史。服务端保存医生草稿亦须完整有效唯一手机号；本地协调不等于生产跨库事务。
+ 
+ | 方法 / 入口 | 当前本地输入、输出与约束 |
+ |---|---|
+ | GET `/api/auth/roles` | `items/registrationOptions`公开申请投影均排除doctor；内部RoleDirectory保留医生。前端注册/补正也过滤并清除旧doctor预选。 |
+ | POST `/api/auth/register` / `/api/auth/registration/resubmit` | 伪造`requestedRole=doctor`返回403；不创建账号或修改原退回申请。员工原密码及审核流程保留。 |
+-| GET `/api/admin/state` | 先自动协调历史已通过档案；授权投影含`accountStatus/accountId/activatedAt/accountIssue?/accountLinkCandidate?`，状态未开通/待激活/已激活/已停用/待核对，与Doctor.status独立。实际问题进入accountIssue，候选含`id/name/phone/role/version/status`且手机号脱敏；候选本身不授权。 |
++| GET `/api/admin/state` | 自动协调历史已通过档案；授权投影含`accountStatus/accountId/activatedAt/accountLinkCandidate?`，账号状态仅已激活/待激活/未开通，与Doctor.status独立。停用凭证投影未开通，不重新启用；无额外账号事项UI字段。候选含`id/name/phone/role/version/status`且手机号脱敏，本身不授权。基本资料时间顺序始终申请时间→激活时间。 |
+ | POST `/api/admin/command`，`action=review-doctor,result=approved` | `id/version/basis`及既有审核字段；有同手机号医生候选时必须附`existingAccountId/accountVersion`。新建无密码、无微信、无专业审核权限的approved医生账号，`activationStatus=pending`，保存`doctorRecordId/preOpenedAt`及明确verified绑定。返回档案和账号状态。 |
+ | POST `/api/admin/command`，`action=provision-doctor-account` | 已退役，返回403；UI不显示“开通账号”，历史自动准备不依赖管理员手动命令。 |
+-| POST `/api/auth/login/sms` | 消耗同设备、手机号、用途login的有效一次性proof及协议确认后自动协调历史档案。唯一现有员工账号即使同号旧医生档案待核对仍按原账号登录；多个匹配登录账号ID拒绝，医生准备问题不伪造注册。待激活医生核对当前verified绑定、手机号、档案/医院有效性后，首次写`activationStatus=active`、`activatedAt/phoneVerifiedAt`及`doctor-account-activated`事件，之后保留原激活时刻；无效/复用proof或失效身份不能激活。 |
++| POST `/api/auth/login/sms` | 消耗同设备、手机号、用途login的有效一次性proof及协议确认后自动协调历史档案。唯一现有员工账号不因同号旧医生准备问题受阻；多个匹配登录账号ID拒绝，不误改员工身份。待激活医生核对verified绑定、手机号及当前资质后，首次写`activationStatus=active`、`activatedAt/phoneVerifiedAt`及实际激活事件，之后保留原时刻；无效/复用proof、停用或失效身份不能激活。修复后的已批准旧演示直接用本人SMS进入原Doctor ID，不另注册。 |
+ | POST `/api/auth/password/set` | 已激活有效会话；`password`仍为8–64位字母数字。无密码需`purpose=set-password`的本人proof，有密码需`current`；更新同Account ID并按原流程撤销会话、重新登录。待激活不能用密码重置、密码或扫码绕过首次短信激活。 |
+ 
+-新资质审核关联已有医生账号时，`existingAccountId/accountVersion`须匹配当前`authorizationVersion`（兼容reviewVersion/1），且未绑定其他医生。历史自动关联核对已有`doctorRecordId`，或在其缺失时核对同一医院关系与当前版本；保留既有ID、密码、微信和激活事实。脱敏手机号、非正式目录记录、重复医生手机号、已撤销或不明确绑定及其他岗位冲突均返回实际accountIssue/待核对，不编造手机号、不误关联员工或修改原资质历史。系统补齐只新增可追溯账号/绑定事件，重复协调不重复建号。新绑定含`accountId/doctorId/hospitalId/status=verified/verifiedBy/verifiedAt/reason/version`；自动准备及激活不授予`professional:review`或阶段资格，不重新启用停用账号。历史激活兼容审计只作真实时间投影，不回写伪造激活事件。
+-
+-主预览登录“演示数据 → 测试账号”把既有`DOCTOR-DEMO-05`林知远13800000005显示在赵启明13800000004之后，“复制账号”复制其手机号。排序仅使用复制数组，不改账号存储顺序。此账号保留原凭证，不是新无密码待激活样例。职称由共享doctorTitle在目录及销售读取时去除确切“（合成示例）”标记，未来演示种子使用“主任医师”；不改原存储、来源或审计，不代表真实临床资质。现行规则及证据见[2026-12-03自动准备交接](doctor/v38/auto-activation-20261203/HANDOFF.md)，[2026-12-02证据](doctor/v38/account-activation/HANDOFF.md)保留其日期范围；未接真实短信、官方微信或生产身份核验，未部署。
++新资质审核关联已有医生账号时，`existingAccountId/accountVersion`须匹配当前`authorizationVersion`（兼容reviewVersion/1），且未绑定其他医生。历史关联核对原doctorRecordId/医院关系及版本；保留既有ID、密码、微信和激活事实，冲突仍拒绝准备。授权补齐的演示号码不是任意真实账号改号权限；只新增可追溯手机号、账号及绑定事件，不覆盖旧历史，重复协调不重复建号。新绑定含`accountId/doctorId/hospitalId/status=verified/verifiedBy/verifiedAt/reason/version`；自动准备/激活不授予专业审核资格，停用凭证不重启，激活时间不伪造。销售与管理员资质详情统一返回/显示同一certificate及材料，顺序为执业证书编号（原值或`-`）、身份证明、执业证明材料、其他附件。
++
++主预览登录“演示数据 → 测试账号”把既有`DOCTOR-DEMO-05`林知远13800000005显示在赵启明13800000004之后，“复制账号”复制其手机号；仅排序复制数组。此账号保留原凭证。职称兼容去除确切“（合成示例）”，不改原职称来源/审计或宣称真实资质。现行规则及证据见[三态及资料交接](doctor/v38/three-states-20261203/HANDOFF.md)，[此前自动准备阶段](doctor/v38/auto-activation-20261203/HANDOFF.md)及[12-02证据](doctor/v38/account-activation/HANDOFF.md)仅属各自日期范围；未接真实短信、官方微信或生产身份核验，未部署。
+ 
+ ### 病例与成果接口
+ 
+--- a/docs/doctor/v38/auto-activation-20261203/HANDOFF.md
++++ b/docs/doctor/v38/auto-activation-20261203/HANDOFF.md
+@@ -2,19 +2,22 @@
+ 
+ 本轮覆盖[12-02交接](../account-activation/HANDOFF.md)中的历史手动开通方案；原日期证据保留。仅本地修改，未Push、部署或迁移生产数据。
+ 
++**同日后续规则已覆盖本阶段：** 现行三态、授权演示手机号修复及两端资质字段见[最终交接](../three-states-20261203/HANDOFF.md)；本文件的原测试/截图/数量仅证明前一阶段，不作为当前状态规则。
++
+ ## 当前契约
+ 
+-- 新医生资质审核通过即自动准备无密码待激活账号；历史已通过、手机号完整且关系明确无冲突的正式目录档案，在启动、管理员快照及本人有效短信proof登录前自动补齐。无“开通账号”按钮，旧`provision-doctor-account`命令返回403。
++- 新医生资质审核通过即自动准备无密码待激活账号；历史已通过档案在启动、管理员快照及本人短信登录前自动补齐。旧目录稳定ID合并供医生访问，原文件/资质保留。无“开通账号”按钮，旧`provision-doctor-account`命令403。
+ - 首次本人短信登录核验verified Account ID↔Doctor ID、手机号及当前资质后激活一次；不额外公开注册。后续密码/微信仍用同Account ID，不自动授予专业审核资格。
+ - 新审核关联已有医生账号仍确认ID及版本；历史自动关联核对原档案/医院关系及当前版本，保留原ID、密码、微信与激活事实，不重写原资质决定和历史。
+-- 脱敏手机号、非正式目录、重复手机号或身份冲突显示待核对及实际`accountIssue`，不编造手机号/激活时间。唯一现有员工账号的本人SMS登录不因同号旧医生档案问题受阻；多登录账号ID仍拒绝，医生问题继续待核对。
++- 账号显示仅已激活/待激活/未开通，停用凭证显示未开通且不重启，资质已停用另行保留。手机号必填有效且唯一，草稿保存亦由服务端校验；用户已授权修复隔离旧演示ADM-D01..06及D-QA-DIRECTORY-20261124，不推广为真实账号改号。唯一员工本人SMS仍可用，多登录账号ID拒绝。
++- 管理员基本资料始终申请时间→激活时间；销售/管理员共用资质字段和值，依次执业证书编号（原值或`-`）、身份证明、执业证明材料、其他附件。销售证书输入在资质材料下，保持380px。
+ - 职称仅显示正常业务值；`doctorTitle`读取兼容去除确切“（合成示例）”，目录及销售快照共用，未来医生演示种子为“主任医师”。原存储来源及审计保留，不代表真实临床资质。
+ 
+ 实现：[accounts.mjs](../../../../server/doctor/accounts.mjs)的`ensureApprovedDoctorAccounts`、[认证服务](../../../../server/auth/service.mjs)、[管理服务](../../../../server/admin/service.mjs)、[职称兼容](../../../../src/doctors/doctorDisplay.mjs)、[目录读取](../../../../server/unified/institutionDirectory.mjs)。字段/API见[字典](../../../product/field-dictionary.md#医生账号病例可见与专业审核2026-12-02)及[接口交接](../../../DATA_AND_API_HANDOFF.md#医生账号开通与首次激活)。
+ 
+-## 本机快照及验证
++## 前一阶段快照及验证（已覆盖，原证据保留）
+ 
+-主预览：[http://127.0.0.1:5278/](http://127.0.0.1:5278/)，仅本机。当前9个历史账号新准备为待激活、1个既有已激活、5个待核对（3个脱敏旧手机号、2个同手机号目录档案）、3个未通过档案仍未开通；数量是核验快照，不是产品常量。
++主预览：[http://127.0.0.1:5278/](http://127.0.0.1:5278/)，仅本机。前一阶段曾有9个新待激活、1个已激活、5个旧“待核对”和3个未开通；此快照已被后续授权手机号修复及三态交付覆盖，不代表当前状态。
+ 
+ | 证据 | 结果 |
+ |---|---|
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/HANDOFF.md
+@@ -0,0 +1,28 @@
++# 医生账号三态、手机号及资质资料（2026-12-03）
++
++本轮最终规则覆盖[此前自动准备阶段](../auto-activation-20261203/HANDOFF.md)，原日期证据不改写。仅本地交付，未Push、部署或迁移生产数据。
++
++## 当前契约
++
++- 账号状态恰为已激活、待激活、未开通；资质已停用独立保留。停用凭证投影未开通且不重新启用，不显示额外账号状态或事项字段。
++- 所有医生必须有完整有效唯一手机号，服务端草稿保存亦校验。用户授权仅修复已知隔离演示ADM-D01..06和D-QA-DIRECTORY-20261124，共7条手机号变更事件；稳定ID、资质状态、旧历史及文件保留，不修改任意真实账号手机号。
++- 已通过医生自动准备无密码待激活账号，无手动开通或额外公开注册；本人首次有效SMS激活一次，保留真实时间。同Account ID后续设置密码/绑定微信，旧凭证及专业权限不改变。
++- 管理员基本资料末尾始终申请时间→激活时间。销售和管理员共用DoctorMaterials及相同值/顺序：执业证书编号（原值或`-`）、身份证明、执业证明材料、其他附件；销售不隐藏证书，录入项移至资质材料并保持380px。
++
++实现：[手机号修复/旧目录合并](../../../../server/doctor/legacyDemoPhones.mjs)、[账号协调](../../../../server/doctor/accounts.mjs)、[服务端建档校验](../../../../server/unified/institutionDirectory.mjs)、[共享资质组件](../../../../src/doctors/DoctorDetails.tsx)、[销售录入](../../../../src/sales/DoctorFields.tsx)。`doctorAccountDirectory`按稳定ID合并旧目录供医生访问，不复制或丢弃原资质/文件；新审核关联已有账号仍需ID/版本核对。唯一员工本人SMS仍可用，多登录账号ID拒绝，不新增专业审核资格。
++
++## 本机结果与证据
++
++主预览：[http://127.0.0.1:5278/](http://127.0.0.1:5278/)，仅本机。当前18个医生手机号完整唯一，14待激活、1已激活、3未开通；数量仅本次快照。修复后的ADM-D01（13900009101）已在QA实际首次SMS进入原医生身份。
++
++| 证据 | 结果 |
++|---|---|
++| [tests.tap](evidence/tests.tap) | 已读取35/35通过。 |
++| [QA浏览器](evidence/browser-verification.json) / [主浏览器](evidence/main-browser-verification.json) | 9/9及5/5通过，无脚本错误；覆盖手机号、三态、时间顺序、两端相同资质字段和值及实际首次SMS。 |
++| [main-preservation.json](evidence/main-preservation.json) | 原37账号/密码/微信保留，新增5个无密码待激活；7条授权演示改号，原资质/业务/审计及6个有效会话截止时间保留。 |
++| [build.log](evidence/build.log) / [detector](evidence/detector.json) | 实现阶段类型检查及Vite build通过，保留原chunk提示；detector为[]。 |
++| [finish review](finish-review.md) | 代码/UI无material findings，ship；其要求的限定文档修正已在本次补齐。 |
++
++7张QA截图：[管理员时间/资质](screenshots/01-admin-times-and-credentials.png)、[平板](screenshots/02-admin-credentials-tablet.png)、[三态](screenshots/03-only-three-account-states.png)、[旧档案待激活](screenshots/04-repaired-history-ready-for-login.png)、[销售相同资料](screenshots/05-sales-matching-credentials.png)、[销售输入](screenshots/06-sales-credential-entry.png)、[首次登录](screenshots/07-repaired-phone-first-login.png)。主预览：[管理员](screenshots/08-main-admin-confirmed.png)、[销售](screenshots/09-main-sales-confirmed.png)。本次文档整理未重跑浏览器、测试或构建。
++
++当前使用本机隔离持久化及合成资质；授权演示手机号不是实际身份验证或临床资格。未接真实运营商短信、官方微信或生产身份核验，未部署。
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/evidence/browser-verification.json
+@@ -0,0 +1,142 @@
++{
++  "checks": [
++    {
++      "name": "every doctor has a complete unique phone",
++      "pass": true
++    },
++    {
++      "name": "only three account states",
++      "pass": true
++    },
++    {
++      "name": "all approved doctors have their account ready",
++      "pass": true
++    },
++    {
++      "name": "activation time follows application time",
++      "pass": true
++    },
++    {
++      "name": "manual account button remains absent",
++      "pass": true
++    },
++    {
++      "name": "sales and administrator qualification fields match",
++      "pass": true
++    },
++    {
++      "name": "same certificate value in both roles",
++      "pass": true
++    },
++    {
++      "name": "repaired historical phone logs into its original doctor identity",
++      "pass": true
++    },
++    {
++      "name": "no script errors",
++      "pass": true
++    }
++  ],
++  "errors": [],
++  "screens": [
++    "01-admin-times-and-credentials.png",
++    "02-admin-credentials-tablet.png",
++    "03-only-three-account-states.png",
++    "04-repaired-history-ready-for-login.png",
++    "05-sales-matching-credentials.png",
++    "06-sales-credential-entry.png",
++    "07-repaired-phone-first-login.png"
++  ],
++  "phones": [
++    {
++      "id": "ADM-D01",
++      "phone": "13900009101",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "ADM-D02",
++      "phone": "13900009102",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "ADM-D03",
++      "phone": "13900009103",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "ADM-D04",
++      "phone": "13900009104",
++      "accountStatus": "未开通"
++    },
++    {
++      "id": "ADM-D05",
++      "phone": "13900009105",
++      "accountStatus": "未开通"
++    },
++    {
++      "id": "ADM-D06",
++      "phone": "13900009106",
++      "accountStatus": "未开通"
++    },
++    {
++      "id": "D-1",
++      "phone": "19900001001",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "D-2",
++      "phone": "19900001002",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "D26-1",
++      "phone": "19900002001",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "D26-5",
++      "phone": "19900002005",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "D26-9",
++      "phone": "19900002009",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "D-QA-DIRECTORY-20261124",
++      "phone": "13900009109",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "D-72ebae07-cbb8-4e7a-a7c3-7baeb67f6cc5",
++      "phone": "19900002925",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "D-7fa2ee21-dbb9-4da7-b7b7-0988b1747cf3",
++      "phone": "19900003925",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "DEMO-R3-DOCTOR-east",
++      "phone": "19900007881",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "DEMO-R3-DOCTOR-south",
++      "phone": "19900007882",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "LEADER-DOCTOR-NORTH",
++      "phone": "19900008107",
++      "accountStatus": "待激活"
++    },
++    {
++      "id": "DOCTOR-DEMO-RECORD-05",
++      "phone": "13800000005",
++      "accountStatus": "已激活"
++    }
++  ]
++}
+\ No newline at end of file
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/evidence/build.log
+@@ -0,0 +1,29 @@
++vite v6.4.4 building for production...
++transforming...
++✓ 5632 modules transformed.
++rendering chunks...
++computing gzip size...
++dist/index.html                                  1.69 kB │ gzip:   0.94 kB
++dist/assets/hashWorker-D-83Lbta.js               5.93 kB
++dist/assets/pdf.worker.min-CIqJB0yW.mjs      1,271.92 kB
++dist/assets/AdminWorkspace-DcZ9WFJz.css          3.82 kB │ gzip:   0.99 kB
++dist/assets/LeaderWorkspace-BjXIbcs5.css         7.19 kB │ gzip:   1.69 kB
++dist/assets/admin-DOWmWeLe.css                  11.01 kB │ gzip:   2.49 kB
++dist/assets/CadWorkspace-CNs-zBIb.css           23.60 kB │ gzip:   4.67 kB
++dist/assets/index-yC8Wr1ys.css                 559.41 kB │ gzip:  69.55 kB
++dist/assets/STLLoader-B0i4Vpvr.js                2.94 kB │ gzip:   1.44 kB
++dist/assets/SourceVolumePreview-B_rkUM-9.js      4.22 kB │ gzip:   2.14 kB
++dist/assets/orderRules-BImdvLTk.js               8.19 kB │ gzip:   3.76 kB
++dist/assets/ReviewerWorkspace-CgUIx36_.js        8.69 kB │ gzip:   3.58 kB
++dist/assets/DoctorWorkspace-DdoVFS1u.js         23.87 kB │ gzip:   7.80 kB
++dist/assets/LeaderWorkspace-BM2hzDqZ.js         49.20 kB │ gzip:  15.78 kB
++dist/assets/CadWorkspace-DN3yG46B.js           112.75 kB │ gzip:  37.39 kB
++dist/assets/AdminWorkspace-DFGkQ79v.js         150.45 kB │ gzip:  43.30 kB
++dist/assets/pdf-AVAxhmeW.js                    501.34 kB │ gzip: 150.11 kB
++dist/assets/index-BjfzYVY3.js                2,223.94 kB │ gzip: 627.32 kB
++
++(!) Some chunks are larger than 500 kB after minification. Consider:
++- Using dynamic import() to code-split the application
++- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
++- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
++✓ built in 8.31s
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/evidence/detector.json
+@@ -0,0 +1 @@
++[]
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/evidence/main-browser-verification.json
+@@ -0,0 +1,35 @@
++{
++  "checks": [
++    {
++      "name": "main phones are complete and unique",
++      "pass": true
++    },
++    {
++      "name": "main account states are exactly the allowed three",
++      "pass": true
++    },
++    {
++      "name": "main application time then activation time",
++      "pass": true
++    },
++    {
++      "name": "main qualification fields and value agree across roles",
++      "pass": true
++    },
++    {
++      "name": "main has no script errors",
++      "pass": true
++    }
++  ],
++  "errors": [],
++  "screens": [
++    "08-main-admin-confirmed.png",
++    "09-main-sales-confirmed.png"
++  ],
++  "accountCounts": {
++    "已激活": 1,
++    "待激活": 14,
++    "未开通": 3
++  },
++  "totalDoctors": 18
++}
+\ No newline at end of file
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/evidence/main-preservation.json
+@@ -0,0 +1,38 @@
++{
++  "preview": "http://127.0.0.1:5278/",
++  "oldAccountsAndCredentialsUnchanged": 37,
++  "authorizedDemoPhoneRepairs": [
++    {
++      "id": "ADM-D01",
++      "phone": "13900009101"
++    },
++    {
++      "id": "ADM-D02",
++      "phone": "13900009102"
++    },
++    {
++      "id": "ADM-D03",
++      "phone": "13900009103"
++    },
++    {
++      "id": "ADM-D04",
++      "phone": "13900009104"
++    },
++    {
++      "id": "ADM-D05",
++      "phone": "13900009105"
++    },
++    {
++      "id": "ADM-D06",
++      "phone": "13900009106"
++    },
++    {
++      "id": "D-QA-DIRECTORY-20261124",
++      "phone": "13900009109"
++    }
++  ],
++  "newPendingAccounts": 5,
++  "qualificationStatusesStable": true,
++  "originalBusinessAndAuditPreserved": true,
++  "originalUnexpiredSessionsAndDeadlinesPreserved": 6
++}
+\ No newline at end of file
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/evidence/tests.tap
+@@ -0,0 +1,43 @@
++✔ sales drafts in legacy storage stay private from management lists, related projections and direct reads (527.952292ms)
++✔ safe seed is opt-in, idempotent, preserves old users/hashes and no professional qualification (487.740208ms)
++✔ seed forbidden in production and conflicts never alter accounts (431.617083ms)
++✔ statistics use the same business records and stages respect request/dependency (390.077833ms)
++✔ sales role spoofing, no permission, and out-of-scope actors rejected server side (400.794333ms)
++✔ only current leader accepts, superclass cannot take over or review, stale review rejected (384.629ms)
++✔ hospital leader change preserves existing order responsibility and audit before/after (410.071209ms)
++✔ assignment enforces order owner, stage qualification and due date; waiting dependency stays blocked (373.196166ms)
++✔ doctor review uses mandatory return reason / written approval and system default note; readonly preview (378.023875ms)
++✔ permission approval preserves basis, scope, approver, executor and no automatic professional authority (375.54875ms)
++✔ persistent actual actions and filtered metadata export; no fabricated share revoke (435.265458ms)
++✔ new sales receipt uses current hospital leader, no duplicate order, no premature tasks (368.495542ms)
++✔ actual local auth pending account approval requires evidence and grants only requested sales role (374.71825ms)
++✔ professional review authority is never implied; metadata export is separately scoped (417.544291ms)
++✔ public registration and amendment reject doctor IDs while the internal professional directory retains doctor (1849.444125ms)
++✔ qualification approval creates one passwordless pending account with an explicit verified identity and no professional review grant (1505.598375ms)
++✔ first verified SMS activates exactly once; password and WeChat then use the same account across service restart (1621.34325ms)
++✔ invalid, stopped or mismatched medical identity cannot activate and wrong/replayed phone proofs do not grant a session (1473.367833ms)
++✔ same-phone internal identity conflicts preserve qualification, accounts and all previous credentials (1414.326667ms)
++✔ existing doctor requires explicit account/version confirmation, then preserves its ID, password, WeChat and activated state (1376.458417ms)
++✔ provision failure rolls back qualification, binding, account, admin person and success audit (1432.404125ms)
++✔ historical approved records automatically prepare one pending account and never require a manual command (1485.366708ms)
++✔ SMS discovers an approved historical doctor without an administrator opening the list first (1371.10875ms)
++✔ automatic preparation preserves conflicting history and the existing staff SMS login (1406.091458ms)
++✔ automatic history linking preserves existing credentials, activation time and the original account ID (1401.560583ms)
++✔ duplicate doctor phones never generate competing login accounts or fabricated activation facts (1352.066125ms)
++✔ automatic preparation rolls back partial writes and can retry without another approval (1413.271125ms)
++✔ ambiguous login accounts remain blocked even when one is a staff identity (1361.923792ms)
++✔ legacy demo phone repair fills required phones and preserves qualification and existing credentials (1415.431958ms)
++✔ account display uses only three states without re-enabling a disabled doctor (1465.6935ms)
++✔ explicit doctor preparation preserves existing records and passwords, links six real scenarios and is idempotent (6654.975875ms)
++✔ all three doctor entrances share required fields and evidence validation (0.70075ms)
++✔ V26 doctor fixtures are complete, stable, isolated and safely repeatable (18.691583ms)
++✔ draft deletion checks actor, state, review history, cases and orders without cascading (11.95825ms)
++✔ doctor creation is recorded once, subsequent saves remain updates (12.132166ms)
++ℹ tests 35
++ℹ suites 0
++ℹ pass 35
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 23503.273458
+--- /dev/null
++++ b/docs/doctor/v38/three-states-20261203/finish-review.md
+@@ -0,0 +1,11 @@
++# Finish review
++
++Disposition: **ship for code/UI; complete the scoped documentation corrections before final delivery**. No material code or visual defect found; no recapture requested. All seven required desktop/tablet captures were opened.
++
++The review confirms exactly three account display states, real activation after first SMS, application time before activation time, shared certificate/material fields across Sales and Admin, the certificate entry's380px width, and preservation of the CliniVol visual system. Server save requires a complete valid unique doctor phone even for drafts. Disabled credentials are not re-enabled.
++
++Evidence:35/35 scoped tests;9/9 QA browser checks; successful TypeScript/Vitebuild with the existing chunk advisory; detector[]. Main reload preserved37existing accounts and credentials, added5pending accounts, repaired7authorized demo phone records, and retained original business/audit records and six unexpired session deadlines.
++
++Remaining documentation action: replace old five-state/accountIssueUI and Sales-hidden-certificate rules, record authorized phone corrections and application→activation order. Review was read-only, with no browser/test reruns or deployment; disposition is local prototype scope.
++
++Final documentation verdict: **resolved**. Previous five-state, hidden-certificate and no-authorized-fixture-repair clauses were replaced in place; older evidence is explicitly superseded. Final disposition: **ship for this local isolated Scheme A code, UI and handoff scope**. Main preview5/5checks pass. No further changes or recaptures requested; no deployment.
+--- a/docs/product/field-dictionary.md
++++ b/docs/product/field-dictionary.md
+@@ -35,14 +35,15 @@
+ 
+ 医生端“我的病例”当前是一笔授权非草稿Order一行的业务投影，不新增或按姓名合并患者主索引。同名患者的不同订单保留独立Order ID；Account ID、Doctor ID、Hospital ID是三个独立身份。账号批准、医生档案资质审核、可信身份关联、病例访问和专业审核资格是不同事实。
+ 
+-医生从销售建档/邀请及管理员资质审核链路自动准备账号，公开注册与退回补正不接受doctor岗位；内部RoleDirectory继续保留医生。新账号待激活、无初始密码，由本人首次有效短信proof登录激活；随后在同一账号设置密码或绑定微信。2026-12-03起，历史已通过且完整、无冲突的正式目录档案在启动、管理员快照及本人短信登录前自动补齐，覆盖原手动开通方案。新审核关联已有医生账号仍确认ID及版本；历史仅在原档案/医院关系明确时自动关联，保留原密码/微信/激活事实。同手机号员工冲突使医生待核对，不阻断唯一员工账号本人的短信登录；多登录账号ID仍拒绝。自动准备与激活不授予专业审核资格。
++医生从销售建档/邀请及管理员资质审核链路自动准备账号，公开注册与补正不接受doctor；内部职业目录保留医生。新账号待激活、无密码，本人首次有效短信proof登录激活一次，后续凭证仍属同账号。2026-12-03最终规则自动补齐历史已通过档案，账号显示仅已激活/待激活/未开通。用户已授权修复已知隔离旧演示手机号，稳定ID、资质及旧历史保留；不扩展为任意真实账号改号或专业审核授权。新审核确认已有医生账号ID及版本，历史核对原档案/医院关系，保留原密码/微信/激活事实。唯一员工账号本人SMS仍可用，多登录账号ID拒绝。
+ 
+ | 字段 / 对象 | 当前本地语义与约束 |
+ |---|---|
+-| `Doctor.accountStatus / accountId / activatedAt / accountIssue` | 管理员快照由明确verified绑定及账号投影，非Doctor.status：未开通、待激活、已激活、已停用、待核对。自动准备遇到缺完整手机号、非正式目录、重复手机号或关联冲突时返回待核对及实际accountIssue，不生成虚假身份。已停用优先取Account.status=disabled；激活时间取实际激活记录，旧账号兼容首次非合成准备的成功登录审计；无时间显示`-`，不以建档/审核时间补造。 |
++| `Doctor.accountStatus / accountId / activatedAt` | 由明确verified绑定及账号投影，独立于Doctor.status；仅已激活、待激活、未开通。准备失败、无账号或停用凭证显示未开通，停用凭证不重新启用，不输出额外账号事项UI字段。激活时间取实际记录，旧账号兼容首次非合成准备的成功登录审计；无时间为`-`，不以审核时间补造。管理员基本资料始终申请时间→激活时间。 |
++| `Doctor.phone` | 必填完整有效手机号，服务端保存草稿亦校验格式及目录唯一性。本轮仅已知隔离演示ADM-D01..06和D-QA-DIRECTORY-20261124获授权修复，共7条实际变更记录；不改真实账号手机号。 |
+ | `Doctor.accountLinkCandidate` | 未有可信绑定且同手机号只有一个账号时，向授权管理员提供`id/name/phone/role/version/status`供确认；phone为脱敏投影。候选并非身份绑定或登录授权，其他岗位冲突不可关联。 |
+ | `Account.activationStatus / activatedAt / preOpenedAt / phoneVerifiedAt / doctorRecordId` | 新医生账号`pending`且`status=approved`，`preOpenedAt`记录开通时刻、`doctorRecordId`指向Doctor；本人有效短信登录核验当前绑定/手机号/资质后改`active`，仅首次写`activatedAt/phoneVerifiedAt`。待激活不提供业务会话。 |
+-| `existingAccountId / accountVersion` | 新资质审核关联已有医生账号时确认；版本为当前`authorizationVersion`，兼容`reviewVersion`及初值1，与Doctor.version分别校验。历史自动准备由服务端核对当前版本及明确的doctorRecordId/医院关系，不要求手动开通；不明确或已绑定其他档案时待核对。 |
++| `existingAccountId / accountVersion` | 新资质审核关联已有医生账号时确认；版本为当前`authorizationVersion`，兼容`reviewVersion`及初值1，与Doctor.version分别校验。历史自动准备核对当前版本及明确doctorRecordId/医院关系；不明确或已绑定其他档案时拒绝准备，不要求手动开通。 |
+ | `Doctor.title` | 正常职称业务值；共享doctorTitle读取兼容去除确切“（合成示例）”标记，目录及销售快照共用，未来医生演示种子为“主任医师”。原始存储、资质来源及审计不因此重写，不宣称真实执业资格。 |
+ | `PublicAccount.hasPassword / wechatBound` | 对外凭证状态，不返回hash/salt或微信标识。新账号无密码，激活后通过原账号安全流程设置；既有医生账号关联不重置凭证或激活时间。 |
+ | `doctorBindings[].accountId / doctorId / hospitalId` | 有效医生账号与已审核医生档案/有效医院的明确关联；`status=verified`且有`verifiedBy/verifiedAt/reason/version`。姓名、手机号及同院关系不能替代关联；撤销后重新校验访问。合成演示绑定不代表真实执业资质核验。 |
+@@ -244,7 +245,7 @@
+ | `salesId` / `salesName` | 正式负责销售ID关联实际姓名；待关联不能用当前查看者替代，邀请销售不是正式归属 |
+ | `updatedAt` / `createdAt` / Event.at | 最近更新时间取该Doctor ID全部有效记录时间的最大值；不取无序事件第一项 |
+ | `submittedBy` | 实际提交来源，与当前负责销售独立；不可用当前登录销售替换医生本人提交 |
+-| 资质附件 | identity身份证明、practice执业证明材料、other其他附件；销售只读预览，不提供原文件下载 |
++| 资质字段及附件 | 销售与管理员共用DoctorMaterials，顺序/值一致：执业证书编号（certificate原值或`-`）、身份证明identity、执业证明材料practice、其他附件other。销售只读预览，不提供原文件下载；录入证书编号位于资质材料下，输入380px。 |
+ | `uploadedBy` / `uploadedByName` | 记录上传身份及已知显示名；没有来源时显示未记录，不生成姓名 |
+ | `storageOwner` | 隔离浏览器合成附件的存储账号，不能当成实际提交人；正式文件仍需服务端ACL |
+ | `uploadedAt` | 实际提交时间；显示使用既定审计时间函数，不取打开页面时间 |
+@@ -256,7 +257,7 @@
+ 
+ 通过无备注时默认内容“审核通过”；有备注时保留原文。操作记录第一行事件，第二行完整审计时间·实际操作人·必要备注；实际退回原因接第二行，不再添加“退回原因：”前缀。默认通过结果不重复为第三行；实际人工通过备注保留。旧记录缺原因不得补造，只标记未记录。审核责任归实际授权审核人，普通销售不能审批。本地测试管理员能力不等于正式管理员业务接口。
+ 
+-销售列表展示顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。销售基本资料采用同序前9项；管理员在原前8项的资质审核状态后插入账号状态，审核表再追加申请时间及操作。Drawer基本资料沿用该顺序，追加激活时间及审核场景的申请时间。证书编号仍在资质材料。
++销售列表展示顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。销售基本资料采用同序前9项；管理员在原前8项的资质审核状态后插入账号状态，审核表再追加申请时间及操作。Drawer基本资料末尾始终为申请时间、激活时间；两端资质材料均显示执业证书编号，不保留销售隐藏例外。
+ 
+ Doctor.id→Order.doctorId是关联订单唯一依据；详情内嵌表固定6条、20条4页、单页隐藏分页，不改变其他完整列表动态分页。目录事件保留原始ID、actor/actorId、at、reason/note/noteSource；两端按ID去重显示相同事实，不能根据当前状态补造完整历史。历史合成资料补齐只限明确指纹匹配的服务端预置空壳，保留原ID及原合成事件；不覆盖已编辑用户档案。
+ 
+--- a/server/admin/reviewExamples.mjs
++++ b/server/admin/reviewExamples.mjs
+@@ -17,10 +17,10 @@
+   for(const [key,title,time] of entries){const id=`ADM-SEED-${d.id}-${key}`;if(!state.doctorHistory.some(e=>e.id===id))state.doctorHistory.push({id,objectId:d.id,title,actor:d.submittedBy,actorId:d.submittedBy==='李明'?'li-ming':d.id,at:`2026-11-${day}T${time}:00+08:00`,reason:'',source:'isolated-review-fixture'})}
+  }
+  if(!state.doctors.some(d=>d.id==='ADM-D04')){
+-  state.doctors.push({id:'ADM-D04',name:'许承安',hospitalId:'ADM-H02',department:'骨科',title:'主治医师',phone:'199****4104',status:'已停用',source:'销售建档',submittedBy:'李明',salesId:'li-ming',invitedBy:null,materials:[],version:1,qualificationStatus:'valid',seedOrigin:'review-state-examples'});
++  state.doctors.push({id:'ADM-D04',name:'许承安',hospitalId:'ADM-H02',department:'骨科',title:'主治医师',phone:'13900009104',status:'已停用',source:'销售建档',submittedBy:'李明',salesId:'li-ming',invitedBy:null,materials:[],version:1,qualificationStatus:'valid',seedOrigin:'review-state-examples'});
+   for(const [key,title,time,actor] of [['created','医生档案已创建','08:00','李明'],['submitted','医生档案已提交审核','08:10','李明'],['approved','医生档案审核通过','09:00','周景明'],['disabled','医生档案已停用','10:00','周景明']])state.doctorHistory.push({id:'ADM-SEED-D04-'+key,objectId:'ADM-D04',title,actor,actorId:actor==='李明'?'li-ming':'super-admin',at:`${base}T${time}:00+08:00`,reason:key==='disabled'?'业务资格复核期间暂停使用。':'',basis:key==='approved'?'LOCAL-REVIEW-FIXTURE-D04':undefined,noteSource:key==='approved'?'system-default':undefined,source:'isolated-review-fixture'});
+  }
+- for(const [id,name,phone,status] of [['ADM-D05','沈知衡','199****4105','待审核'],['ADM-D06','顾承远','199****4106','审核退回']]){
++ for(const [id,name,phone,status] of [['ADM-D05','沈知衡','13900009105','待审核'],['ADM-D06','顾承远','13900009106','审核退回']]){
+   if(state.doctors.some(d=>d.id===id))continue;
+   state.doctors.push({id,name,phone,hospitalId:'ADM-H01',department:'口腔颌面外科',title:'主治医师',status,source:'销售建档',submittedBy:'李明',salesId:'li-ming',materials:[],version:1,qualificationStatus:'valid',seedOrigin:'review-state-examples'});
+   const rows=[['created','医生档案已创建','07:30','李明'],['submitted','医生档案已提交审核','08:00','李明'],...(status==='审核退回'?[['returned','医生档案审核退回','10:00','周景明']]:[])];
+--- a/server/admin/seed.mjs
++++ b/server/admin/seed.mjs
+@@ -17,9 +17,9 @@
+   {id:'ADM-M01',name:'顾清和',role:'管理员',organization:'平台管理中心',status:'已启用',stages:[],permissions:['orders:read'],scope:['ADM-H01'],version:1}
+  ];
+  const doctors = [
+-  {id:'ADM-D01',name:'周明哲',hospitalId:'ADM-H01',department:'口腔颌面外科',title:'主任医师',phone:'199****1001',status:'待审核',source:'销售建档',submittedBy:'李明',salesId:'li-ming',invitedBy:null,materials:['ADM-F01','ADM-F02'],version:1},
+-  {id:'ADM-D02',name:'林致远',hospitalId:'ADM-H02',department:'骨科',title:'副主任医师',phone:'199****1002',status:'审核退回',source:'医生自主建档',submittedBy:'林致远',salesId:null,invitedBy:'li-ming',materials:['ADM-F03'],version:1},
+-  {id:'ADM-D03',name:'张予安',hospitalId:'ADM-H03',department:'整形外科',title:'主治医师',phone:'199****1003',status:'审核通过',source:'医生自主建档',submittedBy:'张予安',salesId:'li-ming',invitedBy:'li-ming',materials:['ADM-F04'],version:1}
++  {id:'ADM-D01',name:'周明哲',hospitalId:'ADM-H01',department:'口腔颌面外科',title:'主任医师',phone:'13900009101',status:'待审核',source:'销售建档',submittedBy:'李明',salesId:'li-ming',invitedBy:null,materials:['ADM-F01','ADM-F02'],version:1},
++  {id:'ADM-D02',name:'林致远',hospitalId:'ADM-H02',department:'骨科',title:'副主任医师',phone:'13900009102',status:'审核退回',source:'医生自主建档',submittedBy:'林致远',salesId:null,invitedBy:'li-ming',materials:['ADM-F03'],version:1},
++  {id:'ADM-D03',name:'张予安',hospitalId:'ADM-H03',department:'整形外科',title:'主治医师',phone:'13900009103',status:'审核通过',source:'医生自主建档',submittedBy:'张予安',salesId:'li-ming',invitedBy:'li-ming',materials:['ADM-F04'],version:1}
+  ];
+  const orders = Array.from({length:18},(_,i)=>{
+   const status=i<5?'待审核':i<14?'处理中':i<16?'已完成':'审核退回',hospital=hospitals[i%3];
+--- a/server/admin/service.mjs
++++ b/server/admin/service.mjs
+@@ -1,3 +1,4 @@
++import {doctorAccountDirectory} from '../doctor/legacyDemoPhones.mjs';
+ import {doctorAccountCommand,doctorAccountSummary,installDoctorActivation,ensureApprovedDoctorAccounts} from '../doctor/accounts.mjs';
+ import {supplementWorkflowReviewer} from '../unified/workflowDemo.mjs';
+ import {assignReviewer} from '../unified/professionalReview.mjs';
+@@ -34,7 +35,7 @@
+ const requireText=(v,label)=>{if(typeof v!=='string'||!v.trim()||v.length>1000)throw new AdminFailure(`请填写${label}。`);return v.trim()};
+ const actions={takeover:'orders:review','reopen-doctor-review':'doctors:review','reopen-permission-review':'permissions:grant',reassign:'hospitals:manage','review-order':'orders:review','assign-task':'tasks:assign','hospital-leader':'hospitals:manage','review-doctor':'doctors:review','doctor-status':'doctors:review','review-account':'accounts:approve','approve-permission':'permissions:grant','request-permission':'permissions:grant','revoke-permission':'permissions:grant','person-status':'people:manage','assign-reviewer':'tasks:assign','export-metadata':'assets:export-metadata','revoke-share':'shares:manage'};
+ export class AdminService {
+- constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,directoryProvider:()=>this.institutions.snapshot()});if(this.authService)this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}installDoctorActivation(this);ensureApprovedDoctorAccounts(this);this.persist()}
++ constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,directoryProvider:()=>doctorAccountDirectory(this)});if(this.authService)this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}installDoctorActivation(this);ensureApprovedDoctorAccounts(this);this.persist()}
+  persist(){if(!this.directory)return;const f=join(this.directory,'state.json');writeFileSync(f+'.tmp',JSON.stringify(this.state,null,2),{mode:0o600});renameSync(f+'.tmp',f)}
+  authorize(actor,permission){if(!actor||!['super_admin','admin','leader'].includes(actor.role)||actor.status!=='approved'||!hasManagementPermission(actor,permission))throw new AdminFailure('当前账号无此管理权限。',403)}
+  scope(actor,hospitalId){if(actor.role!=='super_admin'&&!actor.hospitalIds?.includes(hospitalId))throw new AdminFailure('当前账号无权访问该医院范围。',403)}
+--- a/server/doctor/accounts.mjs
++++ b/server/doctor/accounts.mjs
+@@ -1,3 +1,4 @@
++import {repairLegacyDoctorDemoPhones} from './legacyDemoPhones.mjs';
+ import {randomUUID} from 'node:crypto';
+ import {writeFileSync,renameSync} from 'node:fs';
+ import {join} from 'node:path';
+@@ -11,8 +12,8 @@
+ /** Account lifecycle is projected from an explicit binding, never a name/phone-only join. */
+ export function doctorAccountSummary(admin,doctor){
+  const auth=admin.authService,binding=bindingFor(admin,doctor.id),account=binding&&auth?.accounts.find(a=>a.id===binding.accountId),issue=admin.doctorAccountIssues?.get(doctor.id);
+- if(issue)return {accountStatus:'待核对',accountIssue:issue,activatedAt:null};
+- if(account&&account.role==='doctor'&&['approved','disabled'].includes(account.status)){const login=firstLogin(auth,account.id),active=account.activationStatus==='active'||account.activationStatus!=='pending'&&!!login;return {accountStatus:account.status==='disabled'?'已停用':active?'已激活':'待激活',accountId:account.id,activatedAt:active?(account.activatedAt||(login?new Date(login.at).toISOString():null)):null};}
++ if(issue)return {accountStatus:'未开通',activatedAt:null};
++ if(account&&account.role==='doctor'&&['approved','disabled'].includes(account.status)){const login=firstLogin(auth,account.id),active=account.activationStatus==='active'||account.activationStatus!=='pending'&&!!login;return {accountStatus:account.status==='disabled'?'未开通':active?'已激活':'待激活',accountId:account.id,activatedAt:active?(account.activatedAt||(login?new Date(login.at).toISOString():null)):null};}
+  const candidates=auth?.accounts.filter(a=>a.phone===doctor.phone)||[];
+  const candidate=candidates.length===1&&candidates[0];
+  return {accountStatus:'未开通',activatedAt:null,...(candidate?{accountLinkCandidate:{id:candidate.id,name:candidate.name,phone:auth.publicAccount(candidate).phone,role:candidate.role||candidate.requestedRole,version:candidate.authorizationVersion||candidate.reviewVersion||1,status:candidate.status}}:{})};
+@@ -20,7 +21,7 @@
+ 
+ export function installDoctorActivation(admin){
+  if(!admin.authService)return;
+- admin.authService.syncDoctorAccounts=phone=>{ensureApprovedDoctorAccounts(admin);const matches=admin.authService.accounts.filter(a=>a.phone===phone);if(matches.length>1)fail('该手机号关联多个账号，请先核对账号归属。');if(matches.length===1&&(matches[0].role||matches[0].requestedRole)!=='doctor')return;const doctor=admin.institutions.snapshot().doctors.find(d=>d.status==='审核通过'&&d.phone===phone&&admin.doctorAccountIssues?.has(d.id));if(doctor)fail(admin.doctorAccountIssues.get(doctor.id),403);};
++ admin.authService.syncDoctorAccounts=phone=>{ensureApprovedDoctorAccounts(admin);const matches=admin.authService.accounts.filter(a=>a.phone===phone);if(matches.length>1)fail('该手机号关联多个账号，请先核对账号归属。');if(matches.length===1&&(matches[0].role||matches[0].requestedRole)!=='doctor')return;const doctor=admin.shared.directoryProvider().doctors.find(d=>d.status==='审核通过'&&d.phone===phone&&admin.doctorAccountIssues?.has(d.id));if(doctor)fail(admin.doctorAccountIssues.get(doctor.id),403);};
+  admin.authService.doctorActivationCheck=account=>{
+   admin.shared.reload();const identity=doctorIdentity(admin.shared,account).find(b=>b.doctorId===account.doctorRecordId);
+   if(!identity||identity.doctor.phone!==account.phone)fail('医生档案、手机号或资质状态已变化，请联系负责销售核对。',403);
+@@ -54,7 +55,7 @@
+  }
+  if(!plan.linked){
+   admin.shared.transaction(()=>{const bindings=admin.shared.state.doctorBindings||=[];bindings.push({id:randomUUID(),accountId:account.id,doctorId:doctor.id,hospitalId:doctor.hospitalId,status:'verified',verifiedBy:actor.id,verifiedAt:now,reason:actor.system?'系统依据已审核通过档案自动关联账号':'医生档案资质审核及平台账号关联核验',version:1});(admin.shared.state.doctorAccessHistory||=[]).push({id:randomUUID(),actorId:actor.id,at:now,type:'doctor-account-provisioned',doctorId:doctor.id,accountId:account.id});});
+-  if(!admin.state.people.some(p=>p.id===account.id))admin.state.people.push({id:account.id,name:account.name,role:'医生',positionId:'doctor',accessRoles:[],permissions:[...(account.permissions||[])],reviewStages:[...(account.reviewStages||[])],scope:[],stages:[],status:account.status==='disabled'?'已停用':'已启用',version:1});
++  if(!admin.state.people.some(p=>p.id===account.id))admin.state.people.push({id:account.id,name:account.name,role:'医生',positionId:'doctor',accessRoles:[],permissions:[...(account.permissions||[])],reviewStages:[...(account.reviewStages||[])],scope:[],stages:[],status:account.status==='disabled'?'未开通':'已启用',version:1});
+   auth.persist();admin.persist();auth.record(existing?'doctor-account-linked':'doctor-account-provisioned',account.id,{...(actor.system?{systemGenerated:true}:{actorId:actor.id}),doctorId:doctor.id,result:'成功'});
+  }
+  return {...doctor,...doctorAccountSummary(admin,doctor)};
+@@ -87,8 +88,7 @@
+  const auth=admin.authService;if(!auth||admin.syncingDoctorAccounts)return;
+  admin.syncingDoctorAccounts=true;admin.doctorAccountIssues=new Map();
+  try{
+-  admin.shared.reload();const directory=admin.institutions.snapshot(),doctors=directory.doctors.filter(d=>d.status==='审核通过');
+-  for(const old of admin.state.doctors.filter(d=>d.status==='审核通过'&&!directory.doctors.some(row=>row.id===d.id)))admin.doctorAccountIssues.set(old.id,/^1[3-9]\d{9}$/.test(old.phone||'')?'医生档案与医院的关联信息不完整。':'手机号不完整，请补充完整手机号。');
++  admin.shared.reload();repairLegacyDoctorDemoPhones(admin);const directory=admin.shared.directoryProvider(),doctors=directory.doctors.filter(d=>d.status==='审核通过');
+   for(const doctor of doctors){
+    let before;
+    try{
+--- /dev/null
++++ b/server/doctor/legacyDemoPhones.mjs
+@@ -0,0 +1,33 @@
++/** Repair only the existing isolated fixtures; stable doctor IDs and qualification history survive. */
++export function repairLegacyDoctorDemoPhones(admin){
++ if(admin.state.source!=='isolated-admin'||admin.authService?.mode!=='local'||!admin.authService.demoMode)return;
++ const directory=admin.institutions.snapshot(),valid=phone=>/^1[3-9]\d{9}$/.test(phone||''),legacy=admin.state.doctors.filter(d=>/^ADM-D0[1-6]$/.test(d.id));
++ const used=new Set([...directory.doctors,...admin.state.doctors,...admin.authService.accounts].map(d=>d.phone).filter(valid));
++ const allocate=index=>{let phone;do{phone='1390000'+String(9100+index++);}while(used.has(phone));used.add(phone);return phone;};
++ const changes=[];
++ for(const doctor of legacy){
++  const canonical=directory.doctors.find(d=>d.id===doctor.id),bound=admin.shared.state.doctorBindings?.find(b=>b.doctorId===doctor.id&&b.status==='verified');
++  if(bound){const account=admin.authService.accounts.find(a=>a.id===bound.accountId);if(valid(account?.phone)&&doctor.phone!==account.phone)changes.push({id:doctor.id,phone:account.phone});continue;}
++  const collision=directory.doctors.some(d=>d.id!==doctor.id&&d.phone===doctor.phone)||admin.authService.accounts.some(a=>a.phone===doctor.phone&&a.doctorRecordId!==doctor.id);
++  if(!valid(doctor.phone)||collision)changes.push({id:doctor.id,phone:valid(canonical?.phone)?canonical.phone:allocate(Number(doctor.id.slice(-2)))});
++ }
++ const duplicate=directory.doctors.find(d=>d.id==='D-QA-DIRECTORY-20261124');
++ if(duplicate&&(!valid(duplicate.phone)||directory.doctors.some(d=>d.id!==duplicate.id&&d.phone===duplicate.phone))&&!admin.shared.state.doctorBindings?.some(b=>b.doctorId===duplicate.id&&b.status==='verified'))changes.push({id:duplicate.id,phone:allocate(9)});
++ if(!changes.length)return;
++ const actor={id:'system',name:'系统',role:'system'},copy=structuredClone;
++ admin.institutions.transaction(()=>{
++  for(const change of changes){
++   const row=admin.institutions.state.doctors.find(d=>d.id===change.id),old=admin.state.doctors.find(d=>d.id===change.id),before=copy(row||old);
++   if(row){row.phone=change.phone;row.version=(row.version||1)+1;}
++   admin.institutions.event(actor,'医生联系电话已更新',change.id,before,{...before,phone:change.phone},'更新联系电话');
++  }
++ });
++ for(const change of changes){const old=admin.state.doctors.find(d=>d.id===change.id);if(old)old.phone=change.phone;}
++ admin.persist();
++}
++
++/** Preserve the original legacy directory and files while exposing its stable IDs to doctor access. */
++export function doctorAccountDirectory(admin){
++ const directory=admin.institutions.snapshot(),legacy=admin.state.doctors.filter(d=>/^ADM-D0[1-6]$/.test(d.id)&&!directory.doctors.some(row=>row.id===d.id));
++ return {...directory,doctors:[...directory.doctors,...structuredClone(legacy)]};
++}
+--- a/src/admin/AdminWorkspace.tsx
++++ b/src/admin/AdminWorkspace.tsx
+@@ -259,7 +259,7 @@
+  else if(section==='audit')content=<AuditLogPanel data={data} onInspect={row=>show('audit',row)}/>;
+  else content=<Empty description="页面不存在"/>;
+  function doctorValue(d:Doctor,key:string):ReactNode{
+-  if(key==='accountStatus')return <Tag variant="light" theme={d.accountStatus==='已激活'?'success':['待激活','待核对'].includes(d.accountStatus||'')?'warning':'default'}>{d.accountStatus||'未开通'}</Tag>;
++  if(key==='accountStatus')return <Tag variant="light" theme={d.accountStatus==='已激活'?'success':d.accountStatus==='待激活'?'warning':'default'}>{d.accountStatus||'未开通'}</Tag>;
+   if(key==='activatedAt')return d.activatedAt?formatDateTime(d.activatedAt):'-';
+   if(key==='hospitalId')return hospital(d.hospitalId);
+   if(key==='status')return d.status==='已停用'?<Tag theme="default" variant="light">已停用</Tag>:<Status value={d.status}/>;
+@@ -276,7 +276,7 @@
+   if(inspectKind==='task'){const t=data.tasks.find(t=>t.id===inspect.id);if(!t)return <Empty title="任务不存在或无查看权限" description={null}/>;const o=data.orders.find(o=>o.id===t.orderId);return <><Fields items={[
+  ['订单编号',businessNo(t.orderId)],['手术项目名称',o?.name],['医院',o?hospital(o.hospitalId):'-'],['设计阶段',<StageLabel stage={stageNames[t.stage]}/>],['当前状态',<Status value={t.status}/>],['任务负责人',person(t.assignee)],['执行条件',execution(t)],['任务预计交付时间',t.plannedDate||'-']
+  ]}/><div className="admin-drawer-actions">{button('查看订单',()=>go(`order/${t.orderId}`),!o)}<Tooltip placement="top-right" content={o?.leaderId!==account.id?'请由当前负责组长处理':t.status!=='未开始'?'当前任务状态不允许重新分配':'按专业能力及启用状态选择负责人'}><span><Button theme="primary" disabled={account.role==='super_admin'||!can('tasks:assign')||!o||o.leaderId!==account.id||t.status!=='未开始'} onClick={()=>assign(t)}>{t.assignee?'调整分配':'分配任务'}</Button></span></Tooltip></div><h3>操作记录</h3><History events={data.events.filter(e=>e.objectId===t.id)}/></>}
+-  if(inspectKind==='doctor'){const d=data.doctors.find(d=>d.id===inspect.id);if(!d)return <Empty title="档案不存在或无查看权限" description={null}/>;return <div className="admin-review-sections"><section><h3>基本资料</h3><Fields items={[...doctorAdminFields,['activatedAt','激活时间'],...(d.accountIssue?[['accountIssue','待核对事项']]:[]),...(doctorReviewMode?[['submitted','申请时间']]:[])].map(([key,label])=>[label,doctorValue(d,key)])}/></section><section><h3>资质材料</h3><DoctorMaterials certificate={d.certificate} files={data.materials.filter(m=>m.doctorId===d.id)} onPreview={setPreview}/></section><section><h3>操作记录</h3><DoctorTimeline doctorId={d.id} events={data.doctorHistory}/></section></div>}
++  if(inspectKind==='doctor'){const d=data.doctors.find(d=>d.id===inspect.id);if(!d)return <Empty title="档案不存在或无查看权限" description={null}/>;return <div className="admin-review-sections"><section><h3>基本资料</h3><Fields items={[...doctorAdminFields,['submitted','申请时间'],['activatedAt','激活时间']].map(([key,label])=>[label,doctorValue(d,key)])}/></section><section><h3>资质材料</h3><DoctorMaterials certificate={d.certificate} files={data.materials.filter(m=>m.doctorId===d.id)} onPreview={setPreview}/></section><section><h3>操作记录</h3><DoctorTimeline doctorId={d.id} events={data.doctorHistory}/></section></div>}
+ 
+   if(inspectKind==='approval'){const a=data.approvals.find(a=>a.id===inspect.id);if(!a)return <Empty title="申请不存在或无查看权限" description={null}/>;const fields=isAccountApplication(a)?accountReviewFields(a):permissionReviewFields(a);return <div className="admin-review-sections"><section className={isAccountApplication(a)&&a.status==='待审批'?'admin-account-pending-info':undefined}><h3>基本资料</h3>{isAccountApplication(a)&&a.status==='待审批'&&<p className="admin-review-hint">请对照公司员工名单或入职登记，核对姓名、预留手机号、岗位及所属组织。</p>}<Fields items={[...fields.map(([label,value]):[string,ReactNode]=>[label,label==='审核状态'?<Status value={a.status}/>:label==='申请时间'?formatDateTime(String(value)):value]),...(a.status==='审批退回'?[['审核意见',a.reviewNote||'未记录'] as [string,ReactNode]]:[])]}/></section></div>}
+   if(inspectKind==='person'){const p=data.people.find(p=>p.id===inspect.id);if(!p)return <Empty title="成员不存在或无查看权限" description={null}/>;return <MemberAccessForm key={p.id+':'+p.version+':'+p.accountVersion+':'+memberOpenVersion} person={p} data={data} footerTarget={memberFooterTarget} onEmployment={action=>start({action,id:p.id,version:p.version,accountVersion:p.accountVersion,kind:'person',title:action==='member-archive'?'离职归档':'发起重新入职核验'})} canManage={account.role==='super_admin'&&can('people:manage')} onSaved={async()=>{await refresh();await auth.refresh()}} renderFields={items=><Fields items={items}/>} statusControl={<Tooltip placement="left" content={p.managementEditable?'变更须确认操作原因':'当前账号暂不支持在此启用或停用'}><span className="admin-tooltip-trigger"><Switch aria-label="人员启用状态" value={p.status==='已启用'} disabled={!can('people:manage')||!p.managementEditable} onChange={()=>start({action:'person-status',id:p.id,version:p.version,accountVersion:p.accountVersion,title:p.status==='已启用'?'停用人员登记':'启用人员登记'})}/></span></Tooltip>}/>}
+@@ -321,7 +321,7 @@
+  <NotificationCenter visible={notices} items={adminNotifications} onClose={()=>setNotices(false)} onRead={ids=>setNoticeReadIds(previous=>{const next=[...new Set([...previous,...ids])];storage.setItem('admin-notification-read',JSON.stringify(next));return next;})} onOpen={id=>{const n=adminNotifications.find(n=>n.id===id);if(n){setNotices(false);go(n.target)}}}/>
+  {orderFile&&<AdminOrderAttachmentPreview orderId={orderFile.orderId} file={orderFile.file} onClose={()=>setOrderFile(null)}/>}
+  {preview&&<DoctorMaterialPreview id={preview} onClose={()=>setPreview('')}/>}
+- <Dialog className={command?.kind==='doctor'?'doctor-account-command':undefined} placement={command?.kind==='doctor'?'center':'top'} visible={!!command} header={command?.title} confirmBtn={{content:command?.action==='export-metadata'?'导出':command?.action==='member-archive'?'确认归档':'确认',theme:command?.action==='member-archive'?'danger':'primary',loading:busy,disabled:busy||commandConflict}} cancelBtn={command?.kind==='doctor'?{content:'取消',disabled:busy}:'取消'} onConfirm={()=>void commit()} onClose={()=>{if(!busy)setCommand(null)}} destroyOnClose>{command?.kind==='doctor'&&command.result==='approved'&&data&&(()=>{const d=data.doctors.find(d=>d.id===command.id);return d?<div className="admin-command-summary"><Fields items={[["医生",d.name],["手机号",d.phone],["医院",hospital(d.hospitalId)],["账号状态",doctorValue(d,'accountStatus')]]}/>{d.accountLinkCandidate?<p>{d.accountLinkCandidate.role==='doctor'?`确认后将核验关联已有医生账号 ${d.accountLinkCandidate.name}（${d.accountLinkCandidate.phone}），保留原登录设置。`:'该手机号已关联其他岗位账号，请先核对账号归属。'}</p>:<p>{d.accountStatus==='未开通'||d.accountStatus==='待核对'?'审核通过后账号自动进入待激活，医生本人首次验证码登录即可激活。':'沿用已关联医生账号及现有登录设置。'}</p>}</div>:null})()}{command?.kind==='order'&&data&&(()=>{const o=data.orders.find(o=>o.id===command.id);return o?<div className="admin-command-summary"><Fields items={[["订单编号",businessNo(o.id)],["手术项目名称",o.name],["医院",hospital(o.hospitalId)],["患者",o.patientName],["当前状态",<Status value={o.status}/>],["设计阶段",<div className="project-stage-tags">{o.requestedStages.map(stage=><StageLabel key={stage} stage={stageNames[stage]}/>)}</div>]]}/></div>:null})()}{command?.kind==='person'&&<p className="admin-command-summary">{command.action==='member-archive'?`归档 ${person(command.id)} 后将失效其登录及当前授权，并保留历史订单、任务和操作记录。请先完成在办业务交接。`:`将请 ${person(command.id)} 重新验证手机号并提交岗位和所属组织，经审核开通基础权限。`}</p>}<Form className="admin-command-form" labelAlign="top">
++ <Dialog className={command?.kind==='doctor'?'doctor-account-command':undefined} placement={command?.kind==='doctor'?'center':'top'} visible={!!command} header={command?.title} confirmBtn={{content:command?.action==='export-metadata'?'导出':command?.action==='member-archive'?'确认归档':'确认',theme:command?.action==='member-archive'?'danger':'primary',loading:busy,disabled:busy||commandConflict}} cancelBtn={command?.kind==='doctor'?{content:'取消',disabled:busy}:'取消'} onConfirm={()=>void commit()} onClose={()=>{if(!busy)setCommand(null)}} destroyOnClose>{command?.kind==='doctor'&&command.result==='approved'&&data&&(()=>{const d=data.doctors.find(d=>d.id===command.id);return d?<div className="admin-command-summary"><Fields items={[["医生",d.name],["手机号",d.phone],["医院",hospital(d.hospitalId)],["账号状态",doctorValue(d,'accountStatus')]]}/>{d.accountLinkCandidate?<p>{d.accountLinkCandidate.role==='doctor'?`确认后将核验关联已有医生账号 ${d.accountLinkCandidate.name}（${d.accountLinkCandidate.phone}），保留原登录设置。`:'该手机号已关联其他岗位账号，请先核对账号归属。'}</p>:<p>{d.accountStatus==='未开通'?'审核通过后账号自动进入待激活，医生本人首次验证码登录即可激活。':'沿用已关联医生账号及现有登录设置。'}</p>}</div>:null})()}{command?.kind==='order'&&data&&(()=>{const o=data.orders.find(o=>o.id===command.id);return o?<div className="admin-command-summary"><Fields items={[["订单编号",businessNo(o.id)],["手术项目名称",o.name],["医院",hospital(o.hospitalId)],["患者",o.patientName],["当前状态",<Status value={o.status}/>],["设计阶段",<div className="project-stage-tags">{o.requestedStages.map(stage=><StageLabel key={stage} stage={stageNames[stage]}/>)}</div>]]}/></div>:null})()}{command?.kind==='person'&&<p className="admin-command-summary">{command.action==='member-archive'?`归档 ${person(command.id)} 后将失效其登录及当前授权，并保留历史订单、任务和操作记录。请先完成在办业务交接。`:`将请 ${person(command.id)} 重新验证手机号并提交岗位和所属组织，经审核开通基础权限。`}</p>}<Form className="admin-command-form" labelAlign="top">
+  {command?.options&&<Form.FormItem label={command.selectLabel} requiredMark status={commandError.startsWith('请选择')?'error':undefined} tips={commandError.startsWith('请选择')?commandError:undefined}><><Select aria-label={command.selectLabel} value={selection} options={command.options} placeholder="请选择" onChange={v=>{setSelection(String(v));setCommandError('')}}/></></Form.FormItem>}
+  {(command?.action==='assign-task'||command?.action==='review-order'&&command?.result==='approved')&&<Form.FormItem label={command.action==='assign-task'?'任务预计交付时间':'订单预计交付时间'} requiredMark status={commandError.includes('日期')?'error':undefined} tips={commandError.includes('日期')?commandError:undefined}><><DatePicker aria-label={command.action==='assign-task'?'任务预计交付时间':'订单预计交付时间'} value={date} onChange={v=>{setDate(String(v));setCommandError('')}}/></></Form.FormItem>}
+  {(command?.action==='request-permission'||command?.action==='revoke-permission'||command?.result==='approved'&&['review-doctor','review-account','approve-permission'].includes(command.action))&&<Form.FormItem label={command?.action==='review-account'?'员工信息核对依据':'书面审核依据'} requiredMark status={commandError.includes('依据')?'error':undefined} tips={commandError.includes('依据')?commandError:undefined}><><Input aria-label="书面审核依据" value={basis} onChange={v=>{setBasis(v);setCommandError('')}} placeholder={command?.action==='review-account'?'填写核对的员工名单或入职登记及结果':'审核材料或依据编号'}/></></Form.FormItem>}
+--- a/src/admin/model.ts
++++ b/src/admin/model.ts
+@@ -6,7 +6,7 @@
+ export type Department={id:string;hospitalId:string;name:string;status:string;version:number};
+ export type Hospital={managementEditable?:boolean;id:string;name:string;region:string;regionCode?:string;contact:string;departments:string[];departmentRecords?:Department[];leaderId:string;status:string;version:number};
+ export type Person={reviewStages?:number[];orderLeadershipEligible?:boolean;canRehire?:boolean;rehirePending?:boolean;salesTeam?:import('../sales/teamAccess.mjs').SalesTeamAccess|null;positionId?:string|null;accessRoles?:('leader'|'administrator')[];accessRoleName?:string;accountVersion?:number;roleKey?:string;organizationId?:string;id:string;name:string;role:string;organization:string;status:string;stages:number[];permissions:string[];scope:string[];regions?:string[];version:number;managementEditable?:boolean};
+-export type Doctor={accountStatus?:'未开通'|'待激活'|'已激活'|'已停用'|'待核对';accountIssue?:string;activatedAt?:string|null;accountId?:string;accountLinkCandidate?:{id:string;name:string;phone:string;role:string;version:number;status:string};invitationSubmittedAt?:string;salesName?:string;certificate?:string;updatedAt?:string;createdAt?:string;submissionMode?:string;managementEditable?:boolean;id:string;name:string;hospitalId:string;department:string;title:string;phone:string;status:string;source:string;submittedBy:string;salesId:string|null;invitedBy:string|null;materials:string[];version:number};
++export type Doctor={accountStatus?:'未开通'|'待激活'|'已激活';activatedAt?:string|null;accountId?:string;accountLinkCandidate?:{id:string;name:string;phone:string;role:string;version:number;status:string};invitationSubmittedAt?:string;salesName?:string;certificate?:string;updatedAt?:string;createdAt?:string;submissionMode?:string;managementEditable?:boolean;id:string;name:string;hospitalId:string;department:string;title:string;phone:string;status:string;source:string;submittedBy:string;salesId:string|null;invitedBy:string|null;materials:string[];version:number};
+ export type Order={id:string;businessNo?:string;projectId?:string;name:string;hospitalId:string;doctorId:string;salesId:string;leaderId:string;status:string;requestedStages:number[];createdAt:string;requestedDueDate:string;confirmedDeliveryDate:string|null;clinicalRequirements:string;patientRef:string;quantity?:number;reason?:string;patientName?:string;department?:string;clinicalContent?:ClinicalContent;designRequirements?:string;requirements?:string;materials?:Attachment[];ownerSalesId?:string;updated?:string;version:number};
+ export type Task={id:string;orderId:string;stage:number;upstreamId:string|null;status:string;assignee:string|null;plannedDate:string;version:number;projectId?:string;approvedModel?:{id:string;version:string};inputArtifact?:{id:string;version:string;taskId:string;projectId:string;orderId:string}};
+ export type Asset={locked?:boolean;lockedAt?:string;lockedBy?:string;lockOrigin?:string;updatedAt?:string;submittedAt?:string;reviewedAt?:string;reviewerName?:string;submittedByName?:string;id:string;orderId:string;projectId:string;taskId:string;stage:number|null;name:string;version:string;reviewStatus:string;publishStatus?:string;type:string;source:string;sourceFileAvailable:boolean;revision:number;fileId?:string;format?:string;reviewerId?:string};
+--- a/src/doctors/DoctorDetails.tsx
++++ b/src/doctors/DoctorDetails.tsx
+@@ -4,8 +4,8 @@
+ import type {DoctorHistoryEvent} from './doctorDisplay.mjs';
+ import './doctorDetails.css';
+ export type CredentialFile={id:string;name:string;category:string;submittedBy?:string;at?:string};
+-export function DoctorMaterials({files,certificate,showCertificate=true,onPreview,busy=false}:{files:CredentialFile[];certificate?:string;showCertificate?:boolean;onPreview:(id:string)=>void;busy?:boolean}){
+- return <dl className="project-info-grid doctor-credential-fields">{showCertificate&&certificate&&<div><dt>执业证书编号</dt><dd>{certificate}</dd></div>}{[['身份证明','identity'],['执业证明材料','practice'],['其他附件','other']].map(([label,category])=><div key={category}><dt>{label}</dt><dd>{files.filter(f=>f.category===category||f.category===label).length?files.filter(f=>f.category===category||f.category===label).map(file=><div className="doctor-credential-file" key={file.id}><Tooltip content={file.name}><button type="button" className="doctor-credential-name" disabled={busy} onClick={()=>onPreview(file.id)}>{file.name}</button></Tooltip><span className="doctor-credential-meta">{file.submittedBy||'提交人未记录'} · {file.at?formatAuditTime(file.at):'提交时间未记录'} 提交</span></div>):<span>暂无附件</span>}</dd></div>)}</dl>;
++export function DoctorMaterials({files,certificate,onPreview,busy=false}:{files:CredentialFile[];certificate?:string;onPreview:(id:string)=>void;busy?:boolean}){
++ return <dl className="project-info-grid doctor-credential-fields">{<div><dt>执业证书编号</dt><dd>{certificate||'-'}</dd></div>}{[['身份证明','identity'],['执业证明材料','practice'],['其他附件','other']].map(([label,category])=><div key={category}><dt>{label}</dt><dd>{files.filter(f=>f.category===category||f.category===label).length?files.filter(f=>f.category===category||f.category===label).map(file=><div className="doctor-credential-file" key={file.id}><Tooltip content={file.name}><button type="button" className="doctor-credential-name" disabled={busy} onClick={()=>onPreview(file.id)}>{file.name}</button></Tooltip><span className="doctor-credential-meta">{file.submittedBy||'提交人未记录'} · {file.at?formatAuditTime(file.at):'提交时间未记录'} 提交</span></div>):<span>暂无附件</span>}</dd></div>)}</dl>;
+ }
+ export function DoctorTimeline({events,doctorId}:{events:DoctorHistoryEvent[];doctorId:string}){
+  const rows=doctorHistory(events,doctorId);
+--- a/src/sales/DoctorCredentials.tsx
++++ b/src/sales/DoctorCredentials.tsx
+@@ -9,5 +9,5 @@
+   const open=async(file:Attachment,page=1)=>{if(doctor.owner&&doctor.owner!==owner)return;const current=++request.current;setBusy(true);try{const result=await doctorPreview(owner,file,page);if(current!==request.current)return;if(url.current)URL.revokeObjectURL(url.current);url.current=URL.createObjectURL(result.blob);setPreview({file,url:url.current,page,pages:result.pages});}catch(e){if(current===request.current)void MessagePlugin.error((e as Error).message)}finally{if(current===request.current)setBusy(false)}};
+   const close=()=>{request.current++;if(url.current)URL.revokeObjectURL(url.current);url.current='';setPreview(null);setBusy(false)};
+   if(doctor.owner&&doctor.owner!==owner)return <p>无资质附件访问权限</p>;
+-  return <><DoctorMaterials showCertificate={false} certificate={doctor.certificate} files={doctor.materials.map(file=>({id:file.id,name:file.name,category:file.category||'other',submittedBy:file.uploadedByName||(file.uploadedBy===owner?ownerName:/^[\p{Script=Han}·]{2,20}$/u.test(file.uploadedBy||'')?file.uploadedBy:undefined),at:file.uploadedAt}))} busy={busy} onPreview={id=>{const file=doctor.materials.find(f=>f.id===id);if(file)void open(file)}}/><Dialog visible={!!preview} header="资料预览" footer={false} onClose={close} width="min(800px, 90vw)">{preview&&<div className="doctor-credential-viewer"><img className="sales-attachment-preview" src={preview.url} alt={preview.file.name}/>{preview.pages>1&&<div className="sales-actions"><Button theme="default" variant="outline" disabled={busy||preview.page===1} onClick={()=>void open(preview.file,preview.page-1)}>上一页</Button><span>{preview.page} / {preview.pages}</span><Button theme="default" variant="outline" disabled={busy||preview.page===preview.pages} onClick={()=>void open(preview.file,preview.page+1)}>下一页</Button></div>}</div>}</Dialog></>;
++  return <><DoctorMaterials certificate={doctor.certificate} files={doctor.materials.map(file=>({id:file.id,name:file.name,category:file.category||'other',submittedBy:file.uploadedByName||(file.uploadedBy===owner?ownerName:/^[\p{Script=Han}·]{2,20}$/u.test(file.uploadedBy||'')?file.uploadedBy:undefined),at:file.uploadedAt}))} busy={busy} onPreview={id=>{const file=doctor.materials.find(f=>f.id===id);if(file)void open(file)}}/><Dialog visible={!!preview} header="资料预览" footer={false} onClose={close} width="min(800px, 90vw)">{preview&&<div className="doctor-credential-viewer"><img className="sales-attachment-preview" src={preview.url} alt={preview.file.name}/>{preview.pages>1&&<div className="sales-actions"><Button theme="default" variant="outline" disabled={busy||preview.page===1} onClick={()=>void open(preview.file,preview.page-1)}>上一页</Button><span>{preview.page} / {preview.pages}</span><Button theme="default" variant="outline" disabled={busy||preview.page===preview.pages} onClick={()=>void open(preview.file,preview.page+1)}>下一页</Button></div>}</div>}</Dialog></>;
+ }
+--- a/src/sales/DoctorFields.tsx
++++ b/src/sales/DoctorFields.tsx
+@@ -43,8 +43,8 @@
+             />
+           </Field>
+           {field("title", "职称")}
+-          {field("certificate", "执业证书编号")}
+-          </section><section className="sales-doctor-section"><h3>证明材料</h3>
++          </section><section className="sales-doctor-section"><h3>资质材料</h3>
++          <div className="sales-doctor-inputs">{field("certificate", "执业证书编号")}</div>
+           <Field label="身份证明照片" requiredMark error={errors.identity}>
+             <SalesAttachments
+               owner={owner} save={save} load={load}
+--- a/tests/doctor-account-activation-20261202.test.mjs
++++ b/tests/doctor-account-activation-20261202.test.mjs
+@@ -84,7 +84,7 @@
+ });
+ 
+ test('automatic preparation preserves conflicting history and the existing staff SMS login',async t=>{
+- const {auth,admin,manager,proof,create}=setup(t),d=create();admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'已核对'});auth.accounts.push({id:'existing-staff-history',phone:d.phone,name:'原销售',role:'sales',status:'approved',permissions:['sales:landing']});auth.persist();const before=structuredClone(auth.accounts),directory=structuredClone(admin.institutions.state);const row=admin.snapshot(manager).doctors.find(x=>x.id===d.id);assert.equal(row.accountStatus,'待核对');assert.match(row.accountIssue,/其他岗位/);assert.deepEqual(auth.accounts,before);assert.deepEqual(admin.institutions.state,directory);const device=auth.device('original-staff-sms');assert.equal(auth.smsLogin(device,{proof:await proof(device,d.phone),accepted:true}).user.id,'existing-staff-history');assert.deepEqual(auth.accounts,before);assert.equal(admin.snapshot(manager).doctors.find(v=>v.id===d.id).accountStatus,'待核对');
++ const {auth,admin,manager,proof,create}=setup(t),d=create();admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'已核对'});auth.accounts.push({id:'existing-staff-history',phone:d.phone,name:'原销售',role:'sales',status:'approved',permissions:['sales:landing']});auth.persist();const before=structuredClone(auth.accounts),directory=structuredClone(admin.institutions.state);const row=admin.snapshot(manager).doctors.find(x=>x.id===d.id);assert.equal(row.accountStatus,'未开通');assert.match(admin.doctorAccountIssues.get(d.id),/其他岗位/);assert.deepEqual(auth.accounts,before);assert.deepEqual(admin.institutions.state,directory);const device=auth.device('original-staff-sms');assert.equal(auth.smsLogin(device,{proof:await proof(device,d.phone),accepted:true}).user.id,'existing-staff-history');assert.deepEqual(auth.accounts,before);assert.equal(admin.snapshot(manager).doctors.find(v=>v.id===d.id).accountStatus,'未开通');
+ });
+ 
+ test('automatic history linking preserves existing credentials, activation time and the original account ID',t=>{
+@@ -92,14 +92,26 @@
+ });
+ 
+ test('duplicate doctor phones never generate competing login accounts or fabricated activation facts',t=>{
+- const {auth,admin,manager,create}=setup(t),d=create();admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'已核对'});admin.institutions.transaction(()=>admin.institutions.state.doctors.push({...d,id:'history-duplicate-phone',status:'审核通过'}));const before=structuredClone(admin.institutions.state);const rows=admin.snapshot(manager).doctors.filter(v=>[d.id,'history-duplicate-phone'].includes(v.id));assert(rows.every(r=>r.accountStatus==='待核对'&&r.activatedAt===null));assert(!auth.accounts.some(a=>a.phone===d.phone));assert.deepEqual(admin.institutions.state,before);
++ const {auth,admin,manager,create}=setup(t),d=create();admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'已核对'});admin.institutions.transaction(()=>admin.institutions.state.doctors.push({...d,id:'history-duplicate-phone',status:'审核通过'}));const before=structuredClone(admin.institutions.state);const rows=admin.snapshot(manager).doctors.filter(v=>[d.id,'history-duplicate-phone'].includes(v.id));assert(rows.every(r=>r.accountStatus==='未开通'&&r.activatedAt===null));assert(!auth.accounts.some(a=>a.phone===d.phone));assert.deepEqual(admin.institutions.state,before);
+ });
+ 
+ test('automatic preparation rolls back partial writes and can retry without another approval',t=>{
+- const {auth,admin,manager,create}=setup(t),d=create();admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'原审核已通过'});const before={accounts:structuredClone(auth.accounts),business:structuredClone(admin.shared.state),audit:structuredClone(auth.audit),directory:structuredClone(admin.institutions.state)};const persist=auth.persist.bind(auth);let first=true;auth.persist=()=>{if(first){first=false;throw Error('storage unavailable')}return persist()};const row=admin.snapshot(manager).doctors.find(v=>v.id===d.id);assert.equal(row.accountStatus,'待核对');assert.deepEqual(auth.accounts,before.accounts);assert.deepEqual(admin.shared.state,before.business);assert.deepEqual(auth.audit,before.audit);assert.deepEqual(admin.institutions.state,before.directory);assert.equal(admin.snapshot(manager).doctors.find(v=>v.id===d.id).accountStatus,'待激活');
++ const {auth,admin,manager,create}=setup(t),d=create();admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'原审核已通过'});const before={accounts:structuredClone(auth.accounts),business:structuredClone(admin.shared.state),audit:structuredClone(auth.audit),directory:structuredClone(admin.institutions.state)};const persist=auth.persist.bind(auth);let first=true;auth.persist=()=>{if(first){first=false;throw Error('storage unavailable')}return persist()};const row=admin.snapshot(manager).doctors.find(v=>v.id===d.id);assert.equal(row.accountStatus,'未开通');assert.deepEqual(auth.accounts,before.accounts);assert.deepEqual(admin.shared.state,before.business);assert.deepEqual(auth.audit,before.audit);assert.deepEqual(admin.institutions.state,before.directory);assert.equal(admin.snapshot(manager).doctors.find(v=>v.id===d.id).accountStatus,'待激活');
+ });
+ 
+ 
+ test('ambiguous login accounts remain blocked even when one is a staff identity',async t=>{
+  const {auth,admin,proof,create,manager}=setup(t),d=create();admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'原记录'});auth.accounts.push(...['first-staff','second-staff'].map(id=>({id,phone:d.phone,name:id,role:'sales',status:'approved',permissions:['sales:landing']})));auth.persist();const before=structuredClone(auth.accounts),device=auth.device('ambiguous-sms'),verified=await proof(device,d.phone);assert.throws(()=>auth.smsLogin(device,{proof:verified,accepted:true}),e=>e.status===409);assert.equal(auth.session(device).user,null);assert.deepEqual(auth.accounts,before);assert(!admin.shared.state.doctorBindings.some(b=>b.doctorId===d.id));
+ });
++
++test('legacy demo phone repair fills required phones and preserves qualification and existing credentials',async t=>{
++ const {auth,admin,manager,proof}=setup(t),ids=['ADM-D01','ADM-D02','ADM-D03'];admin.state.doctors.filter(d=>ids.includes(d.id)).forEach(d=>{d.phone='199****1001';d.status='审核通过'});admin.persist();
++ const first=admin.institutions.state.doctors.find(d=>d.status==='审核通过'&&/^1[3-9]\d{9}$/.test(d.phone));admin.institutions.transaction(()=>admin.institutions.state.doctors.push({...structuredClone(first),id:'D-QA-DIRECTORY-20261124'}));const accounts=structuredClone(auth.accounts),statuses=new Map(admin.state.doctors.map(d=>[d.id,d.status]));
++ const state=admin.snapshot(manager),rows=state.doctors,phones=rows.map(d=>d.phone);assert(rows.every(d=>/^1[3-9]\d{9}$/.test(d.phone)),JSON.stringify(rows.filter(d=>!/^1[3-9]\d{9}$/.test(d.phone)).map(d=>({id:d.id,phone:d.phone}))));assert.equal(new Set(phones).size,phones.length);assert(rows.every(d=>['已激活','待激活','未开通'].includes(d.accountStatus)));assert(rows.filter(d=>d.status==='审核通过').every(d=>d.accountStatus==='待激活'||d.accountStatus==='已激活'));
++ for(const a of accounts)assert.deepEqual(auth.accounts.find(n=>n.id===a.id),a);for(const [id,status]of statuses)assert.equal(admin.state.doctors.find(d=>d.id===id).status,status);
++ const count=auth.accounts.length,events=admin.institutions.state.events.length;admin.snapshot(manager);assert.equal(auth.accounts.length,count);assert.equal(admin.institutions.state.events.length,events);const legacy=admin.snapshot(manager).doctors.find(d=>d.id==='ADM-D01'),device=auth.device('legacy-phone-login');assert.equal(auth.smsLogin(device,{proof:await proof(device,legacy.phone),accepted:true}).user.id,legacy.accountId);assert.equal(admin.snapshot(manager).doctors.find(d=>d.id===legacy.id).accountStatus,'已激活');
++});
++
++test('account display uses only three states without re-enabling a disabled doctor',t=>{
++ const {auth,admin,manager,create,approve}=setup(t),approved=approve(create()),account=auth.accounts.find(a=>a.id===approved.accountId);account.status='disabled';auth.persist();const row=admin.snapshot(manager).doctors.find(d=>d.id===approved.id);assert.equal(row.accountStatus,'未开通');assert.equal(account.status,'disabled');assert.equal(row.accountIssue,undefined);
++});

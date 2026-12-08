@@ -1,0 +1,12 @@
+{
+  "sharedStyle": "src/design-system/stageCards.css",
+  "declarationProperties": [
+    "--cv-stage-card-bg",
+    "--cv-stage-card-ink",
+    "background",
+    "border-color",
+    "color"
+  ],
+  "hardcodedColors": false,
+  "layoutDeclarations": false
+}

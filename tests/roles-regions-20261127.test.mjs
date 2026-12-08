@@ -53,7 +53,7 @@ test('clearing regions removes eligibility; invalid, unauthorized and stale chan
 });
 test('an engineer can receive and lose a management role without losing the same account or professional permissions',t=>{
  const {admin,auth,root}=setup(t),engineer=auth.accounts.find(a=>a.id==='chen-yu'),old=structuredClone(engineer),p=admin.snapshot(actor).people.find(p=>p.id===engineer.id);
- const c={action:'member-access-save',id:p.id,version:p.version,accountVersion:p.accountVersion,positionId:'designer',accessRoles:['leader'],regions:['芜湖'],regionConfigurationVersion:admin.snapshot(actor).regionConfiguration.version,managementPermissions:rolePermissions('leader')};
+ const c={action:'member-access-save',confirmAuthorization:true,authorizationReason:'明确确认的隔离测试授权调整',id:p.id,version:p.version,accountVersion:p.accountVersion,positionId:'designer',accessRoles:['leader'],regions:['芜湖'],regionConfigurationVersion:admin.snapshot(actor).regionConfiguration.version,managementPermissions:rolePermissions('leader')};
  assert.throws(()=>admin.command(engineer,c),e=>e.status===403);admin.command(actor,c);
  assert.equal(engineer.id,old.id);assert.equal(engineer.phone,old.phone);assert.equal(engineer.passwordHash,old.passwordHash);assert.equal(engineer.role,'designer');assert.deepEqual(engineer.accessRoles,['leader']);assert(old.permissions.every(permission=>engineer.permissions.includes(permission)));
  let s=admin.snapshot(actor),member=s.people.find(p=>p.id===engineer.id);assert.equal(member.role,'工程设计师');assert.equal(member.accessRoleName,'业务组长');assert.equal(auth.publicAccount(engineer).managementRole,'leader');
@@ -67,15 +67,15 @@ test('an engineer can receive and lose a management role without losing the same
 test('administrator role cannot be self-applied, cannot be granted by sales and the last administrator is protected',t=>{
  const {admin,auth}=setup(t);seedSuperAdmin(auth,{enabled:true,password:'LocalExample2026'});const administrator=auth.accounts.find(a=>a.id==='super-admin');
  const p=admin.snapshot(administrator).people.find(p=>p.id==='super-admin');assert.equal(p.role,'无专业岗位');assert.equal(p.accessRoleName,'管理员');
- assert.throws(()=>admin.command(administrator,{action:'member-access-save',id:p.id,version:p.version,accountVersion:p.accountVersion,positionId:'sales',accessRoles:[],managementPermissions:[]}),/最后一个/);
- assert.deepEqual(auth.applicationRoles().items.map(r=>r.id),['designer','sales','doctor']);
- const engineer=admin.snapshot(administrator).people.find(p=>p.id==='chen-yu');admin.command(administrator,{action:'member-access-save',id:engineer.id,version:engineer.version,accountVersion:engineer.accountVersion,positionId:'designer',accessRoles:['administrator'],managementPermissions});
+ assert.throws(()=>admin.command(administrator,{action:'member-access-save',confirmAuthorization:true,authorizationReason:'明确确认的隔离测试授权调整',id:p.id,version:p.version,accountVersion:p.accountVersion,positionId:'sales',accessRoles:[],managementPermissions:[]}),/最后一个/);
+ assert.deepEqual(auth.applicationRoles().items.map(r=>r.id),['designer','sales']);
+ const engineer=admin.snapshot(administrator).people.find(p=>p.id==='chen-yu');admin.command(administrator,{action:'member-access-save',confirmAuthorization:true,authorizationReason:'明确确认的隔离测试授权调整',id:engineer.id,version:engineer.version,accountVersion:engineer.accountVersion,positionId:'designer',accessRoles:['administrator'],managementPermissions});
  const a=auth.accounts.find(a=>a.id===engineer.id);assert.equal(a.role,'designer');assert.equal(auth.publicAccount(a).managementRole,'super_admin');assert(admin.snapshot(a).people.length>0);
- assert.throws(()=>admin.command({...administrator,permissions:['orders:read','permissions:grant']},{action:'member-access-save',id:engineer.id,version:engineer.version,accountVersion:engineer.accountVersion,positionId:'sales',accessRoles:['administrator']}),e=>e.status===403);
+ assert.throws(()=>admin.command({...administrator,permissions:['orders:read','permissions:grant']},{action:'member-access-save',confirmAuthorization:true,authorizationReason:'明确确认的隔离测试授权调整',id:engineer.id,version:engineer.version,accountVersion:engineer.accountVersion,positionId:'sales',accessRoles:['administrator']}),e=>e.status===403);
 });
 
 test('incomplete legacy save is rejected without broadening existing granular permissions',t=>{
  const {admin}=setup(t),p=admin.snapshot(actor).people.find(p=>p.id==='ADM-M01'),before=[...p.permissions];
- assert.throws(()=>admin.command(actor,{action:'member-access-save',id:p.id,version:p.version,positionId:null,accessRoles:['administrator']}),/完整/);
+ assert.throws(()=>admin.command(actor,{action:'member-access-save',confirmAuthorization:true,authorizationReason:'明确确认的隔离测试授权调整',id:p.id,version:p.version,positionId:null,accessRoles:['administrator']}),/完整/);
  assert.deepEqual(admin.state.people.find(row=>row.id===p.id).permissions,before);
 });

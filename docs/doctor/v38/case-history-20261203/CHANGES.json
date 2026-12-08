@@ -1,0 +1,92 @@
+[
+  {
+    "file": ".impeccable/surfaces/src-doctor-doctorworkspace-tsx.md",
+    "kind": "modified",
+    "sha256": "8cb94533f501bb53810cdeaa21de2a0f665f179474eae9e370da6b6a2b68f491"
+  },
+  {
+    "file": "design-system/component-rules.md",
+    "kind": "modified",
+    "sha256": "7a5db2119ed1fc2fbf9b886ea623b57e6562b0662035244e9596f1eeafa73513"
+  },
+  {
+    "file": "design-system/ui-ux-consistency.md",
+    "kind": "modified",
+    "sha256": "c539d60bf3ddb9f3c42353b81450c89ab0951a287da0336b4385969fd1eed39a"
+  },
+  {
+    "file": "docs/DATA_AND_API_HANDOFF.md",
+    "kind": "modified",
+    "sha256": "527e01989407868193061e5481f5b25c0f0323ee34fc1741f30befbad475028a"
+  },
+  {
+    "file": "docs/doctor/v38/HANDOFF.md",
+    "kind": "modified",
+    "sha256": "ffb8d2d560d2cf777420c2fddd73b7e7961cc2d08adc38b0d03aefb42529e091"
+  },
+  {
+    "file": "docs/doctor/v38/ux-20261203.md",
+    "kind": "modified",
+    "sha256": "5b9e6c138c5971d47c516d66001e5850943ffda6a45279d5161441a93903c27f"
+  },
+  {
+    "file": "docs/product/field-dictionary.md",
+    "kind": "modified",
+    "sha256": "737be94a04eafd999265218c02a5edd66bf54007b6879214a9af22d58b653b88"
+  },
+  {
+    "file": "server/doctor/caseHistory.mjs",
+    "kind": "added",
+    "sha256": "77cfc2cf769475579c22198356cb0d1984ae657725874cc961c7de55fd233923"
+  },
+  {
+    "file": "server/doctor/service.mjs",
+    "kind": "modified",
+    "sha256": "0563adb2e48866c939b77d2a904e9af3ae6a31d546f0fab7ed7baaaf0a2a4f64"
+  },
+  {
+    "file": "src/doctor/DoctorHistoryDrawer.tsx",
+    "kind": "added",
+    "sha256": "fcf0e57b947055a63bfa94f7bc710f984278e321c25b4a180ad3d4801324af8d"
+  },
+  {
+    "file": "src/doctor/DoctorStageSummary.tsx",
+    "kind": "modified",
+    "sha256": "fd5459f58e95b18eb0f093378133a40fac3ba483643489fe71d15e1f30b89bc2"
+  },
+  {
+    "file": "src/doctor/DoctorWorkspace.tsx",
+    "kind": "modified",
+    "sha256": "9f871c6793e9c0d93d74a754965f2dd2fa1e277cbf0fc4629ff6f74e83b36a1a"
+  },
+  {
+    "file": "src/doctor/doctor.css",
+    "kind": "modified",
+    "sha256": "03b361370fb5c0dedce91c984bb7a5003f0172fca811defe47f5028b87523f35"
+  },
+  {
+    "file": "src/doctor/model.ts",
+    "kind": "modified",
+    "sha256": "db9b495447309410bd152828122efe240a87ac227c800da610b9d399f1f8f44e"
+  },
+  {
+    "file": "src/doctor/navigation.ts",
+    "kind": "added",
+    "sha256": "931665a61ce8ef17a33b73f123f04059f068130cdc906654d0195967bc461d31"
+  },
+  {
+    "file": "tests/doctor-case-history-20261203.test.mjs",
+    "kind": "added",
+    "sha256": "6dd92ad30bf01aa1c42d5d58437eb7ef0c41fd17f521549022988a2096ed2046"
+  },
+  {
+    "file": "tests/doctor-case-list-20261203.test.mjs",
+    "kind": "modified",
+    "sha256": "6478e79ab1a2b45557e87edca4981ced90976804a5f14f100ca385c27b280813"
+  },
+  {
+    "file": "tests/doctor-workflow-20261202.test.mjs",
+    "kind": "modified",
+    "sha256": "22f1765b8c39fa2d2b77136e72d3afd78471201d600c4d87679d490dbe7c3dc0"
+  }
+]

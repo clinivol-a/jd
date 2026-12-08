@@ -7,3 +7,6 @@
 .designer-review-table .designer-action-cell .t-button:not(:disabled):not(.t-is-disabled),
 .designer-list-table .designer-action-cell .t-button.t-is-disabled,
 .designer-review-table .designer-action-cell .t-button.t-is-disabled { border-width: 0; padding-inline: 0; justify-content: flex-start; }
+
+/* Task view only; no additional badge or row-height change. */
+.task-remaining{white-space:nowrap;font:inherit}.task-remaining-success{color:var(--td-success-color)}.task-remaining-warning{color:var(--td-warning-color)}.task-remaining-error{color:var(--td-error-color)}

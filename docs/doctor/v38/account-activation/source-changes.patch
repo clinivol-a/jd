@@ -1,0 +1,888 @@
+--- a/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
++++ b/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
+@@ -47,7 +47,17 @@
+ 
+ 销售现场入口有效15分钟，绑定Order/Task/Artifact/Version/revision/sha256、指定医生、销售及确认会话。销售仅展示本人授权订单，医生本人认证、核对并决定；结果保留reviewerAccountId、doctorId、reviewMethod、assistingSalesId、authenticationEventId和confirmationEventId。打开/复制/展示不是医生确认，销售不能改写医生身份。当前是受控本机身份流程，不是生产跨设备实名认证或法律电子签名。
+ 
++## Account onboarding extension (2026-12-02)
++
++医生不从公开注册或退回补正选择岗位，前后端均排除/拒绝doctor，内部职业目录保留。销售建档或邀请补齐资质后，由管理员审核通过并预开通无初始密码的待激活账号，建立明确verified Account ID↔Doctor ID绑定；本人首次有效短信proof登录才激活一次。激活后同一账号可设置密码或绑定微信，不另建身份，也不自动授予专业审核资格。
++
++管理员在资质审核状态后单列账号状态（未开通/待激活/已激活/已停用），详情显示实际激活时间。历史已通过无账号档案须显式“开通账号”，不从读取或启动自动补号。已有医生账号确认ID及版本后保留密码、微信与激活事实；同手机号员工冲突在写入前阻断。确认Dialog复用原TDesign摘要、表单、固定操作与Loading/错误恢复，不改全局视觉规则。
++
++登录“演示数据 → 测试账号”中，既有林知远13800000005紧随赵启明13800000004，支持“复制账号”及成功/失败反馈；这是保留凭证的既有演示账号，不是新开通待激活样例。主5278已由实现阶段验证实际复制及短信进入医生端。后续[开通激活交接](../../docs/doctor/v38/account-activation/HANDOFF.md)与[ship review](../../docs/doctor/v38/account-activation/finish-review.md)记录新证据；本documenter未重跑浏览器。未接真实短信、官方微信及生产身份核验，未部署。
++
+ ## Evidence and completion scope
++
++以下保留原医生端完成时的证据及数量快照；本次账号开通扩展的后续核验另见上节交接，不改写原证据。
+ 
+ [最终完整finish review](../../docs/doctor/v38/finish-review.md)的disposition为**ship**，覆盖纠正后的38张截图及所提供源码/行为证据，结论仅为本地原型桌面/横屏平板交付。不是上线授权或临床/生产认证。截图包含1366/1440/1920桌面、横屏平板、Dark首页、资料/审核/协助状态与原四端回归，索引见[SCREENSHOTS.md](../../docs/doctor/v38/SCREENSHOTS.md)。Dark证据限于首页，不宣称每个Dialog/viewer在每种主题均已独立复验。
+ 
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -184,7 +184,7 @@
+ 
+ 医院及科室表单直接使用TDesign Dialog/Form/FormItem/Input/Select，必填和服务错误反馈独立，不扩大通用表单尺寸。受控字段使用明确的本地表单状态，不能被无name的FormItem覆盖。医院Select使用filterable，不允许自由输入创建正式机构。无医生反馈置于医生字段后，不更换全局Empty规则。默认/Hover/Focus/Disabled均继承现有Token，不改数值。
+ 
+-医生客户表和详情字段配置共用`src/doctors/doctorDisplay.mjs`：销售列表9项基本字段+操作、详情前9项；管理审核列表前8项+操作、Drawer前8项。资质材料共用`DoctorMaterials`的Label→Value、绿色文件名轻预览与正文色提交信息；文件省略+Tooltip，不设重复预览按钮。证书编号位于资质区。操作记录共用`DoctorTimeline`：完整审计时间、真实操作人、两行绿色时间轴、稳定事件ID去重；系统默认通过说明不重复。
++医生客户表和详情基础字段共用`src/doctors/doctorDisplay.mjs`：销售列表9项基本字段+操作、详情前9项；管理员在原前8项中紧随资质审核状态插入“账号状态”，审核列表再追加申请时间，Drawer追加激活时间及审核场景的申请时间。账号状态独立显示未开通/待激活/已激活/已停用，待激活为Warning、已激活为Success、其余中性；未激活时间显示`-`，已激活使用`formatDateTime`。资质材料共用`DoctorMaterials`的Label→Value、绿色文件名轻预览与正文色提交信息；文件省略+Tooltip，不设重复预览按钮。证书编号位于资质区。操作记录共用`DoctorTimeline`：完整审计时间、真实操作人、两行绿色时间轴、稳定事件ID去重；系统默认通过说明不重复。
+ 
+ 销售和管理员调用同一`deliveryDisplay`展示订单交付日期；状态映射见字段字典。本轮没有调整设计师日期或专业软件保存逻辑。
+ 
+@@ -192,9 +192,16 @@
+ 
+ - 审核中心三个 Tab 顺序与状态操作见 [UI/UX一致性规范](ui-ux-consistency.md#审核中心与模块职责2026-11-25)，不提供待处理审批 Tab。
+ - 账号与权限申请的 Table/Drawer 采用该规范规定的严格字段顺序；Table 操作列文字左对齐，保留既有动态分页与筛选上下文。「全部」使用非空稳定值，不依赖清除选项模拟。
+-- 所属组织 Select 读取有效公司 ID，医生医院选项独立查询。找不到任职公司时由管理员维护组织目录。医院所在地、医院区域筛选、组长负责区域共用全国区域树，按用途限制选择层级。失效选项在服务端重新校验。组织名称快照与最新名称分别管理。
++- 公开注册及退回补正的岗位Select排除医生，服务端同样拒绝doctor请求；内部职业岗位目录保留医生。所属组织Select读取有效公司ID；医生医院归属在销售建档/邀请及管理员资质审核链路维护，不再作为公开医生注册选项。找不到任职公司时由管理员维护组织目录。医院所在地、医院区域筛选、组长负责区域共用全国区域树，按用途限制选择层级。失效选项在服务端重新校验。组织名称快照与最新名称分别管理。
+ - 登录审核退回页显示当前申请人真实意见；修改申请资料使用既有 PhoneFields、FormItem 字段提示和 Checkbox，先验证原手机号，保留账号身份。不得通过只变更前端状态模拟审核通过。
+ - 所有具有多种正式业务状态的核心模块，隔离设计原型必须覆盖全部合法状态，并提供可以查看详情、筛选和验证交互的完整演示数据。补充过程以稳定ID判重并保留用户编辑，源数据具有明确隔离标识。
++
++### 医生账号开通与激活（2026-12-02）
++
++- 管理员医生资质审核通过的确认Dialog复用原TDesign控件，摘要显示医生、手机号、医院、账号状态，明确新账号待本人验证码登录激活；已有医生账号提示保留原登录设置，同手机号其他岗位冲突显示核对提示。提交保留书面依据、Loading、取消及失败输入，版本冲突要求刷新。确认动作携带已有账号ID及版本，不以姓名或手机号直接建立身份绑定。
++- 历史资质已通过且账号未开通时，Footer保留“停用档案”并提供“开通账号”；读取详情、列表和服务启动不自动开通。资质审核状态、账号状态及专业审核资格独立，开通不授予专业审核权限。
++- 新开通医生首次以有效短信proof登录激活，之后账号安全按`hasPassword`显示“设置密码”或“修改密码”；无密码时先验证绑定手机号，有密码时验证原密码。后续密码与微信凭证仍属于同一Account ID。
++- 登录“演示数据 → 测试账号”中，既有林知远13800000005紧随赵启明13800000004；“复制账号”仅复制手机号，成功显示“已复制”，失败保留手动复制提示。该既有演示账号保留原密码/绑定，不作为新建无密码待激活样例。布局沿用现有登录插画和控件；桌面/横屏平板证据见[本轮交接](../docs/doctor/v38/account-activation/HANDOFF.md)。
+ 
+ ### 数据资产双视角与正式版本
+ 
+--- a/design-system/ui-ux-consistency.md
++++ b/design-system/ui-ux-consistency.md
+@@ -246,7 +246,7 @@
+ 
+ ## 医生档案详情与资质记录（V3.8，2026-11-25）
+ 
+-- 销售客户列表固定顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。详情基本资料为同序前9项，沿用三列网格；执业证书编号归资质材料。管理员医生审核列表为同序前8项加操作，Drawer基本资料为前8项。表头采用显式共享字段配置，操作使用“查看详情”，文字左对齐。
++- 销售客户列表固定顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。详情基本资料为同序前9项，沿用三列网格；执业证书编号归资质材料。管理员医生列表为医生、联系电话、医院、科室、职称、资质审核状态、账号状态、建档来源、负责销售；审核列表再加申请时间，最后为操作。Drawer沿用这些基本字段，增加激活时间，审核场景再加申请时间。表头采用显式共享字段配置，操作使用“查看详情”，文字左对齐。
+ - 负责销售按正式salesId查询实际姓名，尚未关联显示待关联；禁止以当前查看账号补齐。最近更新时间取记录及所属稳定ID事件的最新有效时间，不依赖事件数组原顺序。
+ - 基本资料的建档来源只显示“销售建档”“医生自主建档”。邀请销售、提交人、邀请渠道及Token归属是独立底层字段；邀请不等于资质通过或正式销售归属。仅对指纹匹配且无用户编辑事件的隔离预置记录做来源迁移，不覆盖真实或已编辑档案。
+ - 资质材料使用与基本资料相同的`project-info-grid` Label→Value结构：继承14/22正文、次级Label、组内5px及纵向组间20px，不建立另一套大Margin。身份证明、执业证明材料、其他附件同一层级。
+@@ -273,6 +273,12 @@
+ 
+ 内部员工验证手机号、设置密码、选择岗位及所属公司并确认申请信息。管理员对照员工名单或入职登记核对姓名、预留手机号、岗位与组织，记录核对依据或退回原因。员工退回后验证手机号，以原 Account ID 重提。企业微信保留扫码演示。组织管理仅维护科立沃及子公司，医院身份由医院目录按 Hospital ID 提供，外部组织历史 ID 与快照继续保留。
+ 
++医生不走公开注册或退回补正的岗位申请；两处选项均排除医生，伪造doctor提交也由服务端拒绝。销售建档或邀请医生补齐姓名、手机号、医院/科室、职称、执业证书编号及身份证明/执业证明，经管理员资质审核后开通。新账号无初始密码，明确绑定Account ID与Doctor ID，状态为待激活；本人首次有效短信验证码登录才记录一次激活时间并进入医生端。之后可在同一账号设置密码、绑定微信，不重复注册或审核。资质通过和账号激活都不自动授予专业审核权限。
++
++账号状态使用未开通、待激活、已激活、已停用，独立于资质审核状态；在资质审核状态后显示账号状态，详情显示实际激活时间，未激活为`-`。历史已通过但无账号档案须管理员显式“开通账号”，不因读取或启动自动补号。已有医生账号须确认原账号ID及当前版本，保留ID、密码、微信绑定及激活事实；同手机号员工账号冲突在资质/账号写入前阻断。审核与开通确认明确显示医生、手机号、医院及账号状态，失败保留输入。
++
++登录演示数据的测试账号中，林知远13800000005紧随业务组长赵启明13800000004，可“复制账号”后用现有短信登录。此为保留凭证的既有医生演示账号，与本轮新开通无密码待激活样例分开。实现及本地证据见[医生账号交接](../docs/doctor/v38/account-activation/HANDOFF.md)；没有真实短信、官方微信或生产身份保证。
++
+ 核心模块的隔离演示数据必须覆盖所有合法状态及相应 Footer，字段完整、事件时间有序、有来源标记。只允许为明确合成身份预置合成历史；真实记录不能凭现状补造创建、提交、审核人或日期，不删除或覆盖既有历史，同一事件 ID 不重复。测试操作会真实更新隔离服务状态，不因打开抽屉或重启重复补回已处理状态。
+ 
+ ## V3.8 销售与设计师列表补充（2026-11-20）
+@@ -332,7 +338,7 @@
+ - 医院详情只保留基本资料、科室、关联医生。基本资料依次为医院、区域、联系电话、当前负责组长、关联医生数量、当前状态。编辑医院为主按钮，停用医院为次按钮；停用仍须确认和原因。
+ - 医院编辑、科室新增/编辑、组织新增/编辑不要求填写修改原因，仍保留操作者、时间、版本和前后数据审计；停用等状态变更规则不放宽。
+ - 组织管理筛选为组织名称、当前状态，表格展示组织名称、当前状态、更新时间和编辑操作；新增组织置于页面标题行。管理员目录不再展示新增组织申请入口；历史申请数据保留。机构与成员不再显示医生管理Tab，医生档案审核能力保留。
+-- 申请岗位由服务端持久化目录提供，管理员在机构与成员的岗位管理中新增申请岗位并维护岗位名称与启停状态。注册与退回补正复用该目录并由服务端验证；停用岗位不可新申请。稳定岗位键、授权权限、审核状态和专业工作区权限独立，修改名称不授予权限，也不改变现有已审核账号权限。
++- 申请岗位由服务端持久化目录提供，管理员在机构与成员的岗位管理中新增申请岗位并维护岗位名称与启停状态。注册与退回补正读取该目录的公开申请投影，排除医生，并由服务端验证；停用岗位不可新申请。医生仍保留在内部职业目录，按销售建档/邀请及资质审核开通。稳定岗位键、授权权限、审核状态和专业工作区权限独立，修改名称不授予权限，也不改变现有已审核账号权限。
+ 
+ - 岗位管理的「新增岗位」主按钮位于页面标题行，与医院管理的「新建医院」位置一致。服务端分配稳定岗位ID并检查重名，新增启用岗位进入注册/补正选项；岗位目录不自动创建工作区或授予权限。
+ - 管理端字段缺失统一用半角短横线`-`（U+002D），不使用长横线`—`；0是有效数字，不能当作空值。已有历史空值标记只在展示层归一，不改写原记录。
+@@ -374,7 +380,7 @@
+ - 成员管理表头：姓名、岗位、角色、所属组织、生效范围、具体权限、当前状态、操作。保留前三列和操作列固定、文本省略及Tooltip规则；不修改全局Token。
+ - 成员与权限 Drawer 使用基本资料、岗位与角色及当前角色适用的授权区。岗位与角色只有一个角色选择器。无专业岗位及工程设计师始终展示完整十四项功能权限；普通员工全部关闭禁用，业务组长按允许项配置，管理员全部开启禁用。普通销售不展示附加管理授权入口，十四项平台权限关闭禁用；医生角色为只读普通员工且不展示内部平台权限。销售经理、总监显示管理销售及团队权限，移除独立授权医院字段，业务组长显示区域和必要管理权限，管理员显示平台权限。底部保存与离职操作使用固定 Footer。
+ - 本Drawer分组间使用32px（`--td-comp-margin-xxxl`），标题到本组内容使用12px（`--td-comp-margin-m`）；功能权限第一行取消额外上Padding，避免标题下方再次叠加12px。表单顶部Label使用正文22px行高，移除原32px最小高度，Label到控件8px，使标题到实际标签文字与基本资料一致。保存按钮使用TDesign Drawer原生footer固定底栏，正文独立滚动，错误及loading仍归原保存流程。仅限定成员Drawer，不覆盖其他抽屉、表单或全局Token。
+-- 当前职业岗位目录为工程设计师、销售、医生；管理员/业务组长是独立授权角色，不出现在注册岗位选项中。内部注册可另选“无专业岗位”，不将其写入职业岗位目录。无岗位管理成员显示“无专业岗位”，不能以角色替代岗位或猜定职业。无专业岗位审核通过后仍须配置管理角色，才能进入相应管理工作台；未配置时使用等待权限配置状态页。
++- 当前内部职业岗位目录保留工程设计师、销售、医生；公开注册及补正排除医生，管理员/业务组长作为独立授权角色也不出现在注册岗位选项中。内部注册可另选“无专业岗位”，不将其写入职业岗位目录。无岗位管理成员显示“无专业岗位”，不能以角色替代岗位或猜定职业。无专业岗位审核通过后仍须配置管理角色，才能进入相应管理工作台；未配置时使用等待权限配置状态页。
+ - 移除成员管理的独立“区域组长配置”按钮；医院管理仅保留新建医院主按钮。负责区域在成员Drawer维护，并继续与同一份区域配置联动。区域选择后仅提供该区域有资格的组长，未选择区域时组长输入禁用；候选为空不自动放宽权限。
+ - 共用TDesign Form/Select/Switch/Dialog；前后端资格规则一致，保存受服务端版本和权限校验。正常职业工作台不因增加角色而被管理工作台替代；仅有管理授权的账号提供显式管理入口。
+ 
+--- a/docs/DATA_AND_API_HANDOFF.md
++++ b/docs/DATA_AND_API_HANDOFF.md
+@@ -27,15 +27,15 @@
+ 
+ 
+ ## 账号集成开发分支 V1.0 补充（2026-11-06）
+-本节说明2026-11-06隔离账号集成阶段，不改变原设计交付Tag或已发布基线。注册必须手机验证、必填密码及确认、资料、管理员审核；批准前没有业务会话。批准后同账号支持短信与密码登录，扫码绑定增加凭证、不重复审核。该阶段原A业务数据仍为前端演示；当前共享订单及医生端已使用下方本地持久服务，不能将旧边界解释为现在仅有前端守卫。
+-
+-新增 `GET /api/auth/registration/context`：读取当前设备的限时注册验证上下文（已验证手机号、一次性proof），仅用于衔接未注册短信登录/首次扫码，非业务授权。`POST register` 服务端强制密码格式，使用scrypt；publicAccount只返回hasPassword，不返回hash/salt。会话内部区分credentials与scan来源；解绑撤销scan来源会话、候选授权及未完成扫码，保留独立验证的其他凭证会话。
++本节说明2026-11-06隔离账号集成阶段，不改变原设计交付Tag或已发布基线。当前内部员工公开注册仍须手机验证、必填密码及确认、资料、管理员审核；批准前没有业务会话。医生不再走公开注册或补正，改为下方2026-12-02销售建档/邀请、资质审核开通及首次短信激活。员工批准后同账号支持短信与密码登录，扫码绑定增加凭证、不重复审核。该阶段原A业务数据仍为前端演示；当前共享订单及医生端已使用下方本地持久服务，不能将旧边界解释为现在仅有前端守卫。
++
++新增 `GET /api/auth/registration/context`：读取当前设备的限时注册验证上下文（已验证手机号、一次性proof），仅用于衔接未注册短信登录/首次扫码，非业务授权。`POST register` 服务端强制密码格式，使用scrypt，并拒绝doctor岗位；publicAccount只返回hasPassword，不返回hash/salt。会话内部区分credentials与scan来源；解绑撤销scan来源会话、候选授权及未完成扫码，保留独立验证的其他凭证会话。
+ 
+ 真实短信投递、微信官方身份、生产会话与权限存储和自然人唯一身份核验仍需正式接入。早期销售审批控制台不等于生产管理员认证；当前已扩展本地管理员审批、成员权限及医生工作台，能力和限制以本文当前契约及`docs/doctor/v38/HANDOFF.md`为准。`docs/auth/AUTH_V1_AUDIT.md`仅证明当时阶段。
+ 
+ 
+ ### 2026-11-06账号定向修正补充
+-未注册短信登录返回registrationRequired但前端必须留页提示，用户点击立即注册才读取限时context。注册提交改为organizationId，服务端目录解析名称，未知/待核实单位不可注册为正式单位。GET organizations返回source:isolated-demo目录；POST organizations/request持久保存pending申请，不直接创建单位。正式目录接口由未来管理员后端实现。
++未注册短信登录返回registrationRequired但前端必须留页提示，用户点击立即注册才读取限时context。员工注册提交organizationId，服务端目录解析名称，未知/待核实单位不可注册为正式单位；医生公开注册及退回补正均拒绝，已有待激活医生短信登录不进入注册。GET organizations保留目录适配；当前管理员已可维护本地公司目录，历史POST organizations/request申请保留但不直接创建单位。生产正式目录仍需接入。
+ 
+ 所有otp/send均需security/start或security/verify签发的设备、手机号、用途绑定permit，90秒一次性；验证码5分钟、60秒重发、5次校验，手机号及IP频控。当前挑战为隔离本地服务端计算校验，不等于正式反机器人服务。
+ 
+@@ -133,6 +133,26 @@
+ 
+ ## 2026-12-02｜医生端、病例访问与受控现场协助
+ 
++### 医生账号开通与首次激活
++
++`server/doctor/accounts.mjs`协调本地资质目录、AuthService、统一业务绑定及管理员人员记录。销售建档/邀请补齐职称、执业证书编号和可读身份证明/执业证明后，由有`doctors:review`及医院范围权限的管理员通过审核。开通前先检查有效手机号、材料、岗位及同手机号身份冲突；失败恢复本地相关存储且不记录虚假成功。它是本地同步协调器，不等于生产跨库事务。
++
++| 方法 / 入口 | 当前本地输入、输出与约束 |
++|---|---|
++| GET `/api/auth/roles` | `items/registrationOptions`公开申请投影均排除doctor；内部RoleDirectory保留医生。前端注册/补正也过滤并清除旧doctor预选。 |
++| POST `/api/auth/register` / `/api/auth/registration/resubmit` | 伪造`requestedRole=doctor`返回403；不创建账号或修改原退回申请。员工原密码及审核流程保留。 |
++| GET `/api/admin/state` | 授权医生投影增加`accountStatus/accountId/activatedAt/accountLinkCandidate?`；状态为未开通/待激活/已激活/已停用，与Doctor.status独立。候选包含`id/name/phone/role/version/status`，手机号脱敏，不自动建立关联。 |
++| POST `/api/admin/command`，`action=review-doctor,result=approved` | `id/version/basis`及既有审核字段；有同手机号医生候选时必须附`existingAccountId/accountVersion`。新建无密码、无微信、无专业审核权限的approved医生账号，`activationStatus=pending`，保存`doctorRecordId/preOpenedAt`及明确verified绑定。返回档案和账号状态。 |
++| POST `/api/admin/command`，`action=provision-doctor-account` | 仅历史Doctor.status=审核通过且满足相同身份/材料/权限校验时显式开通；`id/version`及已有账号确认字段。读取快照、详情及启动不自动补号。已绑定重复命令不重复创建。 |
++| POST `/api/auth/login/sms` | 消耗同设备、手机号、用途login的有效一次性proof及协议确认。待激活账号须重新核对当前verified绑定、手机号、档案/医院有效性，首次写`activationStatus=active`、`activatedAt/phoneVerifiedAt`及`doctor-account-activated`事件，之后登录保留原激活时刻。无效/复用proof、已停用或失配身份不能激活。 |
++| POST `/api/auth/password/set` | 已激活有效会话；`password`仍为8–64位字母数字。无密码需`purpose=set-password`的本人proof，有密码需`current`；更新同Account ID并按原流程撤销会话、重新登录。待激活不能用密码重置、密码或扫码绕过首次短信激活。 |
++
++账号存在时，`existingAccountId/accountVersion`须匹配当前`authorizationVersion`（兼容reviewVersion/1），并核对未绑定其他医生；保留既有ID、密码、微信和激活事实。同手机号员工账号或多账号冲突在资质/账号写入前阻断，不改为医生。新绑定含`accountId/doctorId/hospitalId/status=verified/verifiedBy/verifiedAt/reason/version`；开通及激活不授予`professional:review`或阶段资格。账号已停用不由此重新启用。历史无activationStatus账号可按首条非合成准备的成功登录审计投影已激活及实际时间，不回写伪造激活事件。
++
++主预览登录“演示数据 → 测试账号”把既有`DOCTOR-DEMO-05`林知远13800000005显示在赵启明13800000004之后，“复制账号”复制其手机号。排序仅使用复制数组，不改账号存储顺序。此账号保留原凭证，不是新无密码待激活样例。新流程、15张截图及本机数据/会话保留证据见[账号激活交接](doctor/v38/account-activation/HANDOFF.md)；未接真实短信、官方微信或生产身份核验服务，未部署。
++
++### 病例与成果接口
++
+ 实现为`server/doctor/access.mjs`、`service.mjs`和原`server/unified/professionalReview.mjs`，经`server/admin/http.mjs`同一AuthService会话接入。以下入口前缀均为`/api/admin/business/`，仍仅local + demoMode启用，production返回404；写请求保持同源Origin及`X-CliniVol-Request: 1`校验。
+ 
+ | 方法 / 入口 | 当前本地输入、输出与权限 |
+--- a/docs/doctor/v38/HANDOFF.md
++++ b/docs/doctor/v38/HANDOFF.md
+@@ -1,6 +1,8 @@
+ # 医生端 V3.8 本地交付
+ 
+ 本轮在 A 方案现有源目录新增医生端，复用统一订单、任务、成果及专业审核服务。没有 Git Push、线上部署或生产数据迁移。
++
++后续医生账号开通、首次短信激活及登录“复制账号”入口见[2026-12-02账号激活交接](account-activation/HANDOFF.md)。下文保留原医生端完成时的证据与数量快照。
+ 
+ ## 体验入口
+ 
+--- /dev/null
++++ b/docs/doctor/v38/account-activation/HANDOFF.md
+@@ -0,0 +1,47 @@
++# 医生账号开通与激活交接（2026-12-02）
++
++本轮在既有A医生端及账号体系内完成本地扩展；原[医生端交付](../HANDOFF.md)和其带日期证据保留。未Push、未部署或迁移生产数据。
++
++## 实际流程
++
++1. 公开注册与退回补正均移除医生选项，服务端拒绝伪造doctor提交；内部职业岗位目录保留医生。
++2. 销售维护或邀请填写完整医生档案及资质。管理员核对手机号、医院/科室、职称、证书编号及可读身份证明/执业证明，审核通过时预开通无密码待激活账号，保存明确verified Account ID↔Doctor ID绑定。
++3. 医生本人首次用有效短信proof登录，重新核对当前身份关系及资质后激活一次，记录实际激活时间。以后可在同一账号设置密码、绑定微信；无需再次注册或审核。开通及激活不自动授予专业审核资格。
++4. 管理员账号状态紧随资质审核状态：未开通、待激活、已激活、已停用；详情显示实际激活时间。资质与账号是两个状态。历史已通过无账号档案须显式“开通账号”，读取及服务启动不自动创建。
++5. 同手机号已有医生账号须确认原Account ID及版本，保留ID、密码、微信和激活事实；已有其他岗位、多账号或身份绑定冲突在资质/账号写入前阻断。命令失败恢复本地相关存储，不记录虚假成功。
++
++## 入口及实现
++
++本机预览：[http://127.0.0.1:5278/](http://127.0.0.1:5278/)，仅本机可用。登录页“演示数据 → 测试账号”中，**林知远 · 医生 · 13800000005**紧随**赵启明 · 业务组长 · 13800000004**；“复制账号”复制手机号，成功反馈“已复制”。获取验证码后从本浏览器测试验证码区读取，再用短信登录。现有个人账户切换入口保留。
++
++`DOCTOR-DEMO-05`是已有医生演示账号，保留原密码及绑定，不是本轮新建无密码待激活样例。账号列表排序仅改复制数组，不改变持久账号顺序。
++
++| 范围 | 源码 |
++|---|---|
++| 开通、明确绑定、状态投影及本地失败恢复 | [server/doctor/accounts.mjs](../../../../server/doctor/accounts.mjs) |
++| SMS首次激活、凭证及测试账号排序 | [server/auth/service.mjs](../../../../server/auth/service.mjs) |
++| 公开岗位与补正拒绝doctor | [registrationSupport.mjs](../../../../server/auth/registrationSupport.mjs)、[registrationRevision.mjs](../../../../server/auth/registrationRevision.mjs)、[RoleSelect.tsx](../../../../src/auth/RoleSelect.tsx)、[AuthPages.tsx](../../../../src/auth/AuthPages.tsx) |
++| 管理端资质通过/显式开通、账号状态及激活时间 | [server/admin/service.mjs](../../../../server/admin/service.mjs)、[AdminWorkspace.tsx](../../../../src/admin/AdminWorkspace.tsx)、[model.ts](../../../../src/admin/model.ts) |
++| 复制账号与设置/修改密码 | [DevConsole.tsx](../../../../src/auth/DevConsole.tsx)、[devConsole.css](../../../../src/auth/devConsole.css)、[AccountSecurity.tsx](../../../../src/auth/AccountSecurity.tsx) |
++
++原Logo、登录插画、四端及医生端工作区结构、品牌绿、TDesign控件与全局Token保留。字段和API契约见[字段字典](../../../product/field-dictionary.md#医生账号病例可见与专业审核2026-12-02)、[接口交接](../../../DATA_AND_API_HANDOFF.md#医生账号开通与首次激活)；没有另建视觉世界或全局sidecar。
++
++## 已有验证证据
++
++以下来自实现与最终review阶段；本次文档整理未重跑浏览器、测试或构建。
++
++| 证据 | 结果 |
++|---|---|
++| [finish-review.md](finish-review.md) | **ship**，无material findings；仅本地桌面/横屏平板范围。 |
++| [browser-verification.json](evidence/browser-verification.json) | QA 12项检查通过，13张截图，无页面脚本错误；包含新账号待激活→SMS激活→设置密码→原账号密码登录、资质/账号分列、公开注册拒绝医生及实际剪贴板。 |
++| [main-browser-verification.json](evidence/main-browser-verification.json) | 主5278实际复制、账号顺序及SMS进入医生端等4项通过，无脚本错误；另2张截图。 |
++| [main-reload-preservation.json](evidence/main-reload-preservation.json) | 重载后16个既有非会话JSON不变、28账号保留；10个未过期会话原到期时间、锁定、来源及凭证戳保留。数量仅为本次核验快照。 |
++| [detector.json](evidence/detector.json) | 变更UI目标0 findings。 |
++| [validation-notes.json](evidence/validation-notes.json) | 最终8项激活测试通过；`tsc -b`及Vite build通过，保留原chunk体积提示。定向回归73个单项通过；一个TS导入测试组直接Node运行先失败，经打包后其6项通过，不宣称原始直接运行全部通过。 |
++| [激活测试](../../../../tests/doctor-account-activation-20261202.test.mjs) | 覆盖公开入口拒绝、无密码开通、SMS一次激活、同账号后续凭证/重启、无效身份/proof、同手机号冲突、既有凭证保留、本地失败恢复及历史显式开通。 |
++
++15张已验证截图由上述两份浏览器清单索引。重点：[1024×800确认](screenshots/03-approval-tablet.png)、[待激活](screenshots/04-pending-activation.png)、[首次SMS激活](screenshots/08-first-sms-activation.png)、[实际激活时间](screenshots/11-admin-activated-account.png)、[1366×900注册](screenshots/13-registration-1366.png)、[主预览复制](screenshots/14-main-doctor-copy-account.png)、[主预览医生端](screenshots/15-main-doctor-sms-home.png)。
++
++## 数据与生产边界
++
++当前为本机隔离JSON、会话及合成资质数据；失败恢复是本地同步协调，生产数据库、事务、并发及审计保障仍须正式接入。短信使用本地测试投递，不是已连接真实短信商；微信为原受控模拟流程，不是官方微信身份服务。verified合成绑定不代表真实执业资格、自然人唯一身份核验或生产身份保证。专业成果权限、精确版本及病例访问继续使用原服务，账号开通不扩大权限。
+--- /dev/null
++++ b/docs/doctor/v38/account-activation/evidence/browser-verification.json
+@@ -0,0 +1,68 @@
++{
++  "checks": [
++    {
++      "name": "doctor confirmation fits tablet viewport",
++      "pass": true
++    },
++    {
++      "name": "real account pre-opened pending activation",
++      "pass": true
++    },
++    {
++      "name": "new doctor has no initial password or review grant",
++      "pass": true
++    },
++    {
++      "name": "copy doctor phone to real clipboard",
++      "pass": true
++    },
++    {
++      "name": "doctor is directly after business leader",
++      "pass": true
++    },
++    {
++      "name": "copied 13800000005 reaches doctor workspace by SMS",
++      "pass": true
++    },
++    {
++      "name": "first SMS enters doctor workspace without registration",
++      "pass": true
++    },
++    {
++      "name": "new password logs into original activated account",
++      "pass": true
++    },
++    {
++      "name": "administrator sees real activation time",
++      "pass": true
++    },
++    {
++      "name": "public registration list omits doctor",
++      "pass": true
++    },
++    {
++      "name": "forged doctor registration rejected by server",
++      "pass": true
++    },
++    {
++      "name": "no page script errors",
++      "pass": true
++    }
++  ],
++  "errors": [],
++  "screens": [
++    "01-doctor-before-approval.png",
++    "02-approval-opens-account.png",
++    "03-approval-tablet.png",
++    "04-pending-activation.png",
++    "05-doctor-account-status-column.png",
++    "06-doctor-copy-account.png",
++    "07-demo-doctor-sms-home.png",
++    "08-first-sms-activation.png",
++    "09-set-password-option.png",
++    "10-first-password-setting.png",
++    "11-admin-activated-account.png",
++    "12-registration-without-doctor.png",
++    "13-registration-1366.png"
++  ]
++}
+\ No newline at end of file
+--- /dev/null
++++ b/docs/doctor/v38/account-activation/evidence/detector.json
+@@ -0,0 +1 @@
++[]
+--- /dev/null
++++ b/docs/doctor/v38/account-activation/evidence/main-browser-verification.json
+@@ -0,0 +1,25 @@
++{
++  "checks": [
++    {
++      "name": "copy doctor phone to real clipboard",
++      "pass": true
++    },
++    {
++      "name": "doctor is directly after business leader",
++      "pass": true
++    },
++    {
++      "name": "copied 13800000005 reaches doctor workspace by SMS",
++      "pass": true
++    },
++    {
++      "name": "no main preview script errors",
++      "pass": true
++    }
++  ],
++  "errors": [],
++  "screens": [
++    "14-main-doctor-copy-account.png",
++    "15-main-doctor-sms-home.png"
++  ]
++}
+\ No newline at end of file
+--- /dev/null
++++ b/docs/doctor/v38/account-activation/evidence/main-reload-preservation.json
+@@ -0,0 +1,9 @@
++{
++  "mainPreview": "http://127.0.0.1:5278/",
++  "httpStatus": 200,
++  "existingRuntimeJsonUnchanged": true,
++  "verifiedJsonFiles": 16,
++  "oldUnexpiredSessionsPreserved": 10,
++  "originalExpiryLockSourceAndCredentialStampPreserved": true,
++  "accounts": 28
++}
+\ No newline at end of file
+--- /dev/null
++++ b/docs/doctor/v38/account-activation/evidence/validation-notes.json
+@@ -0,0 +1,10 @@
++{
++ "typecheck": "node node_modules/typescript/bin/tsc -b: passed",
++ "build": "node node_modules/vite/bin/vite.js build: passed; existing chunk size advisory retained",
++ "activationTests": "8 of 8 passed against final backend changes",
++ "targetedRegression": "73 individual tests passed in regression.tap; one TS import suite needed bundling, then all 6 tests in that suite passed. Raw direct-node test-file import failure is a harness resolution issue and is retained in the original log.",
++ "detector": "changed UI targets: 0 findings",
++ "browser": "browser-verification.json: 12 checks passed, 13 screenshots, no page errors",
++ "mainRuntimeReload": "16 existing non-session JSON files unchanged; 10 unexpired sessions retain original expiry, locks, source and credential stamps; 28 accounts preserved",
++ "deployment": "none; local preview only"
++}
+--- /dev/null
++++ b/docs/doctor/v38/account-activation/finish-review.md
+@@ -0,0 +1,11 @@
++# Doctor account activation finish review
++
++Disposition: **ship** for the requested local desktop/tablet scope. No fix, recapture or rebuild required.
++
++Material findings: none within the extension.
++
++The fresh read-only reviewer opened all13 QA captures plus main5278 captures14–15. They show qualification/account states separately, approval pre-opening a pending account, first SMS activation, setting a password, activation time, doctor absent from public registration, and13800000005 directly after the business leader with clipboard feedback. QA12/12 and main4/4 browser checks pass without script errors. Detector findings are[]. Eight activation service tests, TypeScript and Vitebuild passed in the implementation run; the reviewer did not rerun them.
++
++Source checks support explicit Account/Doctor binding and existing account ID/version confirmation, preserving prior credentials and activation facts, no automatic professional-review grant, SMS-only activation of pending doctors, and copied-array demo ordering. Incumbent logo, auth artwork, TDesign controls, palette, stable shell and spacing are preserved; no material clipping in the supplied desktop/tablet captures.
++
++Scope limit: local prototype. No production SMS/WeChat integration, exhaustive accessibility certification, mobile redesign or deployment assessed. Reviewer edited nothing and launched no browser.
+--- a/docs/product/field-dictionary.md
++++ b/docs/product/field-dictionary.md
+@@ -16,7 +16,7 @@
+ | 项目编号、手术项目名称 | 对外编号经Project.orderId读取Order.businessNo；内部Project.id与名称独立，名称不作关联键 |
+ | 设计阶段 | 三维重建、CAD设计、有限元分析、3D打印，不再称“专业阶段”；设计师首页、项目/任务列表、审核记录、详情及相关筛选统一使用“设计阶段”，不使用“任务类型”作为显示名称，底层taskType字段不重命名 |
+ | 当前进展 | 项目/任务页面规定的进度摘要，不是订单主状态 |
+-| 订单状态、资质审核状态 | 各自业务状态，不能混为一个status枚举 |
++| 订单状态、资质审核状态、账号状态 | 各自业务状态；医生资质审核与账号开通/激活独立，不能混为一个status枚举 |
+ | 最近更新时间、创建时间 | 变更时间与创建时间不同，不能互相补造 |
+ | 预计交付时间、期望完成时间 | 已确认交付约束与客户申请日期不同，映射见第5章 |
+ | 操作 | 当前对象、状态与权限允许的动作，不以占位链接冒充能力 |
+@@ -35,8 +35,15 @@
+ 
+ 医生端“我的病例”当前是一笔授权非草稿Order一行的业务投影，不新增或按姓名合并患者主索引。同名患者的不同订单保留独立Order ID；Account ID、Doctor ID、Hospital ID是三个独立身份。账号批准、医生档案资质审核、可信身份关联、病例访问和专业审核资格是不同事实。
+ 
++医生从销售建档/邀请及管理员资质审核链路开通，公开注册与退回补正不接受doctor岗位；内部RoleDirectory继续保留医生。新开通账号待激活、无初始密码，由本人首次有效短信proof登录激活；随后在同一账号设置密码或绑定微信。历史已通过无账号档案须显式开通，查询和启动不补号。已有医生账号须核对Account ID及版本后关联，原密码/微信/激活事实保留；同手机号其他岗位冲突先阻断资质及账号变更。开通与激活不自动授予专业审核资格。
++
+ | 字段 / 对象 | 当前本地语义与约束 |
+ |---|---|
++| `Doctor.accountStatus / accountId / activatedAt` | 管理员快照由明确verified绑定及账号投影，非Doctor.status：未开通、待激活、已激活、已停用。已停用优先取Account.status=disabled；激活时间取实际激活记录，旧账号可兼容首次非合成准备的成功登录审计；没有时间显示`-`，不以建档/审核时间补造。 |
++| `Doctor.accountLinkCandidate` | 未有可信绑定且同手机号只有一个账号时，向授权管理员提供`id/name/phone/role/version/status`供确认；phone为脱敏投影。候选并非身份绑定或登录授权，其他岗位冲突不可关联。 |
++| `Account.activationStatus / activatedAt / preOpenedAt / phoneVerifiedAt / doctorRecordId` | 新医生账号`pending`且`status=approved`，`preOpenedAt`记录开通时刻、`doctorRecordId`指向Doctor；本人有效短信登录核验当前绑定/手机号/资质后改`active`，仅首次写`activatedAt/phoneVerifiedAt`。待激活不提供业务会话。 |
++| `existingAccountId / accountVersion` | 管理员通过资质或显式开通时确认已有医生账号；版本为当前`authorizationVersion`，兼容`reviewVersion`及初值1。与Doctor.version分别校验，缺失、冲突或已绑定其他档案时拒绝。 |
++| `PublicAccount.hasPassword / wechatBound` | 对外凭证状态，不返回hash/salt或微信标识。新账号无密码，激活后通过原账号安全流程设置；既有医生账号关联不重置凭证或激活时间。 |
+ | `doctorBindings[].accountId / doctorId / hospitalId` | 有效医生账号与已审核医生档案/有效医院的明确关联；`status=verified`且有`verifiedBy/verifiedAt/reason/version`。姓名、手机号及同院关系不能替代关联；撤销后重新校验访问。合成演示绑定不代表真实执业资质核验。 |
+ | `doctorCaseGrants[].accountId / doctorId / orderId` | 管理员明确单笔病例授权；`status/expiresAt/grantedBy/reason/version`控制有效范围，可撤销。不能将单笔授权扩大为全医院或同名患者范围。 |
+ | 病例查看权限 | 有效医生身份后，直接`Order.doctorId+hospitalId`关系、有效单笔授权或具备资格的明确成果指派可读相关病例背景；有病例权限不表示可审该病例全部成果。 |
+@@ -248,7 +255,7 @@
+ 
+ 通过无备注时默认内容“审核通过”；有备注时保留原文。操作记录第一行事件，第二行完整审计时间·实际操作人·必要备注；实际退回原因接第二行，不再添加“退回原因：”前缀。默认通过结果不重复为第三行；实际人工通过备注保留。旧记录缺原因不得补造，只标记未记录。审核责任归实际授权审核人，普通销售不能审批。本地测试管理员能力不等于正式管理员业务接口。
+ 
+-销售列表展示顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。销售基本资料采用同序前9项；管理员审核表为前8项+操作、Drawer前8项。证书编号保留于资质材料，不占第10个基本字段。
++销售列表展示顺序：医生、联系电话、医院、科室、职称、资质审核状态、建档来源、负责销售、最近更新时间、操作。销售基本资料采用同序前9项；管理员在原前8项的资质审核状态后插入账号状态，审核表再追加申请时间及操作。Drawer基本资料沿用该顺序，追加激活时间及审核场景的申请时间。证书编号仍在资质材料。
+ 
+ Doctor.id→Order.doctorId是关联订单唯一依据；详情内嵌表固定6条、20条4页、单页隐藏分页，不改变其他完整列表动态分页。目录事件保留原始ID、actor/actorId、at、reason/note/noteSource；两端按ID去重显示相同事实，不能根据当前状态补造完整历史。历史合成资料补齐只限明确指纹匹配的服务端预置空壳，保留原ID及原合成事件；不覆盖已编辑用户档案。
+ 
+@@ -362,7 +369,7 @@
+ |---|---|
+ | Organization.id / name / kind | 稳定 ID、管理员维护的公司名称，历史外部组织仅兼容读取，不出现在公司管理和内部注册 |
+ | Organization.status / allowRegistration / version | 启停、是否允许新注册、并发版本；注册下拉过滤且提交重新校验 |
+-| Organization.hospitalId | 历史外部组织关联的稳定医院键，新医生申请使用独立 Account.hospitalId |
++| Organization.hospitalId | 历史外部组织关联的稳定医院键；医生不走公开申请，新开通医生账号的Account.hospitalId来自审核档案及可信绑定 |
+ | OrganizationRequest.id / device / status / organizationId | 待核实新增组织申请；设备只用于服务端隔离，不给管理员暴露设备凭据；审核后才关联或创建正式组织 |
+ | Account.organizationId / organizationNameSnapshot | 真实组织 ID 与提交时历史名；department 仅兼容旧记录，不作为组织身份 |
+ | Account.reviewVersion / status / requestedRole | 审核与重新提交的当前版本；pending/approved/rejected/disabled；申请岗位不等于已授予岗位 |
+@@ -392,7 +399,7 @@
+ | 医院/区域/联系电话/当前负责组长 | Hospital.name / regionCode / contact / leaderId；组长以稳定人员ID关联，省级授权覆盖该省各市，旧区域不猜测改写 |
+ | 关联医生 | 按hospitalId关联并统计数量，不按医生姓名匹配 |
+ | 组织名称 / 当前状态 / 更新时间 | Organization.name / status / updatedAt。更新时间取实际写入时间或历史组织操作事件。组织管理只维护公司组织，编辑可设置启用或停用。 |
+-| 申请岗位 | RoleDirectory.items的稳定id/name/status/version（新增由服务端生成ROLE-稳定ID）；注册和重新提交仅接受启用项；Account.requestedRole保留稳定键 |
++| 申请岗位 | RoleDirectory.items的稳定id/name/status/version（新增由服务端生成ROLE-稳定ID）；公开注册和重新提交只接受允许申请的启用项，排除doctor，内部目录保留医生；Account.requestedRole保留稳定键 |
+ | 岗位配置审计 | 操作人、时间、before/after持久化；普通销售无维护权限；岗位名称不等于授权权限 |
+ 
+ 医院详情基本资料字段顺序：医院、区域、联系电话、当前负责组长、关联医生数量、当前状态。医院详情不再展示订单与操作记录Card，底层历史及关联数据保留。医院、科室及组织编辑取消原因输入，不取消审计、版本控制和停用确认。
+@@ -469,7 +476,7 @@
+ | regionConfiguration.version | 区域配置并发版本；另校验每位组长当前版本、状态与真实权限 |
+ | RoleDirectory.aliases / retiredItems / migrationHistory | 旧工程岗位归并映射与原记录备份；不删除历史账号、申请或审计 |
+ 
+-成员表：姓名｜岗位｜角色｜所属组织｜生效范围｜具体权限｜当前状态｜操作。新增管理角色不自动改变医院或历史订单负责组长。赵启明、许文清未配置职业岗位，不得因角色为业务组长而填成销售。注册及补正读取同一职业岗位目录，并向内部成员提供“无专业岗位”选项；无岗位注册审核通过后，未授权管理角色时不能进入销售或工程师业务。管理员须通过受控初始化或已有管理员对核准内部成员授权获得，不从普通注册申请直接开通。
++成员表：姓名｜岗位｜角色｜所属组织｜生效范围｜具体权限｜当前状态｜操作。新增管理角色不自动改变医院或历史订单负责组长。赵启明、许文清未配置职业岗位，不得因角色为业务组长而填成销售。注册及补正读取职业岗位目录的公开投影，排除医生，并向内部成员提供“无专业岗位”选项；无岗位注册审核通过后，未授权管理角色时不能进入销售或工程师业务。管理员须通过受控初始化或已有管理员对核准内部成员授权获得，不从普通注册申请直接开通。
+ 
+ 
+ ### 岗位对应的单角色选择与权限状态
+--- a/server/admin/service.mjs
++++ b/server/admin/service.mjs
+@@ -1,3 +1,4 @@
++import {doctorAccountCommand,doctorAccountSummary,installDoctorActivation} from '../doctor/accounts.mjs';
+ import {supplementWorkflowReviewer} from '../unified/workflowDemo.mjs';
+ import {assignReviewer} from '../unified/professionalReview.mjs';
+ import {storedFile} from '../unified/files.mjs';
+@@ -31,9 +32,9 @@
+ const clone=value=>structuredClone(value);
+ const validDate=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v};
+ const requireText=(v,label)=>{if(typeof v!=='string'||!v.trim()||v.length>1000)throw new AdminFailure(`请填写${label}。`);return v.trim()};
+-const actions={takeover:'orders:review','reopen-doctor-review':'doctors:review','reopen-permission-review':'permissions:grant',reassign:'hospitals:manage','review-order':'orders:review','assign-task':'tasks:assign','hospital-leader':'hospitals:manage','review-doctor':'doctors:review','doctor-status':'doctors:review','review-account':'accounts:approve','approve-permission':'permissions:grant','request-permission':'permissions:grant','revoke-permission':'permissions:grant','person-status':'people:manage','assign-reviewer':'tasks:assign','export-metadata':'assets:export-metadata','revoke-share':'shares:manage'};
++const actions={'provision-doctor-account':'doctors:review',takeover:'orders:review','reopen-doctor-review':'doctors:review','reopen-permission-review':'permissions:grant',reassign:'hospitals:manage','review-order':'orders:review','assign-task':'tasks:assign','hospital-leader':'hospitals:manage','review-doctor':'doctors:review','doctor-status':'doctors:review','review-account':'accounts:approve','approve-permission':'permissions:grant','request-permission':'permissions:grant','revoke-permission':'permissions:grant','person-status':'people:manage','assign-reviewer':'tasks:assign','export-metadata':'assets:export-metadata','revoke-share':'shares:manage'};
+ export class AdminService {
+- constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,directoryProvider:()=>this.institutions.snapshot()});if(this.authService)this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}this.persist()}
++ constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,directoryProvider:()=>this.institutions.snapshot()});if(this.authService)this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;supplementDemoCatalog(this);if(leaderExamples){supplementLeaderExamples(this);supplementWorkflowReviewer(this);}installDoctorActivation(this);this.persist()}
+  persist(){if(!this.directory)return;const f=join(this.directory,'state.json');writeFileSync(f+'.tmp',JSON.stringify(this.state,null,2),{mode:0o600});renameSync(f+'.tmp',f)}
+  authorize(actor,permission){if(!actor||!['super_admin','admin','leader'].includes(actor.role)||actor.status!=='approved'||!hasManagementPermission(actor,permission))throw new AdminFailure('当前账号无此管理权限。',403)}
+  scope(actor,hospitalId){if(actor.role!=='super_admin'&&!actor.hospitalIds?.includes(hospitalId))throw new AdminFailure('当前账号无权访问该医院范围。',403)}
+@@ -45,7 +46,7 @@
+   const scopeIds=new Set(this.state.orders.filter(o=>actor.role==='super_admin'||actor.hospitalIds?.includes(o.hospitalId)).map(o=>o.id));
+   const privateDrafts=new Set(this.state.orders.filter(o=>o.status==='草稿').map(o=>o.id));
+   const business=this.state.events.filter(e=>!privateDrafts.has(e.orderId||e.objectId)&&(actor.role==='super_admin'||e.actorId===actor.id||scopeIds.has(e.orderId||e.objectId)));
+-  const authLabels={login:'账号登录','login-blocked':'账号登录受阻','login-failed':'账号登录失败',logout:'退出登录','admin-local-seeded':'管理员账号已初始化',registration:'账号注册已提交审核','registration-resubmitted':'账号注册已重新提交审核','registration-review-reopened':'账号注册审核退回已撤销','password-changed':'密码修改','password-reset':'密码重设','profile-updated':'个人资料更新','demo-organization-repaired':'账号所属组织已更正'};
++  const authLabels={'doctor-account-provisioned':'医生账号已开通','doctor-account-linked':'医生账号已关联','doctor-account-activated':'医生账号已激活',login:'账号登录','login-blocked':'账号登录受阻','login-failed':'账号登录失败',logout:'退出登录','admin-local-seeded':'管理员账号已初始化',registration:'账号注册已提交审核','registration-resubmitted':'账号注册已重新提交审核','registration-review-reopened':'账号注册审核退回已撤销','password-changed':'密码修改','password-reset':'密码重设','profile-updated':'个人资料更新','demo-organization-repaired':'账号所属组织已更正'};
+   const auth=(actor.role==='super_admin'?this.authService?.audit||[]:[]).flatMap(e=>{
+    const reviewing=e.type==='registration-reviewed',title=reviewing?(e.result==='approved'?'账号注册审核通过':'账号注册审核退回'):authLabels[e.type]||'账号安全事件';
+    if(reviewing&&business.some(row=>row.objectId===e.accountId&&row.actorId===e.reviewerId&&row.title===title&&Math.abs(Date.parse(row.at)-e.at)<1000))return [];
+@@ -65,7 +66,7 @@
+  if(actor.permissions.includes('accounts:approve')&&this.authService){for(const a of this.authService.accounts.filter(a=>a.appliedAt&&['pending','approved','rejected'].includes(a.status)))s.approvals.push({id:`AUTH-${a.id}`,type:'账号开通',subjectId:a.id,subjectName:a.name,applicant:a.name,verifiedPhone:a.phone,organizationId:a.organizationId,organization:this.authService.organizationDirectory.find(a.organizationId)?.name||a.organizationNameSnapshot||a.department,requestedRole:a.requestedRole,permissions:[],hospitalIds:[],basis:a.reviewBasis||'',status:({pending:'待审批',approved:'审批通过',rejected:'审批退回'})[a.status],approver:this.authService.accounts.find(p=>p.id===a.reviewedBy)?.name,reviewedAt:a.reviewedAt?new Date(a.reviewedAt).toISOString():undefined,reviewNote:a.reviewNote,at:new Date(a.appliedAt).toISOString(),version:a.reviewVersion||1,source:'local-auth'})}
+  const shared=this.shared.adminSnapshot(actor);if(this.shared.state.catalogMode==='linked-only'){s.orders=[];s.tasks=[];s.assets=[];s.shares=[];s.events=s.events.filter(e=>!['订单审核','任务调度','成果管理'].includes(e.category))}for(const key of ['orders','tasks','hospitals','doctors','people','events','assets']){const recordKey=r=>key==='assets'?JSON.stringify([r.id,r.version]):r.id;const ids=new Set(s[key].map(recordKey));s[key].push(...shared[key].filter(r=>!ids.has(recordKey(r))))}
+  const directory=this.institutions.snapshot();s.hospitals=directory.hospitals.filter(h=>allowedHospital(h.id));const masterDoctors=directory.doctors.filter(d=>d.status!=='草稿'&&allowedHospital(d.hospitalId));s.doctors=[...s.doctors.filter(d=>!masterDoctors.some(row=>row.id===d.id)),...masterDoctors.map(d=>({...d,managementEditable:true}))];s.doctors=s.doctors.map(d=>({...d,managementEditable:d.managementEditable||this.state.doctors.some(row=>row.id===d.id)}));
+- s.salesAssignments=directory.salesScopes;s.hospitalSalesIds=directory.people.filter(p=>p.role==='销售'&&p.status==='已启用').map(p=>p.id);s.doctorHistory=[...new Map([...s.doctorHistory,...this.state.events,...directory.events].filter(e=>s.doctors.some(d=>d.id===e.objectId)).map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));if(actor.permissions.includes('audit:read'))s.events.push(...directory.events.filter(e=>allowedHospital(directory.hospitals.find(h=>h.id===e.objectId||h.departmentRecords.some(d=>d.id===e.objectId))?.id||masterDoctors.find(d=>d.id===e.objectId)?.hospitalId)));
++ s.doctors=s.doctors.map(d=>({...d,...doctorAccountSummary(this,d)}));s.salesAssignments=directory.salesScopes;s.hospitalSalesIds=directory.people.filter(p=>p.role==='销售'&&p.status==='已启用').map(p=>p.id);s.doctorHistory=[...new Map([...s.doctorHistory,...this.state.events,...directory.events].filter(e=>s.doctors.some(d=>d.id===e.objectId)).map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));if(actor.permissions.includes('audit:read'))s.events.push(...directory.events.filter(e=>allowedHospital(directory.hospitals.find(h=>h.id===e.objectId||h.departmentRecords.some(d=>d.id===e.objectId))?.id||masterDoctors.find(d=>d.id===e.objectId)?.hospitalId)));
+  for(const d of masterDoctors)for(const m of d.materials||[])if(typeof m==='object')s.materials.push({...m,doctorId:d.id,category:({identity:'身份证明',practice:'执业证明材料',other:'其他附件'})[m.category]||'其他附件',submittedBy:m.uploadedByName||d.submittedBy,at:m.uploadedAt});
+  s.materials=[...new Map(s.materials.map(m=>[m.id,m])).values()];
+  for(const a of this.authService?.accounts.filter(a=>a.status==='approved')||[])if(!s.people.some(p=>p.id===a.id))s.people.push({id:a.id,name:a.name,role:a.role,status:'已启用',permissions:a.permissions,scope:a.hospitalIds||[],stages:[],version:1});
+@@ -97,7 +98,7 @@
+   const account=this.authService?.accounts.find(a=>a.id===leaderId);
+   if(account){const org=this.authService.organizationDirectory.find(account.organizationId);if(account.status!=='approved'||!isBusinessLeader(account)||isAdministrator(account)||!org||org.kind!=='内部组织'||org.status!=='已启用')throw new AdminFailure('请选择已启用的内部业务组长。');}
+  }
+- command(actor,{action,id,version,...input}){actor=managementActor(this,actor,action);if(['member-archive','member-rehire'].includes(action))return changeEmployment(this,actor,{action,id,version,...input});if(action==='person-status'){const result=changeMemberStatus(this,actor,{id,version,...input});if(result)return result;}if(action==='member-access-save')return saveMemberAccess(this,actor,{id,version,...input});if(action==='leader-regions-save')return saveLeaderRegions(this,actor,{version,...input});if(action==='role-save')return this.authService.roleDirectory.save(actor,{id,version,...input});if(action==='reopen-account-review')throw new AdminFailure('审核退回后须由申请人修改资料并重新提交。',403);if(action.startsWith('organization-'))return this.authService.organizationDirectory.command(actor,{action,id,version,...input});if(['hospital-save','hospital-status','hospital-leader','department-save','department-status'].includes(action))return this.institutions.command(actor,{action,id,version,...input});if(['review-doctor','doctor-status','reopen-doctor-review'].includes(action)&&this.institutions.snapshot().doctors.some(d=>d.id===id))return this.institutions.command(actor,{action:action==='review-doctor'?'doctor-review':action==='reopen-doctor-review'?'doctor-review-reopen':action,id,version,...input});this.authorize(actor,actions[action]||'__unsupported__');if(action==='reassign')this.validateOrderLeader(actor,input.leaderId);if(action==='takeover')throw new AdminFailure('常规接管已关闭，请按权限变更负责组长。',403);if(['review-order','assign-task'].includes(action)&&actor.role!=='leader')throw new AdminFailure('订单受理和专业任务分配须由当前负责组长执行。',403);if(action==='assign-reviewer'){this.shared.reload();if(this.shared.state.artifacts.some(a=>a.id===id))return assignReviewer(this.shared,actor,{id,version,...input});}if(this.shared.has(id))return this.shared.manage(actor,{action,id,version,...input});if(action==='review-account'&&id?.startsWith('AUTH-'))return this.reviewLocalAccount(actor,{id,version,...input,action});const backup=clone(this.state);try{let row,before;
++ command(actor,{action,id,version,...input}){actor=managementActor(this,actor,action);if(action==='provision-doctor-account'||action==='review-doctor'&&input.result==='approved'&&this.institutions.snapshot().doctors.some(d=>d.id===id))return doctorAccountCommand(this,actor,{action,id,version,...input});if(['member-archive','member-rehire'].includes(action))return changeEmployment(this,actor,{action,id,version,...input});if(action==='person-status'){const result=changeMemberStatus(this,actor,{id,version,...input});if(result)return result;}if(action==='member-access-save')return saveMemberAccess(this,actor,{id,version,...input});if(action==='leader-regions-save')return saveLeaderRegions(this,actor,{version,...input});if(action==='role-save')return this.authService.roleDirectory.save(actor,{id,version,...input});if(action==='reopen-account-review')throw new AdminFailure('审核退回后须由申请人修改资料并重新提交。',403);if(action.startsWith('organization-'))return this.authService.organizationDirectory.command(actor,{action,id,version,...input});if(['hospital-save','hospital-status','hospital-leader','department-save','department-status'].includes(action))return this.institutions.command(actor,{action,id,version,...input});if(['review-doctor','doctor-status','reopen-doctor-review'].includes(action)&&this.institutions.snapshot().doctors.some(d=>d.id===id))return this.institutions.command(actor,{action:action==='review-doctor'?'doctor-review':action==='reopen-doctor-review'?'doctor-review-reopen':action,id,version,...input});this.authorize(actor,actions[action]||'__unsupported__');if(action==='reassign')this.validateOrderLeader(actor,input.leaderId);if(action==='takeover')throw new AdminFailure('常规接管已关闭，请按权限变更负责组长。',403);if(['review-order','assign-task'].includes(action)&&actor.role!=='leader')throw new AdminFailure('订单受理和专业任务分配须由当前负责组长执行。',403);if(action==='assign-reviewer'){this.shared.reload();if(this.shared.state.artifacts.some(a=>a.id===id))return assignReviewer(this.shared,actor,{id,version,...input});}if(this.shared.has(id))return this.shared.manage(actor,{action,id,version,...input});if(action==='review-account'&&id?.startsWith('AUTH-'))return this.reviewLocalAccount(actor,{id,version,...input,action});const backup=clone(this.state);try{let row,before;
+  switch(action){
+  case 'reopen-doctor-review':{row=this.find('doctors',id,actor);this.current(row,version);if(row.status!=='审核退回')throw new AdminFailure('档案已更新，请刷新。',409);const reason=requireText(input.reason,'纠正原因');before=clone(row);row.status='待审核';row.version++;const e=this.event(actor,'医生档案审核退回已撤销','医生档案',id,before,row,reason);this.state.doctorHistory.push(e);break;}
+  case 'reopen-permission-review':{row=this.find('approvals',id,actor);this.current(row,version);if(row.type!=='历史订单访问'||row.status!=='审批退回')throw new AdminFailure('申请已更新，请刷新。',409);const reason=requireText(input.reason,'纠正原因');before=clone(row);row.status='待审批';row.version++;this.event(actor,'历史订单访问审核退回已撤销','权限与审批',id,before,row,reason);break;}
+@@ -171,7 +172,7 @@
+  }
+  this.persist();return {ok:true,source:'isolated-admin'};
+  }catch(e){this.state=backup;throw e}}
+- reviewLocalAccount(actor,input){const account=this.authService?.accounts.find(a=>`AUTH-${a.id}`===input.id);if(input.action==='reopen-account-review')throw new AdminFailure('审核退回后须由申请人修改资料并重新提交。',403);if(!account||account.status!=='pending')throw new AdminFailure('账号申请已更新。',409);if((account.reviewVersion||1)!==input.version)throw new AdminFailure('记录已更新，请刷新。',409);if(!['approved','returned'].includes(input.result))throw new AdminFailure('审批结果无效。');if(input.result==='approved'){if(!account.phone||!/^1[3-9]\d{9}$/.test(account.phone))throw new AdminFailure('请核对申请人的已验证手机号。',409);this.authService.roleDirectory.selected(account.requestedRole);this.authService.organizationDirectory.selected(account.organizationId,account.requestedRole);if(account.requestedRole==='none'&&this.authService.organizationDirectory.find(account.organizationId)?.kind!=='内部组织')throw new AdminFailure('无专业岗位仅适用于内部成员。',403);}const requestedRole=this.authService.roleDirectory.find(account.requestedRole)?.id||account.requestedRole;if(input.result==='approved'&&!['designer','sales','none'].includes(requestedRole))throw new AdminFailure('该岗位工作台尚未接入，暂不能开通。',409);const basis=input.result==='approved'?requireText(input.basis,'员工信息核对依据'):input.basis||'',reason=input.result==='returned'?requireText(input.reason,'退回原因'):input.reason||'';const before={status:account.status,role:account.role};account.status=input.result==='approved'?'approved':'rejected';if(input.result==='approved')account.identityCheck='manually-reviewed';account.role=input.result==='approved'?(requestedRole==='none'?'member':requestedRole):null;account.permissions=input.result==='approved'?(account.role==='designer'?['projects:own','reconstruction','cad']:account.role==='sales'?['sales:landing']:[]):[];if(requestedRole==='none'){account.positionId=null;account.accessRoles=[];}account.reviewVersion=(account.reviewVersion||1)+1;account.reviewedBy=actor.id;account.reviewedAt=this.now();account.reviewBasis=basis;account.reviewNote=reason;if(input.result==='approved'&&account.rehireRequestedAt){
++ reviewLocalAccount(actor,input){const account=this.authService?.accounts.find(a=>`AUTH-${a.id}`===input.id);if(input.action==='reopen-account-review')throw new AdminFailure('审核退回后须由申请人修改资料并重新提交。',403);if(!account||account.status!=='pending')throw new AdminFailure('账号申请已更新。',409);if((account.reviewVersion||1)!==input.version)throw new AdminFailure('记录已更新，请刷新。',409);if(!['approved','returned'].includes(input.result))throw new AdminFailure('审批结果无效。');if(input.result==='approved'){if(account.requestedRole==='doctor')throw new AdminFailure('医生账号须通过医生档案审核开通，请联系负责销售补齐档案。',403);if(!account.phone||!/^1[3-9]\d{9}$/.test(account.phone))throw new AdminFailure('请核对申请人的已验证手机号。',409);this.authService.roleDirectory.selected(account.requestedRole);this.authService.organizationDirectory.selected(account.organizationId,account.requestedRole);if(account.requestedRole==='none'&&this.authService.organizationDirectory.find(account.organizationId)?.kind!=='内部组织')throw new AdminFailure('无专业岗位仅适用于内部成员。',403);}const requestedRole=this.authService.roleDirectory.find(account.requestedRole)?.id||account.requestedRole;if(input.result==='approved'&&!['designer','sales','none'].includes(requestedRole))throw new AdminFailure('该岗位工作台尚未接入，暂不能开通。',409);const basis=input.result==='approved'?requireText(input.basis,'员工信息核对依据'):input.basis||'',reason=input.result==='returned'?requireText(input.reason,'退回原因'):input.reason||'';const before={status:account.status,role:account.role};account.status=input.result==='approved'?'approved':'rejected';if(input.result==='approved')account.identityCheck='manually-reviewed';account.role=input.result==='approved'?(requestedRole==='none'?'member':requestedRole):null;account.permissions=input.result==='approved'?(account.role==='designer'?['projects:own','reconstruction','cad']:account.role==='sales'?['sales:landing']:[]):[];if(requestedRole==='none'){account.positionId=null;account.accessRoles=[];}account.reviewVersion=(account.reviewVersion||1)+1;account.reviewedBy=actor.id;account.reviewedAt=this.now();account.reviewBasis=basis;account.reviewNote=reason;if(input.result==='approved'&&account.rehireRequestedAt){
+  const person=this.state.people.find(p=>p.id===account.id);
+  account.accessRoles=[];account.salesTeam=null;account.positionId=requestedRole==='none'?null:requestedRole;account.positionPermissions=[...account.permissions];account.authorizationVersion=(account.authorizationVersion||1)+1;
+  const prior=person&&clone(person);
+--- a/server/auth/auditIdentity.mjs
++++ b/server/auth/auditIdentity.mjs
+@@ -1,6 +1,6 @@
+ // accountId is the target of an authentication event, not necessarily its executor.
+ const selfEvents=new Set([
+- 'login','login-blocked','login-failed','logout','registration','registration-resubmitted',
++ 'doctor-account-activated','login','login-blocked','login-failed','logout','registration','registration-resubmitted',
+  'password-changed','password-reset','profile-updated','scan-confirmed',
+  'wechat-bound','wechat-unbound','demo-wechat-bound','demo-wechat-unbound',
+ ]);
+--- a/server/auth/demoScan.mjs
++++ b/server/auth/demoScan.mjs
+@@ -11,5 +11,5 @@
+  service.demoResolve=function(d,{ticket,proof}){this.assertDemo();const b=d.demoBinding;if(!b||b.digest!==hash(ticket||'')||b.expires<=this.now())throw new AuthFailure('绑定会话已失效，请重新扫码。',401);const p=this.takeProof(d,proof,'bind');if(b.targetId&&this.accounts.find(a=>a.id===b.targetId)?.phone!==p.phone)throw new AuthFailure('请验证当前账号手机号。',403);return this.resolveDemoPhone(d,p.phone)}
+  service.demoRegistration=function(d){this.assertDemo();const b=d.demoBinding;if(!b||b.expires<=this.now()||!b.registrationProof)return null;return {phone:b.verifiedPhone,proof:b.registrationProof,name:b.verifiedPhone==='13800000002'?'李明':'',requestedRole:b.verifiedPhone==='13800000002'?'sales':'designer',phoneReadonly:true,verificationSource:'isolated-demo',provider:b.provider}}
+  service.resetSales=function(d){this.assertTestConsole();const removed=this.accounts.filter(a=>a.phone==='13800000002'),ids=new Set(removed.map(a=>a.id));this.accounts=this.accounts.filter(a=>!ids.has(a.id));this.audit=this.audit.filter(e=>!ids.has(e.accountId));for(const device of this.devices.values()){for(const id of ids)delete device.sessions[id];if(ids.has(device.activeId))device.activeId=null;if(ids.has(device.candidateId))device.candidateId=null;if(device.demoBinding?.verifiedPhone==='13800000002'||ids.has(device.demoBinding?.targetId)||device.id===d.id&&device.demoBinding?.provider==='wechat'&&!device.demoBinding.targetId)delete device.demoBinding;if(device.registrationContext?.phone==='13800000002')delete device.registrationContext}for(const q of this.scans.values())if(q.owner===d.id&&q.provider!=='wecom')q.status='cancelled';d.scanScenario='sales:'+random();this.persist();this.record('test-sales-scenario-reset',null);return {ok:true}}
+- service.demoBind=function(d,{ticket,proof}){this.assertDemo();const b=d.demoBinding;if(!b||b.digest!==hash(ticket||'')||b.expires<=this.now())throw new AuthFailure('绑定会话已过期，请重新扫码。',401);const p=proof?this.takeProof(d,proof,'bind'):b.verifiedPhone?{phone:b.verifiedPhone}:null;if(!p)throw new AuthFailure('请先验证手机号。');const a=this.accounts.find(a=>a.phone===p.phone);if(!a)throw new AuthFailure('该手机号尚未注册，请先完成注册。',404);if(b.targetId&&b.targetId!==a.id)throw new AuthFailure('请验证当前账号绑定的手机号。',403);const field=bindingField(b.provider);if(this.accounts.some(v=>v[field]===b.identity&&v.id!==a.id)||a[field]&&a[field]!==b.identity)throw new AuthFailure('扫码身份绑定冲突。',409);a[field]=b.identity;delete d.demoBinding;this.persist();this.record(b.provider==='wecom'?'demo-wecom-bound':'demo-wechat-bound',a.id);return this.login(d,a)}
++ service.demoBind=function(d,{ticket,proof}){this.assertDemo();const b=d.demoBinding;if(!b||b.digest!==hash(ticket||'')||b.expires<=this.now())throw new AuthFailure('绑定会话已过期，请重新扫码。',401);const p=proof?this.takeProof(d,proof,'bind'):b.verifiedPhone?{phone:b.verifiedPhone}:null;if(!p)throw new AuthFailure('请先验证手机号。');const a=this.accounts.find(a=>a.phone===p.phone);if(!a)throw new AuthFailure('该手机号尚未注册，请先完成注册。',404);if(a.activationStatus==='pending')throw new AuthFailure('请先使用手机号验证码激活医生账号。',403);if(b.targetId&&b.targetId!==a.id)throw new AuthFailure('请验证当前账号绑定的手机号。',403);const field=bindingField(b.provider);if(this.accounts.some(v=>v[field]===b.identity&&v.id!==a.id)||a[field]&&a[field]!==b.identity)throw new AuthFailure('扫码身份绑定冲突。',409);a[field]=b.identity;delete d.demoBinding;this.persist();this.record(b.provider==='wecom'?'demo-wecom-bound':'demo-wechat-bound',a.id);return this.login(d,a)}
+ }
+--- a/server/auth/registrationRevision.mjs
++++ b/server/auth/registrationRevision.mjs
+@@ -6,7 +6,7 @@
+  s.registrationAmendment=function(d){this.assertEnabled();const a=this.candidateAccount(d);if(!a||a.status!=='rejected')throw new AuthFailure('请重新登录以核对可修改的申请。',401);return {id:a.id,name:a.name,phone:this.publicAccount(a).phone,organizationId:a.organizationId||(a.hospitalId?'hospital:'+a.hospitalId:undefined),requestedRole:this.roleDirectory.find(a.requestedRole)?.id||a.requestedRole,version:a.reviewVersion||1}};
+  s.resubmitRegistration=function(d,{proof,name,organizationId,requestedRole,version,accepted,identityMaterials}){
+   this.assertEnabled();const a=this.candidateAccount(d);if(!a||a.status!=='rejected')throw new AuthFailure('申请状态已更新，请刷新后重新操作。',409);if((a.reviewVersion||1)!==version)throw new AuthFailure('申请已更新，请刷新后重新操作。',409);
+-  if(!accepted||!identityMaterials)throw new AuthFailure('请确认申请资料和服务协议。');if(!name?.trim()||name.length>30)throw new AuthFailure('请完整填写申请资料。');requestedRole=this.roleDirectory.selected(requestedRole).id;const organization=this.organizationDirectory.selected(organizationId,requestedRole);if(requestedRole==='none'&&organization.kind!=='内部组织')throw new AuthFailure('无专业岗位仅适用于内部成员。');
++  if(!accepted||!identityMaterials)throw new AuthFailure('请确认申请资料和服务协议。');if(!name?.trim()||name.length>30)throw new AuthFailure('请完整填写申请资料。');requestedRole=this.roleDirectory.selected(requestedRole).id;if(requestedRole==='doctor')throw new AuthFailure('医生账号请由负责销售建档，经资质审核后开通。',403);const organization=this.organizationDirectory.selected(organizationId,requestedRole);if(requestedRole==='none'&&organization.kind!=='内部组织')throw new AuthFailure('无专业岗位仅适用于内部成员。');
+   const p=this.takeProof(d,proof,'register');if(p.phone!==a.phone)throw new AuthFailure('请验证当前申请绑定的手机号。',403);
+   const before={name:a.name,organizationId:a.organizationId,requestedRole:a.requestedRole,status:a.status,reviewVersion:a.reviewVersion||1};
+   a.firstAppliedAt??=a.appliedAt;a.name=name.trim();a.organizationId=organization.hospitalId?undefined:organization.id;a.hospitalId=organization.hospitalId;a.organizationNameSnapshot=organization.name;a.department=organization.name;a.requestedRole=requestedRole;a.status='pending';a.role=null;a.permissions=[];a.appliedAt=this.now();a.reviewVersion=(a.reviewVersion||1)+1;
+--- a/server/auth/registrationSupport.mjs
++++ b/server/auth/registrationSupport.mjs
+@@ -7,7 +7,7 @@
+ export function installRegistrationSupport(s){
+  s.riskPermits=new Map();s.challenges=new Map();s.phoneSendAttempts=new Map()
+  s.roleDirectory=new RoleDirectory({directory:s.directory,now:()=>s.now()})
+- s.applicationRoles=function(){this.assertEnabled();return {items:this.roleDirectory.options(),registrationOptions:[...this.roleDirectory.options(),this.roleDirectory.find(NO_POSITION)]}}
++ s.applicationRoles=function(){this.assertEnabled();return {items:this.roleDirectory.options().filter(r=>r.id!=='doctor'),registrationOptions:[...this.roleDirectory.options().filter(r=>r.id!=='doctor'),this.roleDirectory.find(NO_POSITION)]}}
+  s.organizationDirectory=new OrganizationDirectory({directory:s.directory,now:()=>s.now()})
+  s.organizations=function(position){this.assertEnabled();if(this.mode!=='local')throw new AuthFailure('组织目录暂不可用。',503);return {source:'isolated-organizations',items:position==='doctor'?this.organizationDirectory.hospitalOptions():this.organizationDirectory.options()}}
+  s.requestOrganization=function(d,input){this.assertEnabled();return this.organizationDirectory.request(d,input)}
+--- a/server/auth/service.mjs
++++ b/server/auth/service.mjs
+@@ -43,15 +43,16 @@
+   this.assertTestConsole();
+   const accounts=[...this.accounts],leader=accounts.find(a=>a.id==='ADM-L01');
+   if(leader&&accounts.some(a=>a.id==='super-admin')){accounts.splice(accounts.indexOf(leader),1);accounts.splice(accounts.findIndex(a=>a.id==='super-admin')+1,0,leader)}
++  const doctor=accounts.find(a=>a.id==='DOCTOR-DEMO-05'&&a.phone==='13800000005');if(doctor){accounts.splice(accounts.indexOf(doctor),1);const index=accounts.findIndex(a=>a.phone==='13800000004');accounts.splice(index>=0?index+1:Math.min(4,accounts.length),0,doctor)}
+   return {now:this.now(),accounts:accounts.map(a=>({...this.publicAccount(a),phone:a.phone})),scans:[...this.scans.values()].filter(q=>q.owner===d.id).map(q=>({status:q.expires<=this.now()&&q.status!=='consumed'?'expired':q.status,bound:!!this.accounts.find(a=>a[q.provider==='wecom'?'demoWecomId':'demoWechatId']===q.demoIdentity)})).slice(-5),forceChallenge:!!d.forceChallenge,salesScenario:{phone:'13800000002',name:'李明',requestedRole:'sales'},codes:[...this.testInbox.entries()].filter(([,v])=>v.device===d.id).map(([key,v])=>{const current=this.codes.get(key);const usable=!!current&&current.expires>this.now()&&current.attempts<5;return {phone:v.phone,purpose:v.purpose,sentAt:v.sentAt,expiresAt:v.expiresAt,code:usable?v.code:null,status:usable?'valid':v.expiresAt<=this.now()?'expired':'consumed'}}).sort((a,b)=>b.sentAt-a.sentAt).slice(0,10)}}
+  testReview({accountId,status}){this.assertTestConsole();const a=this.accounts.find(a=>a.id===accountId&&a.appliedAt&&a.requestedRole==='sales');if(!a||!['pending','approved','rejected'].includes(status))throw new AuthFailure('请选择有效的销售注册申请。');a.status=status;a.role=status==='approved'?'sales':null;a.permissions=status==='approved'?['sales:landing']:[];a.reviewedAt=this.now();a.reviewedBy='test-administrator';for(const device of this.devices.values()){delete device.sessions[a.id];if(device.activeId===a.id){device.activeId=null;device.candidateId=a.id;device.candidateExpires=this.now()+30*60000}}this.persist();this.record('test-registration-review',a.id,{status});return {ok:true}}
+  testReset(){this.assertTestConsole();const chen=this.accounts.find(a=>a.id==='chen-yu');this.accounts=chen?[chen]:[];if(!chen)this.seedLocal();this.codes.clear();this.testInbox.clear();this.proofs.clear();this.scans.clear();for(const d of this.devices.values()){d.sessions=Object.fromEntries(Object.entries(d.sessions).filter(([id])=>id==='chen-yu'));if(d.activeId!=='chen-yu')d.activeId=null;d.candidateId=null;d.candidateExpires=0;d.locked={}}this.persist();this.record('test-auth-reset',null);return {ok:true}}
+  publicAccount(a){if(!a)return null;const {passwordHash,salt,wechatId,demoWechatId,demoWecomId,reviewNote,reviewBasis,registrationHistory,...publicData}=a;const management=accessRoles(a);return {...publicData,accessRoles:management,managementRole:management.includes('administrator')?'super_admin':management.includes('leader')?'leader':undefined,roleName:this.roleDirectory.find(a.role)?.name,requestedRoleName:this.roleDirectory.find(a.requestedRole)?.name,organizationName:this.organizationDirectory.find(a.organizationId)?.name||a.organizationNameSnapshot||a.department,phone:a.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'),hasPassword:!!passwordHash,wechatBound:!!(wechatId||demoWechatId),wecomBound:!!demoWecomId}}
+  device(token){const key=hash(token||'');let d=this.devices.get(key);if(!d){d={id:key,sessions:{},activeId:null,candidateId:null,locked:{}};this.devices.set(key,d)}return d}
+- live(d,id=d.activeId){const a=this.accounts.find(a=>a.id===id);return a&&a.status==='approved'&&a.role&&d.sessions[id]>this.now()?a:null}
++ live(d,id=d.activeId){const a=this.accounts.find(a=>a.id===id);return a&&a.status==='approved'&&a.role&&a.activationStatus!=='pending'&&d.sessions[id]>this.now()?a:null}
+  require(d,allowLocked=false){this.assertEnabled();const a=this.live(d);if(!a)throw new AuthFailure('会话已失效，请重新登录。',401);if(d.locked[a.id]&&!allowLocked)throw new AuthFailure('请先解锁当前账号。',423);return a}
+  session(d){this.persistSessions();const a=this.live(d);return {user:this.publicAccount(a),candidate:this.candidateResult(d),accounts:this.accounts.filter(a=>this.live(d,a.id)).map(a=>this.publicAccount(a)),locked:!!(a&&d.locked[a.id]),capabilities:{wechat:!!this.wechatReady,sms:!!this.smsProvider,scan:true,mode:this.mode,demoUnlock:this.demoMode,demoScan:this.demoMode,...(this.mode==='local'&&this.demoMode&&this.testConsole&&this.accounts.some(a=>a.id==='DOCTOR-DEMO-05'&&a.source==='isolated-doctor-v38-20261202'&&a.status==='approved')?{doctorDemo:true}:{})}}}
+- login(d,a,source='credentials'){if(!a)throw new AuthFailure('手机号或密码不正确，如尚未注册，请先注册账号。',401);d.activeId=null;d.candidateId=a.id;d.candidateExpires=this.now()+300000;d.candidateSource=source;if(a.status==='approved'&&a.role){d.sessions[a.id]=this.now()+8*3600000;d.sessionSources??={};d.sessionSources[a.id]=source;d.locked[a.id]=false;d.activeId=a.id;d.candidateId=null}this.record(d.activeId===a.id?'login':'login-blocked',a.id,{result:d.activeId===a.id?'成功':'拒绝访问',deviceId:d.id,authenticationMethod:source});return this.session(d)}
++ login(d,a,source='credentials',verification={}){if(a?.role==='doctor'&&a.activationStatus==='pending'){if(verification.method!=='sms')throw new AuthFailure('请先使用手机号验证码激活医生账号。',403);if(!this.doctorActivationCheck)throw new AuthFailure('医生账号关联尚未完成，请联系负责销售。',403);const doctorId=this.doctorActivationCheck(a);a.activationStatus='active';a.activatedAt=new Date(this.now()).toISOString();a.phoneVerifiedAt=a.activatedAt;this.persist();this.record('doctor-account-activated',a.id,{doctorId,deviceId:d.id,authenticationMethod:'sms'});}if(!a)throw new AuthFailure('手机号或密码不正确，如尚未注册，请先注册账号。',401);d.activeId=null;d.candidateId=a.id;d.candidateExpires=this.now()+300000;d.candidateSource=source;if(a.status==='approved'&&a.role){d.sessions[a.id]=this.now()+8*3600000;d.sessionSources??={};d.sessionSources[a.id]=source;d.locked[a.id]=false;d.activeId=a.id;d.candidateId=null}this.record(d.activeId===a.id?'login':'login-blocked',a.id,{result:d.activeId===a.id?'成功':'拒绝访问',deviceId:d.id,authenticationMethod:verification.method||source});return this.session(d)}
+  passwordLogin(d,{phone,password,accepted}){this.assertEnabled();if(!accepted)throw new AuthFailure('请先阅读并同意服务协议和隐私声明。');const a=this.accounts.find(a=>a.phone===phone);if(!this.verifyPassword(a,password)){this.record('login-failed',null,{result:'失败'});throw new AuthFailure('手机号或密码不正确，如尚未注册，请先注册账号。',401);}return this.login(d,a)}
+  switch(d,id){this.require(d);if(!this.live(d,id))throw new AuthFailure('请先添加并验证此账号的有效会话。',401);d.activeId=id;d.candidateId=null;return this.session(d)}
+  logout(d){const id=d.activeId;if(id){delete d.sessions[id];this.record('logout',id)}d.activeId=null;d.candidateId=null;return this.session(d)}
+@@ -63,12 +64,12 @@
+  }
+  verifyCode(d,{phone,code,purpose}){const key=d.id+':'+phone+':'+purpose,c=this.codes.get(key);if(!c||c.expires<=this.now()||c.attempts>=5)throw new AuthFailure('验证码无效或已过期，请重新获取。');c.attempts++;if(!equal(c.digest,hash(String(code))))throw new AuthFailure('验证码不正确，请重新输入。');this.codes.delete(key);const token=random();this.proofs.set(hash(token),{device:d.id,phone,purpose,expires:this.now()+300000});return {proof:token}}
+  takeProof(d,token,purpose){const key=hash(token||''),p=this.proofs.get(key);if(!p||p.device!==d.id||p.expires<this.now()||p.purpose!==purpose)throw new AuthFailure('请重新验证手机号。',401);this.proofs.delete(key);return p}
+- smsLogin(d,{proof,accepted}){if(!accepted)throw new AuthFailure('请先阅读并同意服务协议和隐私声明。');const p=this.takeProof(d,proof,'login'),a=this.accounts.find(a=>a.phone===p.phone);if(!a){delete d.demoBinding;const token=random();this.proofs.set(hash(token),{device:d.id,phone:p.phone,purpose:'register',expires:this.now()+30*60000});d.registrationContext={phone:p.phone,proof:token,expires:this.now()+30*60000};return {...this.session(d),registrationRequired:true}}return this.login(d,a)}
++ smsLogin(d,{proof,accepted}){if(!accepted)throw new AuthFailure('请先阅读并同意服务协议和隐私声明。');const p=this.takeProof(d,proof,'login'),a=this.accounts.find(a=>a.phone===p.phone);if(!a){delete d.demoBinding;const token=random();this.proofs.set(hash(token),{device:d.id,phone:p.phone,purpose:'register',expires:this.now()+30*60000});d.registrationContext={phone:p.phone,proof:token,expires:this.now()+30*60000};return {...this.session(d),registrationRequired:true}}return this.login(d,a,'credentials',{method:'sms'})}
+  registrationContext(d){this.assertEnabled();const c=d.registrationContext;if(c&&c.expires>this.now())return {...c,name:'',requestedRole:'sales'};return this.demoMode?this.demoRegistration(d):null}
+- register(d,{proof,name,organization,requestedRole,accepted,identityMaterials,password,organizationId}){if(!accepted)throw new AuthFailure('请先阅读并同意服务协议和隐私声明。');requestedRole=this.roleDirectory.selected(requestedRole).id;const selectedOrganization=this.organizationDirectory.selected(organizationId,requestedRole);if(requestedRole==='none'&&selectedOrganization.kind!=='内部组织')throw new AuthFailure('无专业岗位仅适用于内部成员。');if(!name?.trim()||name.length>30||!identityMaterials)throw new AuthFailure('请完整填写资料并确认申请信息。');if(!passwordOK(password))throw new AuthFailure('密码须为8–64位，包含字母和数字。');const p=this.takeProof(d,proof,'register');if(this.accounts.some(a=>a.phone===p.phone))throw new AuthFailure('该手机号已注册，请登录或找回密码。',409)
++ register(d,{proof,name,organization,requestedRole,accepted,identityMaterials,password,organizationId}){if(!accepted)throw new AuthFailure('请先阅读并同意服务协议和隐私声明。');requestedRole=this.roleDirectory.selected(requestedRole).id;if(requestedRole==='doctor')throw new AuthFailure('医生账号请由负责销售建档，经资质审核后开通。',403);const selectedOrganization=this.organizationDirectory.selected(organizationId,requestedRole);if(requestedRole==='none'&&selectedOrganization.kind!=='内部组织')throw new AuthFailure('无专业岗位仅适用于内部成员。');if(!name?.trim()||name.length>30||!identityMaterials)throw new AuthFailure('请完整填写资料并确认申请信息。');if(!passwordOK(password))throw new AuthFailure('密码须为8–64位，包含字母和数字。');const p=this.takeProof(d,proof,'register');if(this.accounts.some(a=>a.phone===p.phone))throw new AuthFailure('该手机号已注册，请登录或找回密码。',409)
+   const binding=this.demoMode&&d.demoBinding?.expires>this.now()?d.demoBinding:null;if(binding&&!binding.targetId&&(binding.verifiedPhone&&binding.verifiedPhone!==p.phone||this.accounts.some(a=>a[binding.provider==='wecom'?'demoWecomId':'demoWechatId']===binding.identity)))throw new AuthFailure('扫码身份绑定冲突，请重新扫码并验证手机号。',409);const a={id:random(),phone:p.phone,name:name.trim().slice(0,30),organizationId:selectedOrganization.hospitalId?undefined:selectedOrganization.id,hospitalId:selectedOrganization.hospitalId,organizationSource:selectedOrganization.source,organizationNameSnapshot:selectedOrganization.name,department:selectedOrganization.name,requestedRole,role:null,permissions:[],status:'pending',avatar:p.phone==='13800000002'?'/account-auth/avatars/portrait-01.jpg':'',employeeId:'',email:'',wechatId:null,passwordHash:null,salt:null,identityCheck:'pending-human-review',appliedAt:this.now()};this.setPassword(a,password);if(this.demoMode&&d.demoBinding&&d.demoBinding.expires>this.now()&&!d.demoBinding.targetId&&(!d.demoBinding.verifiedPhone||d.demoBinding.verifiedPhone===p.phone)){a[d.demoBinding.provider==='wecom'?'demoWecomId':'demoWechatId']=d.demoBinding.identity;delete d.demoBinding}this.accounts.push(a);this.persist();delete d.registrationContext;this.record('registration',a.id);d.activeId=null;d.candidateId=a.id;d.candidateExpires=this.now()+30*60000;return this.session(d)
+  }
+- resetPassword(d,{proof,password}){const p=this.takeProof(d,proof,'reset'),a=this.accounts.find(a=>a.phone===p.phone);if(!a)throw new AuthFailure('无法重设此账号，请核对手机号。');this.setPassword(a,password);for(const device of this.devices.values()){delete device.sessions[a.id];if(device.activeId===a.id)device.activeId=null}this.persist();this.record('password-reset',a.id);return {ok:true}}
++ resetPassword(d,{proof,password}){const p=this.takeProof(d,proof,'reset'),a=this.accounts.find(a=>a.phone===p.phone);if(!a)throw new AuthFailure('无法重设此账号，请核对手机号。');if(a.activationStatus==='pending')throw new AuthFailure('请先通过验证码登录激活，再设置密码。',403);this.setPassword(a,password);for(const device of this.devices.values()){delete device.sessions[a.id];if(device.activeId===a.id)device.activeId=null}this.persist();this.record('password-reset',a.id);return {ok:true}}
+  setAccountPassword(d,{proof,current,password}){const a=this.require(d);if(a.passwordHash){if(!this.verifyPassword(a,current))throw new AuthFailure('原密码不正确。',401)}else{const p=this.takeProof(d,proof,'set-password');if(p.phone!==a.phone)throw new AuthFailure('验证手机号不一致。',403)}this.setPassword(a,password);for(const device of this.devices.values()){delete device.sessions[a.id];if(device.activeId===a.id)device.activeId=null}this.persist();this.record('password-changed',a.id);return {ok:true}}
+  continueStatus(d){const a=this.accounts.find(a=>a.id===d.candidateId&&d.candidateExpires>this.now());if(!a)throw new AuthFailure('请重新登录以核对账号状态。',401);return this.login(d,a,d.candidateSource||'credentials')}
+  profile(d,input){const a=this.require(d);if(!input.name?.trim()||input.name.length>30||input.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email))throw new AuthFailure('请检查姓名和电子邮箱。');a.name=input.name.trim();a.email=input.email||'';if(input.avatar){if(!/^data:image\/(png|jpeg|webp);base64,/.test(input.avatar)||input.avatar.length>2800000)throw new AuthFailure('头像格式或大小不正确。');a.avatar=input.avatar}this.persist();this.record('profile-updated',a.id);return this.session(d)}
+@@ -83,7 +84,7 @@
+  confirmScan(d,{id,token}){const q=this.scan(id,token),a=this.live(d)||this.accounts.find(a=>a.id===d.candidateId&&d.candidateExpires>this.now());if(!a)throw new AuthFailure('请先验证账号。',401);if(q.owner===d.id||q.claim!==d.id||q.status!=='scanned'||d.locked[a.id])throw new AuthFailure('无法确认此登录，请重新扫码并验证身份。',409);q.status='confirmed';q.accountId=a.id;this.record('scan-confirmed',a.id,{scanId:id});return {status:'confirmed'}}
+  cancelScan(d,{id,token}){const q=this.scan(id,token);if(q.owner!==d.id&&q.claim!==d.id)throw new AuthFailure('无法取消此登录。',403);if(!['waiting','scanned'].includes(q.status))throw new AuthFailure('二维码已结束。',409);q.status='cancelled';return {status:q.status}}
+  pollScan(d,id,consume=false){const q=this.scans.get(id);if(!q||q.owner!==d.id)throw new AuthFailure('无法访问此扫码会话。',403);if(q.expires<=this.now()&&!['cancelled','consumed'].includes(q.status))q.status='expired';if(consume){if(q.status!=='confirmed')throw new AuthFailure('扫码确认尚未完成或已失效。',409);const a=this.accounts.find(a=>a.id===q.accountId);q.status='consumed';return this.login(d,a,'scan')}return {status:q.status,expiresAt:q.expires}}
+- bindWechat(d,identity,{proof,accepted}){if(!accepted)throw new AuthFailure('请先同意服务协议和隐私声明。');const p=this.takeProof(d,proof,'bind'),a=this.accounts.find(a=>a.phone===p.phone);if(!a)throw new AuthFailure('请先完成账号注册。',404);const conflict=this.accounts.find(a=>a.wechatId===identity);if(conflict&&conflict.id!==a.id||a.wechatId&&a.wechatId!==identity)throw new AuthFailure('微信绑定冲突，请到账号安全核对或联系管理员。',409);a.wechatId=identity;this.persist();this.record('wechat-bound',a.id);return this.login(d,a)}
++ bindWechat(d,identity,{proof,accepted}){if(!accepted)throw new AuthFailure('请先同意服务协议和隐私声明。');const p=this.takeProof(d,proof,'bind'),a=this.accounts.find(a=>a.phone===p.phone);if(!a)throw new AuthFailure('请先完成账号注册。',404);if(a.activationStatus==='pending')throw new AuthFailure('请先使用手机号验证码激活医生账号。',403);const conflict=this.accounts.find(a=>a.wechatId===identity);if(conflict&&conflict.id!==a.id||a.wechatId&&a.wechatId!==identity)throw new AuthFailure('微信绑定冲突，请到账号安全核对或联系管理员。',409);a.wechatId=identity;this.persist();this.record('wechat-bound',a.id);return this.login(d,a)}
+  unbindWechat(d,{proof,provider='wechat'}){const a=this.require(d),p=this.takeProof(d,proof,'bind');if(p.phone!==a.phone)throw new AuthFailure('验证身份不一致。',403);if(!a.passwordHash&&!this.smsProvider)throw new AuthFailure('请先保留有效的其他登录方式。');const field=provider==='wecom'?'demoWecomId':'demoWechatId';const revoked=a[field];for(const device of this.devices.values()){if(device.demoBinding?.identity===revoked)delete device.demoBinding;if(device.candidateId===a.id&&device.candidateSource==='scan'){device.candidateId=null;device.candidateExpires=0}if(device.sessionSources?.[a.id]==='scan'){delete device.sessions[a.id];if(device.activeId===a.id)device.activeId=null}}for(const q of this.scans.values())if((q.accountId===a.id||revoked&&q.demoIdentity===revoked)&&q.status!=='consumed')q.status='cancelled';if(provider==='wechat')a.wechatId=null;if(this.demoMode)delete a[field];this.persist();this.record('wechat-unbound',a.id);return this.session(d)}
+  changePhone(d,{oldProof,newProof}){const a=this.require(d),old=this.takeProof(d,oldProof,'bind'),next=this.takeProof(d,newProof,'phone');if(old.phone!==a.phone)throw new AuthFailure('原账号验证失败。',403);if(this.accounts.some(v=>v.phone===next.phone))throw new AuthFailure('无法使用此手机号，请更换或联系管理员。',409);a.phone=next.phone;this.persist();this.record('phone-changed',a.id);return this.session(d)}
+ }
+--- /dev/null
++++ b/server/doctor/accounts.mjs
+@@ -0,0 +1,81 @@
++import {randomUUID} from 'node:crypto';
++import {writeFileSync,renameSync} from 'node:fs';
++import {join} from 'node:path';
++import {doctorIdentity} from './access.mjs';
++
++const clone=structuredClone;
++const fail=(message,status=409)=>{throw Object.assign(Error(message),{status});};
++const firstLogin=(auth,id)=>auth.audit.find(e=>e.type==='login'&&e.accountId===id&&e.result==='成功'&&e.authenticationMethod!=='controlled-local-synthetic-preparation');
++const bindingFor=(admin,id)=>admin.shared.state.doctorBindings?.find(b=>b.doctorId===id&&b.status==='verified');
++
++/** Account lifecycle is projected from an explicit binding, never a name/phone-only join. */
++export function doctorAccountSummary(admin,doctor){
++ const auth=admin.authService,binding=bindingFor(admin,doctor.id),account=binding&&auth?.accounts.find(a=>a.id===binding.accountId);
++ if(account&&account.role==='doctor'&&['approved','disabled'].includes(account.status)){const login=firstLogin(auth,account.id),active=account.activationStatus==='active'||account.activationStatus!=='pending'&&!!login;return {accountStatus:account.status==='disabled'?'已停用':active?'已激活':'待激活',accountId:account.id,activatedAt:active?(account.activatedAt||(login?new Date(login.at).toISOString():null)):null};}
++ const candidates=auth?.accounts.filter(a=>a.phone===doctor.phone)||[];
++ const candidate=candidates.length===1&&candidates[0];
++ return {accountStatus:'未开通',activatedAt:null,...(candidate?{accountLinkCandidate:{id:candidate.id,name:candidate.name,phone:auth.publicAccount(candidate).phone,role:candidate.role||candidate.requestedRole,version:candidate.authorizationVersion||candidate.reviewVersion||1,status:candidate.status}}:{})};
++}
++
++export function installDoctorActivation(admin){
++ if(!admin.authService)return;
++ admin.authService.doctorActivationCheck=account=>{
++  admin.shared.reload();const identity=doctorIdentity(admin.shared,account).find(b=>b.doctorId===account.doctorRecordId);
++  if(!identity||identity.doctor.phone!==account.phone)fail('医生档案、手机号或资质状态已变化，请联系负责销售核对。',403);
++  return identity.doctorId;
++ };
++}
++
++function provisionPlan(admin,doctor,input){
++ const auth=admin.authService;if(!auth)fail('账号服务尚未配置。',503);
++ if(!/^1[3-9]\d{9}$/.test(doctor.phone||''))fail('请先补齐有效的医生手机号。',422);
++ if(!doctor.title?.trim()||!doctor.certificate?.trim()||!['identity','practice'].every(category=>(doctor.materials||[]).some(f=>typeof f==='object'&&f.category===category)))fail('请先补齐职称、执业证书编号及身份证明和执业证明。',422);
++ admin.shared.reload();const binding=bindingFor(admin,doctor.id),bound=binding&&auth.accounts.find(a=>a.id===binding.accountId);
++ if(bound){if(bound.role!=='doctor'||bound.phone!==doctor.phone)fail('医生档案与关联账号不一致，请先核对账号及手机号。');return {account:bound,linked:true};}
++ if(auth.roleDirectory.find('doctor')?.status!=='已启用')fail('医生岗位已停用，暂不能开通新的医生账号。');
++ const matches=auth.accounts.filter(a=>a.phone===doctor.phone);
++ if(matches.length>1)fail('该手机号存在多个账号，请先核对账号归属。');
++ const account=matches[0];if(!account)return {account:null,linked:false};
++ if((account.role||account.requestedRole)!=='doctor')fail('该手机号已关联其他岗位账号，请先核对账号归属。');
++ if(input.existingAccountId!==account.id||input.accountVersion!==(account.authorizationVersion||account.reviewVersion||1))fail('该手机号已有医生账号，请刷新并核对关联账号后确认。');
++ if(admin.shared.state.doctorBindings?.some(b=>b.accountId===account.id&&b.status==='verified'&&b.doctorId!==doctor.id))fail('该账号已关联其他医生档案，请先核验原关联。');
++ return {account,linked:false};
++}
++
++function provision(admin,actor,doctor,plan){
++ const auth=admin.authService,now=new Date(admin.now()).toISOString(),existing=plan.account;let account=existing;
++ if(!account){account={id:'DOCTOR-'+randomUUID(),name:doctor.name,phone:doctor.phone,role:'doctor',requestedRole:'doctor',positionId:'doctor',accessRoles:[],status:'approved',permissions:[],positionPermissions:[],reviewStages:[],hospitalId:doctor.hospitalId,department:admin.institutions.snapshot().hospitals.find(h=>h.id===doctor.hospitalId)?.name||'',avatar:'',email:'',employeeId:'',passwordHash:null,salt:null,wechatId:null,source:'doctor-directory-approval',activationStatus:'pending',preOpenedAt:now,doctorRecordId:doctor.id};auth.accounts.push(account);}
++ else if(!plan.linked){
++  // An existing approved account retains its credentials, bindings and activation facts.
++  if(account.status==='pending'||account.status==='rejected'){account.status='approved';account.role='doctor';account.positionId='doctor';account.permissions=[];account.positionPermissions=[];account.accessRoles=[];account.activationStatus='pending';account.preOpenedAt=now;account.reviewVersion=(account.reviewVersion||1)+1;account.reviewedBy=actor.id;account.reviewedAt=admin.now();}
++  account.doctorRecordId=doctor.id;
++ }
++ if(!plan.linked){
++  admin.shared.transaction(()=>{const bindings=admin.shared.state.doctorBindings||=[];bindings.push({id:randomUUID(),accountId:account.id,doctorId:doctor.id,hospitalId:doctor.hospitalId,status:'verified',verifiedBy:actor.id,verifiedAt:now,reason:'医生档案资质审核及平台账号关联核验',version:1});(admin.shared.state.doctorAccessHistory||=[]).push({id:randomUUID(),actorId:actor.id,at:now,type:'doctor-account-provisioned',doctorId:doctor.id,accountId:account.id});});
++  if(!admin.state.people.some(p=>p.id===account.id))admin.state.people.push({id:account.id,name:account.name,role:'医生',positionId:'doctor',accessRoles:[],permissions:[...(account.permissions||[])],reviewStages:[...(account.reviewStages||[])],scope:[],stages:[],status:account.status==='disabled'?'已停用':'已启用',version:1});
++  auth.persist();admin.persist();auth.record(existing?'doctor-account-linked':'doctor-account-provisioned',account.id,{actorId:actor.id,doctorId:doctor.id,result:'成功'});
++ }
++ return {...doctor,...doctorAccountSummary(admin,doctor)};
++}
++
++/** Synchronous local coordinator: preflight identity conflicts, then commit or restore all stores. */
++export function doctorAccountCommand(admin,actor,input){
++ admin.institutions.management(actor,'doctors:review');admin.institutions.reload();admin.shared.reload();
++ const doctor=admin.institutions.state.doctors.find(d=>d.id===input.id);if(!doctor)fail('医生档案不存在。',404);
++ admin.institutions.scope(actor,doctor.hospitalId);admin.institutions.current(doctor,input.version);
++ if(input.action==='provision-doctor-account'&&doctor.status!=='审核通过')fail('仅已审核通过的医生档案可以开通账号。');
++ for(const category of ['identity','practice']){const material=(doctor.materials||[]).find(f=>typeof f==='object'&&f.category===category);if(material&&!admin.institutions.file(actor,material.id).bytes.length)fail('医生证明材料不可读取，请先核对档案。',422);}
++ const plan=provisionPlan(admin,doctor,input),before={institutions:clone(admin.institutions.state),business:clone(admin.shared.state),admin:clone(admin.state),accounts:clone(admin.authService.accounts),audit:clone(admin.authService.audit)};
++ try{
++  const current=input.action==='review-doctor'?admin.institutions.command(actor,{...input,action:'doctor-review'}):doctor;
++  if(current.status!=='审核通过')fail('医生档案尚未审核通过。');
++  return provision(admin,actor,current,plan);
++ }catch(error){
++  admin.institutions.state=before.institutions;admin.institutions.persist();admin.shared.state=before.business;
++  if(admin.shared.directory){const file=join(admin.shared.directory,'state.json');writeFileSync(file+'.tmp',JSON.stringify(before.business),{mode:0o600});renameSync(file+'.tmp',file);}
++  admin.state=before.admin;admin.persist();admin.authService.accounts=before.accounts;admin.authService.audit=before.audit;admin.authService.persist();
++  if(admin.authService.directory)writeFileSync(join(admin.authService.directory,'audit.json'),JSON.stringify(before.audit),{mode:0o600});
++  // Persisting account audit only happens after successful provisioning; do not add a false success.
++  throw error;
++ }
++}
+--- a/src/admin/AdminWorkspace.tsx
++++ b/src/admin/AdminWorkspace.tsx
+@@ -55,7 +55,8 @@
+ const formatDate=(...args:Parameters<typeof date>)=>emptyValue(date(...args));
+ const formatDateTime=(...args:Parameters<typeof dateTime>)=>emptyValue(dateTime(...args));
+ type Setting='profile'|'security'|'preferences';
+-type Command={resultVersion?:string;accountVersion?:number;assetIds?:string[];assetScope?:AssetExportScope;action:string;id:string;version?:number;title:string;kind?:'doctor'|'order'|'task'|'hospital'|'approval'|'person'|'asset';result?:string;date?:string;basis?:string;options?:{label:string;value:string}[];selectLabel?:string};
++const doctorAdminFields=[...doctorFieldConfig.slice(0,6),['accountStatus','账号状态'],...doctorFieldConfig.slice(6,8)];
++type Command={existingAccountId?:string;resultVersion?:string;accountVersion?:number;assetIds?:string[];assetScope?:AssetExportScope;action:string;id:string;version?:number;title:string;kind?:'doctor'|'order'|'task'|'hospital'|'approval'|'person'|'asset';result?:string;date?:string;basis?:string;options?:{label:string;value:string}[];selectLabel?:string};
+ const stageNames=['三维重建','CAD 设计','有限元分析','3D 打印'] as const;
+ const menu=[['home','工作台',HomeIcon],['orders','订单管理',TaskIcon],['tasks','任务调度',WorkIcon],['reviews','审核中心',TaskCheckedIcon],['organizations','机构与成员',UserBusinessIcon],['assets','数据资产',DataIcon],['audit','审计日志',FileSafetyIcon]] as const;
+ function Status({value}:{value:string}){value=reviewState(value);const theme=['处理中','进行中'].includes(value)?'primary':['待审核','待审批'].includes(value)?'warning':['审核退回','审批退回','已停用'].includes(value)?'danger':['审核通过','已完成','已启用','在职','审批通过','已发布','已授权'].includes(value)?'success':'default';return <Tag variant="light" theme={theme} className={['处理中','进行中'].includes(value)?'status-in-progress':''}>{value}</Tag>}
+@@ -104,7 +105,7 @@
+  const theme=(value:'light'|'dark'|'system')=>{const next=value==='dark'||value==='system'&&matchMedia('(prefers-color-scheme:dark)').matches;setDark(next);document.documentElement.setAttribute('theme-mode',next?'dark':'light');document.documentElement.dataset.theme=next?'dark':'light';localStorage.setItem('clinivol-theme-preference',value)};
+  const start=(value:Command)=>{setCommand(value);setReason('');setBasis(value.basis||'');setSelection(value.options?.length===1?value.options[0].value:'');setDate(value.date||'');setCommandError('');setCommandConflict(false)};
+  const commandFlight=useRef(false);
+- const commit=async()=>{if(!command||busy||commandFlight.current)return;const invalid=command.options&&!selection?'请选择'+(command.selectLabel||'操作对象')+'。':(['assign-task'].includes(command.action)||command.action==='review-order'&&command.result==='approved')&&!/^\d{4}-\d{2}-\d{2}$/.test(date)?'请选择有效日期。':(command.action==='revoke-permission'||command.result==='approved'&&['review-doctor','review-account','approve-permission'].includes(command.action)||command.action==='request-permission')&&!basis.trim()?'请填写书面审核依据。':command.result!=='approved'&&!reason.trim()?'请填写'+(command.result==='returned'?'退回原因':command.action==='export-metadata'?'导出用途':'操作原因')+'。':'';if(invalid){setCommandError(invalid);return}commandFlight.current=true;setBusy(true);setCommandError('');try{if(command.action==='export-metadata'){await downloadAssetWorkbook({action:'export-metadata',id:'metadata',format:'xlsx',...command.assetScope,reason,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone})}else{await adminRequest('command',{action:command.action,id:command.id,version:command.version,accountVersion:command.accountVersion,result:command.result,resultVersion:command.resultVersion,reason,basis,leaderId:selection,assignee:selection,reviewerId:selection,permission:selection,plannedDate:date,confirmedDeliveryDate:date})}await refresh();await auth.refresh();setCommand(null);if(!['review-doctor','review-account','approve-permission','doctor-status','reopen-doctor-review','reopen-permission-review'].includes(command.action))setInspect(null);void MessagePlugin.success('操作已完成')}catch(e){setCommandError((e as Error).message);if((e as Error & {status?:number}).status===409){setCommandConflict(true);await refresh()}}finally{commandFlight.current=false;setBusy(false)}};
++ const commit=async()=>{if(!command||busy||commandFlight.current)return;const invalid=command.options&&!selection?'请选择'+(command.selectLabel||'操作对象')+'。':(['assign-task'].includes(command.action)||command.action==='review-order'&&command.result==='approved')&&!/^\d{4}-\d{2}-\d{2}$/.test(date)?'请选择有效日期。':(command.action==='revoke-permission'||command.result==='approved'&&['review-doctor','review-account','approve-permission'].includes(command.action)||command.action==='request-permission')&&!basis.trim()?'请填写书面审核依据。':command.result!=='approved'&&!reason.trim()?'请填写'+(command.result==='returned'?'退回原因':command.action==='export-metadata'?'导出用途':'操作原因')+'。':'';if(invalid){setCommandError(invalid);return}commandFlight.current=true;setBusy(true);setCommandError('');try{if(command.action==='export-metadata'){await downloadAssetWorkbook({action:'export-metadata',id:'metadata',format:'xlsx',...command.assetScope,reason,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone})}else{const result=await adminRequest<Doctor>('command',{action:command.action,id:command.id,version:command.version,accountVersion:command.accountVersion,existingAccountId:command.existingAccountId,result:command.result,resultVersion:command.resultVersion,reason,basis,leaderId:selection,assignee:selection,reviewerId:selection,permission:selection,plannedDate:date,confirmedDeliveryDate:date});if(['review-doctor','provision-doctor-account'].includes(command.action)&&command.result==='approved')void MessagePlugin.success(result.accountStatus==='待激活'?'医生档案已通过，账号已开通，待本人验证码登录激活。':'医生档案已通过，已关联现有账号。')}await refresh();await auth.refresh();setCommand(null);if(!['review-doctor','review-account','approve-permission','doctor-status','reopen-doctor-review','reopen-permission-review','provision-doctor-account'].includes(command.action))setInspect(null);if(!(['review-doctor','provision-doctor-account'].includes(command.action)&&command.result==='approved'))void MessagePlugin.success('操作已完成')}catch(e){setCommandError((e as Error).message);if((e as Error & {status?:number}).status===409){setCommandConflict(true);await refresh()}}finally{commandFlight.current=false;setBusy(false)}};
+  useEffect(()=>{setInspect(null);setCommand(null);setPreview('')},[route]);
+  useEffect(()=>{if(route.startsWith('reviews/doctor/')&&data){const d=data.doctors.find(d=>d.id===route.split('/')[2]);if(d){setInspectKind('doctor');setInspect(d);setModuleTab('reviews','doctors')}}if(route.startsWith('reviews/application/')&&data){const a=data.approvals.find(a=>a.id===route.split('/')[2]);if(a){setInspectKind('approval');setInspect(a);setModuleTab('reviews',isAccountApplication(a)?'accounts':'permissions')}}},[route,data]);
+  const closeInspector=()=>{setInspect(null);if(/^reviews\/(doctor|application)\//.test(route)){history.replaceState(null,'','#admin/reviews');setRoute('reviews')}};
+@@ -258,6 +259,8 @@
+  else if(section==='audit')content=<AuditLogPanel data={data} onInspect={row=>show('audit',row)}/>;
+  else content=<Empty description="页面不存在"/>;
+  function doctorValue(d:Doctor,key:string):ReactNode{
++  if(key==='accountStatus')return <Tag variant="light" theme={d.accountStatus==='已激活'?'success':d.accountStatus==='待激活'?'warning':'default'}>{d.accountStatus||'未开通'}</Tag>;
++  if(key==='activatedAt')return d.activatedAt?formatDateTime(d.activatedAt):'-';
+   if(key==='hospitalId')return hospital(d.hospitalId);
+   if(key==='status')return d.status==='已停用'?<Tag theme="default" variant="light">已停用</Tag>:<Status value={d.status}/>;
+   if(key==='submitted')return formatDateTime(submissionTimes.get(d.id));
+@@ -266,14 +269,14 @@
+   if(key==='sales')return doctorSales(d,data?.people);
+   return String(d[key as keyof Doctor]||'-');
+  }
+- function doctorColumns(review=false):Column<Doctor>[]{return [...[...doctorFieldConfig.slice(0,8),...(review?[['submitted','申请时间']]:[])].map(([key,label])=>({key,label,width:['hospitalId'].includes(key)?180:['phone','source','status','submitted'].includes(key)?155:110,render:(d:Doctor)=>key==='status'?doctorValue(d,key):<FullText>{String(doctorValue(d,key))}</FullText>})),{key:'actions',label:'操作',width:110,render:d=>button('查看详情',()=>show('doctor',d))}]}
++ function doctorColumns(review=false):Column<Doctor>[]{return [...[...doctorAdminFields,...(review?[['submitted','申请时间']]:[])].map(([key,label])=>({key,label,width:['hospitalId'].includes(key)?180:['phone','source','status','submitted'].includes(key)?155:110,render:(d:Doctor)=>['status','accountStatus'].includes(key)?doctorValue(d,key):<FullText>{String(doctorValue(d,key))}</FullText>})),{key:'actions',label:'操作',width:110,render:d=>button('查看详情',()=>show('doctor',d))}]}
+  function peopleColumns():Column<Person>[]{return [{key:'name',label:'姓名',width:160,render:r=><FullText>{data?.people.filter(p=>p.name===r.name).length!==1?`${r.name} · ${r.id.slice(-6)}`:r.name}</FullText>},{key:'role',label:'岗位',width:130,render:r=><FullText>{r.role}</FullText>},{key:'accessRole',label:'角色',width:130,render:r=><FullText>{memberRoleLabel(r)}</FullText>},{key:'organization',label:'所属组织',width:210,render:r=><FullText>{r.organization||'-'}</FullText>},{key:'scope',label:'生效范围',width:240,render:r=><FullText>{[...(r.regions||[]).map(regionText),...[...new Set([...r.scope,...(r.salesTeam?.hospitalIds||[])])].map(hospital)].join('、')||(r.permissions.includes('projects:own')?'本人任务':'-')}</FullText>},{key:'permissions',label:'具体权限',width:250,render:r=><FullText>{[...r.permissions.map(permissionName),...(r.salesTeam?.permissions||[]).map(id=>teamPermissionLabels[id])].join('、')||'-'}</FullText>},{key:'status',label:'当前状态',width:110,render:r=><Status value={r.status==='已启用'?'在职':r.status}/>},{key:'actions',label:'操作',width:100,render:r=>button(r.status==='已离职'?'查看详情':'编辑',()=>show('person',r))}]}
+  function hospitalColumns():Column<Hospital>[]{return [{key:'name',label:'医院',width:220,render:r=><FullText>{r.name}</FullText>},{key:'region',label:'区域',width:240,render:r=><FullText>{regionText(r.regionCode||r.region)}</FullText>},{key:'contact',label:'联系电话',width:150,render:r=>r.contact||'-'},{key:'leader',label:'当前负责组长',width:130,render:r=>person(r.leaderId)},{key:'doctors',label:'关联医生',width:110,render:r=>data?.doctors.filter(d=>d.hospitalId===r.id).length},{key:'status',label:'当前状态',width:110,render:r=><Status value={r.status}/>},{key:'actions',label:'操作',width:180,render:r=><div className="admin-actions">{button('查看详情',()=>go(`hospital/${r.id}`))}{button('编辑',()=>setHospitalEdit(r))}</div>}]}
+  function inspector(){if(!inspect||!data)return null;
+   if(inspectKind==='task'){const t=data.tasks.find(t=>t.id===inspect.id);if(!t)return <Empty title="任务不存在或无查看权限" description={null}/>;const o=data.orders.find(o=>o.id===t.orderId);return <><Fields items={[
+  ['订单编号',businessNo(t.orderId)],['手术项目名称',o?.name],['医院',o?hospital(o.hospitalId):'-'],['设计阶段',<StageLabel stage={stageNames[t.stage]}/>],['当前状态',<Status value={t.status}/>],['任务负责人',person(t.assignee)],['执行条件',execution(t)],['任务预计交付时间',t.plannedDate||'-']
+  ]}/><div className="admin-drawer-actions">{button('查看订单',()=>go(`order/${t.orderId}`),!o)}<Tooltip placement="top-right" content={o?.leaderId!==account.id?'请由当前负责组长处理':t.status!=='未开始'?'当前任务状态不允许重新分配':'按专业能力及启用状态选择负责人'}><span><Button theme="primary" disabled={account.role==='super_admin'||!can('tasks:assign')||!o||o.leaderId!==account.id||t.status!=='未开始'} onClick={()=>assign(t)}>{t.assignee?'调整分配':'分配任务'}</Button></span></Tooltip></div><h3>操作记录</h3><History events={data.events.filter(e=>e.objectId===t.id)}/></>}
+-  if(inspectKind==='doctor'){const d=data.doctors.find(d=>d.id===inspect.id);if(!d)return <Empty title="档案不存在或无查看权限" description={null}/>;return <div className="admin-review-sections"><section><h3>基本资料</h3><Fields items={[...doctorFieldConfig.slice(0,8),...(doctorReviewMode?[['submitted','申请时间']]:[])].map(([key,label])=>[label,doctorValue(d,key)])}/></section><section><h3>资质材料</h3><DoctorMaterials certificate={d.certificate} files={data.materials.filter(m=>m.doctorId===d.id)} onPreview={setPreview}/></section><section><h3>操作记录</h3><DoctorTimeline doctorId={d.id} events={data.doctorHistory}/></section></div>}
++  if(inspectKind==='doctor'){const d=data.doctors.find(d=>d.id===inspect.id);if(!d)return <Empty title="档案不存在或无查看权限" description={null}/>;return <div className="admin-review-sections"><section><h3>基本资料</h3><Fields items={[...doctorAdminFields,['activatedAt','激活时间'],...(doctorReviewMode?[['submitted','申请时间']]:[])].map(([key,label])=>[label,doctorValue(d,key)])}/></section><section><h3>资质材料</h3><DoctorMaterials certificate={d.certificate} files={data.materials.filter(m=>m.doctorId===d.id)} onPreview={setPreview}/></section><section><h3>操作记录</h3><DoctorTimeline doctorId={d.id} events={data.doctorHistory}/></section></div>}
+ 
+   if(inspectKind==='approval'){const a=data.approvals.find(a=>a.id===inspect.id);if(!a)return <Empty title="申请不存在或无查看权限" description={null}/>;const fields=isAccountApplication(a)?accountReviewFields(a):permissionReviewFields(a);return <div className="admin-review-sections"><section className={isAccountApplication(a)&&a.status==='待审批'?'admin-account-pending-info':undefined}><h3>基本资料</h3>{isAccountApplication(a)&&a.status==='待审批'&&<p className="admin-review-hint">请对照公司员工名单或入职登记，核对姓名、预留手机号、岗位及所属组织。</p>}<Fields items={[...fields.map(([label,value]):[string,ReactNode]=>[label,label==='审核状态'?<Status value={a.status}/>:label==='申请时间'?formatDateTime(String(value)):value]),...(a.status==='审批退回'?[['审核意见',a.reviewNote||'未记录'] as [string,ReactNode]]:[])]}/></section></div>}
+   if(inspectKind==='person'){const p=data.people.find(p=>p.id===inspect.id);if(!p)return <Empty title="成员不存在或无查看权限" description={null}/>;return <MemberAccessForm key={p.id+':'+p.version+':'+p.accountVersion+':'+memberOpenVersion} person={p} data={data} footerTarget={memberFooterTarget} onEmployment={action=>start({action,id:p.id,version:p.version,accountVersion:p.accountVersion,kind:'person',title:action==='member-archive'?'离职归档':'发起重新入职核验'})} canManage={account.role==='super_admin'&&can('people:manage')} onSaved={async()=>{await refresh();await auth.refresh()}} renderFields={items=><Fields items={items}/>} statusControl={<Tooltip placement="left" content={p.managementEditable?'变更须确认操作原因':'当前账号暂不支持在此启用或停用'}><span className="admin-tooltip-trigger"><Switch aria-label="人员启用状态" value={p.status==='已启用'} disabled={!can('people:manage')||!p.managementEditable} onChange={()=>start({action:'person-status',id:p.id,version:p.version,accountVersion:p.accountVersion,title:p.status==='已启用'?'停用人员登记':'启用人员登记'})}/></span></Tooltip>}/>}
+@@ -293,9 +296,10 @@
+   if(inspectKind==='person')return <div ref={setMemberFooterTarget}/>;
+   if(inspectKind==='doctor'){
+    const d=data.doctors.find(d=>d.id===inspect.id);if(!d)return false;
+-   if(doctorReviewMode&&d.managementEditable&&d.status==='待审核'&&can('doctors:review'))return <><Button variant="outline" onClick={()=>start({action:'review-doctor',id:d.id,version:d.version,title:'医生档案审核退回',kind:'doctor',result:'returned'})}>审核退回</Button><Button theme="primary" onClick={()=>start({action:'review-doctor',id:d.id,version:d.version,title:'医生档案审核通过',kind:'doctor',result:'approved'})}>审核通过</Button></>;
++   if(doctorReviewMode&&d.managementEditable&&d.status==='待审核'&&can('doctors:review'))return <><Button variant="outline" onClick={()=>start({action:'review-doctor',id:d.id,version:d.version,title:'医生档案审核退回',kind:'doctor',result:'returned'})}>审核退回</Button><Button theme="primary" onClick={()=>start({action:'review-doctor',id:d.id,version:d.version,title:'医生档案审核通过',kind:'doctor',result:'approved',existingAccountId:d.accountLinkCandidate?.id,accountVersion:d.accountLinkCandidate?.version})}>审核通过</Button></>;
+    if(doctorReviewMode&&d.status==='审核退回'&&d.managementEditable&&can('doctors:review'))return <Button variant="outline" onClick={()=>start({action:'reopen-doctor-review',id:d.id,version:d.version,title:'撤销审核退回'})}>撤销审核退回</Button>;
+    if(!doctorReviewMode&&d.status==='待审核'&&can('doctors:review'))return <Button theme="primary" onClick={()=>{go('reviews/doctor/'+d.id);setModuleTab('reviews','doctors')}}>前往审核中心</Button>;
++   if(d.managementEditable&&can('doctors:review')&&d.status==='审核通过'&&d.accountStatus==='未开通')return <><Button variant="outline" theme="danger" onClick={()=>start({action:'doctor-status',id:d.id,version:d.version,title:'停用医生档案'})}>停用档案</Button><Button theme="primary" onClick={()=>start({action:'provision-doctor-account',id:d.id,version:d.version,title:'开通医生账号',kind:'doctor',result:'approved',existingAccountId:d.accountLinkCandidate?.id,accountVersion:d.accountLinkCandidate?.version})}>开通账号</Button></>;
+    if(d.managementEditable&&can('doctors:review')&&['审核通过','已停用'].includes(d.status))return <Button theme={d.status==='已停用'?'primary':'danger'} variant="outline" onClick={()=>start({action:'doctor-status',id:d.id,version:d.version,title:d.status==='已停用'?'恢复医生档案':'停用医生档案'})}>{d.status==='已停用'?'恢复档案':'停用档案'}</Button>;
+   }
+   if(inspectKind==='approval'){
+@@ -318,7 +322,7 @@
+  <NotificationCenter visible={notices} items={adminNotifications} onClose={()=>setNotices(false)} onRead={ids=>setNoticeReadIds(previous=>{const next=[...new Set([...previous,...ids])];storage.setItem('admin-notification-read',JSON.stringify(next));return next;})} onOpen={id=>{const n=adminNotifications.find(n=>n.id===id);if(n){setNotices(false);go(n.target)}}}/>
+  {orderFile&&<AdminOrderAttachmentPreview orderId={orderFile.orderId} file={orderFile.file} onClose={()=>setOrderFile(null)}/>}
+  {preview&&<DoctorMaterialPreview id={preview} onClose={()=>setPreview('')}/>}
+- <Dialog visible={!!command} header={command?.title} confirmBtn={{content:command?.action==='export-metadata'?'导出':command?.action==='member-archive'?'确认归档':'确认',theme:command?.action==='member-archive'?'danger':'primary',loading:busy,disabled:busy||commandConflict}} cancelBtn="取消" onConfirm={()=>void commit()} onClose={()=>{if(!busy)setCommand(null)}} destroyOnClose>{command?.kind==='order'&&data&&(()=>{const o=data.orders.find(o=>o.id===command.id);return o?<div className="admin-command-summary"><Fields items={[["订单编号",businessNo(o.id)],["手术项目名称",o.name],["医院",hospital(o.hospitalId)],["患者",o.patientName],["当前状态",<Status value={o.status}/>],["设计阶段",<div className="project-stage-tags">{o.requestedStages.map(stage=><StageLabel key={stage} stage={stageNames[stage]}/>)}</div>]]}/></div>:null})()}{command?.kind==='person'&&<p className="admin-command-summary">{command.action==='member-archive'?`归档 ${person(command.id)} 后将失效其登录及当前授权，并保留历史订单、任务和操作记录。请先完成在办业务交接。`:`将请 ${person(command.id)} 重新验证手机号并提交岗位和所属组织，经审核开通基础权限。`}</p>}<Form className="admin-command-form" labelAlign="top">
++ <Dialog className={command?.kind==='doctor'?'doctor-account-command':undefined} placement={command?.kind==='doctor'?'center':'top'} visible={!!command} header={command?.title} confirmBtn={{content:command?.action==='export-metadata'?'导出':command?.action==='member-archive'?'确认归档':'确认',theme:command?.action==='member-archive'?'danger':'primary',loading:busy,disabled:busy||commandConflict}} cancelBtn={command?.kind==='doctor'?{content:'取消',disabled:busy}:'取消'} onConfirm={()=>void commit()} onClose={()=>{if(!busy)setCommand(null)}} destroyOnClose>{command?.kind==='doctor'&&command.result==='approved'&&data&&(()=>{const d=data.doctors.find(d=>d.id===command.id);return d?<div className="admin-command-summary"><Fields items={[["医生",d.name],["手机号",d.phone],["医院",hospital(d.hospitalId)],["账号状态",doctorValue(d,'accountStatus')]]}/>{d.accountLinkCandidate?<p>{d.accountLinkCandidate.role==='doctor'?`确认后将核验关联已有医生账号 ${d.accountLinkCandidate.name}（${d.accountLinkCandidate.phone}），保留原登录设置。`:'该手机号已关联其他岗位账号，请先核对账号归属。'}</p>:<p>{d.accountStatus==='未开通'?'确认后将开通账号，由医生本人使用短信验证码首次登录并激活。':'沿用已关联医生账号及现有登录设置。'}</p>}</div>:null})()}{command?.kind==='order'&&data&&(()=>{const o=data.orders.find(o=>o.id===command.id);return o?<div className="admin-command-summary"><Fields items={[["订单编号",businessNo(o.id)],["手术项目名称",o.name],["医院",hospital(o.hospitalId)],["患者",o.patientName],["当前状态",<Status value={o.status}/>],["设计阶段",<div className="project-stage-tags">{o.requestedStages.map(stage=><StageLabel key={stage} stage={stageNames[stage]}/>)}</div>]]}/></div>:null})()}{command?.kind==='person'&&<p className="admin-command-summary">{command.action==='member-archive'?`归档 ${person(command.id)} 后将失效其登录及当前授权，并保留历史订单、任务和操作记录。请先完成在办业务交接。`:`将请 ${person(command.id)} 重新验证手机号并提交岗位和所属组织，经审核开通基础权限。`}</p>}<Form className="admin-command-form" labelAlign="top">
+  {command?.options&&<Form.FormItem label={command.selectLabel} requiredMark status={commandError.startsWith('请选择')?'error':undefined} tips={commandError.startsWith('请选择')?commandError:undefined}><><Select aria-label={command.selectLabel} value={selection} options={command.options} placeholder="请选择" onChange={v=>{setSelection(String(v));setCommandError('')}}/></></Form.FormItem>}
+  {(command?.action==='assign-task'||command?.action==='review-order'&&command?.result==='approved')&&<Form.FormItem label={command.action==='assign-task'?'任务预计交付时间':'订单预计交付时间'} requiredMark status={commandError.includes('日期')?'error':undefined} tips={commandError.includes('日期')?commandError:undefined}><><DatePicker aria-label={command.action==='assign-task'?'任务预计交付时间':'订单预计交付时间'} value={date} onChange={v=>{setDate(String(v));setCommandError('')}}/></></Form.FormItem>}
+  {(command?.action==='request-permission'||command?.action==='revoke-permission'||command?.result==='approved'&&['review-doctor','review-account','approve-permission'].includes(command.action))&&<Form.FormItem label={command?.action==='review-account'?'员工信息核对依据':'书面审核依据'} requiredMark status={commandError.includes('依据')?'error':undefined} tips={commandError.includes('依据')?commandError:undefined}><><Input aria-label="书面审核依据" value={basis} onChange={v=>{setBasis(v);setCommandError('')}} placeholder={command?.action==='review-account'?'填写核对的员工名单或入职登记及结果':'审核材料或依据编号'}/></></Form.FormItem>}
+--- a/src/admin/admin.css
++++ b/src/admin/admin.css
+@@ -219,3 +219,11 @@
+   padding-top: 112px;
+   padding-bottom: 120px;
+ }
++
++/* The doctor account confirmation keeps its identity summary and actions in view. */
++.doctor-account-command .t-dialog{display:flex!important;flex-direction:column;max-height:calc(100dvh - 48px);max-width:calc(100vw - 48px)}
++.doctor-account-command .t-dialog__position{padding:24px 0}
++.doctor-account-command .t-dialog__header,.doctor-account-command .t-dialog__footer{flex-shrink:0}
++.doctor-account-command .t-dialog__body{min-height:0;overflow:auto}
++
++.doctor-account-command .admin-command-summary>p{margin:16px 0 0;color:var(--td-text-color-secondary)}
+--- a/src/admin/dataAuditRules.mjs
++++ b/src/admin/dataAuditRules.mjs
+@@ -7,7 +7,7 @@
+ const categoryAliases={'账号审核':'账号注册审核','医生档案':'医生档案审核','所属组织':'组织管理','岗位配置':'岗位管理','专业成果':'专业成果查看'};
+ export function canonicalAuditCategory(value){const name=businessLabel(value),mapped=categoryAliases[name]||name;return auditFeatures.includes(mapped)?mapped:'';}
+ const eventFeatures={
+- login:'登录','login-blocked':'登录','login-failed':'登录',logout:'登录','demo-organization-repaired':'组织管理',registration:'账号注册审核','registration-reviewed':'账号注册审核','registration-resubmitted':'账号注册审核','registration-review-reopened':'账号注册审核','admin-local-seeded':'成员管理',
++ 'doctor-account-provisioned':'医生档案审核','doctor-account-linked':'医生档案审核','doctor-account-activated':'登录',login:'登录','login-blocked':'登录','login-failed':'登录',logout:'登录','demo-organization-repaired':'组织管理',registration:'账号注册审核','registration-reviewed':'账号注册审核','registration-resubmitted':'账号注册审核','registration-review-reopened':'账号注册审核','admin-local-seeded':'成员管理',
+  'profile-updated':'个人资料','password-reset':'账户安全','password-changed':'账户安全',
+  'order-review':'订单审核',assigned:'任务分配','assign-task':'任务分配',started:'订单管理',
+  'reviewer-assigned':'专业成果查看','review-submit':'专业成果查看','review-pass':'专业成果查看','review-return':'专业成果查看',completed:'专业成果查看',
+--- a/src/admin/model.ts
++++ b/src/admin/model.ts
+@@ -6,7 +6,7 @@
+ export type Department={id:string;hospitalId:string;name:string;status:string;version:number};
+ export type Hospital={managementEditable?:boolean;id:string;name:string;region:string;regionCode?:string;contact:string;departments:string[];departmentRecords?:Department[];leaderId:string;status:string;version:number};
+ export type Person={reviewStages?:number[];orderLeadershipEligible?:boolean;canRehire?:boolean;rehirePending?:boolean;salesTeam?:import('../sales/teamAccess.mjs').SalesTeamAccess|null;positionId?:string|null;accessRoles?:('leader'|'administrator')[];accessRoleName?:string;accountVersion?:number;roleKey?:string;organizationId?:string;id:string;name:string;role:string;organization:string;status:string;stages:number[];permissions:string[];scope:string[];regions?:string[];version:number;managementEditable?:boolean};
+-export type Doctor={invitationSubmittedAt?:string;salesName?:string;certificate?:string;updatedAt?:string;createdAt?:string;submissionMode?:string;managementEditable?:boolean;id:string;name:string;hospitalId:string;department:string;title:string;phone:string;status:string;source:string;submittedBy:string;salesId:string|null;invitedBy:string|null;materials:string[];version:number};
++export type Doctor={accountStatus?:'未开通'|'待激活'|'已激活'|'已停用';activatedAt?:string|null;accountId?:string;accountLinkCandidate?:{id:string;name:string;phone:string;role:string;version:number;status:string};invitationSubmittedAt?:string;salesName?:string;certificate?:string;updatedAt?:string;createdAt?:string;submissionMode?:string;managementEditable?:boolean;id:string;name:string;hospitalId:string;department:string;title:string;phone:string;status:string;source:string;submittedBy:string;salesId:string|null;invitedBy:string|null;materials:string[];version:number};
+ export type Order={id:string;businessNo?:string;projectId?:string;name:string;hospitalId:string;doctorId:string;salesId:string;leaderId:string;status:string;requestedStages:number[];createdAt:string;requestedDueDate:string;confirmedDeliveryDate:string|null;clinicalRequirements:string;patientRef:string;quantity?:number;reason?:string;patientName?:string;department?:string;clinicalContent?:ClinicalContent;designRequirements?:string;requirements?:string;materials?:Attachment[];ownerSalesId?:string;updated?:string;version:number};
+ export type Task={id:string;orderId:string;stage:number;upstreamId:string|null;status:string;assignee:string|null;plannedDate:string;version:number;projectId?:string;approvedModel?:{id:string;version:string};inputArtifact?:{id:string;version:string;taskId:string;projectId:string;orderId:string}};
+ export type Asset={locked?:boolean;lockedAt?:string;lockedBy?:string;lockOrigin?:string;updatedAt?:string;submittedAt?:string;reviewedAt?:string;reviewerName?:string;submittedByName?:string;id:string;orderId:string;projectId:string;taskId:string;stage:number|null;name:string;version:string;reviewStatus:string;publishStatus?:string;type:string;source:string;sourceFileAvailable:boolean;revision:number;fileId?:string;format?:string;reviewerId?:string};
+--- a/src/auth/AccountSecurity.tsx
++++ b/src/auth/AccountSecurity.tsx
+@@ -8,5 +8,5 @@
+ export default function AccountSecurity(){const auth=useAuth(),a=auth.user!,[dialog,setDialog]=useState<'password'|'phone'|'unbind'|null>(null),[current,setCurrent]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fieldErrors,setFieldErrors]=useState<Record<string,string>>({});const proof=usePhoneProof(dialog==='phone'||dialog==='unbind'?'bind':'set-password'),nextPhone=usePhoneProof('phone')
+  function close(){setDialog(null);setCurrent('');setPassword('');setConfirm('');setError('');setFieldErrors({})}
+  async function save(){setError('');setBusy(true);try{if(dialog==='password'){const errors=passwordFieldErrors(password,confirm);setFieldErrors(errors);if(Object.keys(errors).length)return;await authRequest('password/set',{current,password,proof:a.hasPassword?undefined:await proof.verify()});close();sessionStorage.setItem('clinivol-password-updated','1');await auth.refresh();location.hash='auth/password'}else if(dialog==='phone'){auth.accept(await authRequest('phone/change',{oldProof:await proof.verify(),newProof:await nextPhone.verify()}));close()}else if(dialog==='unbind'){auth.accept(await authRequest('wechat/unbind',{proof:await proof.verify()}));close()}}catch(e){if(!(e instanceof PhoneProofError))setError((e as Error).message)}finally{setBusy(false)}}
+- return <><div className="settings-group"><div className="settings-group-title"><div><h3>登录密码</h3><p>{a.hasPassword?'已设置登录密码':'旧测试账号需先验证手机号补设密码。'}</p></div><Button variant="outline" theme="primary" onClick={()=>setDialog('password')}>{a.hasPassword?'修改密码':'验证手机号并补设密码'}</Button></div></div><div className="settings-group"><div className="settings-group-title"><div><h3>绑定微信</h3><p>{a.wechatBound?'已绑定微信':'未绑定微信'}</p></div>{!a.wechatBound&&<Button variant="outline" disabled={!auth.session.capabilities.wechat&&!auth.session.capabilities.demoScan} onClick={()=>{if(auth.session.capabilities.demoScan)location.hash='auth/wechat-bind';else void authRequest('wechat/start',{accepted:true}).catch(e=>setError(e.message))}}>绑定微信</Button>}{a.wechatBound&&<Button variant="outline" onClick={()=>setDialog('unbind')}>解绑微信</Button>}</div></div><div className="settings-group"><div className="settings-group-title"><div><h3>绑定手机号</h3><p>{a.phone}</p></div><Button variant="outline" onClick={()=>setDialog('phone')}>修改绑定手机号</Button></div></div><div className="settings-group"><h3>身份验证</h3><div className="settings-security-status"><Tag theme="warning">未认证</Tag><span>实名认证及执业资质服务尚未连接。</span></div></div><div className="settings-group"><div className="settings-group-title"><div><h3>登录安全</h3><p>当前会话 · 本设备</p></div><Button variant="outline" onClick={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}>退出当前登录</Button></div></div>{error&&!dialog&&<p role="alert" className="settings-error">{error}</p>}<Dialog visible={!!dialog} header={dialog==='password'?(a.hasPassword?'修改密码':'验证手机号并补设密码'):dialog==='phone'?'修改绑定手机号':'解绑微信'} confirmBtn={{content:'确认',loading:busy}} onConfirm={()=>void save()} onClose={close}><div className="auth-security-form">{dialog==='password'?<>{a.hasPassword?<AuthField label="原密码"><PasswordInput value={current} onChange={setCurrent}/></AuthField>:<PhoneFields proof={proof}/>}<AuthField label="新密码" required error={fieldErrors.password}><PasswordInput value={password} onChange={setPassword}/></AuthField><AuthField label="确认新密码" required error={fieldErrors.confirm}><PasswordInput value={confirm} onChange={setConfirm}/></AuthField></>:<><p>请先验证当前账号的原手机号。</p><PhoneFields proof={proof}/>{dialog==='phone'&&<><h3>新手机号</h3><PhoneFields proof={nextPhone}/></>}</>}{error&&<p role="alert" className="settings-error">{error}</p>}</div></Dialog></>
++ return <><div className="settings-group"><div className="settings-group-title"><div><h3>登录密码</h3><p>{a.hasPassword?'已设置登录密码':'未设置登录密码'}</p></div><Button variant="outline" theme="primary" onClick={()=>setDialog('password')}>{a.hasPassword?'修改密码':'设置密码'}</Button></div></div><div className="settings-group"><div className="settings-group-title"><div><h3>绑定微信</h3><p>{a.wechatBound?'已绑定微信':'未绑定微信'}</p></div>{!a.wechatBound&&<Button variant="outline" disabled={!auth.session.capabilities.wechat&&!auth.session.capabilities.demoScan} onClick={()=>{if(auth.session.capabilities.demoScan)location.hash='auth/wechat-bind';else void authRequest('wechat/start',{accepted:true}).catch(e=>setError(e.message))}}>绑定微信</Button>}{a.wechatBound&&<Button variant="outline" onClick={()=>setDialog('unbind')}>解绑微信</Button>}</div></div><div className="settings-group"><div className="settings-group-title"><div><h3>绑定手机号</h3><p>{a.phone}</p></div><Button variant="outline" onClick={()=>setDialog('phone')}>修改绑定手机号</Button></div></div><div className="settings-group"><h3>身份验证</h3><div className="settings-security-status"><Tag theme="warning">未认证</Tag><span>实名认证及执业资质服务尚未连接。</span></div></div><div className="settings-group"><div className="settings-group-title"><div><h3>登录安全</h3><p>当前会话 · 本设备</p></div><Button variant="outline" onClick={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}>退出当前登录</Button></div></div>{error&&!dialog&&<p role="alert" className="settings-error">{error}</p>}<Dialog visible={!!dialog} header={dialog==='password'?(a.hasPassword?'修改密码':'设置密码'):dialog==='phone'?'修改绑定手机号':'解绑微信'} confirmBtn={{content:'确认',loading:busy}} onConfirm={()=>void save()} onClose={close}><div className="auth-security-form">{dialog==='password'?<>{a.hasPassword?<AuthField label="原密码"><PasswordInput value={current} onChange={setCurrent}/></AuthField>:<PhoneFields proof={proof}/>}<AuthField label="新密码" required error={fieldErrors.password}><PasswordInput value={password} onChange={setPassword}/></AuthField><AuthField label="确认新密码" required error={fieldErrors.confirm}><PasswordInput value={confirm} onChange={setConfirm}/></AuthField></>:<><p>请先验证当前账号的原手机号。</p><PhoneFields proof={proof}/>{dialog==='phone'&&<><h3>新手机号</h3><PhoneFields proof={nextPhone}/></>}</>}{error&&<p role="alert" className="settings-error">{error}</p>}</div></Dialog></>
+ }
+--- a/src/auth/AuthPages.tsx
++++ b/src/auth/AuthPages.tsx
+@@ -50,15 +50,15 @@
+  return <form className="login-form" onSubmit={submit}>{sms?<PhoneFields proof={proof} phoneError={unregistered&&unregistered===proof.phone?'该手机号尚未注册，请先注册账号。':undefined} phoneAction={registerLink}/>:<><AuthField label="手机号"><Input size="large" value={phone} onChange={setPhone} maxlength={11} autocomplete="tel" placeholder="请输入手机号" prefixIcon={<MobileIcon/>}/></AuthField><AuthField label="密码" error={error&&<>{/手机号或密码/.test(error)?<>{error.replace(/注册账号。$/,'')}{registerLink}。</>:error}</>}><PasswordInput value={password} onChange={setPassword}/></AuthField><div className="auth-options"><span>使用已注册的手机号登录</span><Button variant="text" theme="primary" onClick={()=>go('recover')}>忘记密码？</Button></div></>}{sms&&error&&<Alert theme="error" message={error}/>} {agreement}<Button block theme="primary" size="large" type="submit" loading={busy}>登录</Button></form>
+ }
+ function Register({agreement,check}:{agreement:ReactNode;check:()=>boolean}){const roles=useApplicationRoles();const auth=useAuth(),phone=usePhoneProof('register'),[step,setStep]=useState(0),[proof,setProof]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[name,setName]=useState(''),[role,setRole]=useState(''),[org,setOrg]=useState(''),[orgName,setOrgName]=useState(''),[fieldErrors,setFieldErrors]=useState<Record<string,string>>({}),[phoneReadonly,setPhoneReadonly]=useState(false),[material,setMaterial]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+- useEffect(()=>{let active=true;void authRequest<{phone:string;proof:string;name:string;requestedRole:string;phoneReadonly?:boolean}|null>('registration/context').then(context=>{if(active&&context){phone.setPhone(context.phone);setProof(context.proof);setName(context.name);setRole(context.requestedRole);setPhoneReadonly(!!context.phoneReadonly);setStep(1)}}).catch(()=>{});return()=>{active=false}},[])
++ useEffect(()=>{let active=true;void authRequest<{phone:string;proof:string;name:string;requestedRole:string;phoneReadonly?:boolean}|null>('registration/context').then(context=>{if(active&&context){phone.setPhone(context.phone);setProof(context.proof);setName(context.name);setRole(context.requestedRole==='doctor'?'':context.requestedRole);setPhoneReadonly(!!context.phoneReadonly);setStep(1)}}).catch(()=>{});return()=>{active=false}},[])
+  async function next(e:FormEvent){e.preventDefault();setError('');setBusy(true);try{if(step===0&&!phoneReadonly)setProof(await phone.verify());if(step===1){const errors=passwordFieldErrors(password,confirm);setFieldErrors(errors);if(Object.keys(errors).length)return}if(step===2){const errors=basicFieldErrors(name,role,org);setFieldErrors(errors);if(Object.keys(errors).length)return}if(step<3){setStep(step+1);return}if(!check())return;if(!material)throw new Error('请先确认申请信息。');const result=await authRequest('register',{proof,name,organizationId:org,requestedRole:role,password,accepted:true,identityMaterials:material});setPassword('');setConfirm('');auth.accept(result)}catch(e){if(!(e instanceof PhoneProofError))setError((e as Error).message)}finally{setBusy(false)}}
+- return <><div className="flow-heading"><h1>注册账号</h1></div><Steps readonly theme="dot" current={step} options={['手机验证','设置密码','基本资料','确认申请信息'].map(title=>({title}))}/><form className="flow-form" onSubmit={next}>{step===0&&(phoneReadonly?<AuthField label="已验证手机号" hint="手机号已验证"><Input value={phone.phone} readonly size="large"/></AuthField>:<PhoneFields proof={phone}/>)} {step===1&&<>{phoneReadonly&&<AuthField label="已验证手机号" hint="手机号已验证"><Input value={phone.phone} readonly size="large"/></AuthField>}<AuthField label="登录密码" required error={fieldErrors.password} hint={!fieldErrors.password?'密码须为8–64位，且包含字母和数字。':undefined}><PasswordInput value={password} onChange={v=>{setPassword(v);setFieldErrors(x=>({...x,password:''}))}} placeholder="8–64位，包含字母和数字"/></AuthField><AuthField label="确认密码" required error={fieldErrors.confirm}><PasswordInput value={confirm} onChange={v=>{setConfirm(v);setFieldErrors(x=>({...x,confirm:''}))}} placeholder="再次输入密码"/></AuthField></>}{step===2&&<><AuthField label="真实姓名" required error={fieldErrors.name}><Input size="large" value={name} onChange={v=>{setName(v);setFieldErrors(x=>({...x,name:''}))}} placeholder="请输入真实姓名"/></AuthField><AuthField label="申请岗位" required error={fieldErrors.role}><RoleSelect value={role} onChange={v=>{if((role==='doctor')!==(v==='doctor')){setOrg('');setOrgName('')}setRole(v);setFieldErrors(x=>({...x,role:''}))}} items={roles.items}/>{roles.error&&<p className="auth-error" role="alert">{roles.error}</p>}</AuthField><OrganizationSelect error={fieldErrors.org} value={org} onChange={(id,label)=>{setOrg(id);setOrgName(label);setFieldErrors(x=>({...x,org:''}))}} doctor={role==='doctor'}/></>}{step===3&&<div className="auth-verification"><h3>确认申请信息</h3><div className="auth-verification-info"><p>{name} · {phone.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2')}</p><p>申请岗位：{roles.items.find(r=>r.id===role)?.name||'未选择'}</p><p>{role==='doctor'?'医院':'所属组织'}：{orgName}</p><p>手机号已验证。管理员将核对姓名、预留手机号、岗位及所属组织。</p></div><div className="auth-confirm-group"><Checkbox checked={material} onChange={setMaterial}>确认提交以上申请资料</Checkbox>{agreement}</div></div>}{error&&<p className="auth-error" role="alert">{error}{/已注册/.test(error)&&<><Button variant="text" onClick={()=>go('sms')}>返回登录</Button><Button variant="text" onClick={()=>go('recover')}>找回密码</Button></>}</p>}<div className="auth-button-row">{step>0&&<Button size="large" variant="outline" onClick={()=>setStep(step-1)}>上一步</Button>}<Button size="large" theme="primary" type="submit" loading={busy}>{step===3?'提交账号申请':'下一步'}</Button></div></form></>
++ return <><div className="flow-heading"><h1>注册账号</h1></div><Steps readonly theme="dot" current={step} options={['手机验证','设置密码','基本资料','确认申请信息'].map(title=>({title}))}/><form className="flow-form" onSubmit={next}>{step===0&&(phoneReadonly?<AuthField label="已验证手机号" hint="手机号已验证"><Input value={phone.phone} readonly size="large"/></AuthField>:<PhoneFields proof={phone}/>)} {step===1&&<>{phoneReadonly&&<AuthField label="已验证手机号" hint="手机号已验证"><Input value={phone.phone} readonly size="large"/></AuthField>}<AuthField label="登录密码" required error={fieldErrors.password} hint={!fieldErrors.password?'密码须为8–64位，且包含字母和数字。':undefined}><PasswordInput value={password} onChange={v=>{setPassword(v);setFieldErrors(x=>({...x,password:''}))}} placeholder="8–64位，包含字母和数字"/></AuthField><AuthField label="确认密码" required error={fieldErrors.confirm}><PasswordInput value={confirm} onChange={v=>{setConfirm(v);setFieldErrors(x=>({...x,confirm:''}))}} placeholder="再次输入密码"/></AuthField></>}{step===2&&<><AuthField label="真实姓名" required error={fieldErrors.name}><Input size="large" value={name} onChange={v=>{setName(v);setFieldErrors(x=>({...x,name:''}))}} placeholder="请输入真实姓名"/></AuthField><AuthField label="申请岗位" required error={fieldErrors.role}><RoleSelect value={role} onChange={v=>{setRole(v);setFieldErrors(x=>({...x,role:''}))}} items={roles.items}/>{roles.error&&<p className="auth-error" role="alert">{roles.error}</p>}</AuthField><OrganizationSelect error={fieldErrors.org} value={org} onChange={(id,label)=>{setOrg(id);setOrgName(label);setFieldErrors(x=>({...x,org:''}))}}/></>}{step===3&&<div className="auth-verification"><h3>确认申请信息</h3><div className="auth-verification-info"><p>{name} · {phone.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2')}</p><p>申请岗位：{roles.items.find(r=>r.id===role)?.name||'未选择'}</p><p>所属组织：{orgName}</p><p>手机号已验证。管理员将核对姓名、预留手机号、岗位及所属组织。</p></div><div className="auth-confirm-group"><Checkbox checked={material} onChange={setMaterial}>确认提交以上申请资料</Checkbox>{agreement}</div></div>}{error&&<p className="auth-error" role="alert">{error}{/已注册/.test(error)&&<><Button variant="text" onClick={()=>go('sms')}>返回登录</Button><Button variant="text" onClick={()=>go('recover')}>找回密码</Button></>}</p>}<div className="auth-button-row">{step>0&&<Button size="large" variant="outline" onClick={()=>setStep(step-1)}>上一步</Button>}<Button size="large" theme="primary" type="submit" loading={busy}>{step===3?'提交账号申请':'下一步'}</Button></div></form></>
+ }
+ function RegistrationAmendment({agreement,check}:{agreement:ReactNode;check:()=>boolean}){
+  const roles=useApplicationRoles();const auth=useAuth(),phone=usePhoneProof('register'),[context,setContext]=useState<{id:string;name:string;phone:string;organizationId:string;requestedRole:string;version:number}|null>(null),[proof,setProof]=useState(''),[name,setName]=useState(''),[role,setRole]=useState(''),[org,setOrg]=useState(''),[confirmed,setConfirmed]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+- useEffect(()=>{let active=true;void authRequest<typeof context>('registration/amendment').then(c=>{if(c&&active){setContext(c);setName(c.name);setRole(c.requestedRole);setOrg(c.organizationId)}}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
++ useEffect(()=>{let active=true;void authRequest<typeof context>('registration/amendment').then(c=>{if(c&&active){setContext(c);setName(c.name);setRole(c.requestedRole==='doctor'?'':c.requestedRole);setOrg(c.organizationId)}}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
+  const submit=async(e:FormEvent)=>{e.preventDefault();if(busy||!context)return;setError('');setBusy(true);try{if(!proof){const result=await phone.verify();setProof(result);return}if(!name.trim()||!org||!role)throw new Error('请完整填写姓名、申请岗位及所属组织。');if(!confirmed)throw new Error('请确认提交以上申请资料。');if(!check())return;const result=await authRequest('registration/resubmit',{proof,name,organizationId:org,requestedRole:role,version:context.version,accepted:true,identityMaterials:true});auth.accept(result)}catch(e){if(!(e instanceof PhoneProofError))setError((e as Error).message)}finally{setBusy(false)}};
+- return <><div className="flow-heading"><h1>修改申请资料</h1><p>{context?.name} · {context?.phone}</p></div><form className="flow-form" onSubmit={submit}>{!proof?<PhoneFields proof={phone}/>:<><AuthField label="真实姓名" required><Input size="large" value={name} onChange={setName} placeholder="请输入真实姓名"/></AuthField><AuthField label="申请岗位" required><RoleSelect value={role} onChange={v=>{if((role==='doctor')!==(v==='doctor'))setOrg('');setRole(v)}} items={roles.items}/>{roles.error&&<p className="auth-error" role="alert">{roles.error}</p>}</AuthField><OrganizationSelect value={org} onChange={id=>setOrg(id)} doctor={role==='doctor'}/><Button variant="text" onClick={()=>{setProof('');setError('')}}>重新验证手机号</Button><div className="auth-confirm-group"><Checkbox checked={confirmed} onChange={setConfirmed}>确认提交以上申请资料</Checkbox>{agreement}</div></>}{error&&<p className="auth-error" role="alert">{error}</p>}<Button theme="primary" size="large" block type="submit" loading={busy} disabled={!context}>{proof?'重新提交审核':'验证绑定手机号'}</Button></form></>;
++ return <><div className="flow-heading"><h1>修改申请资料</h1><p>{context?.name} · {context?.phone}</p></div><form className="flow-form" onSubmit={submit}>{!proof?<PhoneFields proof={phone}/>:<><AuthField label="真实姓名" required><Input size="large" value={name} onChange={setName} placeholder="请输入真实姓名"/></AuthField><AuthField label="申请岗位" required><RoleSelect value={role} onChange={v=>{if(org.startsWith('hospital:'))setOrg('');setRole(v)}} items={roles.items}/>{roles.error&&<p className="auth-error" role="alert">{roles.error}</p>}</AuthField><OrganizationSelect value={org} onChange={id=>setOrg(id)}/><Button variant="text" onClick={()=>{setProof('');setError('')}}>重新验证手机号</Button><div className="auth-confirm-group"><Checkbox checked={confirmed} onChange={setConfirmed}>确认提交以上申请资料</Checkbox>{agreement}</div></>}{error&&<p className="auth-error" role="alert">{error}</p>}<Button theme="primary" size="large" block type="submit" loading={busy} disabled={!context}>{proof?'重新提交审核':'验证绑定手机号'}</Button></form></>;
+ }
+ function Recover(){const [fieldErrors,setFieldErrors]=useState<Record<string,string>>({});const phone=usePhoneProof('reset'),[proof,setProof]=useState(''),[step,setStep]=useState(0),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{if(step===0){setProof(await phone.verify());setStep(1);return}const errors=passwordFieldErrors(password,confirm);setFieldErrors(errors);if(Object.keys(errors).length)return;await authRequest('password/reset',{proof,password});setPassword('');setConfirm('');setStep(2)}catch(e){if(!(e instanceof PhoneProofError))setError((e as Error).message)}finally{setBusy(false)}}
+--- a/src/auth/DevConsole.tsx
++++ b/src/auth/DevConsole.tsx
+@@ -17,5 +17,5 @@
+ 
+  if(!available)return null
+  const sales=data?.accounts.find(a=>a.phone==='13800000002')
+- return <aside className="auth-dev-console" aria-label="演示数据控制台">{open&&<section className="auth-dev-panel" aria-label="演示数据"><header><h2>演示数据</h2><Button variant="text" onClick={()=>setOpen(false)}>收起</Button></header><div className="auth-dev-body">{error&&<p role="alert" className="auth-dev-error">{error}</p>}{!data?.readOnly&&<section><h3>短信安全验证</h3><Switch value={!!data?.forceChallenge} onChange={required=>void authRequest('dev/risk',{required}).then(read).catch(e=>setError(e.message))}/><span>每次发送前展示验证</span><p>隔离演示挑战，非正式反机器人认证。</p></section>}<section><h3>测试验证码</h3><p>仅显示本浏览器生成的验证码，有效期 5 分钟。</p>{!data?.codes.length&&<p>暂无验证码，请先在表单中获取。</p>}{data?.codes.map(c=>{const remaining=Math.max(0,Math.ceil((c.expiresAt-clock)/1000)),valid=c.status==='valid'&&remaining>0;return <div className="auth-dev-code" key={`${c.phone}:${c.purpose}:${c.sentAt}`}><div>{c.phone} · {purposes[c.purpose]||c.purpose}</div><div className="auth-dev-code-value"><strong>{valid?c.code:'不可用'}</strong><Button size="small" variant="text" disabled={!valid} onClick={()=>void navigator.clipboard.writeText(c.code!).then(()=>setCopied(`${c.phone}:${c.purpose}:${c.sentAt}`)).catch(()=>setError('复制失败，请手动复制验证码。'))}>{copied===`${c.phone}:${c.purpose}:${c.sentAt}`?'已复制':'复制验证码'}</Button></div><p>{valid?`${Math.floor(remaining/60)}分${remaining%60}秒后过期`:c.status==='expired'||remaining===0?'已过期，请重新获取':'已使用或失效'}</p></div>})}</section><section><h3>测试账号</h3>{data?.accounts.map(a=><div className="auth-dev-account" key={a.id}><span>{a.name} · {a.managementRole==='leader'?'业务组长':a.role==='super_admin'?'管理员':a.role==='designer'?'工程设计师':a.role==='doctor'?'医生':a.role==='sales'||a.requestedRole==='sales'?'销售':'申请账号'}<small>{a.phone} · {a.wechatBound?'已绑定模拟微信':'未绑定模拟微信'} · {a.hasPassword?'密码已设置':'密码未设置'}</small></span><Tag size="small" theme={a.status==='approved'?'success':a.status==='pending'?'warning':'default'}>{statuses[a.status]}</Tag></div>)}{!sales&&<div className="auth-dev-account"><span>李明 · 销售<small>13800000002</small></span><Tag size="small">尚未注册</Tag></div>}</section><section><h3>扫码会话</h3>{data?.scans?.map((q,i)=><p key={i}>{q.status} · {q.bound?'已绑定':'未绑定'}</p>)}</section>{!data?.readOnly&&<><section><h3>销售注册与审核</h3>{sales?.appliedAt?<><p>{sales.name} · {sales.phone} · {statuses[sales.status]}</p><div className="auth-dev-actions">{(['pending','approved','rejected'] as const).map(status=><Button key={status} size="small" variant="outline" disabled={busy} onClick={()=>void review(sales.id,status)}>{statuses[status]}</Button>)}</div></>:<p>从“注册新账号”使用李明手机号申请销售岗位，提交后可在此审核。</p>}</section><section><h3>重置账号场景</h3><p>保留陈屿账号，清除销售注册申请、验证码及对应会话；不清除 A 方案项目、工程或任务数据。</p><Button variant="outline" disabled={busy} onClick={()=>setReset(true)}>重置李明首次扫码场景</Button></section></>}</div></section>}<Button theme="primary" variant="outline" onClick={()=>{setOpen(v=>!v);void read().catch(e=>setError(e.message))}}>演示数据</Button><Dialog visible={reset} header="重置李明首次扫码场景" confirmBtn={{content:'确认重置',loading:busy}} cancelBtn="取消" onClose={()=>setReset(false)} onConfirm={()=>void resetSales()}>将清除李明测试账号并为后续扫码启用独立的新用户场景。陈屿账号、绑定及 A 方案业务数据保留，是否继续？</Dialog></aside>
++ return <aside className="auth-dev-console" aria-label="演示数据控制台">{open&&<section className="auth-dev-panel" aria-label="演示数据"><header><h2>演示数据</h2><Button variant="text" onClick={()=>setOpen(false)}>收起</Button></header><div className="auth-dev-body">{error&&<p role="alert" className="auth-dev-error">{error}</p>}{!data?.readOnly&&<section><h3>短信安全验证</h3><Switch value={!!data?.forceChallenge} onChange={required=>void authRequest('dev/risk',{required}).then(read).catch(e=>setError(e.message))}/><span>每次发送前展示验证</span><p>隔离演示挑战，非正式反机器人认证。</p></section>}<section><h3>测试验证码</h3><p>仅显示本浏览器生成的验证码，有效期 5 分钟。</p>{!data?.codes.length&&<p>暂无验证码，请先在表单中获取。</p>}{data?.codes.map(c=>{const remaining=Math.max(0,Math.ceil((c.expiresAt-clock)/1000)),valid=c.status==='valid'&&remaining>0;return <div className="auth-dev-code" key={`${c.phone}:${c.purpose}:${c.sentAt}`}><div>{c.phone} · {purposes[c.purpose]||c.purpose}</div><div className="auth-dev-code-value"><strong>{valid?c.code:'不可用'}</strong><Button size="small" variant="text" disabled={!valid} onClick={()=>void navigator.clipboard.writeText(c.code!).then(()=>setCopied(`${c.phone}:${c.purpose}:${c.sentAt}`)).catch(()=>setError('复制失败，请手动复制验证码。'))}>{copied===`${c.phone}:${c.purpose}:${c.sentAt}`?'已复制':'复制验证码'}</Button></div><p>{valid?`${Math.floor(remaining/60)}分${remaining%60}秒后过期`:c.status==='expired'||remaining===0?'已过期，请重新获取':'已使用或失效'}</p></div>})}</section><section><h3>测试账号</h3>{data?.accounts.map(a=><div className="auth-dev-account" key={a.id}><span>{a.name} · {a.managementRole==='leader'?'业务组长':a.role==='super_admin'?'管理员':a.role==='designer'?'工程设计师':a.role==='doctor'?'医生':a.role==='sales'||a.requestedRole==='sales'?'销售':'申请账号'}<small>{a.phone} · {a.wechatBound?'已绑定模拟微信':'未绑定模拟微信'} · {a.hasPassword?'密码已设置':'密码未设置'}</small></span><div className="auth-dev-account-tools"><Tag size="small" theme={a.status==='approved'?'success':a.status==='pending'?'warning':'default'}>{statuses[a.status]}</Tag>{a.id==='DOCTOR-DEMO-05'&&a.phone==='13800000005'&&<Button size="small" variant="text" theme="primary" aria-label="复制医生账号" onClick={()=>void navigator.clipboard.writeText(a.phone).then(()=>setCopied('doctor-account')).catch(()=>setError('复制失败，请手动复制手机号。'))}>{copied==='doctor-account'?'已复制':'复制账号'}</Button>}</div></div>)}{!sales&&<div className="auth-dev-account"><span>李明 · 销售<small>13800000002</small></span><Tag size="small">尚未注册</Tag></div>}</section><section><h3>扫码会话</h3>{data?.scans?.map((q,i)=><p key={i}>{q.status} · {q.bound?'已绑定':'未绑定'}</p>)}</section>{!data?.readOnly&&<><section><h3>销售注册与审核</h3>{sales?.appliedAt?<><p>{sales.name} · {sales.phone} · {statuses[sales.status]}</p><div className="auth-dev-actions">{(['pending','approved','rejected'] as const).map(status=><Button key={status} size="small" variant="outline" disabled={busy} onClick={()=>void review(sales.id,status)}>{statuses[status]}</Button>)}</div></>:<p>从“注册新账号”使用李明手机号申请销售岗位，提交后可在此审核。</p>}</section><section><h3>重置账号场景</h3><p>保留陈屿账号，清除销售注册申请、验证码及对应会话；不清除 A 方案项目、工程或任务数据。</p><Button variant="outline" disabled={busy} onClick={()=>setReset(true)}>重置李明首次扫码场景</Button></section></>}</div></section>}<Button theme="primary" variant="outline" onClick={()=>{setOpen(v=>!v);void read().catch(e=>setError(e.message))}}>演示数据</Button><Dialog visible={reset} header="重置李明首次扫码场景" confirmBtn={{content:'确认重置',loading:busy}} cancelBtn="取消" onClose={()=>setReset(false)} onConfirm={()=>void resetSales()}>将清除李明测试账号并为后续扫码启用独立的新用户场景。陈屿账号、绑定及 A 方案业务数据保留，是否继续？</Dialog></aside>
+ }
+--- a/src/auth/RoleSelect.tsx
++++ b/src/auth/RoleSelect.tsx
+@@ -3,7 +3,7 @@
+ import {authRequest} from './client';
+ export function useApplicationRoles(){
+  const [items,setItems]=useState<{id:string;name:string}[]>([]),[error,setError]=useState('');
+- useEffect(()=>{let active=true;void authRequest<{items:{id:string;name:string}[];registrationOptions?:{id:string;name:string}[]}>('roles').then(r=>{if(active)setItems(r.registrationOptions||r.items)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
++ useEffect(()=>{let active=true;void authRequest<{items:{id:string;name:string}[];registrationOptions?:{id:string;name:string}[]}>('roles').then(r=>{if(active)setItems((r.registrationOptions||r.items).filter(row=>row.id!=='doctor'))}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
+  return {items,error};
+ }
+ export function RoleSelect({value,onChange,items}:{value:string;onChange:(value:string)=>void;items:{id:string;name:string}[]}){
+--- a/src/auth/devConsole.css
++++ b/src/auth/devConsole.css
+@@ -9,3 +9,6 @@
+ .auth-dev-code-value{display:flex;align-items:center;justify-content:space-between;margin-top:4px;}.auth-dev-code-value strong{font:500 20px/28px var(--cv-font-family);letter-spacing:2px;}
+ .auth-dev-account{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;}.auth-dev-account small{display:block;color:var(--td-text-color-secondary);font:inherit;}.auth-dev-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+ @media(max-width:760px){.auth-dev-console{right:16px;bottom:16px;}.auth-dev-panel{max-width:calc(100vw - 32px);}}
++
++.auth-dev-account-tools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
++.auth-dev-account>span{min-width:0}
+--- /dev/null
++++ b/tests/doctor-account-activation-20261202.test.mjs
+@@ -0,0 +1,77 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {join} from 'node:path';
++import {tmpdir} from 'node:os';
++import {AuthService} from '../server/auth/service.mjs';
++import {AdminService} from '../server/admin/service.mjs';
++import {seedSuperAdmin} from '../server/admin/seedAccount.mjs';
++import {fixtureBytes} from '../src/sales/orderFixtures.mjs';
++import {doctorSnapshot} from '../server/doctor/service.mjs';
++
++function setup(t){
++ const dir=mkdtempSync(join(tmpdir(),'doctor-activation-')),sent=[];
++ t.after(()=>rmSync(dir,{recursive:true,force:true}));
++ const auth=new AuthService({directory:join(dir,'auth'),mode:'local',demoMode:true,testConsole:true,scanOrigin:'http://localhost:6290',smsProvider:async(phone,code,purpose)=>sent.push({phone,code,purpose})});auth.seedLocal();seedSuperAdmin(auth,{enabled:true});
++ const admin=new AdminService({directory:join(dir,'admin'),authService:auth,leaderExamples:true});t.after(()=>admin.shared.imaging.close());
++ const manager=auth.accounts.find(a=>a.id==='super-admin'),sales=auth.accounts.find(a=>a.id==='DEMO-R3-sales-east'),hospital=admin.institutions.salesSnapshot(sales).hospitals.find(h=>h.status==='已启用');
++ const proof=async(d,phone,purpose='login')=>{const risk=auth.riskStart(d,{phone,purpose});let permit=risk.permit;if(risk.required){const answer=risk.prompt.match(/\d+/g).map(Number).reduce((a,b)=>a+b);permit=auth.riskVerify(d,{id:risk.id,answer}).permit;}await auth.sendCode(d,{phone,purpose,riskPermit:permit});return auth.verifyCode(d,{phone,purpose,code:sent.at(-1).code}).proof;};
++ const create=(id='ACT-D-01',phone='13900008501')=>{const materials=['identity','practice'].map(category=>admin.institutions.upload(sales,{file:{name:category+'.png',category,type:'image/png',content:Buffer.from(fixtureBytes(2)).toString('base64')}}));return admin.institutions.saveDoctor(sales,{doctor:{id,name:'激活验收医生',phone,hospitalId:hospital.id,department:hospital.departments[0],title:'主治医师',certificate:'LOCAL-ACT-001',materials},submit:true});};
++ const approve=(d,extra={})=>admin.command(manager,{action:'review-doctor',id:d.id,version:d.version,result:'approved',basis:'已核对医生身份及执业材料',...extra});
++ return {dir,auth,admin,manager,sales,proof,create,approve};
++}
++
++test('public registration and amendment reject doctor IDs while the internal professional directory retains doctor',t=>{
++ const {auth}=setup(t);assert(!auth.applicationRoles().items.some(r=>r.id==='doctor'));assert(!auth.applicationRoles().registrationOptions.some(r=>r.id==='doctor'));assert(auth.roleDirectory.all().items.some(r=>r.id==='doctor'));
++ const d=auth.device('public'),before=structuredClone(auth.accounts);
++ assert.throws(()=>auth.register(d,{requestedRole:'doctor',organizationId:'hospital:H-A',accepted:true}),e=>e.status===403);assert.deepEqual(auth.accounts,before);
++ const old={id:'OLD-DOCTOR-APPLICATION',name:'原申请',phone:'13900008509',requestedRole:'doctor',role:null,status:'rejected',reviewVersion:2};auth.accounts.push(old);d.candidateId=old.id;d.candidateExpires=Date.now()+60000;
++ assert.throws(()=>auth.resubmitRegistration(d,{requestedRole:'doctor',version:2,name:old.name,accepted:true,identityMaterials:true}),e=>e.status===403);assert.equal(old.status,'rejected');
++});
++
++test('qualification approval creates one passwordless pending account with an explicit verified identity and no professional review grant',t=>{
++ const {auth,admin,manager,create,approve}=setup(t),d=create(),old=structuredClone(auth.accounts),result=approve(d),account=auth.accounts.find(a=>a.id===result.accountId);
++ assert.equal(result.accountStatus,'待激活');assert.equal(result.status,'审核通过');assert.equal(account.activationStatus,'pending');assert.equal(account.passwordHash,null);assert.equal(account.wechatId,null);assert.deepEqual(account.permissions,[]);assert.deepEqual(account.reviewStages,[]);
++ for(const row of old)assert.deepEqual(auth.accounts.find(a=>a.id===row.id),row);
++ assert.equal(admin.shared.state.doctorBindings.filter(b=>b.accountId===account.id&&b.doctorId===d.id).length,1);assert.equal(doctorSnapshot(admin.shared,account).canReview,false);
++ const publicAccount=auth.publicAccount(account);assert.equal(publicAccount.hasPassword,false);assert.equal(publicAccount.passwordHash,undefined);
++ const count=auth.accounts.length;admin.command(manager,{action:'provision-doctor-account',id:d.id,version:result.version});assert.equal(auth.accounts.length,count);assert.equal(admin.shared.state.doctorBindings.filter(b=>b.doctorId===d.id).length,1);
++ assert.throws(()=>approve(d),e=>e.status===409);
++});
++
++test('first verified SMS activates exactly once; password and WeChat then use the same account across service restart',async t=>{
++ const {dir,auth,admin,proof,create,approve}=setup(t),result=approve(create()),account=auth.accounts.find(a=>a.id===result.accountId),d=auth.device('doctor-desktop');
++ assert.throws(()=>auth.passwordLogin(d,{phone:account.phone,password:'anything',accepted:true}),e=>e.status===401);assert.throws(()=>auth.login(d,account,'scan'),e=>e.status===403);assert.equal(account.activationStatus,'pending');
++ const session=auth.smsLogin(d,{proof:await proof(d,account.phone),accepted:true});assert.equal(session.user.id,account.id);assert.equal(account.activationStatus,'active');assert(account.activatedAt);const at=account.activatedAt;
++ auth.smsLogin(d,{proof:await proof(d,account.phone),accepted:true});assert.equal(account.activatedAt,at);assert.equal(auth.audit.filter(e=>e.type==='doctor-account-activated'&&e.accountId===account.id).length,1);
++ auth.setAccountPassword(d,{proof:await proof(d,account.phone,'set-password'),password:'DoctorPassword2026'});assert.equal(auth.passwordLogin(d,{phone:account.phone,password:'DoctorPassword2026',accepted:true}).user.id,account.id);
++ const mobile=auth.device('doctor-wechat-device'),q=auth.createScan(d,{accepted:true,bindCurrent:true}),token=q.url.split('/').at(-1);auth.demoInspect(mobile,{id:q.id,token});auth.demoConfirm(mobile,{id:q.id,token});const ticket=auth.demoConsume(d,q.id).ticket;auth.demoBind(d,{ticket,proof:await proof(d,account.phone,'bind')});auth.logout(d);
++ const next=auth.device('doctor-next-wechat'),q2=auth.createScan(next,{accepted:true}),token2=q2.url.split('/').at(-1);auth.demoInspect(mobile,{id:q2.id,token:token2});auth.demoConfirm(mobile,{id:q2.id,token:token2});assert.equal(auth.demoConsume(next,q2.id).user.id,account.id);
++ const restoredAuth=new AuthService({directory:join(dir,'auth'),mode:'local',demoMode:true}),restored=new AdminService({directory:join(dir,'admin'),authService:restoredAuth,leaderExamples:true});t.after(()=>restored.shared.imaging.close());const row=restored.snapshot(restoredAuth.accounts.find(a=>a.id==='super-admin')).doctors.find(d=>d.id===account.doctorRecordId);assert.equal(row.accountStatus,'已激活');assert.equal(row.activatedAt,at);assert.equal(restoredAuth.accounts.filter(a=>a.phone===account.phone).length,1);
++});
++
++test('invalid, stopped or mismatched medical identity cannot activate and wrong/replayed phone proofs do not grant a session',async t=>{
++ const {auth,admin,manager,proof,create,approve}=setup(t),result=approve(create()),account=auth.accounts.find(a=>a.id===result.accountId),d=auth.device('activation-negative');
++ assert.throws(()=>auth.smsLogin(d,{proof:'forged',accepted:true}),e=>e.status===401);const p=await proof(d,account.phone);admin.command(manager,{action:'doctor-status',id:result.id,version:result.version,reason:'核对资质期间暂停'});assert.throws(()=>auth.smsLogin(d,{proof:p,accepted:true}),e=>e.status===403);assert.equal(account.activationStatus,'pending');assert.equal(auth.session(d).user,null);assert.throws(()=>auth.smsLogin(d,{proof:p,accepted:true}),e=>e.status===401);
++});
++
++test('same-phone internal identity conflicts preserve qualification, accounts and all previous credentials',t=>{
++ const {auth,admin,create,approve}=setup(t),d=create();auth.accounts.push({id:'unrelated-staff',name:'原销售',phone:d.phone,role:'sales',status:'approved',permissions:['sales:landing']});auth.persist();const accounts=structuredClone(auth.accounts),directory=structuredClone(admin.institutions.state);
++ assert.throws(()=>approve(d),e=>e.status===409);assert.deepEqual(auth.accounts,accounts);assert.deepEqual(admin.institutions.state,directory);assert.equal(admin.institutions.state.doctors.find(x=>x.id===d.id).status,'待审核');
++});
++
++test('existing doctor requires explicit account/version confirmation, then preserves its ID, password, WeChat and activated state',t=>{
++ const {auth,admin,create,approve}=setup(t),d=create(),account={id:'existing-doctor',name:'现有医生账号',phone:d.phone,role:'doctor',requestedRole:'doctor',status:'approved',permissions:[],demoWechatId:'existing-wechat',activationStatus:'active',activatedAt:'2026-11-20T01:00:00.000Z'};auth.setPassword(account,'ExistingDoctor2026');auth.accounts.push(account);auth.persist();const before=structuredClone(account);
++ assert.throws(()=>approve(d),e=>e.status===409);assert.throws(()=>approve(d,{existingAccountId:account.id,accountVersion:0}),e=>e.status===409);
++ const result=approve(d,{existingAccountId:account.id,accountVersion:1});assert.equal(result.accountId,account.id);assert.equal(result.accountStatus,'已激活');assert.equal(account.passwordHash,before.passwordHash);assert.equal(account.salt,before.salt);assert.equal(account.demoWechatId,before.demoWechatId);assert.equal(account.activatedAt,before.activatedAt);assert.equal(auth.accounts.filter(a=>a.phone===d.phone).length,1);
++});
++
++test('provision failure rolls back qualification, binding, account, admin person and success audit',t=>{
++ const {auth,admin,create,approve}=setup(t),d=create(),before={accounts:structuredClone(auth.accounts),directory:structuredClone(admin.institutions.state),business:structuredClone(admin.shared.state),people:structuredClone(admin.state.people),audit:structuredClone(auth.audit)};
++ const persist=auth.persist.bind(auth);let first=true;auth.persist=()=>{if(first){first=false;throw Error('injected storage failure')}return persist()};assert.throws(()=>approve(d),/injected/);assert.deepEqual(auth.accounts,before.accounts);assert.deepEqual(admin.institutions.state,before.directory);assert.deepEqual(admin.shared.state,before.business);assert.deepEqual(admin.state.people,before.people);assert.deepEqual(auth.audit,before.audit);
++});
++
++test('legacy approved records require explicit account provisioning; directory reads and restarts never fabricate accounts',t=>{
++ const {auth,admin,manager,create}=setup(t),d=create();const approved=admin.institutions.command(manager,{action:'doctor-review',id:d.id,version:d.version,result:'approved',basis:'历史已核验材料'}),count=auth.accounts.length;
++ assert.equal(admin.snapshot(manager).doctors.find(x=>x.id===d.id).accountStatus,'未开通');assert.equal(auth.accounts.length,count);const opened=admin.command(manager,{action:'provision-doctor-account',id:d.id,version:approved.version});assert.equal(opened.accountStatus,'待激活');assert.equal(opened.status,'审核通过');assert.equal(auth.accounts.length,count+1);
++});
+--- a/tests/institutions-roles-20261125.test.mjs
++++ b/tests/institutions-roles-20261125.test.mjs
+@@ -13,5 +13,5 @@
+ test('organization edits omit reasons but status transition and version checks remain',t=>{const{admin,auth}=setup(t);let org=auth.organizationDirectory.find('demo-clinivol');org=admin.command(manager,{action:'organization-save',id:org.id,version:org.version,name:org.name,kind:org.kind});assert.throws(()=>admin.command(manager,{action:'organization-save',id:org.id,version:org.version-1,name:org.name,kind:org.kind}),e=>e.status===409);assert.throws(()=>admin.command(manager,{action:'organization-status',id:org.id,version:org.version}),/原因/);assert(auth.organizationDirectory.all().events.some(e=>e.objectId===org.id));});
+ test('application roles are persisted, permission-protected, versioned and do not change existing account grants',t=>{const{admin,auth,root}=setup(t);const before=structuredClone(auth.accounts.find(a=>a.id==='chen-yu'));const original=auth.roleDirectory.find('designer');let r=admin.command(manager,{action:'role-save',id:original.id,version:original.version,name:'三维重建设计岗位',status:'已停用'});assert(!auth.applicationRoles().items.some(x=>x.id===r.id));assert.throws(()=>auth.roleDirectory.selected(r.id));assert.throws(()=>admin.command({...manager,role:'sales'},{action:'role-save',id:r.id,version:r.version,name:'x',status:'已启用'}),e=>e.status===403);assert.throws(()=>admin.command(manager,{action:'role-save',id:r.id,version:r.version-1,name:'x',status:'已启用'}),e=>e.status===409);assert.throws(()=>admin.command(manager,{action:'role-save',id:'invented-permission',version:1,name:'x',status:'已启用'}),e=>e.status===404);assert.equal(new AuthService({directory:join(root,'auth'),mode:'local'}).roleDirectory.find('designer').name,r.name);assert.deepEqual(auth.accounts.find(a=>a.id==='chen-yu').permissions,before.permissions);assert.equal(auth.accounts.find(a=>a.id==='chen-yu').role,before.role);assert(admin.snapshot(manager).applicationRoles.some(x=>x.id==='designer'&&x.name===r.name));});
+ test('registration, applicant resubmission and approval validate enabled roles from the same directory',async t=>{const{admin,auth,proof}=setup(t);const d=auth.device('role-applicant');const initial=auth.register(d,{proof:await proof(d,'19900004501'),name:'许安宁',organizationId:'demo-clinivol',requestedRole:'sales',password:'PrivateLocal2026',accepted:true,identityMaterials:true});const id=initial.candidate.id;const r=auth.roleDirectory.find('sales');admin.command(manager,{action:'role-save',id:r.id,version:r.version,name:r.name,status:'已停用'});assert.throws(()=>admin.command(manager,{action:'review-account',id:'AUTH-'+id,version:1,result:'approved',basis:'已核验岗位资料'}),/申请岗位/);admin.command(manager,{action:'review-account',id:'AUTH-'+id,version:1,result:'returned',reason:'请重新确认申请岗位。'});const a=auth.accounts.find(x=>x.id===id);assert.throws(()=>auth.resubmitRegistration(d,{proof:'not-needed-before-role-check',name:a.name,organizationId:'demo-clinivol',requestedRole:'sales',version:a.reviewVersion,accepted:true,identityMaterials:true}),/申请岗位/);const other=auth.device('new-role');assert.throws(()=>auth.register(other,{proof:'invalid',name:'许安宁',organizationId:'demo-clinivol',requestedRole:'sales',password:'PrivateLocal2026',accepted:true,identityMaterials:true}),/申请岗位/);assert.equal(auth.accounts.find(x=>x.id===id).status,'rejected');});
+-test('registration HTTP options reflect administrator configuration and omit disabled roles without exposing audit data',async t=>{const{auth,admin}=setup(t);const{createAuthServer}=await import('../server/auth/http.mjs');const{once}=await import('node:events');const server=createAuthServer(auth,{origin:'http://localhost:5210'});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());const endpoint=`http://127.0.0.1:${server.address().port}/api/auth/roles`;let r=auth.roleDirectory.find('doctor');admin.command(manager,{action:'role-save',id:r.id,version:r.version,name:'临床医生',status:'已启用'});let response=await fetch(endpoint);assert.equal(response.status,200);let body=await response.json();assert.equal(body.items.find(x=>x.id==='doctor').name,'临床医生');assert.equal(body.events,undefined);r=auth.roleDirectory.find('doctor');admin.command(manager,{action:'role-save',id:r.id,version:r.version,name:r.name,status:'已停用'});body=await(await fetch(endpoint)).json();assert(!body.items.some(x=>x.id==='doctor'));assert(body.items.some(x=>x.id==='sales'));});
++test('registration HTTP options reflect administrator configuration and omit disabled roles without exposing audit data',async t=>{const{auth,admin}=setup(t);const{createAuthServer}=await import('../server/auth/http.mjs');const{once}=await import('node:events');const server=createAuthServer(auth,{origin:'http://localhost:5210'});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());const endpoint=`http://127.0.0.1:${server.address().port}/api/auth/roles`;let r=auth.roleDirectory.find('doctor');admin.command(manager,{action:'role-save',id:r.id,version:r.version,name:'临床医生',status:'已启用'});let response=await fetch(endpoint);assert.equal(response.status,200);let body=await response.json();assert(!body.items.some(x=>x.id==='doctor'));assert.equal(admin.snapshot(manager).applicationRoles.find(x=>x.id==='doctor').name,'临床医生');assert.equal(body.events,undefined);r=auth.roleDirectory.find('doctor');admin.command(manager,{action:'role-save',id:r.id,version:r.version,name:r.name,status:'已停用'});body=await(await fetch(endpoint)).json();assert(!body.items.some(x=>x.id==='doctor'));assert(body.items.some(x=>x.id==='sales'));});
+ test('new application role has a stable server ID, survives reload, is selectable and cannot auto-grant workspace access',async t=>{const{auth,admin,root,proof}=setup(t);assert.throws(()=>admin.command({...manager,role:'sales'},{action:'role-save',name:'医学工程师',status:'已启用'}),e=>e.status===403);assert.throws(()=>admin.command(manager,{action:'role-save',name:' ',status:'已启用'}),/岗位名称/);const role=admin.command(manager,{action:'role-save',name:'医学工程师',status:'已启用'});assert.match(role.id,/^ROLE-/);assert.equal(role.version,1);assert.equal(auth.roleDirectory.selected(role.id).name,'医学工程师');assert.throws(()=>admin.command(manager,{action:'role-save',name:role.name,status:'已启用'}),e=>e.status===409);assert.equal(new AuthService({directory:join(root,'auth'),mode:'local'}).roleDirectory.find(role.id).name,role.name);assert(auth.roleDirectory.all().events.some(e=>e.title==='申请岗位已创建'&&e.objectId===role.id&&e.before===null));const d=auth.device('new-configured-role');const session=auth.register(d,{proof:await proof(d,'19900004502'),name:'许安宁',organizationId:'demo-clinivol',requestedRole:role.id,password:'PrivateLocal2026',accepted:true,identityMaterials:true});assert.equal(session.candidate.requestedRole,role.id);assert.equal(session.candidate.requestedRoleName,role.name);assert.equal(session.candidate.status,'pending');assert.equal(session.user,null);assert.throws(()=>admin.command(manager,{action:'review-account',id:'AUTH-'+session.candidate.id,version:1,result:'approved',basis:'核验申请资料'}),/工作台尚未接入/);assert.deepEqual(auth.accounts.find(x=>x.id===session.candidate.id).permissions,[]);});

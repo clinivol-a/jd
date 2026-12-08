@@ -1,0 +1,23 @@
+{
+  "allUnchanged": false,
+  "protectedAuthFiles": 14,
+  "baseline": "preceding local storage audit; may precede current user session activity",
+  "files": {
+    ".local/review-r3/runtime/auth/leader-credentials.json": true,
+    ".local/review-r3/runtime/auth/audit.json": true,
+    ".local/review-r3/runtime/auth/workflow-engineer-credentials.json": true,
+    ".local/review-r3/runtime/auth/review-r3-credentials.json": true,
+    ".local/review-r3/runtime/auth/organizations.json": true,
+    ".local/review-r3/runtime/auth/review-example-credentials.json": true,
+    ".local/review-r3/runtime/auth/accounts-before-admin-profile.json": true,
+    ".local/review-r3/runtime/auth/device-sessions.json": false,
+    ".local/review-r3/runtime/auth/sms-outbox.json": true,
+    ".local/review-r3/runtime/auth/application-roles.json": true,
+    ".local/review-r3/runtime/auth/accounts.json": true,
+    ".local/review-r3/runtime/auth/admin-credentials.json": true,
+    ".local/review-r3/runtime/auth/doctor-demo-credentials.json": true,
+    ".local/review-r3/runtime/auth/dev-console-key": true
+  },
+  "unchangedFileCount": 13,
+  "sessionContinuityLimit": "device-sessions.json changed during runtime; no historical per-session content comparison; patch does not write, clear, recreate or change expiry/restore rules"
+}

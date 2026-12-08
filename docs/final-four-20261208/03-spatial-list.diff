@@ -1,0 +1,155 @@
+--- before/src/review/ReviewCommentsPanel.tsx
++++ after/src/review/ReviewCommentsPanel.tsx
+@@ -3,7 +3,6 @@
+ import {useEffect,useRef,useState} from 'react';
+ import {Alert,Button,Dialog,MessagePlugin,Tag,Textarea,Tooltip} from 'tdesign-react';
+ import {RefreshIcon,CloseIcon,Microphone1Icon,SendIcon as TSendIcon} from '../design-system/tdesign';
+-import {ChevronUp,ChevronDown} from '../design-system/lucide';
+ import {useReviewSplit} from './useReviewSplit';
+ import {useAuth} from '../auth/AuthContext';
+ import {formatAuditTime,legacyTimestamp} from '../dateTime';
+@@ -22,7 +21,6 @@
+ 
+ export function ReviewCommentsPanel({ textReviews = [], comments, selectedCommentId, readOnly, readOnlyReason, syncState, resetEnabled, onSelect, onClose, onUpdate, onQueueSync, onReset, onSubmit,collaboration }: { textReviews?: Task['review']; comments: ReviewComment[]; selectedCommentId: string | null; readOnly: boolean; readOnlyReason?:string; syncState: 'synced' | 'syncing' | 'failed'; syncedAt: string; resetEnabled: boolean; onSelect: (comment: ReviewComment) => void; onClose: () => void; onUpdate: (commentId: string, changes: Partial<Pick<ReviewComment, 'status' | 'replies' | 'unread' | 'submitted'>>) => void; onQueueSync: () => void; onReset: () => void; onSubmit: () => void;collaboration?:ReviewCollaboration }) {
+   const [reply, setReply] = useState('')
+-  const [expanded, setExpanded] = useState(true)
+   const [listening, setListening] = useState(false)
+   const [resetVisible, setResetVisible] = useState(false)
+   const issueRefs=useRef(new Map<string,HTMLDivElement>());
+@@ -36,17 +34,16 @@
+   const threadReadOnly=collaboration?!selected?.canReply:readOnly;
+   const selectedIndex = Math.max(0, comments.findIndex((comment) => comment.id === selected?.id))
+   const selectedKey = String.fromCharCode(65 + selectedIndex)
+-  const split=useReviewSplit(expanded&&comments.length>0&&discussionAvailable,[selected?.id,collaboration?.role,comments.length,discussionAvailable].join(':'));
++  const split=useReviewSplit(comments.length>0&&discussionAvailable,[selected?.id,collaboration?.role,comments.length,discussionAvailable].join(':'));
+ 
+   const pendingCount = comments.filter((comment) => comment.status === '待修改').length
+   const modifiedCount = comments.filter((comment) => comment.status === '已修改 · 待复核').length
+   const lockedReason=readOnly?(readOnlyReason||'当前成果为只读状态。'):'';
+   const markDisabledReason=collaboration?.busy?'正在保存，请稍候。':lockedReason||(!selected?.canMarkModified?(selected?.status==='已修改 · 待复核'?'此问题已标记修改。':selected?.status==='审核通过'?'此意见已复核。':'当前问题不可标记修改。'):'');
+   const submitDisabledReason=collaboration?.busy?'正在保存，请稍候。':lockedReason||(pendingCount>0?'请先将所有待修改意见标记为已修改。':'');
+-  const visibleComments = expanded ? comments : selected ? [selected] : []
+   const statusThemeFor = (status: ReviewCommentStatus) => status === '审核通过' ? 'success' : status === '已修改 · 待复核' ? 'warning' : 'danger'
+   useEffect(() => setReply(''), [selectedCommentId]);
+-  useEffect(()=>{const frame=requestAnimationFrame(()=>{const list=split.listRef.current,row=selected&&issueRefs.current.get(selected.id);if(!list||!row)return;const top=row.offsetTop-list.offsetTop;if(row.offsetHeight>=list.clientHeight||top<list.scrollTop)list.scrollTop=top;else if(top+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=top+row.offsetHeight-list.clientHeight});return()=>cancelAnimationFrame(frame)},[selected?.id,expanded,comments.length]);
++  useEffect(()=>{const frame=requestAnimationFrame(()=>{const list=split.listRef.current,row=selected&&issueRefs.current.get(selected.id);if(!list||!row)return;const top=row.offsetTop-list.offsetTop;if(row.offsetHeight>=list.clientHeight||top<list.scrollTop)list.scrollTop=top;else if(top+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=top+row.offsetHeight-list.clientHeight});return()=>cancelAnimationFrame(frame)},[selected?.id,comments.length]);
+   const lastMessageId=selected?.replies.at(-1)?.id;
+   useEffect(()=>{const list=messagesRef.current;if(list)list.scrollTop=list.scrollHeight},[selected?.id,lastMessageId]);
+   useEffect(() => () => recognitionRef.current?.abort(), [])
+@@ -101,13 +98,13 @@
+     void MessagePlugin.success(`问题 ${selectedKey} 已标记为已修改，尚未通知医生`)
+   }
+   return <aside ref={split.panelRef} className={'review-comments-panel'+(split.resizing?' review-split-resizing':'')} aria-label="审核意见">
+-    <header className="review-panel-header"><div><strong>审核意见</strong><Tag size="small" variant="outline">{comments.length} 条</Tag></div><span>{resetEnabled && <Button className="review-reset-button" variant="text" size="small" icon={<RefreshIcon size={15} />} onClick={() => setResetVisible(true)}>重置示例数据</Button>}<Tooltip content={expanded ? '收起问题列表' : '展开全部问题'}><button type="button" aria-label={expanded ? '收起问题列表' : '展开全部问题'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button></Tooltip><Tooltip content="关闭审核意见"><button type="button" aria-label="关闭审核意见" onClick={onClose}><CloseIcon size={16} /></button></Tooltip></span></header>
++    <header className="review-panel-header"><div><strong>审核意见</strong><Tag size="small" variant="outline">{comments.length} 条</Tag></div><span>{resetEnabled && <Button className="review-reset-button" variant="text" size="small" icon={<RefreshIcon size={15} />} onClick={() => setResetVisible(true)}>重置示例数据</Button>}<Tooltip content="关闭审核意见"><button type="button" aria-label="关闭审核意见" onClick={onClose}><CloseIcon size={16} /></button></Tooltip></span></header>
+     {collaboration?.error&&<Alert theme="error" message={collaboration.error} operation={<Button variant="text" onClick={collaboration.retry}>重试</Button>}/>}
+     {textReviews.length > 0 && <section className="shared-text-review-opinions" aria-label="文字审核意见">{[...textReviews].reverse().map((r,index)=><article className={r.status==='审核退回'?'review-decision-opinion review-decision-returned':'review-decision-opinion'} key={r.reviewId||(r.submissionId||r.time)+r.status+index}><header><strong>{r.status==='审核退回'?'审核退回意见':r.status==='审核通过'?'审核通过意见':'审核意见'}</strong>{r.version&&<Tag size="small" variant="outline">{r.version}</Tag>}</header><p>{r.note}</p><div className="review-decision-meta"><span>{r.reviewerIdentity?.id&&['医生','doctor'].includes(r.reviewerIdentity.role)&&<DoctorIdentityIcon/>}{r.reviewerIdentity?.name||r.actor}</span><time>{formatAuditTime(r.time)}</time></div></article>)}</section>}
+     {textReviews.length>0&&<div className="review-spatial-heading"><strong>空间定位意见</strong><Tag size="small" variant="outline">{comments.length} 条</Tag></div>}
+     {comments.length === 0 ? <div className="review-comments-empty">{textReviews.length?'暂无空间定位意见':'暂无审核意见'}</div> : <>
+-      <div ref={split.listRef} style={split.listStyle} className={expanded ? 'review-issue-list review-issue-list-expanded' : 'review-issue-list review-issue-list-collapsed'}>{visibleComments.map((comment) => { const index = comments.findIndex((item) => item.id === comment.id); const issueKey = String.fromCharCode(65 + index); return <div key={comment.id} data-comment-id={comment.id} ref={node=>{if(node)issueRefs.current.set(comment.id,node);else issueRefs.current.delete(comment.id)}} className={comment.id === selected?.id ? 'review-issue-item review-issue-active' : 'review-issue-item'}><button type="button" className="review-issue-select" aria-label={(comment.anchor||!comment.resultId?`定位意见 ${issueKey}：`:'查看审核意见：')+comment.content} aria-pressed={comment.id === selected?.id} onClick={() => onSelect(comment)}><i aria-hidden="true">{issueKey}</i><span className="review-issue-copy"><strong>{comment.content||comment.title}</strong></span>{comment.status!=='审核退回'&&(!collaboration||comment.status!=='待修改'||comment.released)&&<Tag className="review-issue-status" size="small" variant="light" theme={statusThemeFor(comment.status)}>{comment.status}</Tag>}</button></div> })}</div>
+-      {expanded&&selected&&discussionAvailable&&<div className="review-thread-resizer" {...split.resizerProps}/>}
++      <div ref={split.listRef} style={split.listStyle} className="review-issue-list">{comments.map((comment) => { const index = comments.findIndex((item) => item.id === comment.id); const issueKey = String.fromCharCode(65 + index); return <div key={comment.id} data-comment-id={comment.id} ref={node=>{if(node)issueRefs.current.set(comment.id,node);else issueRefs.current.delete(comment.id)}} className={comment.id === selected?.id ? 'review-issue-item review-issue-active' : 'review-issue-item'}><button type="button" className="review-issue-select" aria-label={(comment.anchor||!comment.resultId?`定位意见 ${issueKey}：`:'查看审核意见：')+comment.content} aria-pressed={comment.id === selected?.id} onClick={() => onSelect(comment)}><i aria-hidden="true">{issueKey}</i><span className="review-issue-copy"><strong>{comment.content||comment.title}</strong></span>{comment.status!=='审核退回'&&(!collaboration||comment.status!=='待修改'||comment.released)&&<Tag className="review-issue-status" size="small" variant="light" theme={statusThemeFor(comment.status)}>{comment.status}</Tag>}</button></div> })}</div>
++      {selected&&discussionAvailable&&<div className="review-thread-resizer" {...split.resizerProps}/>}
+       {selected && discussionAvailable && <section className="review-thread"><header><strong>问题 {selectedKey}{discussionAvailable?' · 讨论':''}</strong>{discussionAvailable&&<span>{selected.replies.length} 条消息</span>}</header>{discussionAvailable?<><div ref={messagesRef} className="review-thread-messages" aria-live="polite">{selected.replies.map((item) => <article data-author-id={item.authorId||''} className={`review-thread-message review-thread-${item.role}${item.authorId&&item.authorId===account?.id?' review-thread-self':' review-thread-other'}`} key={item.id}><span className="review-thread-avatar"><AccountAvatar account={{name:item.author,avatar:(item.authorId===account?.id?account?.avatar:item.avatar)||''}} size={28}/></span><div><header><strong>{item.author}</strong><Tag size="small" variant="light">{item.role === 'doctor' ? '医生' : item.role==='designer'?'设计师':'成员'}</Tag><time>{formatAuditTime(legacyTimestamp(item.time))}</time></header><p>{item.content}</p></div></article>)}</div><div className="review-composer"><Textarea className="review-composer-input" value={reply} onChange={(value) => setReply(String(value))} placeholder={threadReadOnly?'当前讨论为只读状态':collaboration?.role==='doctor'?'回复设计师…':'回复医生，说明修改位置或处理方式…'} maxlength={240} count={false} autosize={{ minRows: 2, maxRows: 4 }} disabled={threadReadOnly} /><div className="review-composer-actions"><span>{reply.length}/240</span><Tooltip content={listening ? '停止语音识别' : '语音输入'}><button type="button" className={listening ? 'review-voice-button review-voice-active' : 'review-voice-button'} aria-label={listening ? '停止语音识别' : '开始语音输入'} aria-pressed={listening} disabled={threadReadOnly} onClick={toggleSpeech}><Microphone1Icon size={18} /></button></Tooltip><Tooltip content="发送回复"><Button tag="button" shape="circle" theme="primary" aria-label="发送回复" icon={<TSendIcon size={17} />} loading={collaboration?.busy} disabled={threadReadOnly || !reply.trim() || collaboration?.busy} onClick={submitReply} /></Tooltip></div>{listening && <span className="review-listening-state" role="status">正在识别中文，点击麦克风可停止</span>}</div></>:null}</section>}
+       {collaboration ? (collaboration.role==='designer'||selected?.canResolve) && <footer className="review-action-dock">
+         {collaboration.role==='designer'?<>
+@@ -119,7 +116,7 @@
+         <Button block size="large" theme="primary" loading={syncState === 'syncing'} disabled={readOnly || syncState !== 'synced' || pendingCount > 0 || modifiedCount === 0} onClick={onSubmit}>{readOnly ? '已提交 · 等待医生复核' : '提交审核'}</Button>
+       </footer>}
+     </>}
+-    <Dialog visible={resetVisible} header="重置示例数据" theme="warning" placement="center" width={460} confirmBtn="确认重置" cancelBtn="取消" onClose={() => setResetVisible(false)} onConfirm={() => { setResetVisible(false); setExpanded(false);  setReply(''); onReset() }}><div className="dialog-copy"><p>确定重置当前任务的审核示例数据吗？</p><span>问题状态、评论回复、已读与提交状态将恢复为医生首次提出 3 条问题时的初始状态。其他任务和个人设置不会受到影响。</span></div></Dialog>
++    <Dialog visible={resetVisible} header="重置示例数据" theme="warning" placement="center" width={460} confirmBtn="确认重置" cancelBtn="取消" onClose={() => setResetVisible(false)} onConfirm={() => { setResetVisible(false); setReply(''); onReset() }}><div className="dialog-copy"><p>确定重置当前任务的审核示例数据吗？</p><span>问题状态、评论回复、已读与提交状态将恢复为医生首次提出 3 条问题时的初始状态。其他任务和个人设置不会受到影响。</span></div></Dialog>
+   </aside>
+ }
+ 
+--- before/src/review/review.css
++++ after/src/review/review.css
+@@ -24,7 +24,6 @@
+ .review-spatial-heading>.t-tag{color:var(--td-text-color-secondary)}
+ .doctor-decision-form .t-form__item{margin-bottom:0}
+ 
+-.review-comments-panel .review-issue-select strong.review-issue-title-expanded{white-space:pre-wrap}
+ 
+ .review-comments-panel>.review-action-dock{margin-top:auto}
+ /* Spatial opinions are complete, selectable rows; list and discussion scroll separately. */
+--- before/src/index.css
++++ after/src/index.css
+@@ -511,24 +511,17 @@
+ .review-panel-header button:hover { color: var(--td-text-color-primary); background: var(--td-bg-color-container-hover); }
+ .review-panel-header .review-reset-button.t-button { width: auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding-inline: 6px; color: var(--td-text-color-secondary); font-size: var(--type-body-size); line-height: var(--type-body-line-height); font-weight: 400; white-space: nowrap; }
+ .review-panel-header .review-reset-button.t-button:hover { color: var(--td-brand-color); }
+-.review-issue-list { min-height: 0; flex: 0 1 auto; overflow-y: auto; border-bottom: 1px solid var(--td-border-level-1-color); }
+-.review-issue-list-expanded { border-bottom:0; max-height: min(34vh, 280px); }
+-.review-issue-list-collapsed { flex: 0 0 auto; overflow: hidden; }
++.review-issue-list { min-height: 0; flex: 0 1 auto; overflow-y: auto; border-bottom: 0; max-height: min(34vh, 280px); }
+ .review-issue-item { width: 100%; min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; color: var(--td-text-color-primary); background: transparent; border-bottom: 1px solid var(--td-border-level-1-color); text-align: left; }
+-.review-issue-list-expanded .review-issue-item { grid-template-columns: minmax(0, 1fr) 36px; }
+ .review-issue-item:last-child { border-bottom: 0; }
+ .review-issue-item:hover { background: var(--td-bg-color-container-hover); }
+ .review-issue-active, .review-issue-active:hover { background: var(--brand-1); }
+ .review-issue-select { width: 100%; min-width: 0; min-height: 56px; display: grid; grid-template-columns: 28px minmax(0, 1fr) max-content; align-items: center; gap: 10px; padding: 9px 12px; color: inherit; background: transparent; border: 0; text-align: left; }
+-.review-issue-list-expanded .review-issue-select { padding-right: 4px; }
+ .review-issue-select > i { width: 26px; height: 26px; display: grid; place-items: center; color: #fff; background: var(--td-error-color); border-radius: var(--cv-radius-circle); font-size: var(--type-body-size); line-height: var(--type-body-line-height); font-style: normal; font-weight: 500; }
+ .review-issue-copy { width: 100%; min-width: 0; display: grid; overflow: hidden; }
+ .review-issue-select strong, .review-issue-select small { display: block; min-width: 0; font-size: var(--type-body-size); line-height: var(--type-body-line-height); font-weight: 400; }
+ .review-issue-select strong { width: 100%; max-width: 100%; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+-.review-issue-select strong.review-issue-title-expanded { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+ .review-issue-select small { color: var(--td-text-color-secondary); }
+-.review-issue-title-toggle { width: 28px; height: 28px; display: grid; place-items: center; justify-self: center; padding: 0; color: var(--td-text-color-secondary); background: transparent; border: 0; border-radius: var(--td-radius-small); }
+-.review-issue-title-toggle:hover { color: var(--td-text-color-primary); background: var(--td-bg-color-component-hover); }
+ .review-issue-status { justify-self: end; white-space: nowrap; }
+ .review-thread { min-height: 0; display: flex; flex: 1 1 auto; flex-direction: column; overflow: hidden; }
+ .review-thread > header { min-height: 44px; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border-bottom: 1px solid var(--td-border-level-1-color); }
+@@ -812,14 +805,14 @@
+   .toolbar-more, .toolbar-focus { min-width: 58px; }
+   .save-state { min-width: 104px; }
+   .review-comments-panel { width: 420px; }
+-  .review-issue-list-expanded { border-bottom:0; max-height: 190px; }
++  .review-issue-list { max-height: 190px; }
+   .review-thread-messages { padding-block: 10px; }
+   .approved-model-card { grid-template-columns: minmax(0, 1fr); }
+   .approved-model-card > .t-button { justify-self: start; }
+ }
+ 
+ @media (max-height: 700px) {
+-  .review-issue-list-expanded { border-bottom:0; max-height: 144px; }
++  .review-issue-list { max-height: 144px; }
+   .review-thread-messages { min-height: 64px; padding-block: 8px; }
+   .review-composer { margin-bottom: 8px; }
+   .review-composer .t-textarea__inner { min-height: 72px !important; }
+--- before/design-system/component-rules.md
++++ after/design-system/component-rules.md
+@@ -63,7 +63,7 @@
+ - 病例列表的成果审核概况浮层每阶段仅显示一个状态：已有提交优先显示当前成果审核状态，未提交显示实际任务状态，无任务为`-`。不并列任务状态与审核状态，避免“待审核 · 待审核”及“已完成 · 审核通过”重复；详情阶段卡同样只保留一个对医生有意义的状态，编号文字标题不套StageLabel。
+ - 阶段外层标题右侧唯一“查看审核记录”文本按钮＋ChevronRight；不在每阶段重复。打开订单级Drawer，标题审核记录＋订单编号，固定Header、Body独立滚动、无确认Footer；只显示实际通过/退回决定，最新在前。第一行阶段与决定，第二行完整YYYY-MM-DD HH:mm·实际审核人，真实意见接在同一行并按内容自然换行；直接复用DoctorTimeline及其样式；无记录紧凑Empty。不显示版本编号、阶段筛选或二次详情操作。
+ - 历史行内部保留Order/Task/Artifact/Version/Event精确关联，每次通过或退回独立、不覆盖；Drawer只展示审核操作信息，保留滚动。旧精确历史路由仍按原授权只读打开。原三条隔离通过文案只读映射“已核对设计成果，同意通过。”，其他实际意见和底层审计保留。通知的提交/指派直达精确当前成果，完成通知打开病例历史并定位该Event。
+-- 具体“审核成果”按实际阶段进入对应原专业组件：三维重建复用App.Workspace的模式组、Icon工具栏、四视窗与对象面板；CAD复用CadWorkspace/CadScene、模型树、原工具栏、视图控件及属性面板；报告类保留真实文件预览。不得以三维重建四视窗代替CAD。复用实际源影像、提交成果模型及原审核意见讨论面板；医生点击真实表面或切片后填写建议，设计师按同一建议定位、回复、标记修改，医生复核单条建议不等于审批整份成果。共享讨论经服务端授权和持久化；整份成果的文字退回/通过意见仅由既有审核记录展示，不投影为打点问题、不参与意见计数和字母编号；兼容保存过的无定位审核事件讨论也不得重新混入。逐点问题保留原有回复和语音输入。空间建议全文展示；保留面板整体开关、内部滚动、按意见ID双向定位、未读、回复、失败重试、标记已修改及复核。设计师工具栏移除额外查看提交成果按钮，旧本地示例链路保留隔离。
++- 具体“审核成果”按实际阶段进入对应原专业组件：三维重建复用App.Workspace的模式组、Icon工具栏、四视窗与对象面板；CAD复用CadWorkspace/CadScene、模型树、原工具栏、视图控件及属性面板；报告类保留真实文件预览。不得以三维重建四视窗代替CAD。复用实际源影像、提交成果模型及原审核意见讨论面板；医生点击真实表面或切片后填写建议，设计师按同一建议定位、回复、标记修改，医生复核单条建议不等于审批整份成果。共享讨论经服务端授权和持久化；整份成果的文字退回/通过意见仅由既有审核记录展示，不投影为打点问题、不参与意见计数和字母编号；兼容保存过的无定位审核事件讨论也不得重新混入。逐点问题保留原有回复和语音输入。空间建议全文展示；仅保留整个审核意见面板的关闭/打开入口，移除问题列表整体折叠；保留内部滚动、按意见ID双向定位、未读、回复、失败重试、标记已修改及复核。设计师工具栏移除额外查看提交成果按钮，旧本地示例链路保留隔离。
+ - 医生专业审核页顶部仅保留PageBack箭头与返回病例详情，移除重复的阶段和订单编号；移除本次成果下拉、审核意见文字按钮和另造的层切/平移/缩放等文字工具行。添加建议使用带Edit Icon的primary/text入口；进入打点后使用无Icon的default/text“取消”，取消后恢复原入口，不创建意见。打点时已有定位标记不拦截表面点击；点击添加建议进入打点状态后，鼠标移入任一四视图画布及影像留白区域均显示crosshair；取消或完成选点后恢复原光标。仅在打点状态的四视图内覆盖OrbitControls的内联光标，按钮、滑条保留各自操作光标，不改变模型拾取、视角及旋转操作。返回与添加建议按钮不叠加全局gap及官方图标margin，Icon与文字净距8px，返回箭头距左侧24px。医生与设计师共用的审核意见面板隐藏审核退回Tag和整行同步时间，意见行删除灰色副标题，单行56px。打点意见按A/B/C连续编号并与真实模型或切片坐标对应；历史文字退回意见只在审核记录查看，不混入当前打点列表。意见列表与讨论区之间的横线支持row-resize上下拖动及键盘调节，上下限保留列表和讨论输入区。医生本轮意见在精确当前成果审核退回前仅医生可见，面板只展示问题和真实定位，不显示待修改Tag、讨论标题、消息计数及聊天输入框；每条意见所在的精确成果版本正式退回后，双方才可围绕该条意见回复，服务端同样拦截尚未发布意见的提前留言。待修改Tag在对应意见正式退回后显示，用于设计师处理进度；已经发布的打点意见保留定位、查看和讨论；任务完成后讨论只读，不伪造新的对话。设计师数据、定位点和相关通知均不提前展示。正式退回成功后出现审核意见按钮，由设计师点击打开，不自动弹出；设计师再次提交新成果后，已发布意见的入口、定位、聊天和处理状态继续保留，编辑成果、标记修改及再次提交按实际待审核状态禁用；医生新一轮尚未退回的意见仍不可见，不影响上一轮已发布意见。版本刷新只沿用同任务、同账号的已发布意见，不闪退面板或泄露其他任务内容。保留逐条聊天和现有修改/复核动作，按真实任务状态与逐条处理状态控制按钮。退回为outline、通过为primary/base，间距8px，文字继承TDesign anti语义，禁止通过容器span选择器覆盖按钮内部颜色。
+ - 病例资料仅有一个成果、影像序列或报告时直接显示名称，不提供单项Select；单份报告直接预览，多项时才提供切换和报告列表。成果名称只显示实际阶段名称，不向医生展示正式成果/本次成果等修饰。
+ - “我的病例”标题区沿用其他工作台的64px标题行，筛选上内边距按通用16px；Checkbox保留TDesign内部8px标签间距，根label清除通用筛选gap，避免叠加16px。
+@@ -376,7 +376,7 @@
+ ### 2026-12-07｜需求媒体预览与审核讨论
+ 
+ - 已归档的设计需求图片通过现有订单文件接口读取，沿用订单访问校验；只读展示中的图片默认仅显示可点击文件名，不预先加载或铺开图片；点击文件名后复用现有媒体预览Dialog读取和展示。浏览器本地附件保留原上传者限制，不使用其他人的本地附件作为共享内容。
+-- 空间意见正文只在意见列表中展示，展开可阅读完整多段内容，不再于下方重复排列“问题”正文。A/B/C定位标记及对应关系保留。
++- 空间意见正文只在意见列表中展示，始终全文显示完整多段内容，不再于下方重复排列“问题”正文。A/B/C定位标记及对应关系保留。
+ - 讨论区只展示实际发送的回复，消息数等于真实回复数量。创建意见或审核退回不会自动生成聊天；零条回复时消息区域为空，保留已开放讨论的输入框。原发布时机、只读状态及真实历史回复不变。
+ 
+ 
+@@ -411,7 +411,14 @@
+ - 阶段卡配色已于2026-12-08获用户授权扩展到全部角色，统一执行[全角色配色规范](stage-card-colors.md)，运行样式为`src/design-system/stageCards.css`，通过`data-design-stage`明确选择专业。此前组长确认的配色基准为：四专业背景直接引用各自--cv-stage-*-light，标题及DesignStageIcon引用--cv-stage-*；1px描边用color-mix(in srgb, 专业文字Token 16%, 专业背景Token)派生，圆角沿用--cv-card-radius。中性状态Tag背景/文字/描边分别为--cv-bg-color-component、--cv-text-color-primary、--cv-component-border，不用固定灰阶；待审核、审核退回、处理中、已完成、已取消五类订单的阶段卡统一复用该专业配色，不按订单状态改变专业底色。其他状态仍为原进行中/Warning/Danger/Success语义，右上Tag描边由相应TDesign语义文字色16%混合自身语义浅底生成；已取消卡片如实显示“已取消”，不显示“待受理”。保留Icon+名称、右侧状态、负责人、真实进度说明、按需第四行操作及同排等高。尺寸与间距必须执行[三行/四行阶段卡片尺寸规范](stage-card-dimensions.md)：单行三行自然高度134px、四行182px；20px内边距及12/12/16px垂直间距，不叠加卡片gap与段落margin，不保留空按钮槽。混排、换行、Icon/Tag及验收口径均以该规范为唯一尺寸明细；全角色均复用同一配色，角色原有内容、编号标题/图标、按钮、高度与间距不变。
+ - 设计师仅任务视角在任务预计交付时间后、操作前显示剩余时间，用正文语义色，不加大标签、不改行高。项目视角/工作台/详情/审核记录不增加。
+ - 普通文字退回元数据为医生身份Icon（仅真实医生记录）、姓名、时间；DoctorIdentityIcon沿用Lucide官方Stethoscope轮廓，合为单Path经CliniVolIcon一次描边，避免半透明次级色在接头叠深。24px网格、1.5px描边、实际16px、原颜色及位置保持不变，不恢复已否决的自绘人物听诊器图形，不给其他审核人冒加医生图标。
+-- 空间意见正文全文换行、整行可选，选中态区别Hover；取消单条展开箭头与省略。按comment ID同步对应精确成果、影像切片或模型视角；长列表独立滚动，现有分隔器可调整列表与讨论高度，保留整体开关、聊天输入和底部操作。
++- 空间意见正文全文换行、整行可选，选中态区别Hover；取消单条展开箭头与省略。按comment ID同步对应精确成果、影像切片或模型视角；长列表独立滚动，现有分隔器可调整列表与讨论高度，问题列表不得整体折叠或仅显示选中条目，A/B/C等全部意见始终全文换行；保留面板关闭、聊天输入和底部操作。
++
++### 2026-12-08｜四项收尾约束
++
++- 任务视角的剩余时间仅为展示：已完成为`-`、待审核为“等待审核”；未开始且整单分配未完成为“等待分配”，分配完成但正式上游成果未解锁为“等待上游”。等待文案使用中性文字。上游判断与现有工作区准入共用；上游ID本身不是锁定证据。进行中、审核退回及已满足条件的任务按原截止时间计时，不因旧字段缺失隐藏，不修改状态、交期或逾期审计。
++- 项目名称“停用”须经TDesign确认Dialog：取消不提交，确认才调用原版本校验命令；提交中Loading并防重复，失败保留真实错误。启用维持直接操作；销售目录继续通过现有业务同步读取启用项，历史订单名称快照不改写。
++- 审核意见面板右上角保留关闭入口；空间意见列表无整体展开/收起状态，不按选中项过滤可见意见。完整长文通过独立容器滚动浏览，保留列表/讨论拖拽分隔器、双向定位及底部操作；小屏检查输入框与底部操作可访问。
++- 订单XLSX保持原13字段：创建时间使用原生日期时间，格式`yyyy-mm-dd hh:mm`；期望完成时间与订单预计交付时间使用原生仅日期，格式`yyyy-mm-dd`。仅日期直接按业务日历日生成整数序列，不作时区转换；`-`、待排期及合法占位符保持文本。公共Workbook保留原日期时间调用兼容性，不改变资产报表字段、权限、筛选及审计。
+ - 聊天复用AccountAvatar（可信账号头像、失败/缺失时官方默认头像）。self仅按authorId==account.id判断，自己右侧、对方左侧；显示姓名/角色/时间与全文，发送防重复、失败保留输入。没有实际回复则0条且空白，正式退回提醒不生成消息。气泡宽度随正文收缩（width:fit-content），含内边距的最大宽度不超过消息正文栏；自己气泡靠右、对方靠左。姓名/角色/时间行的长度不能拉宽正文气泡；多行、连续英文或链接均须换行，不得把短句背景拉满整行。
+ 
+ ### 2026-12-08｜MPR意见标记与双向选择

@@ -1,0 +1,8 @@
+{
+  "protectedFilesChecked": 284,
+  "changed": [
+    "src/admin/AdminTable.tsx"
+  ],
+  "approvedSharedAdaptation": "src/admin/AdminTable.tsx: optional empty slot; original default unchanged",
+  "unintendedChanges": []
+}

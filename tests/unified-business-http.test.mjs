@@ -1,3 +1,4 @@
+import{archivedMaterials}from'./helpers/archivedMaterials.mjs';import{prepareParsedImaging}from'./helpers/parsedImaging.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {createAuthServer} from '../server/auth/http.mjs';
 import {seedSuperAdmin} from '../server/admin/seedAccount.mjs';
 import {AdminService} from '../server/admin/service.mjs';
 import {adminHandler} from '../server/admin/http.mjs';
-import {fixtureBytes} from '../src/sales/orderFixtures.mjs';
+import {fixtureBytes,fixtureAttachments} from '../src/sales/orderFixtures.mjs';
 import {UnifiedBusinessService} from '../server/unified/service.mjs';
 
 test('real HTTP sessions → sales submit → leader decision → administrator supervision → assigned designer projection, with CSRF and role enforcement',async t=>{
@@ -17,10 +18,10 @@ test('real HTTP sessions → sales submit → leader decision → administrator 
  const sales={id:'isolated-sales-http',name:'李明',phone:'13800000002',role:'sales',status:'approved',requestedRole:'sales',permissions:['sales:landing']};
  const testPassword='IsolatedHttp123';auth.setPassword(sales,testPassword);auth.accounts.push(sales);auth.persist();
  const engineer=auth.accounts.find(a=>a.id==='chen-yu'),manager=auth.accounts.find(a=>a.role==='super_admin');
- const lead={id:'http-leader',name:'负责组长',phone:'13800000010',role:'leader',status:'approved',permissions:['orders:read','orders:review','tasks:assign'],hospitalIds:['http-hospital']};auth.setPassword(lead,testPassword);auth.accounts.push(lead);auth.persist();
+ const lead={id:'http-leader',name:'负责组长',phone:'13800000010',role:'member',positionId:null,accessRoles:['leader'],organizationId:'demo-clinivol',status:'approved',permissions:['orders:read','orders:review','tasks:assign'],hospitalIds:['http-hospital']};auth.setPassword(lead,testPassword);auth.accounts.push(lead);auth.persist();
  const directory={salesScopes:{[sales.id]:['http-hospital']},hospitals:[{id:'http-hospital',name:'江淮协同医院',departments:['骨科'],leaderId:lead.id}],doctors:[{id:'http-doctor',name:'周明哲',hospitalId:'http-hospital',department:'骨科',status:'审核通过',salesId:sales.id}],engineers:[{id:engineer.id,name:engineer.name,stages:[0,1,2,3],status:'已启用'}],people:[]};
  const shared=new UnifiedBusinessService({directory:join(dir,'business'),directoryProvider:()=>directory});
- const admin=new AdminService({directory:join(dir,'admin'),authService:auth,shared});const origin='http://127.0.0.1:5260';
+ const admin=new AdminService({directory:join(dir,'admin'),authService:auth,shared});admin.state.people.push({id:lead.id,name:lead.name,role:'member',positionId:null,accessRoles:['leader'],organizationId:'demo-clinivol',status:'已启用',permissions:lead.permissions,regions:['合肥'],scope:[],stages:[],version:1});admin.state.people.find(p=>p.id===engineer.id).stages=[0,1,2,3];admin.institutions.transaction(()=>admin.institutions.state.hospitals.push({...directory.hospitals[0],region:'合肥',status:'已启用',version:1,departmentRecords:[{id:'http-dept',hospitalId:'http-hospital',name:'骨科',status:'已启用',version:1}]}));const origin='http://127.0.0.1:5260';
  const server=createAuthServer(auth,{origin,adminHandler:adminHandler(auth,admin,{origin})});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
  const base=`http://127.0.0.1:${server.address().port}`;const clients=new Map();
  function client(id){if(clients.has(id))return clients.get(id);let cookie='';const request=async(path,body,extra={})=>{const response=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{cookie,...(body===undefined?{}:{Origin:origin,'Content-Type':'application/json','X-CliniVol-Request':'1'}),...extra},body:body===undefined?undefined:JSON.stringify(body)});const set=response.headers.get('set-cookie');if(set)cookie=set.split(';')[0];return {status:response.status,body:response.headers.get('content-type')?.includes('application/json')?await response.json():new Uint8Array(await response.arrayBuffer())}};clients.set(id,request);return request}
@@ -40,7 +41,7 @@ test('real HTTP sessions → sales submit → leader decision → administrator 
  assert(!(await sale('/api/admin/business/directory')).body.orderDoctors.some(d=>d.id==='http-new-doctor'));
  const preview=await management('/api/admin/preview/'+proofFiles[0].id);assert.equal(preview.status,200);assert(preview.body.byteLength>0);assert.equal((await anonymous('/api/admin/preview/'+proofFiles[0].id)).status,401);
  assert.equal((await management('/api/admin/command',{action:'review-doctor',id:'http-new-doctor',version:1,result:'approved',basis:'QA-HTTP-DOCTOR'})).status,200);assert((await sale('/api/admin/business/directory')).body.orderDoctors.some(d=>d.id==='http-new-doctor'));
- const order={id:'http-order',name:'联合修复业务',hospitalId:'http-hospital',doctorId:'http-doctor',department:'骨科',quantity:1,patientName:'沈嘉宁',patientSex:'女',patientIdentityRef:'encrypted-test-reference',service:'数字模型',clinicalRequirements:'术前结构评估',due:'2027-12-20',plannedStages:['三维重建','CAD设计','有限元分析','3D打印'],materials:[{id:'private-file',name:'影像.nii',category:'imaging',status:'success',storage:'browser'}]};
+ const order={id:'http-order',name:'联合修复业务',hospitalId:'http-hospital',doctorId:'http-doctor',department:'骨科',quantity:1,patientName:'沈嘉宁',patientSex:'女',patientIdentityRef:'encrypted-test-reference',service:'数字模型',clinicalRequirements:'术前结构评估',due:'2027-12-20',plannedStages:['三维重建','CAD设计','有限元分析','3D打印'],materials:archivedMaterials(shared,sales,'http-order')};
  const saved=await sale('/api/admin/business/save',{order});assert.equal(saved.status,200);assert.equal(saved.body.businessNo,null);
  const submissions=await Promise.all(Array.from({length:5},()=>sale('/api/admin/business/submit',{order:saved.body,version:saved.body.version})));
  assert.ok(submissions.every(r=>r.status===200));assert.equal(new Set(submissions.map(r=>r.body.businessNo)).size,1);const number=submissions[0].body.businessNo;
@@ -48,12 +49,12 @@ test('real HTTP sessions → sales submit → leader decision → administrator 
  assert.equal((await sale('/api/admin/state')).status,403);assert.equal((await design('/api/admin/business/sales')).status,403);
  assert.equal((await sale('/api/admin/command',{action:'review-order',id:order.id,version:same.version,result:'approved',role:'super_admin'})).status,403);
  assert.equal((await management('/api/admin/command',{action:'review-order',id:order.id,version:same.version,result:'approved',confirmedDeliveryDate:'2027-12-20'},{Origin:'https://untrusted.invalid'})).status,403);
- assert.equal((await leadClient('/api/admin/command',{action:'review-order',id:order.id,version:same.version,result:'returned',reason:'补充定位说明'})).status,200);
+ assert.equal((await leadClient('/api/admin/business/leader-command',{action:'review-order',id:order.id,version:same.version,result:'returned',reason:'补充定位说明'})).status,200);
  let returned=(await sale('/api/admin/business/sales')).body.orders[0];assert.equal(returned.businessNo,number);assert.equal(returned.status,'审核退回');
  const resubmitted=await sale('/api/admin/business/submit',{order:{...returned,clinicalRequirements:'补齐定位说明'},version:returned.version});assert.equal(resubmitted.body.businessNo,number);
- assert.equal((await leadClient('/api/admin/command',{action:'review-order',id:order.id,version:resubmitted.body.version,result:'approved',confirmedDeliveryDate:'2027-12-20'})).status,200);
+ prepareParsedImaging(shared,order.id);assert.equal((await leadClient('/api/admin/business/leader-command',{action:'review-order',id:order.id,version:resubmitted.body.version,result:'approved',confirmedDeliveryDate:'2027-12-20'})).status,200);
  adminView=(await management('/api/admin/state')).body;const tasks=adminView.tasks.filter(t=>t.orderId===order.id);assert.equal(tasks.length,4);assert.equal(new Set(tasks.map(t=>t.projectId)).size,1);
- for(const task of tasks)assert.equal((await leadClient('/api/admin/command',{action:'assign-task',id:task.id,version:task.version,assignee:engineer.id,plannedDate:'2027-12-19'})).status,200);
+ assert.equal((await leadClient('/api/admin/business/leader-command',{action:'assign-order',id:order.id,version:adminView.orders.find(o=>o.id===order.id).version,assignments:tasks.map(task=>({id:task.id,version:task.version,assignee:engineer.id,plannedDate:'2027-12-19'}))})).status,200);
  const designView=await design('/api/admin/business/designer');assert.equal(designView.status,200);assert.equal(designView.body.tasks.length,4);assert.ok(designView.body.tasks.every(t=>t.businessNo===number&&t.orderId===order.id));
  assert.equal((await design('/api/admin/business/task',{id:tasks[1].id,action:'start',version:2})).status,409);
  assert.equal((await design('/api/admin/business/task',{id:tasks[0].id,action:'start',version:2})).status,200);

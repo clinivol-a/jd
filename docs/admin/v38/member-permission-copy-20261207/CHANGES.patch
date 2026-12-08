@@ -1,0 +1,50 @@
+--- a/src/admin/MemberAccessForm.tsx
++++ b/src/admin/MemberAccessForm.tsx
+@@ -29,10 +29,11 @@
+  const currentDesign=designPermissions(p),nextDesign=job==='designer'?professional:[],professionalAdded=nextDesign.filter(id=>!currentDesign.includes(id)),professionalRemoved=currentDesign.filter(id=>!nextDesign.includes(id));
+  const [permissions,setPermissions]=useState(()=>actualManagementPermissions(p));
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[confirm,setConfirm]=useState(false);
+- const [authorizationReason,setAuthorizationReason]=useState(''),[normalizing,setNormalizing]=useState(false);
++ const [authorizationReason,setAuthorizationReason]=useState('');
+  const [reviewStages,setReviewStages]=useState(p.permissions.includes('professional:review')?p.reviewStages||[]:[]);
+  const reviewEnabled=reviewStages.length>0;
+  const delta=managementPermissionChange(p,permissions),authorizationChanged=professionalAdded.length>0||professionalRemoved.length>0||delta.added.length>0||delta.removed.length>0||role!==initialFormRole||([...regions].sort().join('|')!==(p.regions||[]).map(r=>regionCode(r)||r).sort().join('|'));
++ const normalizing=role==='administrator'&&delta.added.length>0;
+  const internal=data.organizations.find(o=>o.id===p.organizationId)?.kind==='内部组织';
+  const editable=canManage&&!busy&&p.status==='已启用';
+  const options=memberRoleOptions(job,{internal,canManage});
+@@ -43,7 +44,7 @@
+  const showPermissions=job!=='doctor'&&(job!=='sales'||salesTeam.role==='seller');
+  const selectManagement=(next:MemberRole)=>{
+   setRole(next);setPreserveComposite(false);
+-  setPermissions(next===initialRole?actualManagementPermissions(p):rolePermissions(next));setNormalizing(false);
++  setPermissions(rolePermissions(next));
+   setRegions(next==='leader'?(p.regions||[]).map(r=>regionCode(r)||r):[]);
+   setError('');
+  };
+@@ -99,13 +100,12 @@
+    {job==='designer'&&<Form.FormItem label="专业设计权限"><><Select aria-label="专业设计权限" multiple filterable clearable value={professional} disabled={!editable} options={designPermissionCatalog.map(({id,name})=>({label:name,value:id}))} onChange={values=>{setProfessional(designPermissionIds.filter(id=>(values as string[]).includes(id)));setError('')}}/></></Form.FormItem>}
+    {job==='sales'&&salesTeam.role!=='seller'&&<SalesTeamFields value={salesTeam} onChange={setSalesTeam} data={data} person={p} disabled={!editable||!internal}/>}
+   </Form>
+-  {composite&&preserveComposite&&<p className="admin-review-hint">当前保留业务组长及管理员复合授权。</p>}
+   </section>
+ 
+   {job==='doctor'&&<section><h3>专业审核授权</h3>{designPermissionCatalog.map(({name,stage})=><div className="admin-permission-row" key={stage}><span>{name}</span><Switch aria-label={name} aria-checked={reviewStages.includes(stage)} value={reviewStages.includes(stage)} disabled={!editable||!canGrantReview||!reviewStages.includes(stage)&&!p.medicalIdentity?.canEnable} onChange={enabled=>{setReviewStages(current=>enabled?[...current.filter(value=>value!==stage),stage].sort((a,b)=>a-b):current.filter(value=>value!==stage));setError('')}}/></div>)}</section>}
+   {job!=='doctor'&&role==='leader'&&<section><h3>管理范围</h3><Form labelAlign="top"><Form.FormItem label="负责区域"><><Cascader aria-label="成员负责区域" multiple checkStrictly filterable clearable value={regions} disabled={!editable||!internal} options={regionOptions} placeholder="选择负责区域" onChange={v=>setRegions(v as string[])}/></></Form.FormItem></Form></section>}
+   {showPermissions&&<section><h3>功能权限</h3>
+-   {role==='administrator'&&actualManagementPermissions(p).length<14&&!normalizing&&<p className="admin-review-hint">当前保留限定授权：{actualManagementPermissions(p).map(id=>managementPermissionNames[id]).join('、')||'无管理权限'}。保存资料不会增加权限。</p>}{role==='administrator'&&actualManagementPermissions(p).length<14&&editable&&internal&&!normalizing&&<Button variant="text" onClick={()=>{setPermissions(rolePermissions(role));setNormalizing(true);setAuthorizationReason('')}}>调整为完整管理员授权</Button>}{authorizationChanged&&<p className="admin-review-hint">下列为待确认配置，保存后生效。</p>}
++
+    {permissionRows.map(permission=><div className="admin-permission-row" key={permission.id}><span>{permission.name}</span><Switch aria-label={permission.name} aria-checked={permissions.includes(permission.id)} value={permissions.includes(permission.id)} disabled={!editable||!internal||role!=='leader'||!leaderPermissionIds.includes(permission.id)||permission.id==='orders:read'} onChange={enabled=>togglePermission(permission.id,enabled)}/></div>)}
+   </section>}
+   {footerTarget&&createPortal(<div className="admin-member-footer">
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -356,3 +356,8 @@
+ ## 2026-12-07｜全角色成员授权确认弹窗统一
+ 
+ 工程设计师、普通销售、销售经理、销售总监、业务组长、限定授权管理员、管理员及医生复用同一成员授权确认结构。成员身份单独一行；原/调整后岗位角色、原/调整后范围、专业设计权限与新增/撤销权限分别成对放在同一行两列，避免因单个成员字段而错列。Label与Value净距8px、字段行/列距20px/24px、Value最小24px；分区及原因字段之间24px。无实际范围显示“-”。默认TDesign主次按钮净距8px。弹窗居中，视口上下至少24px，长内容在Body内滚动，Header/Footer保留，不修改真实权限。
++
++
++## 2026-12-07｜成员权限区域文案精简（所有角色）
++
++成员Drawer不展示“下列为待确认配置，保存后生效”“当前保留限定授权/保存资料不会增加权限”及复合授权说明，不提供单独“调整为完整管理员授权”文字入口。功能权限标题下直接排列既有14项权限行，与管理员一致。编辑初值仍为实际授权；普通保存不得隐式扩权。明确选择管理角色后，角色模板仅作为待保存配置，新增/撤销差异与原因继续在原确认弹窗中处理。真实错误、身份核验及任务交接校验继续显示，不删业务校验。

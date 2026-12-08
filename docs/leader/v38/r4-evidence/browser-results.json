@@ -1,0 +1,153 @@
+{
+  "checks": [
+    {
+      "name": "首页与两种二级列表逐列同序，统计范围多余文案移除",
+      "passed": true
+    },
+    {
+      "name": "当前组长每种订单状态可筛选且均有DICOM CT附件，退回有明确补正意见",
+      "passed": true
+    },
+    {
+      "name": "1440/1920与Light/Dark下弹窗间距、Header和表格不引入页面横向溢出",
+      "passed": true
+    },
+    {
+      "name": "受理弹窗六项身份信息、患者、字段对齐与统一8/24间距",
+      "passed": true
+    },
+    {
+      "name": "详情最近更新时间位于预计交付时间前，五行对齐保持",
+      "passed": true
+    },
+    {
+      "name": "组长CT影像读取为真实DICOM像素并可只读预览",
+      "passed": true
+    },
+    {
+      "name": "销售与组长读取同一订单、同一DICOM附件，销售CT预览正常",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "measurements": [
+    {
+      "leaderDicomCanvas": {
+        "width": 128,
+        "height": 128,
+        "pixel": 139
+      }
+    },
+    {
+      "modalFields": [
+        {
+          "label": "订单编号",
+          "x": 473,
+          "y": 340,
+          "bottom": 394,
+          "dtBottom": 362,
+          "ddTop": 370
+        },
+        {
+          "label": "手术项目名称",
+          "x": 732,
+          "y": 340,
+          "bottom": 394,
+          "dtBottom": 362,
+          "ddTop": 370
+        },
+        {
+          "label": "医院",
+          "x": 473,
+          "y": 418,
+          "bottom": 472,
+          "dtBottom": 440,
+          "ddTop": 448
+        },
+        {
+          "label": "医生",
+          "x": 732,
+          "y": 418,
+          "bottom": 472,
+          "dtBottom": 440,
+          "ddTop": 448
+        },
+        {
+          "label": "患者",
+          "x": 473,
+          "y": 496,
+          "bottom": 550,
+          "dtBottom": 518,
+          "ddTop": 526
+        },
+        {
+          "label": "设计阶段",
+          "x": 732,
+          "y": 496,
+          "bottom": 550,
+          "dtBottom": 518,
+          "ddTop": 526
+        }
+      ]
+    },
+    {
+      "modalFields": [
+        {
+          "label": "订单编号",
+          "x": 473,
+          "y": 340,
+          "bottom": 394,
+          "dtBottom": 362,
+          "ddTop": 370
+        },
+        {
+          "label": "手术项目名称",
+          "x": 732,
+          "y": 340,
+          "bottom": 394,
+          "dtBottom": 362,
+          "ddTop": 370
+        },
+        {
+          "label": "医院",
+          "x": 473,
+          "y": 418,
+          "bottom": 472,
+          "dtBottom": 440,
+          "ddTop": 448
+        },
+        {
+          "label": "医生",
+          "x": 732,
+          "y": 418,
+          "bottom": 472,
+          "dtBottom": 440,
+          "ddTop": 448
+        },
+        {
+          "label": "患者",
+          "x": 473,
+          "y": 496,
+          "bottom": 550,
+          "dtBottom": 518,
+          "ddTop": 526
+        },
+        {
+          "label": "设计阶段",
+          "x": 732,
+          "y": 496,
+          "bottom": 550,
+          "dtBottom": 518,
+          "ddTop": 526
+        }
+      ]
+    },
+    {
+      "leaderDicomCanvas": {
+        "width": 128,
+        "height": 128,
+        "pixel": 139
+      }
+    }
+  ]
+}

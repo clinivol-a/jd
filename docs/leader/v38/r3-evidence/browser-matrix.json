@@ -1,0 +1,203 @@
+{
+  "checks": [
+    {
+      "name": "统计五项与同口径列表一致",
+      "passed": true
+    },
+    {
+      "name": "1440订单8列与调度箭头、操作列仅详情及无异常横向溢出",
+      "passed": true
+    },
+    {
+      "name": "退回成果关联医生身份、意见、组长异常与设计师同条记录",
+      "passed": true
+    },
+    {
+      "name": "操作列实际文字起点一致、首页仅编号与操作冻结",
+      "passed": true
+    },
+    {
+      "name": "订单详情三列五行、标题间距及四张Card",
+      "passed": true
+    },
+    {
+      "name": "1366/1440/1920 Light Dark、Header稳定、五统计卡等高及折叠",
+      "passed": true
+    },
+    {
+      "name": "通知真实未读、标记已读刷新持久、仅当前业务提醒",
+      "passed": true
+    },
+    {
+      "name": "首页完整字段、两卡纵排、各最多7条和FIFO",
+      "passed": true
+    },
+    {
+      "name": "设计阶段筛选展开说明和查看全部任务、父表阶段保留",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "measurements": [
+    {
+      "target": "orders",
+      "width": 1440,
+      "client": 1168,
+      "scroll": 1168
+    },
+    {
+      "target": "tasks",
+      "width": 1440,
+      "client": 1168,
+      "scroll": 1168
+    },
+    {
+      "actionAlignment": {
+        "header": 1336,
+        "action": 1336,
+        "fixed": [
+          "sticky",
+          "relative",
+          "relative",
+          "relative",
+          "relative",
+          "relative",
+          "relative",
+          "relative",
+          "relative",
+          "relative",
+          "sticky"
+        ],
+        "before": [
+          248,
+          396,
+          562,
+          762,
+          902,
+          992,
+          1082,
+          1230,
+          1340,
+          1494,
+          1320
+        ]
+      }
+    },
+    {
+      "detailFields": [
+        {
+          "label": "订单编号",
+          "x": 272,
+          "y": 204,
+          "width": 354.65625,
+          "dtBottom": 226,
+          "ddTop": 234
+        },
+        {
+          "label": "手术项目名称",
+          "x": 654.65625,
+          "y": 204,
+          "width": 354.671875,
+          "dtBottom": 226,
+          "ddTop": 234
+        },
+        {
+          "label": "医院",
+          "x": 1037.328125,
+          "y": 204,
+          "width": 354.65625,
+          "dtBottom": 226,
+          "ddTop": 234
+        },
+        {
+          "label": "科室",
+          "x": 272,
+          "y": 280,
+          "width": 354.65625,
+          "dtBottom": 302,
+          "ddTop": 310
+        },
+        {
+          "label": "医生",
+          "x": 654.65625,
+          "y": 280,
+          "width": 354.671875,
+          "dtBottom": 302,
+          "ddTop": 310
+        },
+        {
+          "label": "患者",
+          "x": 1037.328125,
+          "y": 280,
+          "width": 354.65625,
+          "dtBottom": 302,
+          "ddTop": 310
+        },
+        {
+          "label": "设计阶段",
+          "x": 272,
+          "y": 356,
+          "width": 354.65625,
+          "dtBottom": 378,
+          "ddTop": 386
+        },
+        {
+          "label": "订单状态",
+          "x": 654.65625,
+          "y": 356,
+          "width": 354.671875,
+          "dtBottom": 378,
+          "ddTop": 386
+        },
+        {
+          "label": "负责组长",
+          "x": 1037.328125,
+          "y": 356,
+          "width": 354.65625,
+          "dtBottom": 378,
+          "ddTop": 386
+        },
+        {
+          "label": "需求数量",
+          "x": 272,
+          "y": 464,
+          "width": 354.65625,
+          "dtBottom": 486,
+          "ddTop": 494
+        },
+        {
+          "label": "设计需求",
+          "x": 654.65625,
+          "y": 464,
+          "width": 737.328125,
+          "dtBottom": 486,
+          "ddTop": 494
+        },
+        {
+          "label": "预计交付时间",
+          "x": 272,
+          "y": 540,
+          "width": 354.65625,
+          "dtBottom": 562,
+          "ddTop": 570
+        },
+        {
+          "label": "创建时间",
+          "x": 654.65625,
+          "y": 540,
+          "width": 354.671875,
+          "dtBottom": 562,
+          "ddTop": 570
+        },
+        {
+          "label": "最近更新时间",
+          "x": 1037.328125,
+          "y": 540,
+          "width": 354.65625,
+          "dtBottom": 562,
+          "ddTop": 570
+        }
+      ]
+    }
+  ]
+}

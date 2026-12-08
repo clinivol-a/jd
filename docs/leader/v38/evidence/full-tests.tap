@@ -1,0 +1,902 @@
+✔ one order row counts each requested official locked stage once and never counts a returned/pending version (1.767667ms)
+✔ filters and exports operate on exact order identities and preserve complete order progress in the result view (0.42425ms)
+✔ formal compatibility locking requires an exact existing approved selection, never a pending/returned artifact or guessed version (0.330459ms)
+✔ locked versions cannot be changed or deleted; new versions retain old history and downstream starts bind the exact formal reference (9.55625ms)
+✔ real XLSX contains two named sheets, exact rows, native dates and no patient data, formulas or publication column (23.665208ms)
+✔ Excel is the default export; purpose, scope and permissions are server-checked and failed exports leave no audit event (573.531542ms)
+✔ snapshot preserves versions with the same artifact ID and sharing never controls a formal lock (445.7895ms)
+✔ legacy artifacts without a duplicated stage field resolve the exact task stage and retain official lock after service restart (6.367958ms)
+✔ V3.8 local console supports explicit preview origins, backend OTP and preserves admin accounts (132.848625ms)
+✔ asset filters use visible business fields and combine hospital, stage, review and publication (0.534542ms)
+✔ audit business objects resolve by stable IDs, not duplicate business names (0.161583ms)
+✔ audit filters search actual presented fields, keep both reason and basis, and use local natural dates (4.1795ms)
+✔ audit changes show only readable changed fields and never dump credentials, IDs or source bytes (0.761583ms)
+✔ raw timestamp sorting is descending, stable and does not mutate persisted events (0.099292ms)
+✔ snapshot resolves stage-specific asset names and reviewer; audit redaction leaves original history unchanged (572.208041ms)
+✔ filtered export is exact, deduplicated, authorized and auditable; failed exports change no history (520.734333ms)
+✔ merged results and details use one complete ordered field definition (0.217834ms)
+✔ missing review metadata is recovered only from the exact artifact and version event (465.4015ms)
+✔ audit failure semantics never become green because the label includes through (0.185292ms)
+✔ a designated reviewer on a pending asset is not presented as an already completed review (482.664458ms)
+✔ HTTP cookie session is authority; cross-origin/locked/sales denied; source download not exposed (587.683042ms)
+✔ order preview reads the exact authorized attachment bytes; rejects foreign order/file, incomplete uploads, missing bytes and unauthorized roles (586.362375ms)
+✔ order filters combine AND, include local natural start/end dates, and match actual requested stage (4.633375ms)
+✔ home uses every authorized status, latest actual timestamp, stable ID ties, maximum seven, and does not mutate input (7.448916ms)
+✔ More separates supervisor reassignment from leader review; processing has no routine transfer or takeover (0.162542ms)
+✔ history identity dedup preserves separate same-title events and sorts epoch across timezones without changing audit data (0.113ms)
+✔ file metadata renders actual format/category/bytes without synthesizing a file or upload identity (0.182333ms)
+✔ incomplete asset linkage stays visible with an unknown stage instead of crashing the management snapshot (0.236459ms)
+✔ authorized hospital dictionary remains complete even when a hospital has no order yet; scope cannot expand (0.09625ms)
+✔ actual supervisor reassignment advances timestamp and preserves before/after identity; stale commands fail (3.952667ms)
+✔ administrator label follows operation role; employees retain names and raw identities remain intact (0.90275ms)
+✔ known isolated QA copy is projected without altering real opinions or original audit values (0.149042ms)
+✔ all admin snapshot timelines share one label while persisted review facts remain unchanged (521.702625ms)
+✔ actual connection failure and conflict remain errors, not a resolved successful command (75.910833ms)
+✔ preview uses exact order/project/task/result/version and distinct reconstruction/CAD resources without creating share/approval events (0.876125ms)
+✔ unauthorized accounts and wrong versions never receive a display resource (0.218791ms)
+✔ broken relationship, missing resource and unbound clinical artifacts fail instead of returning a fallback model (0.143125ms)
+✔ dashboard approval count includes every pending approval and doctor, with no history increment (485.552583ms)
+✔ permission requests persist without granting; duplicate/stale/out-of-scope requests rejected; approval and revoke audit (504.98625ms)
+✔ member status requires current authentication version and retains unrelated identities (471.976917ms)
+✔ merged audit sorted by real timestamps and read-only snapshots never append events (464.574917ms)
+✔ approval action cannot bypass the permission required by its application type (479.731583ms)
+✔ sales drafts in legacy storage stay private from management lists, related projections and direct reads (512.6965ms)
+✔ safe seed is opt-in, idempotent, preserves old users/hashes and no professional qualification (522.473416ms)
+✔ seed forbidden in production and conflicts never alter accounts (433.229417ms)
+✔ statistics use the same business records and stages respect request/dependency (473.071417ms)
+✔ sales role spoofing, no permission, and out-of-scope actors rejected server side (502.407666ms)
+✔ only current leader accepts, superclass cannot take over or review, stale review rejected (428.55375ms)
+✔ hospital leader change preserves existing order responsibility and audit before/after (496.664333ms)
+✔ assignment enforces order owner, stage qualification and due date; waiting dependency stays blocked (500.6665ms)
+✔ doctor review uses mandatory return reason / written approval and system default note; readonly preview (485.226708ms)
+✔ permission approval preserves basis, scope, approver, executor and no automatic professional authority (431.0415ms)
+✔ persistent actual actions and filtered metadata export; no fabricated share revoke (475.466583ms)
+✔ new sales receipt uses current hospital leader, no duplicate order, no premature tasks (447.684291ms)
+✔ actual local auth pending account approval requires evidence and grants only requested sales role (468.931042ms)
+✔ professional review authority is never implied; metadata export is separately scoped (467.391458ms)
+✔ linked sharing projects only exact approved synthetic display resources, never creates approval or changes catalog (2.6935ms)
+✔ sharing fails closed for production, ordinary accounts, real assets, unreviewed tasks and wrong relations (0.274458ms)
+✔ admin sharing counts exact durable version events; opening records does not invent visits (6.324875ms)
+✔ admin shares never merge archived orders, wrong owners, missing permissions source or different result versions (0.426458ms)
+✔ audit keyword control and its persisted condition are removed, official requested icons are used (0.950167ms)
+✔ generic historical categories split by actual event instead of sharing one invented module (1.61175ms)
+✔ login, registration, profile and security records keep their actual feature meaning (0.158ms)
+✔ filter options contain only observed functional categories in the confirmed order (0.781083ms)
+✔ table filtering and detail classification agree without changing original audit facts (1.435792ms)
+✔ authentication audit keeps the actual executor name after account removal without recreating login access (529.086875ms)
+✔ unresolved historical actors stay in global audit without creating placeholder people or changing raw records (483.2335ms)
+✔ review and system events never misidentify the applicant as the executor (486.044834ms)
+✔ console shows only backend-generated device codes; wrong/expired/consumed codes and resend are enforced (31.336958ms)
+✔ Chen keeps A identity; Li registers uniquely, is reviewed server-side and obtains only sales session (74.486209ms)
+✔ legacy approved sales seed is privately archived once, without modifying Chen (31.179375ms)
+✔ management routes are inaccessible without explicit local dev proxy capability and always disabled for public origin (115.596583ms)
+✔ parallel resend does not issue two simultaneously valid codes (0.58325ms)
+✔ production runtime rejects dev management even with a valid development proxy header (31.492125ms)
+✔ first scan binds verified phone; repeat scan logs into same account without fake WeChat OAuth (39.04475ms)
+✔ phone-first account can bind current identity; conflicts, cancelled sessions and production adapter are rejected (33.631667ms)
+✔ unregistered scan follows registration while remaining pending, and only verified sales approval grants sales access (54.492875ms)
+✔ Li fresh scan resolves unregistered phone, carries one-use proof through registration, gates approval and reuses binding (70.121458ms)
+✔ existing phone is resolved for explicit binding without registration or changing original identity/status (26.73225ms)
+✔ V1 new scan registration requires password; approved identity supports password, SMS and repeat scan without duplicate account (97.608833ms)
+✔ V1 unbinding revokes scan-derived desktop sessions while retaining independently verified credentials (31.823458ms)
+✔ V1 binding a scan identity already assigned to another account is rejected without merging (24.302708ms)
+✔ V1 pending scan candidates cannot regain access through continue after unlink, and disabled bound accounts remain blocked (27.089792ms)
+✔ V1 registration rechecks demo identity uniqueness after confirmation and does not create a duplicate bound account (33.272833ms)
+✔ HTTP desktop/mobile cookie sessions complete QR confirmation; CSRF and replay are rejected (95.399208ms)
+✔ V1 HTTP SMS registration context rejects missing password and never authorizes a pending applicant (40.368959ms)
+✔ server authenticates credentials and masks public accounts without leaking hashes (88.876ms)
+✔ account switch requires a verified target session; logout preserves other valid session (112.738833ms)
+✔ pending and disabled credentials only reach a status page, never a business session (279.791708ms)
+✔ lock requires verified password; role and permission cannot be changed by profile payload (157.436584ms)
+✔ scan confirmation uses two independent devices and password verification (113.129166ms)
+✔ expired, cancelled and refreshed QR sessions cannot complete or be replaced (272.771625ms)
+✔ account deauthorization before desktop consumption does not grant access (81.192542ms)
+✔ SMS proof is device-bound, purpose-bound, short-lived and one-use (54.919584ms)
+✔ password-required registration is pending and cannot grant roles or duplicate a phone (84.474416ms)
+✔ password reset revokes all sessions of only the verified account (278.526542ms)
+✔ binding uses a server-verified identity and existing phone proof, never creates a second account (59.206125ms)
+✔ local adapter refuses implicit production use and missing services do not fake success (0.21875ms)
+✔ V1 rejects missing, empty and weak registration passwords before consuming a valid phone proof (87.909208ms)
+✔ V1 unregistered SMS login carries a device-bound expiring registration context without creating an account (68.521042ms)
+✔ V1 approved accounts support both SMS and password; changing password rejects old credentials and revokes sessions (229.430875ms)
+✔ V1 shared registration/recovery/change form policy rejects blank, mismatched and malformed passwords (0.355583ms)
+✔ only Chen receives a non-destructive copy of legacy A data; all later writes are account-scoped (0.45125ms)
+✔ a captured old-account adapter stays bound when a new account mounts and cleanup saves (0.075083ms)
+✔ risk permits are required, bound to device/phone/purpose, expiring and one-use; closed/failed challenge sends no SMS (31.28575ms)
+✔ all SMS purposes use the same enforced security boundary (203.239125ms)
+✔ organization ID comes from isolated directory, requests remain pending and cannot self-create a selectable unit (65.290708ms)
+✔ new verified SMS login yields context without creating an account; registration remains explicit (24.791833ms)
+✔ Li trusted demo phone comes only from confirmed server identity, stays read-only, then requires password/review and supports all login credentials (89.434459ms)
+✔ wecom is a separate credential: trusted existing Chen requires confirmation and remains the original designer; member identity alone grants no role (30.317208ms)
+✔ wecom without trusted phone follows SMS verification; new accounts retain pending state, existing ones do not re-register (61.304959ms)
+✔ no official provider returns fake authorization when unconfigured (28.886959ms)
+✔ HTTP SMS endpoint cannot bypass server risk proof; proof from another browser and fake provider flags are rejected (61.120375ms)
+✔ resetting Li does not change Chen enterprise binding or another-account registration context (40.163291ms)
+✔ actual client field validators return independent required-field errors and precise password messages (34.25125ms)
+✔ production cannot initialize the local account/scan adapter even when explicitly requested (0.08525ms)
+✔ report requires two photos and rejects other owners (2.70075ms)
+✔ PACS connection failure, selection and immutable original identity (0.3525ms)
+✔ sensitive patient data encrypted, not serialized as plaintext (0.477542ms)
+✔ no invented existing artifacts, owner boundaries and publication enforced (0.489333ms)
+✔ one share per approved order, wrong phone denied, authorized OTP, revoke (1.369917ms)
+✔ natural completed month, incomplete local projection never exportable (0.446416ms)
+✔ export requires verified account and approved image; actual XLSX and export audit (23.676166ms)
+✔ HTTP enforces role, method and origin; production adapter absent (416.011416ms)
+✔ V3.2 national identity validates checksum and birth date (0.26475ms)
+✔ V3.2 sample is excluded from business insurance and wrong stage cannot share (2.884ms)
+✔ V33 stable demo chain is explicit; completion alone, wrong task and production user cannot publish (2.652875ms)
+✔ V33 two stages, unique IDs and version shares; revoked/unpublished fail closed (3.649459ms)
+✔ V33 authorized image and model, OTP access and no original geometry bytes (8.208042ms)
+✔ V33 XLSX embeds correct distinct order images; masked list and explicit missing-field feedback (23.134ms)
+✔ V33 incomplete preview files and all unfinished stage states remain unshareable (0.546167ms)
+✔ V33 review approval and publication approval are independently enforced (0.359875ms)
+✔ V35 isolated demo accepts any non-empty digits after send, consumes code and returns scoped readonly proof (5.648542ms)
+✔ V35 empty/non-numeric codes cannot pass; expired codes still require sending again (0.630834ms)
+✔ V35 allowed phone, share token, publication and revocation checks remain effective (0.504791ms)
+✔ V35 default service retains strict OTP and does not accept frontend enable flags (0.363917ms)
+✔ V35 production rejects enabling arbitrary numeric verification even when option is requested (51.076708ms)
+✔ measured capacity grows with viewport, never inserts fake rows, and keeps the former first row on resize (0.773583ms)
+✔ same-name cases stay distinct by task/project/order IDs; reviewer identity and AND filters remain exact (6.79925ms)
+✔ shared adapters cover all complete lists without altering export semantics (3.05625ms)
+✔ dashboard secondary routes survive refresh and retain their own navigation identity (0.516125ms)
+✔ structured content wins without overwriting conflicting original fields, media IDs survive (0.973625ms)
+✔ eight seeded requirements are distinct and only unchanged explicit fixture wording is upgraded (9.50125ms)
+✖ order ID association carries identical structured requirements into every authorized designer task (2.427541ms)
+✔ detail fields and project/task column orders stay shared without changing stage cards or activity IDs (4.961708ms)
+✔ timeline presents actual task stages without assigning order events to reconstruction or losing opinions (8.149084ms)
+✔ controlled shared demo wording upgrade keeps originals and skips edited content (0.248708ms)
+✔ designer project fixture wording is specific, read-only and never replaces sales or edited requirements (15.579875ms)
+✔ shared schema order; formal sales ownership and newest valid timestamp do not depend on viewer or array order (0.781625ms)
+✔ stable event IDs, real actor, chronological order, reviewer note and system default are preserved without synthesizing events (0.171792ms)
+✔ pending aggregate uses one application identity and actual permission per type (0.185458ms)
+✔ same doctor flows sales creation → return → resubmit → approve; immutable histories match admin, survive restart and enforce scope/version/basis (540.354417ms)
+✔ fixture completion is limited to untouched identified seed stubs; archived synthetic previews are real bytes, no arbitrary events for user documents (466.392875ms)
+✔ incoming synthetic seed projection never overwrites an existing browser-edited doctor (0.140834ms)
+✔ known untouched first two fixtures have separate sources, invitation does not set formal ownership (31.363625ms)
+✔ source presentation never exposes invite code and does not mutate real provenance (0.345916ms)
+✔ doctor review explicit names, required return cause, default-vs-human note, immutable resubmission history (26.633542ms)
+✔ legacy review events use presentation mapping without deleting audit or inventing a return cause (0.207208ms)
+✔ PDF preview is a raster derivative, not source PDF (123.015458ms)
+✔ HTTP ordinary sales cannot download original qualifications; owner preview only, sensitive local store blocked (33.056166ms)
+✔ hospital leaders require a chosen area, regional mandate and real enabled permissions (1.501708ms)
+✖ hospital-specific and incumbent mandate is retained only with valid permissions (0.6035ms)
+✔ enabled sales without an existing hospital assignment remain eligible; disabled or non-sales do not (0.088042ms)
+✔ displayed hospital choices agree with service validation, including a newly approved sales account (459.081666ms)
+✔ confirmed two-leader regions cannot be bypassed by old hospital ownership and survive reload without overwriting later edits (439.72625ms)
+✔ persistent hospital, departments, authorised sales scope, stable IDs and historical aliases survive restarts (482.419ms)
+✔ doctor approval gates the same hospital/department selection and unowned authorized doctors; full single-order linkage (525.256208ms)
+✔ disabled directories block new work but preserve existing order identity, deadline and responsibility (471.361125ms)
+✔ supervisor menus and deadline display cover all six order states without rewriting facts (0.28775ms)
+✔ real archived qualification bytes and trusted invite submissions are scoped, stable, and never imply approval (535.768708ms)
+✔ leader qualification requires actual enabled business permissions, never an implicit super-admin takeover (487.097667ms)
+✔ review correction shares doctor source with sales, preserves returns, and disable/restore enforce institution validity (430.9915ms)
+✔ institution changes preserve the current designer/professional UI, frozen professional interfaces, global styles and tokens (53.372208ms)
+✔ hospital fixtures have sourced names and complete telephone numbers (0.421583ms)
+✔ directory migration preserves stable IDs, relationships, audit events and later user edits (466.490583ms)
+✔ production authentication mode does not migrate hospital catalog (476.659958ms)
+✔ member organizations resolve stable directory IDs without syncing hospitals into registration (484.22075ms)
+✔ member and role filters combine exact role, organization ID and status with visible name search (0.108666ms)
+✔ master hospital names and contacts are shared by admin and sales projections without new business records (508.410583ms)
+✔ wide tables pin first three and final columns; filters combine without guessing legacy city (1.40525ms)
+✔ hospital and department edits work without reasons; destructive status changes still require them and retain audit (486.265417ms)
+✔ organization edits omit reasons but status transition and version checks remain (474.53775ms)
+✔ application roles are persisted, permission-protected, versioned and do not change existing account grants (477.347333ms)
+✔ registration, applicant resubmission and approval validate enabled roles from the same directory (551.911208ms)
+✔ registration HTTP options reflect administrator configuration and omit disabled roles without exposing audit data (486.260833ms)
+✔ new application role has a stable server ID, survives reload, is selectable and cannot auto-grant workspace access (453.37625ms)
+✔ real leader roles resolve from account, active organization and current configured regions, never body role (1310.001875ms)
+✔ return, edit/resubmit with same number, accept once, assign actual linked task, restart persistence (1220.190791ms)
+✔ assignment retry idempotence, stale conflicts, reasoned adjustment, and immutable executing assignment (1253.040333ms)
+✔ preassign downstream leaves state unstarted and real formal-lock gate rejects CAD start (1251.304042ms)
+✔ foreign/current owner, revoked region/permission, disabled accounts and engineers are denied server-side (1200.614958ms)
+✔ invalid date/qualification and changed acceptance cannot mutate data or consume a number (1075.395917ms)
+✔ additive seed never duplicates or overwrites edited fixtures, actor history, credentials or business numbers (1083.375834ms)
+✔ stat cohorts use exact shared counts with history-inclusive dates and grouped task rows (1023.398541ms)
+✔ real cookie HTTP leader entry excludes superadmin, arbitrary body roles, unowned attachments and legacy admin entry (1131.25475ms)
+✖ all frozen UI, Header/Sidebar and professional code remain byte-identical to b77b92d (100.485042ms)
+✖ 20/16 baseline → new authenticated HTTP order → return/resubmit → idempotent acceptance → 21/17 → server restart (100.702958ms)
+✖ one atomic migration retains verified identities, archives unmatched records and builds 16 linked projects with five/six states (7.281625ms)
+✖ missing authorization or stage capabilities leaves the persistent database byte-identical (5.073833ms)
+✖ new draft → return → resubmit → acceptance → assignment keeps one number/project and survives service restart (6.511333ms)
+✔ shared insurance reads same authorized order, valid encrypted patient and exact approved task/result, ignoring posted fields (31.740584ms)
+✔ missing identity/approval/model/linked task or version does not invent an export or publish/share permit (1.11075ms)
+✔ same approved isolated professional asset yields a valid static PNG without changing approval/history (363.589791ms)
+✔ no-professional-position registration remains pending and approved identity has no automatic workbench access (503.424208ms)
+✔ no-professional-position cannot register under a hospital or masquerade as a management role (509.652375ms)
+✖ member regions persist, constrain future hospital candidates and reject stale global changes (495.024584ms)
+✔ explicitly removing a professional position keeps identity and tasks, but never leaves professional edit permissions (464.096917ms)
+✔ real HTTP session gains only the saved management role and regional scope, never a sales or designer workspace (982.32975ms)
+✔ one shared catalog gives all three roles the same fourteen management rows, without professional rights (0.82775ms)
+✔ server rejects conflicting roles, employee grants, out-of-bounds leader rights and incomplete administrator rights (466.933708ms)
+✔ saved leader scope is authoritative, durable and narrowed regions never retain legacy hospital access (522.148ms)
+✔ role transitions preserve account identity, professional capability and all unrelated business data (470.163958ms)
+✔ legacy partial administrator is never expanded by reading, and normalization respects the pending application (504.551584ms)
+✔ legacy permission endpoints cannot bypass a normalized role configuration (507.358458ms)
+✔ normalized leaders cannot lose all regions through the legacy regional endpoint (471.852334ms)
+✔ HTTP persisted member configuration changes actual sessions and enforces role and scope, with stale saves rejected (986.722792ms)
+✔ institution permissions authorize only their own writes; review permission cannot edit members (495.69375ms)
+✔ only the previous complete administrator grant retains legacy institution access (0.099792ms)
+✔ all eight catalog projects show the same patient name in project and every task without replacing identifiers (8.432292ms)
+✔ known original task names match across upstream and CAD while all original IDs stay unchanged (0.1555ms)
+✔ actual supplied names always win and unknown or production identities are never filled from demo names (0.109167ms)
+✔ report console exposes only the current browser codes and allowlisted demo accounts (0.560584ms)
+✔ expired and exhausted codes are unavailable and empty browsers receive none (0.317459ms)
+✔ Preview state remains encrypted and unchanged reads do not write (16.279334ms)
+✔ Preview concurrent cross-device mutations survive conditional-write conflict (410.783625ms)
+✔ Preview transport preserves multiple HttpOnly cookies and binary response (1.41075ms)
+✔ SDK conditional conflict must be matched by class because name is Error (0.062709ms)
+✔ Preview also retries Blob concurrent-operation 409 without discarding changes (390.357208ms)
+✔ company directory filters internal choices, preserves legacy links, and separates hospital registration (434.809667ms)
+✔ national coverage and hospital edits keep concrete hospital and department IDs with original leader history (455.009459ms)
+✔ latest doctor formal submission ignores draft creation, review and ordinary updates (0.175209ms)
+✔ sales management scope is server-authorized and independent, archive enforces handover and ends access (484.522666ms)
+✔ audit registration decisions use reviewer ID and never submitter ID (464.152125ms)
+✔ administrator-owned organization IDs persist, rename projects latest name but preserves application snapshots; requests cannot self-authorize (468.56075ms)
+✔ real account return → protected applicant feedback → verified amendment → approval, one account and preserved history (497.860416ms)
+✔ returned account cannot be reopened by an administrator; only applicant resubmission returns it to pending (453.428875ms)
+✔ doctor correction, disable/restore use stable history and qualification checks; draft stays outside review (466.491333ms)
+✔ permission review shares application identity, preserves failed opinion, reopens without grant and grants exactly once (452.797708ms)
+✔ review projection has exact fields and excludes legacy unrelated application types without deleting data (0.151208ms)
+✔ isolated samples cover every review state, stay stable across restart, and retain real actor audit identity (497.323667ms)
+✔ processed seed doctor recovers missing origin events without altering genuine audit or duplicating records (487.003375ms)
+✔ additive company/member/audit catalog persists all states and survives edits and restarts (483.534458ms)
+✔ role options follow career, sales managers retain independent server grants and compound duties (450.009375ms)
+✔ temporary disabling is reversible, archived identity cannot bypass rehire (523.922458ms)
+✔ return opinion updates only untouched isolated account and preserves reviewer time (453.63525ms)
+✔ existing composite management grants survive a sales-role save and cannot be newly fabricated (448.709083ms)
+✔ supplemental demo data stays disabled outside explicit local demo mode (39.746875ms)
+✔ an internal member can wait without a professional position or any management capability, with real audit and stale-write protection (511.00125ms)
+✔ old engineering labels consolidate with traceable IDs and no account permission changes (460.673ms)
+✔ member and registration role names use the configured catalog while stable permission keys remain (470.39825ms)
+✔ regional mappings are editable, durable and constrain both browser options and direct hospital saves (499.280708ms)
+✔ clearing regions removes eligibility; invalid, unauthorized and stale changes cannot alter configuration (451.016458ms)
+✔ an engineer can receive and lose a management role without losing the same account or professional permissions (500.422791ms)
+✔ administrator role cannot be self-applied, cannot be granted by sales and the last administrator is protected (397.200875ms)
+✔ incomplete legacy save is rejected without broadening existing granular permissions (360.143834ms)
+✔ four buckets use authorized orders, natural months and actual completion timestamps (19.7545ms)
+✔ business classification, ownership, scope and state changes share source records (10.814917ms)
+✔ unauthorized orders and nonexistent event targets do not leak via dynamic items (5.247166ms)
+✔ todo detail tabs contain only authorized returned or draft orders (8.568917ms)
+✔ all three doctor entrances share required fields and evidence validation (1.583583ms)
+✔ V26 doctor fixtures are complete, stable, isolated and safely repeatable (27.257708ms)
+✔ draft deletion checks actor, state, review history, cases and orders without cascading (14.264292ms)
+✔ doctor creation is recorded once, subsequent saves remain updates (15.9835ms)
+✔ invitation OTP expires, scopes identity, rate limits, prevents replay and caps attempts (1.659125ms)
+✔ local invitation transport scopes sales sessions, validates source and queues leads without granting ownership (79.892916ms)
+✔ fixture migration is idempotent and preserves existing actions, attachments, IDs and custom people (20.209167ms)
+✔ V2 statuses migrate without rewriting audit actors, timestamps, ownership or attachments (6.246375ms)
+✔ V2.5 fills only identified fixture missing phones and preserves entered contacts (7.624666ms)
+✔ new orders save, edit and submit without service or service validation (3.355666ms)
+✔ historical service data is preserved through save and submission (0.242292ms)
+✖ overview uses exact rows and leaves attachments/stages/activity byte-identical (21.327209ms)
+✔ clinical and design requirements persist independently; case identity cannot be replaced (23.212084ms)
+✔ submission rejects past/today/invalid dates, CAD without upstream and filename-only uploads (11.042583ms)
+✔ one case may serve multiple orders; acceptance remains isolated and assigns a team before starting (9.643ms)
+✖ ordinary sales cannot create historical access requests; migration preserves user records (17.924209ms)
+✔ local service independently rejects unauthenticated, mismatched-owner, past-date and ungranted history requests (158.829458ms)
+✔ fixtures cover states with real synthetic event chains, valid times, stable case identity and assigned teams (23.56925ms)
+✔ explicit V23 scene appends and never clears user orders, cases, doctors, attachments or audit; repeat load refused (32.659209ms)
+✔ only creator drafts can be deleted, cases and other orders survive, audit retained and counts recomputed (11.672125ms)
+✔ migration repairs only known placeholder identities and reliable event times; no future history or project links fabricated (11.30075ms)
+✔ actual fixture file payloads have PDF, PNG and NIfTI headers and consistent declared sizes (18.705917ms)
+✔ processing and completed orders use agreed date; unapproved states stay pending (12.755375ms)
+✔ approval commits the agreed deadline without a separate scheduling event (17.70725ms)
+✔ migration removes only superseded isolated scheduling records and preserves real history (16.481125ms)
+✖ V30 manual patient order creates internal association without requiring a Case selection or overwriting existing records (19.776166ms)
+✔ V30 editing patient name does not mutate legacy shared Case or other orders; old links survive normal save (5.925583ms)
+✔ V30 shared validation requires patient, not selected Case; media cannot replace formal imaging (5.461334ms)
+✔ V30 schema rejects raw HTML formats, external/blob URLs, invalid media types, pending/oversize media and foreign owners (5.00075ms)
+✔ manager saves managed sales without a hospital field; current responsibility changes update reads without reauthorization (491.859042ms)
+✔ managed sales may have no hospitals yet; empty scope stays empty and does not grant regional dispatch (551.301833ms)
+✔ V28 additive initialization provides 20+ authorized recent records and preserves edits and deletion (33.276083ms)
+✔ V28 one todo source preserves object/state/time/route identity and ranked order (38.463334ms)
+✔ actual Vite sales validator resolves auth origin and keeps session/owner/field checks (496.897875ms)
+✔ five card queries derive from visible records; another owner has an isolated dataset (19.736958ms)
+✔ 3/6 month rolling visibility and grants are enforced on direct detail access (6.883625ms)
+✔ doctor draft, upload metadata, submission, admin return/resubmit/pass and unique owner (6.741042ms)
+✔ order draft-submit-accept-stage-confirm-complete, no shortcuts and no fabricated future events (12.1125ms)
+✔ unauthorized hospital, duplicate doctor phone and restricted order writes fail (11.993917ms)
+✔ assignment request does not overwrite ownership before approval (5.786417ms)
+✔ calendar months use local dates at the UTC month boundary (9.650791ms)
+✔ administrator rejection requires a reason and sales cannot cancel (5.821334ms)
+✔ permission grants are scoped per action, self approval and wrong account fail (6.735834ms)
+✔ doctor reassignment does not rewrite historical order owner or ID associations (5.9155ms)
+✔ incomplete draft is saved but atomic submit fails without partial state (8.971333ms)
+✔ six order states; acceptance creates stable project/task IDs; completion requires confirmation (6.445958ms)
+✔ other PDF cannot satisfy practice proof; the same format in practice region can (5.742875ms)
+✔ share event HTTP routes enforce methods, account scope, proof and Viewer delivery (42.241125ms)
+✔ 16 stable isolated records, 12 successes, 2 viewers, newest success and real events preserved (2.65275ms)
+✔ production cannot seed; foreign owners rejected (0.1985ms)
+✔ sales display accepts only reliably named doctor/patient; failures collapse without changing audit (0.218ms)
+✔ new shares record actual initiator, order doctor and stable result/task identities without invented views (3.308542ms)
+✔ successful copies record link/image exactly once by event ID (0.680333ms)
+✔ page open retries and reload session do not inflate views; reading Drawer is side effect free (0.353416ms)
+✔ failed verification records unknown identity, dedupes a repeated attempt and never counts as viewer (0.748916ms)
+✔ correct OTP alone is not access authorization, denied verified phones remain non-viewers (0.503ms)
+✔ OTP and resource fetches alone do not count; only proof-bound Viewer-ready counts once (0.5215ms)
+✔ same person in a new visit can view twice; refresh/retry stays once and identities are stable (0.484667ms)
+✔ known authorized identity uses trusted mapping, never a user-supplied name (0.290167ms)
+✔ reconstruction and CAD shares isolate events and reject cross-stage proof or visit reuse (0.371792ms)
+✔ owner/scope permissions are checked for records and copy; revoked/version-changed shares stay blocked (5.680875ms)
+✔ events survive service reconstruction and pagination keeps distinct records (1.513875ms)
+✔ legacy records and pre-existing audit are preserved without fabricating confirmed Viewer events (0.1765ms)
+✔ real HTTP sessions → sales submit → leader decision → administrator supervision → assigned designer projection, with CSRF and role enforcement (675.609584ms)
+✔ a shared project expands to four independent task rows and searches only its visible business number (12.944667ms)
+✔ sales cache replaces only authoritative shared records and preserves local history and read state (0.180208ms)
+✔ linked-only projections exclude archived business while preserving doctor activity and read state (1.200542ms)
+✔ draft is visible only to its sales owner; every management role sees it only after actual submission (15.306292ms)
+✔ draft save, first submit, retries, return/resubmit, acceptance and four assigned tasks use one record (61.708791ms)
+✔ validation and atomic failure never consume a number, and stale versions cannot overwrite state (68.668875ms)
+✔ unrelated accounts, unsupported capabilities and cross-hospital users are denied (11.522916ms)
+✔ task entry, dependency gates and submissions keep order/project/task/result/event identity (36.271667ms)
+✔ independent service instances share a unique monotonic allocator (7.702834ms)
+✔ partial drafts persist without a formal number and deletion preserves their identity audit (10.132167ms)
+✔ verified isolated legacy return preserves original number; unknown history is never renumbered (9.93675ms)
+✔ server project status includes other assignees without leaking their tasks or granting audit access (10.051584ms)
+✔ draft/save/edit/submit/return/resubmit keep stable IDs and historical submitted number (8.728834ms)
+✔ all four todo kinds use stable identity and hospital IDs, not doctor names (56.160666ms)
+✔ task expansion remains project-grouped/stage-ordered/authorized and project-ID searchable (1.747709ms)
+✔ all known designer demo projects have project delivery dates, independent of task deadlines and without overriding confirmed orders (11.868666ms)
+✔ review submissions do not impersonate reviewers and mirrored event IDs remain traceable (0.887834ms)
+✖ current numbering authorization preserves all non-adapter UI, auth, CAD and tokens (7.466416ms)
+ℹ tests 341
+ℹ suites 0
+ℹ pass 329
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14458.465583
+
+✖ failing tests:
+
+test at tests/design-demand.test.mjs:8:1
+✖ order ID association carries identical structured requirements into every authorized designer task (2.427541ms)
+  Error: 订单受理和专业任务分配须由当前负责组长执行。
+      at file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:181:93
+      at UnifiedBusinessService.transaction (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:41:24)
+      at UnifiedBusinessService.manage (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:176:21)
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/design-demand.test.mjs:8:1151)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    status: 403
+  }
+
+test at tests/hospital-selectors-20261126.test.mjs:18:1
+✖ hospital-specific and incumbent mandate is retained only with valid permissions (0.6035ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'scoped',
+  -   'current'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/hospital-selectors-20261126.test.mjs:20:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'scoped', 'current' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/linked-demo-freeze.test.mjs:4:1
+✖ all frozen UI, Header/Sidebar and professional code remain byte-identical to b77b92d (100.485042ms)
+  AssertionError [ERR_ASSERTION]: src/index.css
+  + actual - expected
+  ... Skipped lines
+  
+  + Buffer(106315) [Uint8Array] [
+  - Buffer(106146) [Uint8Array] [
+      64,
+      105,
+      109,
+      112,
+      111,
+  ...
+      10,
+  +   47,
+  +   42,
+  +   32,
+  +   70,
+  +   105,
+  +   120,
+  +   101,
+  +   100,
+  +   32,
+  +   99,
+  +   111,
+  +   108,
+  +   117,
+  +   109,
+  +   110,
+  +   115,
+  +   32,
+  +   114,
+  +   101,
+  +   116,
+  +   97,
+  +   105,
+  +   110,
+  +   32,
+  +   84,
+  +   68,
+  +   101,
+  +   115,
+  +   105,
+  +   103,
+  +   110,
+  +   32,
+  +   115,
+  +   116,
+  +   105,
+  +   99,
+  +   107,
+  +   121,
+  +   32,
+  +   112,
+  +   111,
+  +   115,
+  +   105,
+  +   116,
+  +   105,
+  +   111,
+  +   110,
+  +   105,
+  +   110,
+  +   103,
+  +   59,
+  +   32,
+  +   111,
+  +   110,
+  +   108,
+  +   121,
+  +   32,
+  +   111,
+  +   114,
+  +   100,
+  +   105,
+  +   110,
+  +   97,
+  +   114,
+  +   121,
+  +   32,
+  +   102,
+  +   105,
+  +   114,
+  +   115,
+  +   116,
+  +   32,
+  +   99,
+  +   101,
+  +   108,
+  +   108,
+  +   115,
+  +   32,
+  +   97,
+  +   110,
+  +   99,
+  +   104,
+  +   111,
+  +   114,
+  +   32,
+  +   116,
+  +   97,
+  +   115,
+  +   107,
+  +   32,
+  +   114,
+  +   101,
+  +   108,
+  +   97,
+  +   116,
+  +   105,
+  +   111,
+  +   110,
+  +   115,
+      46,
+  +   32,
+  +   42,
+  +   47,
+  +   10,
+  +   46,
+      97,
+      112,
+      112,
+      45,
+      116,
+  ...
+      100,
+  +   58,
+  +   110,
+  +   111,
+  +   116,
+  +   40,
+  +   46,
+  +   116,
+  +   45,
+  +   116,
+  +   97,
+  +   98,
+  +   108,
+  +   101,
+  +   95,
+  +   95,
+  +   99,
+  +   101,
+  +   108,
+  +   108,
+  +   45,
+  +   45,
+  +   102,
+  +   105,
+  +   120,
+  +   101,
+  +   100,
+  +   45,
+  +   108,
+  +   101,
+  +   102,
+  +   116,
+  +   41,
+  +   58,
+  +   110,
+  +   111,
+  +   116,
+  +   40,
+  +   46,
+  +   116,
+  +   45,
+  +   116,
+  +   97,
+  +   98,
+  +   108,
+  +   101,
+  +   95,
+  +   95,
+  +   99,
+  +   101,
+  +   108,
+  +   108,
+  +   45,
+  +   45,
+  +   102,
+  +   105,
+  +   120,
+  +   101,
+  +   100,
+  +   45,
+  +   114,
+  +   105,
+  +   103,
+  +   104,
+  +   116,
+  +   41,
+      32,
+      123,
+      32,
+      112,
+      111,
+  
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-freeze.test.mjs:5:326)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 40 69 6d 70 6f 72 74 20 22 74 61 69 6c 77 69 6e 64 63 73 73 22 3b 0a 0a 2a 20 7b 20 62 6f 78 2d 73 69 7a 69 6e 67 3a 20 62 6f 72 64 65 72 2d 62 6f 78 ... 106265 more bytes>,
+    expected: <Buffer 40 69 6d 70 6f 72 74 20 22 74 61 69 6c 77 69 6e 64 63 73 73 22 3b 0a 0a 2a 20 7b 20 62 6f 78 2d 73 69 7a 69 6e 67 3a 20 62 6f 72 64 65 72 2d 62 6f 78 ... 106096 more bytes>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/linked-demo-http.test.mjs:3:1
+✖ 20/16 baseline → new authenticated HTTP order → return/resubmit → idempotent acceptance → 21/17 → server restart (100.702958ms)
+  Error: 订单受理和专业任务分配须由当前负责组长执行。
+      at file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:181:93
+      at UnifiedBusinessService.transaction (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:41:24)
+      at UnifiedBusinessService.manage (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:176:21)
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-http.test.mjs:9:115)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    status: 403
+  }
+
+test at tests/linked-demo-migration.test.mjs:12:1
+✖ one atomic migration retains verified identities, archives unmatched records and builds 16 linked projects with five/six states (7.281625ms)
+  Error: 订单受理和专业任务分配须由当前负责组长执行。
+      at file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:181:93
+      at UnifiedBusinessService.transaction (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:41:24)
+      at UnifiedBusinessService.manage (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:176:21)
+      at setup (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-migration.test.mjs:10:323)
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-migration.test.mjs:12:164)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    status: 403
+  }
+
+test at tests/linked-demo-migration.test.mjs:13:1
+✖ missing authorization or stage capabilities leaves the persistent database byte-identical (5.073833ms)
+  Error: 订单受理和专业任务分配须由当前负责组长执行。
+      at file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:181:93
+      at UnifiedBusinessService.transaction (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:41:24)
+      at UnifiedBusinessService.manage (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:176:21)
+      at setup (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-migration.test.mjs:10:323)
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-migration.test.mjs:13:126)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    status: 403
+  }
+
+test at tests/linked-demo-migration.test.mjs:14:1
+✖ new draft → return → resubmit → acceptance → assignment keeps one number/project and survives service restart (6.511333ms)
+  Error: 订单受理和专业任务分配须由当前负责组长执行。
+      at file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:181:93
+      at UnifiedBusinessService.transaction (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:41:24)
+      at UnifiedBusinessService.manage (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/server/unified/service.mjs:176:21)
+      at setup (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-migration.test.mjs:10:323)
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/linked-demo-migration.test.mjs:14:146)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    status: 403
+  }
+
+test at tests/member-layers-20261127.test.mjs:36:1
+✖ member regions persist, constrain future hospital candidates and reject stale global changes (495.024584ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/member-layers-20261127.test.mjs:45:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /须配置/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/sales-order-fields.test.mjs:7:1
+✖ overview uses exact rows and leaves attachments/stages/activity byte-identical (21.327209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+  
+    '<h2>资料附件</h2>\n' +
+      '        <Table\n' +
+      '          className="app-table sales-order-file-table"\n' +
+      '          rowKey="id"\n' +
+      '          data={order.materials}\n' +
+  ...
+      '          columns={[\n' +
+  +   '            { colKey: "name", fixed: "left", title: "文件名", ellipsis: true, width: 220, cell: ({row}) => <Button className="sales-order-link sales-order-file-name" variant="text" theme="primary" onClick={()=> { if(isImaging(row)||row.type==="application/pdf" || row.type.startsWith("image/")) void showFile(row); else void MessagePlugin.info("此类型仅可在获授权的专业影像视窗查看。"); }}>{row.name}</Button> },\n' +
+  -   '            { colKey: "name", title: "文件名", ellipsis: true, width: 220, cell: ({row}) => <Button className="sales-order-link sales-order-file-name" variant="text" theme="primary" onClick={()=> { if(isImaging(row)||row.type==="application/pdf" || row.type.startsWith("image/")) void showFile(row); else void MessagePlugin.info("此类型仅可在获授权的专业影像视窗查看。"); }}>{row.name}</Button> },\n' +
+      '            {\n' +
+  +   '              colKey: "category", fixed: "left",\n' +
+  -   '              colKey: "category",\n' +
+      '              title: "类别",\n' +
+      '              width: 110,\n' +
+      '              cell: ({ row }) => (isImaging(row) ? "医学影像" : "其他附件"),\n' +
+      '            },\n' +
+      '            {\n' +
+  +   '              colKey: "type", fixed: "left",\n' +
+  +   '              title: "格式",\n' +
+  -   '              colKey: "type",\n' +
+  -   '              title: "类型",\n' +
+      '              width: 85,\n' +
+      '              cell: ({ row }) => row.name.split(".").at(-1)?.toUpperCase(),\n' +
+      '            },\n' +
+      '            {\n' +
+      '              colKey: "size",\n' +
+  ...
+      '            {\n' +
+  +   '              colKey: "actions", fixed: "right",\n' +
+  -   '              colKey: "actions",\n' +
+      '              title: "操作",\n' +
+      '              width: 160,\n' +
+      '              cell: ({ row }) => (\n' +
+      '                <div className="sales-actions-inline">\n' +
+      '                  {(row.type === "application/pdf" ||\n' +
+  
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/sales-order-fields.test.mjs:7:679)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<h2>资料附件</h2>\n        <Table\n          className="app-table sales-order-file-table"\n          rowKey="id"\n          data={order.materials}\n          tableLayout="fixed"\n          empty="暂无已上传附件"\n          columns={[\n            { colKey: "name", fixed: "left", title: "文件名", ellipsis: true, width: 220, cell: ({row}) => <Button className="sales-order-link sales-order-file-name" variant="text" theme="primary" onClick={()=> { if(isImaging(row)||row.type==="application/pdf" || row.type.startsWith("image/")) void showFile(row); else void MessagePlugin.info("此类型仅可在获授权的专业影像视窗查看。"); }}>{row.name}</Button> },\n            {\n              colKey: "category", fixed: "left",\n              title: "类别",\n              width: 110,\n              cell: ({ row }) => (isImaging(row) ? "医学影像" : "其他附件"),\n            },\n            {\n              colKey: "type", fixed: "left",\n              title: "格式",\n              width: 85,\n              cell: ({ row }) => row.name.split(".").at(-1)?.toUpperCase(),\n            },\n            {\n              colKey: "size",\n              title: "大小",\n              width: 90,\n              cell: ({ row }) => (row.size / 1024).toFixed(1) + " KB",\n            },\n            {\n              colKey: "uploadedBy",\n              title: "上传人",\n              width: 110,\n              cell: ({ row }) =>\n                row.uploadedBy === data.ownerId\n                  ? ownerName\n                  : row.uploadedBy || "未记录",\n            },\n            {\n              colKey: "uploadedAt",\n              title: "上传时间",\n              width: 150,\n              cell: ({ row }) =>\n                row.uploadedAt ? formatDateTime(row.uploadedAt) : "未记录",\n            },\n            {\n              colKey: "status",\n              title: "状态",\n              width: 90,\n              cell: ({ row }) =>\n                row.status === "success" ? "已上传" : "旧记录待核验",\n            },\n            {\n              colKey: "actions", fixed: "right",\n              title: "操作",\n              width: 160,\n              cell: ({ row }) => (\n                <div className="sales-actions-inline">\n                  {(row.type === "application/pdf" ||\n                    row.type.startsWith("image/") || isImaging(row)) && (\n                    <Button\n                      className="sales-order-link" variant="text"\n                      theme="primary"\n                      onClick={() => void showFile(row)}\n                    >\n                      预览\n                    </Button>\n                  )}\n\n                </div>\n              ),\n            },\n          ]}\n        />\n      </Card>\n      <Card bordered={false} className="project-stages-card">\n        <div className="section-heading">\n          <h2>设计阶段</h2>\n        </div>\n        <div className="project-stages">\n          {stages.map((name, index) => {\n            const stage = order.stages.find((s) => s.name === name);\n            const assigned = !!stage?.owner;\n            const state =\n              stage?.status || "未开始";\n            const artifact = order.materials.find(\n              (f) => stage?.status === "已完成" && f.id === stage?.artifactId && f.status === "success" && (f.type.startsWith("image/") || f.type === "application/pdf"),\n            );\n            return (\n              <section className="project-stage sales-design-stage" key={name}>\n                <div className="project-stage-title">\n                  <h3>\n                    {String(index + 1).padStart(2, "0")} {name}\n                  </h3>\n                  <ProjectStatus\n                    status={\n                      state as Parameters<typeof ProjectStatus>[0]["status"]\n                    }\n                  />\n                </div>\n                <p>负责人：{stage?.owner || (state==="进行中"?"待核实":"待分配")}</p>\n                <div className="sales-stage-progress"><Tooltip content={stageProgress(state,index)}><span>{stageProgress(state,index)}</span></Tooltip><StageShare orderId={order.id} stage={name} completed={state==="已完成"} data={data}/></div>\n              </section>\n            );\n          })}\n        </div>\n      </Card>\n\n      <Card bordered={false} className="project-flow-card">\n        <h2>操作记录</h2>\n        <div className="timeline">\n          {events.length ? (\n            events.map((event) => (\n              <div className="timeline-item" key={event.id}>\n                <i />\n                <div>\n                  <strong>\n                    {event.title}\n                    {event.stage && (\n                      <span className="flow-source">{event.stage}</span>\n                    )}\n                  </strong>\n                  <p>\n                    <span className="timeline-meta">\n                      {formatDateTime(event.at)} ·{" "}\n                      {event.actor === data.ownerId\n                        ? ownerName\n                        : event.actor.replace("（隔离测试）", "")}\n                    </span>\n                    <span className="timeline-note">{event.detail}</span>\n                  </p>\n                </div>\n              </div>\n            ))\n          ) : (\n            <Empty description="暂无已发生的操作记录" />\n          )}\n        </div>\n      </Card>\n      {imaging&&<ImagingPreview owner={data.ownerId} file={imaging} onClose={()=>setImaging(null)}/>}\n      <Dialog\n        visible={!!preview}\n        header="资料预览"\n        footer={false}\n        width="80%"\n        onClose={() => setPreview(null)}\n      >\n        {preview &&\n          (preview.image ? (\n            <img\n              alt="订单附件预览"\n              src={preview.url}\n              className="sales-order-preview"\n            />\n          ) : (\n            <iframe\n              title="订单PDF附件"\n              src={preview.url+"#toolbar=0&navpanes=0"}\n              className="sales-order-pdf"\n            />\n          ))}\n      </Dialog>\n    </div>\n  );\n}\n\nexport function stageProgress(state:string,index:number){return state==="已完成"?"设计成果已审核通过":state==="待审核"?"设计成果已提交审核":state==="审核退回"?"审核意见已反馈，待修改":state==="进行中"?"专业任务正在处理中":index?"等待前置阶段完成":"等待任务开始"}\n',
+    expected: '<h2>资料附件</h2>\n        <Table\n          className="app-table sales-order-file-table"\n          rowKey="id"\n          data={order.materials}\n          tableLayout="fixed"\n          empty="暂无已上传附件"\n          columns={[\n            { colKey: "name", title: "文件名", ellipsis: true, width: 220, cell: ({row}) => <Button className="sales-order-link sales-order-file-name" variant="text" theme="primary" onClick={()=> { if(isImaging(row)||row.type==="application/pdf" || row.type.startsWith("image/")) void showFile(row); else void MessagePlugin.info("此类型仅可在获授权的专业影像视窗查看。"); }}>{row.name}</Button> },\n            {\n              colKey: "category",\n              title: "类别",\n              width: 110,\n              cell: ({ row }) => (isImaging(row) ? "医学影像" : "其他附件"),\n            },\n            {\n              colKey: "type",\n              title: "类型",\n              width: 85,\n              cell: ({ row }) => row.name.split(".").at(-1)?.toUpperCase(),\n            },\n            {\n              colKey: "size",\n              title: "大小",\n              width: 90,\n              cell: ({ row }) => (row.size / 1024).toFixed(1) + " KB",\n            },\n            {\n              colKey: "uploadedBy",\n              title: "上传人",\n              width: 110,\n              cell: ({ row }) =>\n                row.uploadedBy === data.ownerId\n                  ? ownerName\n                  : row.uploadedBy || "未记录",\n            },\n            {\n              colKey: "uploadedAt",\n              title: "上传时间",\n              width: 150,\n              cell: ({ row }) =>\n                row.uploadedAt ? formatDateTime(row.uploadedAt) : "未记录",\n            },\n            {\n              colKey: "status",\n              title: "状态",\n              width: 90,\n              cell: ({ row }) =>\n                row.status === "success" ? "已上传" : "旧记录待核验",\n            },\n            {\n              colKey: "actions",\n              title: "操作",\n              width: 160,\n              cell: ({ row }) => (\n                <div className="sales-actions-inline">\n                  {(row.type === "application/pdf" ||\n                    row.type.startsWith("image/") || isImaging(row)) && (\n                    <Button\n                      className="sales-order-link" variant="text"\n                      theme="primary"\n                      onClick={() => void showFile(row)}\n                    >\n                      预览\n                    </Button>\n                  )}\n\n                </div>\n              ),\n            },\n          ]}\n        />\n      </Card>\n      <Card bordered={false} className="project-stages-card">\n        <div className="section-heading">\n          <h2>设计阶段</h2>\n        </div>\n        <div className="project-stages">\n          {stages.map((name, index) => {\n            const stage = order.stages.find((s) => s.name === name);\n            const assigned = !!stage?.owner;\n            const state =\n              stage?.status || "未开始";\n            const artifact = order.materials.find(\n              (f) => stage?.status === "已完成" && f.id === stage?.artifactId && f.status === "success" && (f.type.startsWith("image/") || f.type === "application/pdf"),\n            );\n            return (\n              <section className="project-stage sales-design-stage" key={name}>\n                <div className="project-stage-title">\n                  <h3>\n                    {String(index + 1).padStart(2, "0")} {name}\n                  </h3>\n                  <ProjectStatus\n                    status={\n                      state as Parameters<typeof ProjectStatus>[0]["status"]\n                    }\n                  />\n                </div>\n                <p>负责人：{stage?.owner || (state==="进行中"?"待核实":"待分配")}</p>\n                <div className="sales-stage-progress"><Tooltip content={stageProgress(state,index)}><span>{stageProgress(state,index)}</span></Tooltip><StageShare orderId={order.id} stage={name} completed={state==="已完成"} data={data}/></div>\n              </section>\n            );\n          })}\n        </div>\n      </Card>\n\n      <Card bordered={false} className="project-flow-card">\n        <h2>操作记录</h2>\n        <div className="timeline">\n          {events.length ? (\n            events.map((event) => (\n              <div className="timeline-item" key={event.id}>\n                <i />\n                <div>\n                  <strong>\n                    {event.title}\n                    {event.stage && (\n                      <span className="flow-source">{event.stage}</span>\n                    )}\n                  </strong>\n                  <p>\n                    <span className="timeline-meta">\n                      {formatDateTime(event.at)} ·{" "}\n                      {event.actor === data.ownerId\n                        ? ownerName\n                        : event.actor.replace("（隔离测试）", "")}\n                    </span>\n                    <span className="timeline-note">{event.detail}</span>\n                  </p>\n                </div>\n              </div>\n            ))\n          ) : (\n            <Empty description="暂无已发生的操作记录" />\n          )}\n        </div>\n      </Card>\n      {imaging&&<ImagingPreview owner={data.ownerId} file={imaging} onClose={()=>setImaging(null)}/>}\n      <Dialog\n        visible={!!preview}\n        header="资料预览"\n        footer={false}\n        width="80%"\n        onClose={() => setPreview(null)}\n      >\n        {preview &&\n          (preview.image ? (\n            <img\n              alt="订单附件预览"\n              src={preview.url}\n              className="sales-order-preview"\n            />\n          ) : (\n            <iframe\n              title="订单PDF附件"\n              src={preview.url+"#toolbar=0&navpanes=0"}\n              className="sales-order-pdf"\n            />\n          ))}\n      </Dialog>\n    </div>\n  );\n}\n\nexport function stageProgress(state:string,index:number){return state==="已完成"?"设计成果已审核通过":state==="待审核"?"设计成果已提交审核":state==="审核退回"?"审核意见已反馈，待修改":state==="进行中"?"专业任务正在处理中":index?"等待前置阶段完成":"等待任务开始"}\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sales-orders-v22.test.mjs:124:1
+✖ ordinary sales cannot create historical access requests; migration preserves user records (17.924209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      cases: [
+        {
+          clinicalType: '骨性结构修复',
+          department: '口腔颌面外科',
+  ...
+            {
+  +           field: 'clinicalRequirements',
+  +           value: '已填写的原始临床要求'
+  +         },
+  +         {
+              field: 'requirements',
+              value: '已填写的原始临床要求'
+            }
+          ],
+          designRequirements: '请根据颌面部CT影像完成颌骨及缺损区域三维重建，准确保留骨缺损边界、牙根及下牙槽神经管等关键结构。缺损区域与正常骨组织需清晰区分，模型表面保持完整、连续，输出可用于后续CAD设计的三维模型。',
+  
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/sales-orders-v22.test.mjs:149:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: {
+      schema: 1,
+      ownerId: 'li',
+      hospitals: [ [Object], [Object], [Object] ],
+      doctors: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object]
+      ],
+      cases: [ [Object], [Object] ],
+      orders: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object]
+      ],
+      events: [
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object]
+      ],
+      projects: [ [Object], [Object], [Object], [Object] ],
+      requests: [],
+      policy: { months: 3, basis: 'businessDate', managerIds: [] },
+      fixtureRevision: 12
+    },
+    expected: {
+      schema: 1,
+      ownerId: 'li',
+      hospitals: [ [Object], [Object], [Object] ],
+      doctors: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object]
+      ],
+      cases: [ [Object], [Object] ],
+      orders: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object]
+      ],
+      events: [
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object]
+      ],
+      projects: [ [Object], [Object], [Object], [Object] ],
+      requests: [],
+      policy: { months: 3, basis: 'businessDate', managerIds: [] },
+      fixtureRevision: 12
+    },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sales-orders-v30.test.mjs:8:1
+✖ V30 manual patient order creates internal association without requiring a Case selection or overwriting existing records (19.776166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '评估缺损范围与邻近结构，明确修复区域及需要避让的结构，供医生制定方案。'
+  - '<img src=x onerror=alert(1)>\n临床说明'
+  
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/sales-orders-v30.test.mjs:12:266)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '评估缺损范围与邻近结构，明确修复区域及需要避让的结构，供医生制定方案。',
+    expected: '<img src=x onerror=alert(1)>\n临床说明',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/v38-sales-designer.test.mjs:63:1
+✖ current numbering authorization preserves all non-adapter UI, auth, CAD and tokens (7.466416ms)
+  AssertionError [ERR_ASSERTION]: server/admin/seed.mjs
+  + actual - expected
+  
+  + 'f1b109173bed23b78b7486ce1be2119dcc3dfc9c2da755b3f39bf4eff7f73189'
+  - 'bc5f01be4774e8a2edb643a1c2df88f44fe230233ca74740279b757a154a5bde'
+  
+      at TestContext.<anonymous> (file:///Users/yifei/Documents/Codex/2026-10-10/clinivol-a-v38-sales-designer/tests/v38-sales-designer.test.mjs:66:145)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'f1b109173bed23b78b7486ce1be2119dcc3dfc9c2da755b3f39bf4eff7f73189',
+    expected: 'bc5f01be4774e8a2edb643a1c2df88f44fe230233ca74740279b757a154a5bde',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

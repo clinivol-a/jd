@@ -1,0 +1,23 @@
+{
+  "existingBusinessRecordsUnchanged": true,
+  "existingAdminAndDirectoryRecordsUnchanged": true,
+  "existingAccountsAndPasswordsUnchanged": true,
+  "oldCredentialFilesUnchanged": true,
+  "unexpiredSessionsRetained": 8,
+  "registeredOriginalFilesVerified": 7,
+  "doctorPhone": "13800000005",
+  "doctorPrepared": true,
+  "newCases": 6,
+  "before": {
+    "accounts": 27,
+    "orders": 67,
+    "tasks": 88,
+    "artifacts": 20
+  },
+  "after": {
+    "accounts": 28,
+    "orders": 73,
+    "tasks": 102,
+    "artifacts": 28
+  }
+}

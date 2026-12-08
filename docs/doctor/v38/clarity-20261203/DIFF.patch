@@ -1,0 +1,176 @@
+--- a/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
++++ b/.impeccable/surfaces/src-doctor-doctorworkspace-tsx.md
+@@ -23,7 +23,7 @@
+ 
+ 首屏为欢迎区、三张等高等分统计卡、一张“我的病例”摘要表（待审核成果 / 全部病例）。统计依次为本人可审成果版本数、授权处理中Order去重数、本人本月实际通过及退回事件数；点击与统计使用同一集合。两种摘要各最多7条；待审与审核中心共用成果行，全部病例按订单展示，不足自然收缩、不分页、不补空行。
+ 
+-我的病例一笔授权订单一行，按稳定Order ID保留同名患者的不同订单；“成果审核概况”按每个实际阶段当前提交各计一次，通过/待审/退回数量摘要及只读Popover展示，不以单个审核Tag概括订单。设计阶段与成果审核状态必须在同一stageSummary联合匹配。完整列表复用可见Label、真实“全部”、AND筛选、动态分页和列表Empty。病例/历史默认近三个月且支持合法过去日期；待审默认不强制日期，旧待办不能被截断。返回保存来源筛选、页码及滚动上下文。订单编号为中性正文，表格阶段仅Icon+Tooltip，详情用StageLabel；操作表头与首项操作文字同起点。
++我的病例一笔授权订单一行，按稳定Order ID保留同名患者的不同订单；“成果审核概况”按每个实际阶段当前提交各计一次，通过/待审/退回数量摘要及只读Popover展示，不以单个审核Tag概括订单。设计阶段与成果审核状态必须在同一stageSummary联合匹配。完整列表复用可见Label、真实“全部”、AND筛选、动态分页和列表Empty。病例/历史默认近三个月且支持合法过去日期；待审默认不强制日期，旧待办不能被截断。返回保存来源筛选、页码及滚动上下文。首页统计带入“订单状态：处理中”可关闭条件，不能以无标识的隐藏筛选限制病例。订单编号为中性正文，表格阶段仅Icon+Tooltip，全部申请阶段图标完整展示、四阶段列宽至少160px且图标不收缩；详情用StageLabel；操作表头与首项操作文字同起点。
+ 
+ **本表面的关键交互：** 同一订单背景始终可识别，但“病例资料”与“本次提交版本”各有明确身份。病例详情三Card：病例基本信息、设计阶段及审核情况、病例资料；阶段覆盖全部实际申请任务；资料Tab按精确当前/正式成果读取授权STL、源体MPR、病人报告和非STL成果真实字节。审核详情三Card：审核对象信息、审核资料、审核记录；精确待审核版不能被之前通过的正式模型代替。
+ 
+@@ -35,7 +35,7 @@
+ 
+ 报告和销售协助Dialog的Header/Footer固定、Body独立滚动，上下各24px安全留白；1024×800仍能看到关闭/确认动作和完整二维码。修正仅作用这两个新Dialog，不改变全局TDesign机制。详情默认三列，1100px以下两列；MPR从桌面三列变为两列加一张全宽；720px以下单列。缩窄不靠减字号或遮挡审核动作。
+ 
+-Timeline使用既有绿色双行，第一行真实审核事件，第二行实际时间、操作人和意见，倒序且不生成未来事件。通知来自同一授权事件，八秒轮询与业务变化/回焦刷新不等于生产可靠推送。
++原隔离演示三条通过意见在医生端各展示位置统一为“已核对设计成果，同意通过。”，原始审计与其他填写意见保留。Timeline使用既有绿色双行，第一行真实审核事件，第二行实际时间、操作人和意见，倒序且不生成未来事件。通知来自同一授权事件，八秒轮询与业务变化/回焦刷新不等于生产可靠推送。
+ 
+ ## Access, version and responsibility boundaries
+ 
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -56,12 +56,12 @@
+ 
+ - 医生端沿用GlobalHeader、SettingsPage、PageBack、AdminTable、RangeControl、StageTypeIcon/StageLabel及NotificationCenter；官方Card 6px、14/22正文、56px Header、224/64px Sidebar及24px安全边距不变。仅医生页面及必要只读投影调整，不修改其他角色布局、全局Token或专业工作区。
+ - 工作台保留三张实际统计卡及“我的病例”摘要，内部待审核成果/全部病例各最多7条。病例是一笔Order一行；待审核成果是一份精确Artifact提交一行；本人审核记录是一次真实审核决定一行。不得按共同订单编号错误合并成果或审核事件。
+-- 我的病例字段：订单编号、手术项目名称、医院、科室、患者、设计阶段、订单状态、成果审核概况、最近更新时间、创建时间、订单预计交付时间、操作。订单编号为主要文字色且具有足够列宽；阶段Icon-only；摘要文本如“1项通过 · 1项待审核”，不以单个审核Tag概括订单。点击摘要显示只读Popover，列出全部实际申请阶段的任务状态与成果审核状态，不含审核写操作。
++- 我的病例字段：订单编号、手术项目名称、医院、科室、患者、设计阶段、订单状态、成果审核概况、最近更新时间、创建时间、订单预计交付时间、操作。订单编号为主要文字色且具有足够列宽；阶段Icon-only且全部申请阶段完整可见，四阶段病例列宽至少160px，不缩小图标或用省略裁切；摘要文本如“1项通过 · 1项待审核”，不以单个审核Tag概括订单。点击摘要显示只读Popover，列出全部实际申请阶段的任务状态与成果审核状态，不含审核写操作。
+ - 订单状态只读共享Order；任务状态读Task；成果审核状态只读该任务当前有效提交的待审核/审核通过/审核退回。无提交为`-`。服务投影stageSummaries覆盖全部实际申请阶段，未创建任务为null，不伪造未开始任务。每阶段最多计一次最新提交；未提交阶段不计入三个审核数量；无成果摘要为“暂无审核成果”。正式锁定引用与当前提交引用分别保留，旧退回/通过事件不删除。
+-- 病例筛选Label为“成果审核状态”，选项全部/待审核/审核通过/审核退回。设计阶段与该状态必须同时匹配同一stageSummary；全部阶段时任一实际阶段符合即可。编号、医院、创建日期及可清除的进行中病例条件继续AND。病例/历史默认近三个月，待审默认无日期限制；切换筛选重置有效页，返回保留筛选、页码与滚动上下文。
++- 病例筛选Label为“成果审核状态”，选项全部/待审核/审核通过/审核退回。设计阶段与该状态必须同时匹配同一stageSummary；全部阶段时任一实际阶段符合即可。编号、医院、创建日期及可清除的进行中病例条件继续AND。首页进行中统计带入条件时明确显示“订单状态：处理中”，关闭或重置后解除，不隐藏生效条件。病例/历史默认近三个月，待审默认无日期限制；切换筛选重置有效页，返回保留筛选、页码与滚动上下文。
+ - 病例详情三卡依次为病例基本信息、设计阶段及审核情况、病例资料。阶段按三维重建→CAD设计→有限元分析→3D打印排列，只展示实际申请阶段；全部阶段包含未开始和无成果者。详情复用StageLabel/Tag，各阶段分别显示真实任务状态、成果审核状态、正式成果、当前提交、实际审核人/时间及有权查看的意见；待审指定人不能冒充实际审核人。无成果紧凑显示“暂无成果”，无文件权限不提供成果查看按钮。
+ - 点击查看成果以Task ID及Artifact ID+Version精确定位资料区；模型切到三维重建Tab，非STL报告切到病人报告Tab。保留模型旋转/平移/按钮缩放/重置/隐藏，MPR读取源体、普通滚轮滚动主页面，Shift+滚轮或滑杆切片。Tab内边距24px及既有统一高度下限保留。PDF/图片/文本复用原栅格预览，其他格式显示实际授权文件信息及下载，不假造模型；读取、文件缺失和权限错误如实反馈并可重试。
+-- 待审核成果保留具体成果身份字段、单阶段Icon及真实提交时间；与首页待审摘要共用同表头及成果行。审核记录严格为订单编号、手术项目名称、医院、患者、设计阶段、审核状态、审核意见、审核时间、操作九列；删除订单进度/创建/更新/交期和重复审核人列。意见省略及Tooltip遵循AdminTable；实际审核人保留在精确审核详情。
++- 待审核成果保留具体成果身份字段、单阶段Icon及真实提交时间；与首页待审摘要共用同表头及成果行。审核记录严格为订单编号、手术项目名称、医院、患者、设计阶段、审核状态、审核意见、审核时间、操作九列；删除订单进度/创建/更新/交期和重复审核人列。意见省略及Tooltip遵循AdminTable；实际审核人保留在精确审核详情。原隔离医生演示中三条难懂的通过意见仅在医生展示层统一为“已核对设计成果，同意通过。”，列表、详情、阶段、Timeline及通知同源；原始事件和其他实际填写意见保留。
+ - 审核详情仍为审核对象信息、审核资料、审核记录；通过/退回在首卡右上方，次/主按钮间距8px。历史路由同时保留Artifact ID/Version及Event ID，展示该次实际意见、时间、操作人，不替换为最新版本。Timeline仅真实提交/通过/退回，formatAuditTime倒序；并发revision、文件哈希、资格/指定/自审限制、锁定及下游门禁由原服务执行。
+ - 订单只有实际申请的全部任务按既有完成条件结束后，才由统一服务进入已完成；医生摘要不能修改订单状态。病例可见仅授予必要阶段状态摘要，成果引用/文件/意见仍按原授权裁剪。无Git Push或部署。验收、Diff及当前限制见[专项交接](../docs/doctor/v38/stage-review-20261203/HANDOFF.md)。
+ 
+--- a/design-system/ui-ux-consistency.md
++++ b/design-system/ui-ux-consistency.md
+@@ -152,9 +152,9 @@
+ 
+ ### 医生端病例与成果审核（2026-12-03 阶段专项）
+ 
+-医生固定工作台、我的病例、审核中心；审核中心仅待审核成果/审核记录。沿用A现有Header/Sidebar、24px安全边距、官方6px Card及Light/Dark。病例一笔订单一行；待审一份成果一行；历史一次真实审核事件一行。不同阶段和提交不按订单编号去重。
+-
+-病例表使用“成果审核概况”数量摘要，例如1项通过、1项通过 · 1项待审核、暂无审核成果；Popover只读展示全部申请阶段。统计仅计每个阶段当前有效提交一次，未提交不计，正式锁定和新提交分别保留。订单状态、Task状态、Artifact审核状态独立，不以单阶段通过暗示整单完成。筛选“设计阶段＋成果审核状态”必须匹配同一阶段，其他编号/医院/时间/进行中条件继续AND。
++医生固定工作台、我的病例、审核中心；审核中心仅待审核成果/审核记录。沿用A现有Header/Sidebar、24px安全边距、官方6px Card及Light/Dark。病例一笔订单一行，设计阶段图标全部展示，不能裁掉四阶段中的任一项；待审一份成果一行；历史一次真实审核事件一行。不同阶段和提交不按订单编号去重。
++
++病例表使用“成果审核概况”数量摘要，例如1项通过、1项通过 · 1项待审核、暂无审核成果；Popover只读展示全部申请阶段。统计仅计每个阶段当前有效提交一次，未提交不计，正式锁定和新提交分别保留。订单状态、Task状态、Artifact审核状态独立，不以单阶段通过暗示整单完成。筛选“设计阶段＋成果审核状态”必须匹配同一阶段，其他编号/医院/时间/进行中条件继续AND。首页统计带入的处理中条件用可关闭“订单状态：处理中”明确标识，重置一并清除。
+ 
+ 病例详情依次为病例基本信息、设计阶段及审核情况、病例资料。阶段包含实际申请的未开始与无成果项，复用StageLabel和语义Tag；当前/正式成果按稳定Task/Artifact/Version映射。查看成果准确选择模型或报告并定位资料区，不隐藏非STL阶段，暂不支持的文件显示授权元数据与下载。MPR/三维/报告的原视图、滚轮行为及稳定高度保留。
+ 
+--- a/src/doctor/DoctorStageSummary.tsx
++++ b/src/doctor/DoctorStageSummary.tsx
+@@ -1,7 +1,7 @@
+ import {Button,Card,Popup,Tag} from 'tdesign-react';
+ import {StageLabel} from '../projects/ProjectPages';
+ import {doctorReviewTag,doctorStamp} from './orderPresentation';
+-import {doctorReviewOverview,doctorStageResult,doctorStages} from './model';
++import {doctorReviewOverview,doctorReviewNote,doctorStageResult,doctorStages} from './model';
+ import type {DoctorArtifact,DoctorCase} from './model';
+ 
+ const taskTag=(status:string|null)=>status?<Tag variant="light" theme={status==='已完成'?'success':status==='待审核'?'warning':status==='审核退回'?'danger':'default'} className={status==='进行中'?'status-in-progress':undefined}>{status}</Tag>:'-';
+@@ -12,11 +12,12 @@
+ export function DoctorStagePanel({order,artifacts,onView,onReview}:{order:DoctorCase;artifacts:DoctorArtifact[];onView:(a:DoctorArtifact)=>void;onReview:(a:DoctorArtifact)=>void}){
+  return <Card bordered={false} className="project-stages-card doctor-stages-card"><h2>设计阶段及审核情况</h2><div className="doctor-stage-list">{(order.stageSummaries||[]).map(s=>{
+   const current=doctorStageResult(artifacts,order,s,s.currentResult),formal=doctorStageResult(artifacts,order,s,s.formalResult),same=current&&formal&&current.id===formal.id&&current.version===formal.version;
++  const reviewNote=doctorReviewNote({orderId:order.id,type:s.reviewStatus==='审核通过'?'review-pass':'review-return',reason:s.reviewNote||undefined});
+   return <section key={s.taskId||s.stage} className="doctor-stage-detail" aria-label={doctorStages[s.stage]+'阶段'} data-task-id={s.taskId||''} data-stage={s.stage}><header><StageLabel stage={doctorStages[s.stage]}/><dl><div><dt>任务状态</dt><dd>{taskTag(s.taskStatus)}</dd></div><div><dt>成果审核状态</dt><dd>{doctorReviewTag(s.reviewStatus||'')}</dd></div></dl></header>
+    {formal&&<div className="doctor-stage-result"><div><span className="doctor-stage-result-label">正式锁定成果</span><span>{formal.name}</span></div><Button variant="text" theme="primary" onClick={()=>onView(formal)}>查看成果</Button></div>}
+    {current&&!same&&<div className="doctor-stage-result"><div><span className="doctor-stage-result-label">当前提交成果</span><span>{current.name}</span></div><div className="doctor-stage-actions"><Button variant="text" theme="primary" onClick={()=>onView(current)}>查看成果</Button>{current.canReview&&<Button variant="text" theme="primary" onClick={()=>onReview(current)}>进入审核</Button>}</div></div>}
+    {!current&&!formal&&<p className="doctor-stage-empty">{s.hasSubmission||s.hasFormalResult?'无成果查看权限':'暂无成果'}</p>}
+-   {(s.reviewerName||s.reviewedAt||s.reviewNote)&&<div className="doctor-stage-decision">{(s.reviewerName||s.reviewedAt)&&<span>{s.reviewerName||'-'} · {doctorStamp(s.reviewedAt||undefined)}</span>}{s.reviewNote&&<p>{s.reviewNote}</p>}</div>}
++   {(s.reviewerName||s.reviewedAt||reviewNote)&&<div className="doctor-stage-decision">{(s.reviewerName||s.reviewedAt)&&<span>{s.reviewerName||'-'} · {doctorStamp(s.reviewedAt||undefined)}</span>}{reviewNote&&<p>{reviewNote}</p>}</div>}
+    {(current||formal)&&<div className="doctor-stage-history"><Button variant="text" theme="primary" onClick={()=>onReview(current||formal!)}>查看审核记录</Button></div>}
+   </section>;
+  })}</div></Card>;
+--- a/src/doctor/DoctorWorkspace.tsx
++++ b/src/doctor/DoctorWorkspace.tsx
+@@ -16,7 +16,7 @@
+ import {subscribeBusinessChanges} from '../business/businessSync';
+ import {NotificationCenter} from '../notifications/NotificationCenter';
+ import {notificationCategory,notificationTone} from '../notifications/notificationModel.mjs';
+-import {doctorStages,defaultDoctorFilter,inDoctorFilter,doctorCounts,doctorRecords,inDoctorCaseFilter,doctorArtifactDecision,doctorReviewStates,normalizeDoctorCaseFilter} from './model';
++import {doctorStages,defaultDoctorFilter,inDoctorFilter,doctorCounts,doctorRecords,inDoctorCaseFilter,doctorArtifactDecision,doctorReviewStates,normalizeDoctorCaseFilter,doctorReviewNote} from './model';
+ import type {DoctorArtifact,DoctorCase,DoctorData,DoctorEvent,DoctorFilter} from './model';
+ import '../admin/admin.css';
+ import './doctor.css';
+@@ -65,11 +65,11 @@
+  const caseColumns:Column<DoctorCase>[]=[...doctorOrderColumns<DoctorCase>(o=>o,undefined,{key:'reviewOverview',label:'成果审核概况',width:204,render:o=><DoctorReviewOverview order={o}/>}),{key:'actions',label:'操作',width:110,render:o=><Button theme="primary" variant="text" onClick={()=>open('case/'+encodeURIComponent(o.id))}>查看详情</Button>}];
+  const pendingColumns:Column<DoctorArtifact>[]=[{key:'number',label:'订单编号',width:160,render:a=>a.businessNo},{key:'name',label:'手术项目名称',width:180,render:a=>a.orderName},{key:'hospital',label:'医院',width:200,render:a=>a.hospital},{key:'department',label:'科室',width:128,render:a=>orderOf(a)?.department},{key:'patient',label:'患者',width:90,render:a=>a.patientName},{key:'stage',label:'设计阶段',width:96,render:a=><StageTypeIcon stage={doctorStages[a.stage]}/>},{key:'submitted',label:'提交时间',width:170,render:a=>stamp(a.submittedAt)},{key:'actions',label:'操作',width:110,render:a=><Button theme="primary" variant="text" onClick={()=>openReview(a)}>查看详情</Button>}];
+  const recordRows=records.map(r=>({id:r.event.id,...r}));
+- const historyColumns:Column<(typeof recordRows)[number]>[]=[{key:'number',label:'订单编号',width:160,render:r=>r.artifact?.businessNo||data?.cases.find(o=>o.id===r.event.orderId)?.businessNo},{key:'name',label:'手术项目名称',width:180,render:r=>r.artifact?.orderName},{key:'hospital',label:'医院',width:200,render:r=>r.artifact?.hospital},{key:'patient',label:'患者',width:90,render:r=>r.artifact?.patientName},{key:'stage',label:'设计阶段',width:96,render:r=>r.artifact?<StageTypeIcon stage={doctorStages[r.artifact.stage]}/>:null},{key:'reviewStatus',label:'审核状态',width:110,render:r=>reviewTag(r.event.type==='review-pass'?'审核通过':'审核退回')},{key:'note',label:'审核意见',width:220,render:r=>r.event.reason||'-'},{key:'time',label:'审核时间',width:170,render:r=>stamp(r.event.at)},{key:'actions',label:'操作',width:110,render:r=>r.artifact?<Button theme="primary" variant="text" onClick={()=>openReview(r.artifact!,r.event)}>查看详情</Button>:null}];
+- const filterBar=(key:string)=>{const f=filters[key],dateLabel=key==='cases'?'订单创建时间':key==='history'?'审核时间':'提交时间';return <div className="project-filters admin-filters admin-order-filters doctor-filters"><label><span>订单编号</span><Input aria-label="搜索订单编号" placeholder="搜索订单编号" value={f.number} onChange={number=>update(key,{number})}/></label><div className="project-filter-date"><span>{dateLabel}</span><RangeControl ariaLabel={dateLabel+'范围'} period={f.period} range={f.range} onChange={(period,range)=>update(key,{period,range,dateEnabled:true})}/></div>{key==='cases'&&<label><span>医院</span><Select aria-label="医院" value={f.hospital} options={[{label:'全部',value:'all'},...Array.from(new Map(data?.cases.map(o=>[o.hospitalId,{label:o.hospital,value:o.hospitalId}])).values())]} onChange={v=>update(key,{hospital:String(v)})}/></label>}<label><span>设计阶段</span><Select aria-label="设计阶段" value={f.stage} options={[{label:'全部',value:'all'},...doctorStages.map((label,i)=>({label,value:String(i)}))]} onChange={v=>update(key,{stage:String(v)})}/></label>{key!=='pending'&&<label><span>{key==='cases'?'成果审核状态':'审核状态'}</span><Select aria-label={key==='cases'?'成果审核状态':'审核状态'} value={f.status} options={[{label:'全部',value:'all'},...(key==='cases'?doctorReviewStates:['审核通过','审核退回']).map(value=>({value,label:value}))]} onChange={v=>update(key,{status:String(v)})}/></label>}{key==='cases'&&f.processingOnly&&<Tag closable variant="light" onClose={()=>update('cases',{processingOnly:false})}>进行中病例</Tag>}<Button variant="outline" onClick={()=>{setFilters(v=>({...v,[key]:key==='pending'?{...defaultDoctorFilter(true),range:['','']}:defaultDoctorFilter()}));window.dispatchEvent(new Event('clinivol-admin-reset-pages'))}}>重置筛选</Button></div>};
++ const historyColumns:Column<(typeof recordRows)[number]>[]=[{key:'number',label:'订单编号',width:160,render:r=>r.artifact?.businessNo||data?.cases.find(o=>o.id===r.event.orderId)?.businessNo},{key:'name',label:'手术项目名称',width:180,render:r=>r.artifact?.orderName},{key:'hospital',label:'医院',width:200,render:r=>r.artifact?.hospital},{key:'patient',label:'患者',width:90,render:r=>r.artifact?.patientName},{key:'stage',label:'设计阶段',width:96,render:r=>r.artifact?<StageTypeIcon stage={doctorStages[r.artifact.stage]}/>:null},{key:'reviewStatus',label:'审核状态',width:110,render:r=>reviewTag(r.event.type==='review-pass'?'审核通过':'审核退回')},{key:'note',label:'审核意见',width:220,render:r=>doctorReviewNote(r.event)||'-'},{key:'time',label:'审核时间',width:170,render:r=>stamp(r.event.at)},{key:'actions',label:'操作',width:110,render:r=>r.artifact?<Button theme="primary" variant="text" onClick={()=>openReview(r.artifact!,r.event)}>查看详情</Button>:null}];
++ const filterBar=(key:string)=>{const f=filters[key],dateLabel=key==='cases'?'订单创建时间':key==='history'?'审核时间':'提交时间';return <div className="project-filters admin-filters admin-order-filters doctor-filters"><label><span>订单编号</span><Input aria-label="搜索订单编号" placeholder="搜索订单编号" value={f.number} onChange={number=>update(key,{number})}/></label><div className="project-filter-date"><span>{dateLabel}</span><RangeControl ariaLabel={dateLabel+'范围'} period={f.period} range={f.range} onChange={(period,range)=>update(key,{period,range,dateEnabled:true})}/></div>{key==='cases'&&<label><span>医院</span><Select aria-label="医院" value={f.hospital} options={[{label:'全部',value:'all'},...Array.from(new Map(data?.cases.map(o=>[o.hospitalId,{label:o.hospital,value:o.hospitalId}])).values())]} onChange={v=>update(key,{hospital:String(v)})}/></label>}<label><span>设计阶段</span><Select aria-label="设计阶段" value={f.stage} options={[{label:'全部',value:'all'},...doctorStages.map((label,i)=>({label,value:String(i)}))]} onChange={v=>update(key,{stage:String(v)})}/></label>{key!=='pending'&&<label><span>{key==='cases'?'成果审核状态':'审核状态'}</span><Select aria-label={key==='cases'?'成果审核状态':'审核状态'} value={f.status} options={[{label:'全部',value:'all'},...(key==='cases'?doctorReviewStates:['审核通过','审核退回']).map(value=>({value,label:value}))]} onChange={v=>update(key,{status:String(v)})}/></label>}{key==='cases'&&f.processingOnly&&<Tag closable variant="light" onClose={()=>update('cases',{processingOnly:false})}>订单状态：处理中</Tag>}<Button variant="outline" onClick={()=>{setFilters(v=>({...v,[key]:key==='pending'?{...defaultDoctorFilter(true),range:['','']}:defaultDoctorFilter()}));window.dispatchEvent(new Event('clinivol-admin-reset-pages'))}}>重置筛选</Button></div>};
+  const recentCases=[...(data?.cases||[])].sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated));
+  const noticesData=(data?.events||[]).filter(e=>['reviewer-assigned','review-submit','review-pass','review-return'].includes(e.type));
+- const notifications=noticesData.map(e=>({id:e.id,title:e.title,description:e.reason,reference:[data?.cases.find(o=>o.id===e.orderId)?.businessNo,doctorStages[data?.artifacts.find(a=>a.id===e.resultId&&a.version===e.resultVersion)?.stage??-1]].filter(Boolean).join(' · '),actor:e.actor,at:e.at,category:notificationCategory(e.title,e.type),tone:notificationTone(e.title),read:readIds.includes(e.id),actionable:!!data?.artifacts.some(a=>a.id===e.resultId&&a.version===e.resultVersion)}));
++ const notifications=noticesData.map(e=>({id:e.id,title:e.title,description:doctorReviewNote(e),reference:[data?.cases.find(o=>o.id===e.orderId)?.businessNo,doctorStages[data?.artifacts.find(a=>a.id===e.resultId&&a.version===e.resultVersion)?.stage??-1]].filter(Boolean).join(' · '),actor:e.actor,at:e.at,category:notificationCategory(e.title,e.type),tone:notificationTone(e.title),read:readIds.includes(e.id),actionable:!!data?.artifacts.some(a=>a.id===e.resultId&&a.version===e.resultVersion)}));
+  let content:ReactNode;
+  if(settings)content=<SettingsPage section={section as 'profile'|'security'|'preferences'} onSectionChange={go} onBack={()=>go('home')} returnLabel="返回工作台" user={user} onUserChange={v=>auth.updateProfile({name:v.name,email:v.email,avatar:v.avatar})} themePreference={dark?'dark':'light'} onThemePreferenceChange={theme} notificationPreferences={preferences} onNotificationPreferencesChange={setPreferences} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/>;
+  else if(!data||data.access==='restricted')content=<Card bordered={false}><div className="doctor-service-state">{error?<Alert theme="error" message={error} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>:<Empty title={loading?'正在载入医生工作台…':data?.restriction||'暂无可访问资料'} description={null}/>}</div></Card>;
+@@ -77,7 +77,7 @@
+  else if(section==='cases')content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>我的病例</h1></div>{filterBar('cases')}<AdminTable rows={data.cases.filter(o=>inDoctorCaseFilter(o,filters.cases)).sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated))} columns={caseColumns}/></Card>;
+  else if(section==='reviews')content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>审核中心</h1></div><Tabs value={reviewTab} onChange={v=>setTab(String(v))}><TabPanel value="pending" label="待审核成果"/><TabPanel value="history" label="审核记录"/></Tabs>{!data.canReview&&<Alert theme="info" message="当前账号未配置专业审核资格，可继续查看已授权病例。"/>}{filterBar(reviewTab)}{reviewTab==='pending'?<AdminTable rows={pending.filter(a=>inDoctorFilter(a,a.submittedAt,filters.pending))} columns={pendingColumns}/>:<AdminTable rows={recordRows.filter(r=>inDoctorFilter({businessNo:r.artifact?.businessNo||'',stage:r.artifact?.stage,reviewStatus:r.event.type==='review-pass'?'审核通过':'审核退回'},r.event.at,filters.history))} columns={historyColumns}/>}</Card>;
+  else if(section==='case'&&currentCase)content=<><PageBack label={caseOrigin.current==='home'?'返回工作台':'返回我的病例'} onBack={()=>go(caseOrigin.current)}/><CaseInfo order={currentCase}/><DoctorStagePanel order={currentCase} artifacts={data.artifacts} onView={viewCaseResult} onReview={openReview}/><Card bordered={false} className="project-stages-card doctor-materials-card" ref={materialsRef}><h2>病例资料</h2><CaseMaterials key={currentCase.id} order={currentCase} artifacts={data.artifacts} focusResult={focusResult}/></Card></>;
+- else if(section==='review'&&chosen&&currentCase&&(!historyEventId||chosenDecision))content=<><PageBack label={origin.current.startsWith('case/')?'返回病例详情':origin.current==='home'?'返回工作台':'返回审核中心'} onBack={()=>go(origin.current)}/><Card bordered={false} className="project-info-card"><div className="section-heading doctor-review-heading"><h2>审核对象信息</h2>{chosen.canReview&&!historyEventId&&<div className="admin-actions"><Button variant="outline" disabled={busy||!!error} onClick={()=>{setDecision('returned');setNote('');setDecisionError('')}}>审核退回</Button><Button theme="primary" disabled={busy||!!error} onClick={()=>{setDecision('approved');setNote('');setDecisionError('')}}>审核通过</Button></div>}</div><DoctorFields items={[...doctorOrderFields(currentCase,[doctorStages[chosen.stage]],true,chosen.reviewStatus),['提交人',chosen.submitter],['审核人',chosen.reviewStatus==='待审核'?'-':chosenDecision?.actor||chosen.reviewerName||'-'],['审核时间',stamp(chosenDecision?.at||chosen.reviewedAt)],['审核意见',chosenDecision?.reason||'-']]}/></Card><Card bordered={false} className="project-stages-card doctor-materials-card"><h2>审核资料</h2><CaseMaterials key={chosen.id+chosen.version} order={currentCase} artifacts={data.artifacts} selectedResult={chosen} assistanceId={assistance?.artifactId===chosen.id&&assistance.resultVersion===chosen.version?assistance.id:undefined}/></Card><Card bordered={false} className="project-flow-card"><h2>审核记录</h2><DoctorTimeline events={data.events.filter(e=>e.taskId===chosen.taskId&&e.orderId===chosen.orderId&&['review-submit','review-pass','review-return'].includes(e.type))}/></Card></>;
++ else if(section==='review'&&chosen&&currentCase&&(!historyEventId||chosenDecision))content=<><PageBack label={origin.current.startsWith('case/')?'返回病例详情':origin.current==='home'?'返回工作台':'返回审核中心'} onBack={()=>go(origin.current)}/><Card bordered={false} className="project-info-card"><div className="section-heading doctor-review-heading"><h2>审核对象信息</h2>{chosen.canReview&&!historyEventId&&<div className="admin-actions"><Button variant="outline" disabled={busy||!!error} onClick={()=>{setDecision('returned');setNote('');setDecisionError('')}}>审核退回</Button><Button theme="primary" disabled={busy||!!error} onClick={()=>{setDecision('approved');setNote('');setDecisionError('')}}>审核通过</Button></div>}</div><DoctorFields items={[...doctorOrderFields(currentCase,[doctorStages[chosen.stage]],true,chosen.reviewStatus),['提交人',chosen.submitter],['审核人',chosen.reviewStatus==='待审核'?'-':chosenDecision?.actor||chosen.reviewerName||'-'],['审核时间',stamp(chosenDecision?.at||chosen.reviewedAt)],['审核意见',chosenDecision?doctorReviewNote(chosenDecision)||'-':'-']]}/></Card><Card bordered={false} className="project-stages-card doctor-materials-card"><h2>审核资料</h2><CaseMaterials key={chosen.id+chosen.version} order={currentCase} artifacts={data.artifacts} selectedResult={chosen} assistanceId={assistance?.artifactId===chosen.id&&assistance.resultVersion===chosen.version?assistance.id:undefined}/></Card><Card bordered={false} className="project-flow-card"><h2>审核记录</h2><DoctorTimeline events={data.events.filter(e=>e.taskId===chosen.taskId&&e.orderId===chosen.orderId&&['review-submit','review-pass','review-return'].includes(e.type))}/></Card></>;
+ 
+  else content=<><PageBack label="返回工作台" onBack={()=>go('home')}/><Card bordered={false}>{section==='assisted'?assistanceError?<Alert theme="error" message={assistanceError}/>:<p role="status">正在核对医生身份与审核权限…</p>:<Empty title="资料不存在或无访问权限" description={null}/>}</Card></>;
+  return <div className="app admin-app doctor-app" style={{'--layout-sidebar-width':'224px','--layout-sidebar-collapsed-width':'64px'} as CSSProperties}><GlobalHeader showTaskTabs={false} screen={{kind:'home'}} openTabs={[]} tasks={[]} user={user} theme={dark?'dark':'light'} goHome={()=>go('home')} openWorkspace={()=>{}} closeTab={()=>{}} unreadCount={notifications.filter(n=>!n.read).length} onThemeToggle={()=>theme(dark?'light':'dark')} onNotifications={()=>setNotices(true)} onLock={()=>void auth.lock()} onOpenSettings={go} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/><div className="content-stage"><div className={`platform-shell${collapsed?' nav-collapsed':''}`}><aside className={`business-nav${collapsed?' is-collapsed':''}`}><Menu value={section==='case'?'cases':section==='review'?'reviews':section} collapsed={collapsed} width={[224,64]}>{menus.map(([value,label,Icon])=><Menu.MenuItem key={value} value={value} icon={<Icon size={20}/>} onClick={()=>go(value)}>{label}</Menu.MenuItem>)}</Menu><Tooltip content={collapsed?'展开导航':'收起导航'}><button className="nav-collapse" aria-label={collapsed?'展开导航':'收起导航'} onClick={()=>{storage.setItem('doctor-collapsed',collapsed?'0':'1');setCollapsed(!collapsed)}}><ViewListIcon size={20}/></button></Tooltip></aside><main className="platform-main" ref={main}>{settings?content:<div className={`page admin-page doctor-page ${section==='home'?'dashboard-page':'project-page'}${['case','review'].includes(section)?' project-detail-page':''}`}>{error&&data&&<Alert theme="error" message={error} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>} {content}</div>}</main></div></div><NotificationCenter visible={notices} items={notifications} onClose={()=>setNotices(false)} onRead={markRead} onOpen={id=>{const e=noticesData.find(n=>n.id===id),a=data?.artifacts.find(a=>a.id===e?.resultId&&a.version===e?.resultVersion);if(a){setNotices(false);openReview(a)}}}/><Dialog {...{role:'dialog','aria-modal':true,'aria-label':decision==='approved'?'确认审核通过':'审核退回'}} visible={!!decision} header={decision==='approved'?'确认审核通过':'审核退回'} confirmBtn={{content:decision==='approved'?'确认通过':'确认退回',loading:busy,disabled:busy}} cancelBtn={{content:'取消',disabled:busy}} onClose={()=>{if(!busy)setDecision(null)}} onConfirm={()=>void commit()}><div className="doctor-decision-form"><p>{chosen?.businessNo} · {doctorStages[chosen?.stage??0]}</p><p>{decision==='approved'?'确认通过该设计成果？通过后将用于后续设计阶段。':'请说明需要修改的内容，退回意见将同步给设计师。'}</p><label><span>{decision==='returned'?'退回意见（必填）':'审核备注（选填）'}</span><Textarea aria-label="审核意见" value={note} maxlength={1000} autosize={{minRows:3,maxRows:6}} status={decisionError?'error':undefined} onChange={v=>{setNote(v);setDecisionError('')}}/></label>{decisionError&&<p className="doctor-field-error" role="alert">{decisionError}</p>}</div></Dialog></div>;
+@@ -85,4 +85,4 @@
+ 
+ function DoctorFields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} className={label==='审核意见'?'doctor-field-wide':undefined}><dt>{label}</dt><dd>{value===null||value===undefined||value===''?'-':value}</dd></div>)}</dl>}
+ function CaseInfo({order}:{order:DoctorCase}){const fields=doctorOrderFields(order,order.plannedStages,true);fields.splice(7,0,['成果审核概况',<DoctorReviewOverview order={order}/>]);return <Card bordered={false} className="project-info-card"><h2>病例基本信息</h2><DoctorFields items={fields}/></Card>}
+-function DoctorTimeline({events}:{events:DoctorEvent[]}){return events.length?<ol className="timeline">{[...events].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).map(e=><li key={e.id} className="timeline-item"><i/><div><strong>{e.title}</strong><p><span className="timeline-meta">{formatAuditTime(e.at)} · {e.actor||'-'}</span>{e.reason&&<span className="timeline-note">{e.reason}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}
++function DoctorTimeline({events}:{events:DoctorEvent[]}){return events.length?<ol className="timeline">{[...events].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).map(e=><li key={e.id} className="timeline-item"><i/><div><strong>{e.title}</strong><p><span className="timeline-meta">{formatAuditTime(e.at)} · {e.actor||'-'}</span>{e.reason&&<span className="timeline-note">{doctorReviewNote(e)}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}
+--- a/src/doctor/doctor.css
++++ b/src/doctor/doctor.css
+@@ -87,3 +87,7 @@
+ .doctor-stage-detail .t-button{padding-inline:4px;border-inline-width:0}.doctor-stage-history .t-button{margin-left:-4px}
+ .doctor-page .doctor-field-wide dd{white-space:pre-wrap}
+ @media(max-width:1100px){.doctor-stage-detail>header{align-items:flex-start}.doctor-stage-detail dl{gap:12px}.doctor-stage-result{align-items:flex-start}}
++
++/* Keep every requested stage visible at its original icon size. */
++.doctor-app .doctor-order-stages { width:max-content; }
++.doctor-app .doctor-order-stages .design-stage-icon { flex-shrink:0; }
+--- a/src/doctor/model.ts
++++ b/src/doctor/model.ts
+@@ -22,6 +22,12 @@
+ }
+ export function doctorRecords(data:DoctorData,accountId:string){
+  return data.events.filter(e=>e.actorId===accountId&&['review-pass','review-return'].includes(e.type)).map(e=>({event:e,artifact:data.artifacts.find(a=>a.id===e.resultId&&a.version===e.resultVersion)})).sort((a,b)=>Date.parse(b.event.at)-Date.parse(a.event.at));
++}
++const demoApprovalNotes=new Set(['已核对合成上游成果版本。','合成示例：当前版本边界已核对。','合成示例：本次提交版本已核对。']);
++/** Presentation-only compatibility for the original isolated demo approvals. */
++export function doctorReviewNote(event:Pick<DoctorEvent,'orderId'|'type'|'reason'>){
++ const note=event.reason||'';
++ return /^DOCTOR-DEMO-ORDER-0[1-6]$/.test(event.orderId)&&event.type==='review-pass'&&demoApprovalNotes.has(note)?'已核对设计成果，同意通过。':note;
+ }
+ export function doctorCounts(data:DoctorData,accountId:string){
+  const month=day(data.asOf).slice(0,7);
+--- a/src/doctor/orderPresentation.tsx
++++ b/src/doctor/orderPresentation.tsx
+@@ -10,7 +10,7 @@
+ export const doctorReviewTag=(status:string)=>status?<Tag variant="light" theme={status==='审核通过'?'success':status==='审核退回'?'danger':status==='待审核'?'warning':'default'}>{status}</Tag>:'-';
+ export const doctorOrderTag=(status:string)=><Tag variant="light" className={status==='处理中'?'status-in-progress':undefined} theme={status==='已完成'?'success':status==='审核退回'?'danger':status==='待审核'?'warning':'default'}>{status}</Tag>;
+ export function DoctorStages({stages,labels=false}:{stages:string[];labels?:boolean}){
+- return <div className="project-stage-tags">{doctorStages.filter(s=>stages.some(v=>v.replaceAll(' ','')===s.replaceAll(' ',''))).map(s=>labels?<StageLabel key={s} stage={s}/>:<StageTypeIcon key={s} stage={s}/>)}</div>;
++ return <div className={`project-stage-tags${labels?'':' doctor-order-stages'}`}>{doctorStages.filter(s=>stages.some(v=>v.replaceAll(' ','')===s.replaceAll(' ',''))).map(s=>labels?<StageLabel key={s} stage={s}/>:<StageTypeIcon key={s} stage={s}/>)}</div>;
+ }
+ // Tables and detail cards share order field names, order and values across doctor routes.
+ export function doctorOrderFields(order:DoctorCase,stages=order.plannedStages,labels=false,reviewStatus?:string):[string,ReactNode][]{
+@@ -21,7 +21,7 @@
+ export function doctorOrderColumns<T>(orderOf:(row:T)=>DoctorCase|undefined,stagesOf?:(row:T)=>string[],reviewColumn?:Column<T>):Column<T>[] {
+  const labels=['订单编号','手术项目名称','医院','科室','患者','设计阶段','订单状态','最近更新时间','创建时间','订单预计交付时间'];
+  const keys=['number','name','hospital','department','patient','stage','status','updated','created','due'];
+- const widths=[160,168,180,112,84,96,88,166,166,164];
++ const widths=[160,160,168,112,84,160,88,158,158,156];
+  const columns:Column<T>[]=labels.map((label,i)=>({key:keys[i],label,width:widths[i],render:row=>{const order=orderOf(row);return order?doctorOrderFields(order,stagesOf?.(row))[i][1]:'-';}}));
+  if(reviewColumn)columns.splice(7,0,reviewColumn);
+  return columns;
+--- a/tests/doctor-case-review-state-20261203.test.mjs
++++ b/tests/doctor-case-review-state-20261203.test.mjs
+@@ -2,3 +2,9 @@
+ const compiled=await build({entryPoints:['src/doctor/model.ts'],bundle:true,write:false,platform:'node',format:'esm'}),model=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+ test('old order status selection is cleared while genuine result review statuses remain',()=>{assert.equal(model.normalizeDoctorCaseFilter({...model.defaultDoctorFilter(),status:'处理中'}).status,'all');assert.equal(model.normalizeDoctorCaseFilter({...model.defaultDoctorFilter(),status:'审核通过'}).status,'审核通过')});
+ test('latest readable artifact utility uses the later submission at the same time',()=>{const a={id:'old',orderId:'o',taskId:'t',version:'V01',revision:2,submittedAt:'2026-12-02T01:00:00Z'},b={...a,id:'new',version:'V02',revision:1};assert.equal(model.currentDoctorArtifacts([a,b],'o')[0].id,'new')});
++
++test('demo approval copy is readable without rewriting audit history or other actual opinions',()=>{
++ const original={id:'event-1',orderId:'DOCTOR-DEMO-ORDER-06',type:'review-pass',reason:'合成示例：本次提交版本已核对。'},saved=structuredClone(original);
++ assert.equal(model.doctorReviewNote(original),'已核对设计成果，同意通过。');assert.deepEqual(original,saved);
++ for(const event of [{...original,reason:'请保留导板开口方向。'},{...original,orderId:'real-order'},{...original,type:'review-return'}])assert.equal(model.doctorReviewNote(event),event.reason);
++});

@@ -1,0 +1,42 @@
+{
+  "src/design-system/stageCards.css": {
+    "before": "5990604a1f7eea91ee0a9ad3a110fbda6348a5612d06c7203a485b63b3b543c5",
+    "after": "5990604a1f7eea91ee0a9ad3a110fbda6348a5612d06c7203a485b63b3b543c5",
+    "unchanged": true
+  },
+  "src/leader/leader.css": {
+    "before": "7c4f2142805a045d7629b5c8069507c549d5e6930e29eb044721532b382e5e28",
+    "after": "7c4f2142805a045d7629b5c8069507c549d5e6930e29eb044721532b382e5e28",
+    "unchanged": true
+  },
+  "src/design-system/tokens.css": {
+    "before": "04f11371403cf122e06f402ab36a570314608238f918d88018f6da3606cc02eb",
+    "after": "04f11371403cf122e06f402ab36a570314608238f918d88018f6da3606cc02eb",
+    "unchanged": true
+  },
+  "design-system/stage-card-dimensions.md": {
+    "before": "d1f259364ca783c0538ead4a8bd8bc6ccc102be8cdf936cd29bf07d840005c2c",
+    "after": "d1f259364ca783c0538ead4a8bd8bc6ccc102be8cdf936cd29bf07d840005c2c",
+    "unchanged": true
+  },
+  "src/sales/OrderPages.tsx": {
+    "before": "fd9750ffd08716b9b3ef1979d5c4d82ee9fcb919535d806638f3d1af2d9179dc",
+    "after": "fd9750ffd08716b9b3ef1979d5c4d82ee9fcb919535d806638f3d1af2d9179dc",
+    "unchanged": true
+  },
+  "src/admin/AdminWorkspace.tsx": {
+    "before": "7b88cf94bcdaa6fc751207947d6aee7934caf6f2ec334d649a120932787d74b3",
+    "after": "7b88cf94bcdaa6fc751207947d6aee7934caf6f2ec334d649a120932787d74b3",
+    "unchanged": true
+  },
+  "src/admin/AssetOrderDetails.tsx": {
+    "before": "fd1609f8a2c4e8c027f49b1510a0c4e933a7bcde72d68a22ae26ccb154dc2453",
+    "after": "fd1609f8a2c4e8c027f49b1510a0c4e933a7bcde72d68a22ae26ccb154dc2453",
+    "unchanged": true
+  },
+  "src/doctor/DoctorStageSummary.tsx": {
+    "before": "31592e7b00f1dc8388068f4c028bfbc78a499f5e1ae6d8d42f92bbd7ddbf9bc9",
+    "after": "31592e7b00f1dc8388068f4c028bfbc78a499f5e1ae6d8d42f92bbd7ddbf9bc9",
+    "unchanged": true
+  }
+}

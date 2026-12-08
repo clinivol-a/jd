@@ -1,0 +1,19 @@
+{
+  "orderId": "SO-8e6bb8d4",
+  "businessNo": "CV-2026-0053",
+  "projectId": "PRJ-e58ca530-7096-4df8-a1f4-9214036d84e9",
+  "taskIds": [
+    "TASK-c652c6fb-3968-4fec-b047-0a1c87b30484",
+    "TASK-c7388094-f727-47b0-91c8-1a91f51751bc"
+  ],
+  "stages": [
+    {
+      "stage": 0,
+      "taskId": "TASK-c652c6fb-3968-4fec-b047-0a1c87b30484"
+    },
+    {
+      "stage": 1,
+      "taskId": "TASK-c7388094-f727-47b0-91c8-1a91f51751bc"
+    }
+  ]
+}

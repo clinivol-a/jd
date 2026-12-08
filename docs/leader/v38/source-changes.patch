@@ -1,0 +1,1082 @@
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -202,3 +202,11 @@
+ ## 审计日志业务类型（2026-11-27）
+ 
+ 人员时间轴与全局事件查询共用真实事件和详情 Drawer。时间轴按实际操作人 ID 和日期分组，分批加载。默认选中最近有记录的有效人员，人员和全局查询共用事件源。操作人下拉仅显示姓名，内部按稳定ID关联，人员记录只按操作人和自由日期范围筛选，不展示所属组织及岗位筛选。空状态距内容区顶部120px。全局表格可查订单编号。两种视角和审核中心都使用 RangeControl，默认近三个月。筛选、表格和详情的业务类型共用`dataAuditRules.mjs`中的`auditBusinessType`，按真实事件类型、操作及稳定业务对象对应现有功能名称；不能直接把旧底层分类当产品功能。组织、医院、岗位、成员分别归其管理功能；任务分配、订单审核、专业成果活动不能统称任务调度，导出归导出资产信息，资质预览归医生档案审核。登录、账户安全、个人资料按实际页面功能单独归类，不混进账号注册审核。仅显示实际记录中出现的有效类型，按已确认功能顺序排列；未知历史事件显示`-`，不虚构“业务操作”等分类。原始事件、分类、意见、时间和身份不改写；兼容旧筛选时只迁移可明确一一对应的名称，含义不明确的旧大类回到全部，保留其他筛选。
++
++## 业务组长组件边界（2026-11-30）
++
++- 新页面位于src/leader，样式仅作用于leader-app及专用Dialog/Drawer。继承当前A方案Card 6px、24px安全边距、标题和字段Token，不改Header及专业界面。
++- AdminTable新增可选expandedRow、expandedRowKeys、onExpandChange；默认行为不变。调度通过操作文字按钮展开，不额外增加冻结列前的图标列。内嵌任务复用同一Table。
++- 表格StageTypeIcon，详情字段StageLabel，阶段卡普通编号标题。未分配负责人显示“待分配”，缺数据用短横线“-”。
++- LeaderCommandDialog创建独立输入草稿，成功后读取服务端快照；失败不丢失选择。409手动载入新版本并核对输入，状态已变则不可继续。错误及恢复操作放固定Footer上方，不能藏在Body下方。字段修正后清除过期必填提示。取消不保存。
++- 任务Drawer各标题距内容20px、Section间32px，固定Footer包含次要关闭按钮，并仅对未开始任务提供主要分配/调整按钮；Escape关闭、Tab约束焦点、关闭后回到原操作入口。成果预览仍需assets:read、精确版本及真实可用资源，不借其他模型替代。
+--- a/design-system/ui-ux-consistency.md
++++ b/design-system/ui-ux-consistency.md
+@@ -65,7 +65,7 @@
+ 
+ ### 管理员订单筛选
+ 
+-订单编号 → 订单创建时间 → 医院 → 科室 → 设计阶段 → 订单状态 → 负责组长 → 重置筛选。Select第一项显式“全部”；医院切换仅保留仍属该医院的科室。所有条件AND，阶段匹配Order实际申请阶段，先过滤后分页。销售与管理员订单管理默认及重置均使用设计师periodRange('3m')：从两个月前自然月首日至本地今天，边界含首尾自然日；销售保留原授权历史范围，不扩大接口可见范围。管理员复用RangeControl，提供3/6/12个月与自定义；无障碍名称为“订单创建时间”，设计师默认名称及行为不变。
++订单编号 → 订单创建时间 → 医院 → 科室 → 设计阶段 → 订单状态 → 负责组长 → 重置筛选。Select第一项显式“全部”；医院切换仅保留仍属该医院的科室。所有条件AND，阶段匹配Order实际申请阶段，先过滤后分页。销售、业务组长与管理员订单管理默认及重置均使用设计师periodRange('3m')：从两个月前自然月首日至本地今天，边界含首尾自然日；销售保留原授权历史范围，不扩大接口可见范围。管理员复用RangeControl，提供3/6/12个月与自定义；无障碍名称为“订单创建时间”，设计师默认名称及行为不变。
+ 
+ 管理员首页统计卡沿用全部授权历史口径，Tooltip说明范围；点击列表使用对应全部历史日期范围与状态，不能被默认三个月意外截断。统计卡后的首张业务摘要为“订单管理”，展示授权近三个月全状态订单，真实更新时间倒序、稳定ID次序，最多7条；首页与二级订单管理直接复用同一完整列配置和顺序，包含操作列，不另写摘要字段子集。查看全部使用Text Button+ChevronRight，进入近三个月、全部状态订单列表，位于待审核事项之前。
+ 
+@@ -368,3 +368,17 @@
+ - 无专业岗位和工程设计师始终展示十四项功能权限，普通员工全部关闭禁用，业务组长区域必填，仅开放订单管理、订单审核、任务分配、专业成果查看、成果分享管理等适用项，其他项关闭禁用。普通销售十四项权限关闭禁用；销售经理/总监只显示管理销售及相应权限。订单管理开启锁定，分享依赖成果查看。管理员保留全部平台管理权限。销售团队权限独立存储，医院范围随管理销售的当前负责医院自动汇总，前后端同源计算；业务组长的负责区域独立用于订单审核和设计任务分配。
+ - 操作角色/开关时仅联动待保存配置；保存变更先显示确认，服务端成功后才更新实际授权并反馈。旧记录不一致时使用字段区警告，明确原授权仍有效；不得将预览配置伪装成实际已授权。待审核原权限申请须先处理，不自动覆盖。
+ - 管理权限与职业能力分离，不显示CAD/三维重建等职业开关；不因为管理员全开就允许日常受理或专业任务分配绕过负责组长。固定footer、32px组间/12px标题内容间/8px标签控件间距继续执行，仅作用于成员Drawer。默认筛选在职，离职归档需确认并完成业务交接，重新入职需本人核验后重新审核。
++
++## 业务组长端（2026-11-30）
++
++业务组长复用稳定的 GlobalHeader（56px）、Sidebar（224/64px）、PageBack、TDesign Card/Table/RangeControl。一级菜单固定为工作台、订单管理、任务调度。无专业岗位的组长默认进入该端，有职业工作台的组长通过账号菜单进入；不能以管理员会话代替组长身份。授权不完整使用“等待权限配置”提示。
++
++首页统计依次为待审核订单（订单数）、待分配任务（任务数）、进行中订单（订单数）、审核退回任务（任务数）、交付风险（确认交期已过且未完成的订单数）。统计及跳转共用同一函数；跳转覆盖全部授权历史，明确任务数与涉及订单数，不受默认近三个月截断。两种摘要各最多7笔订单，任务按订单分组。统计卡等高；摘要采用全宽纵向排列，确保前三列及操作冻结后其余字段仍可读，少量数据自然收缩，首页空状态紧凑。
++
++订单表顺序为订单编号、手术项目名称、医院、科室、医生、患者、设计阶段、订单状态、负责组长、创建时间、预计交付时间、操作。前三列和末列冻结。筛选顺序为订单编号、订单创建时间、医院、科室、设计阶段、订单状态、重置筛选；近3/6/12个月与自定义共用RangeControl，显式“全部”，AND筛选先于动态分页；默认及重置近三个月。返回保持筛选、分页及滚动上下文，各账号隔离。
++
++订单详情为订单概览、资料附件、设计阶段、操作记录四张纵向Card。需求复用ClinicalReadOnly，附件复用现有受控预览，不新增下载。审核操作放概览标题右侧，主操作在右。退回原因、受理交期必填；申请阶段只读。阶段标题用“01 三维重建”等普通标题；未受理不伪造任务。
++
++调度表一笔订单一行，展开实际专业任务。主表为订单编号、手术项目名称、医院、设计阶段、分配进度、当前状态、预计交付时间、操作；展开表为设计阶段、当前任务状态、任务负责人、计划时间、上游执行条件、操作。实际阶段按三维/CAD/有限元/打印排序。“已分配”是分配进度，不是任务状态；风险提示与状态分开。
++
++分配Dialog候选须为启用且具备专业能力的真实内部工程账号，可搜索；负载仅为真实进行中、待审核、已分配未开始任务数。计划不得晚于确认交期；已分配未开始任务调整必须有原因，执行后不可普通重新分配。提前分配不解除上游正式成果门禁，不授予专业审核资格。Footer固定、Body滚动；Loading防重，失败保留输入，409提供“载入最新记录”。操作记录按事件ID去重、最新在上，保留实际身份和时间。通知读同一授权事件源，本地轮询不等于生产推送。
+--- a/docs/DATA_AND_API_HANDOFF.md
++++ b/docs/DATA_AND_API_HANDOFF.md
+@@ -55,7 +55,7 @@
+ | POST /api/admin/business/submit | order、version；校验并首次分配businessNo | 同一事务；patient引用及既有orderErrors；待审核重复请求返回原记录 |
+ | POST /api/admin/business/delete | 内部id、version | 仅本人未提交草稿；保留实际删除事件 |
+ | GET /api/admin/state | 管理端授权投影；linked-only时订单/任务/业务资产以共享服务为准，机构等保留现有来源 | 管理角色、orders:read、医院范围；资产/日志分别受权限控制 |
+-| POST /api/admin/command | 原command契约：takeover/reassign/review-order/assign-task | 共享ID路由至同一服务；实际责任人、审核/分配权限、能力与日期校验 |
++| POST /api/admin/command | 管理员command负责reassign监督；组长review-order/assign-task使用leader-command，takeover关闭 | 共享ID路由至同一服务；实际责任人、审核/分配权限、能力与日期校验 |
+ | GET /api/admin/business/designer | 当前受让人的Task、项目摘要、实际相关事件 | designer + projects:own；仅assigneeId匹配记录 |
+ | POST /api/admin/business/task | id、version、start或submit；可附待审核成果ID/版本 | 上游正式成果门禁、任务所属人、状态；不生成审核通过/发布结果 |
+ 
+@@ -87,10 +87,22 @@
+ 
+ 本轮后续授权改为归档无可靠关系数据，并保留不少于15条可关联项目。当前20条销售记录/16个设计师项目不是未来上限。2个原关联不变，另建14组隔离合成项目，4条销售受理前/取消状态不提前进入设计师。旧30条订单/13个独立项目及事件在legacyArchives和私有备份中完整保留；不得把归档改名冒充关联成功。
+ 
+-新增订单的实际接口路径仍为：save（无号草稿）→submit（原子分配businessNo、待审核）→现有admin command审核退回/重提/受理→唯一Project及申请阶段Task→assign-task→授权设计师投影。重复受理返回同一个Project，不新增第二组任务。服务失败明确反馈，缓存不等于已同步成功。
++新增订单的实际接口路径仍为：save（无号草稿）→submit（原子分配businessNo、待审核）→组长leader-command审核退回/重提/受理→唯一Project及申请阶段Task→assign-task→授权设计师投影。重复受理返回同一个Project，不新增第二组任务。服务失败明确反馈，缓存不等于已同步成功。
+ 
+ 完整本地HTTP验收在临时目录、临时端口执行：20/16→新建→退回重提→受理→分配→21/17→重启恢复。证据见`docs/repairs/business-migration-20261123/new-order-chain.json`，临时数据不写入本机20/16演示基线。
+ 
+ 边界：本轮不是生产数据库/医院PACS/专业算法接入。合成专业审核事件仅由本地脚本准备，带synthetic来源；未增加公开审批后门。新场景附件使用已有fixtureAttachments的确定性文件，模型引用已有展示资源，不能宣称为实际患者成果。原2笔共享订单的NII附件元数据保留，但当前浏览器未找到相应Blob，未重建或冒充原文件。其他实际上传Blob已私有备份。
+ 
+ 运行数据和认证资料不提交Git，不放入public目录；仅拉取代码不会自动获得用户本机数据。恢复/移交数据时使用私有备份，按账号保留文件、业务库及本地存储，不把认证凭据写进交付报告。
++
++## 2026-11-30｜真实业务组长本地入口
++
++- GET /api/admin/business/leader：当前组长负责的orders/projects/tasks/events、有效内部engineers及真实工作量。Order.leaderId必须等于当前账号，且医院处于实际区域范围；草稿不进入。读取本订单历史不等于全局audit:read。
++- POST /api/admin/business/leader-command：仅review-order与assign-task，复用UnifiedBusinessService.manage。前者提交id/version/result及退回reason或confirmedDeliveryDate；后者提交Task.id/version/assignee/plannedDate及调整reason。角色、操作者、范围不接受Body自报。
++- AuthService有效会话、approved账号、启用成员、有效内部组织、非管理员的leader角色、负责区域和三项必要权限缺一不可。缺配置403/LEADER_CONFIGURATION_REQUIRED，锁定423。责任变更后旧组长失权；超级管理员、普通销售及设计师不能冒用组长入口。
++- 普通组长不再使用/api/admin/state和/api/admin/command。附件仍复用order-attachment，先校验当前订单责任；成果预览另需assets:read及精确ID/版本/实际可用衍生资源。无原文件下载及医学审核写入口。
++- 并发依赖订单/任务version；同一受理交期的精确重试返回原项目，改变过期数据409。上一任务版本、相同操作者及相同负责人/日期/原因的重试不新增分配事件；其他过期请求409。已有分配调整必填原因，执行后不可普通重新分配。
++- 前端15秒轮询及回焦刷新；筛选、分页和已读按账号隔离，不作为权限依据。生产推送和通知持久化未接入。
++- admin:dev显式启用leaderExamples；默认AdminService不额外加入。仅local+demoMode、无公开origin且非production/Vercel执行。稳定ID判重，保留用户修改与原业务号，不伪造通过的医学审核。随机密码只写私有.local/auth/leader-credentials.json，禁止提交Git、交付或放public。
++
++入口与角色说明见docs/leader/v38/HANDOFF.md。同一Order→Project→Task→Artifact/Review链路不变，原三端及专业工作区冻结。生产数据库、真实影像归档、专业审核和正式认证渠道仍不在本轮范围。
+--- a/docs/HANDOFF_20261127_ALL_MODULES.md
++++ b/docs/HANDOFF_20261127_ALL_MODULES.md
+@@ -57,7 +57,7 @@
+ 
+ 1. Order、Project、Task、Result、Hospital、Member 通过稳定 ID 关联，不按名称/姓名猜配。销售草稿仅本人可见，管理员订单列表不展示草稿。
+ 2. 管理员负责机构、成员、账号/档案/访问申请审核及查看监管；订单受理/退回和专业任务分配由当前负责组长执行。管理员不能借“最高权限”绕过负责组长约束。
+-3. 组长正式工作台入口与完整操作流程尚未完成。现有受理/分配业务服务及仅本地的组长适配器在源码中，不能把服务逻辑已有解释为组长端全部 UI 已实现。此前讨论的下一阶段工作仍保留。
++3. 业务组长独立工作台于2026-11-30在本地新增：真实授权会话、审核退回/受理、唯一项目与任务、订单级调度及未开始任务调整。入口为#leader/home及leader/leader-command；localLeaderActor只供旧隔离脚本。验收和边界见docs/leader/v38/HANDOFF.md。
+ 4. 成员角色单选：普通员工、业务组长、管理员；岗位与角色独立。“无专业岗位”仅适用于核准内部成员，不能自行申请管理角色。管理员初始化与后续授予管理角色不是自动派发生产账号。
+ 5. 十四项管理权限依次为：订单管理、订单审核、任务分配、账号注册审核、医生档案审核、权限申请审核、组织管理、医院管理、岗位管理、成员管理、专业成果查看、成果分享管理、导出资产信息、审计日志。机构四项独立校验，具体目录与联动以 `memberPolicy.mjs` 为准。
+ 6. 订单管理是查看订单列表、详情和任务进度；订单审核是组长受理/退回；任务分配是组长配置专业任务负责人和计划时间。职业编辑与专业审核资格不由管理角色自动赋予。
+@@ -70,7 +70,7 @@
+ - 正式短信、微信/企业微信 OAuth、实名、电子签署、生产权限目录和会话安全需后端集成；扫码确认及本地演示凭据不冒充正式第三方身份。
+ - 真实医院 PACS/DICOM、OCR、医学分割/重建、制造级 CAD 内核、有限元及打印计算没有因为交付源码而接通。UI 可点击或演示模型可查看不代表真实临床计算成功。
+ - 正式大文件上传、受控对象存储、附件 ACL、工程云端持久化、完整专业审核与最终交付需生产服务实现。原机只有附件元数据但缺字节的记录不能伪造预览。
+-- 医生完整独立工作台、业务组长完整独立工作台不在已完成清单内。
++- 医生完整独立工作台未实现；业务组长本地端已新增，生产后端及临床成果交付仍未接入。
+ 
+ ## 验证与开发待办
+ 
+--- a/docs/admin/v38/HANDOFF.md
++++ b/docs/admin/v38/HANDOFF.md
+@@ -71,7 +71,7 @@
+ - 正式患者授权及身份服务；手机号验证不等于实名或医生资格。
+ - 不同专业成果审核资格细则、正式审核写接口与电子签署。
+ - 订单最终完成/结算标准；书面审批签署及归档制度。
+-- 完整的组长专用工作台及生产账号发放流程。现有成员职责、认证账号权限及服务端范围校验已接通，本地演示样例具备对应登录身份；不以此宣称生产账号体系完成。
++- 生产账号发放流程仍需后端接入。2026-11-30新增了真实本地会话的组长专用工作台及完整受理/调度交互，见docs/leader/v38/HANDOFF.md；不以此宣称生产账号体系完成。
+ 
+ 未部署、未push、未修改 main / design-handoff / V3.0 或任何线上环境。
+ 
+@@ -99,7 +99,7 @@
+ 
+ 医院、科室、销售医院范围及新增医生审核已通过`InstitutionDirectory`持久化，默认文件`.local/institution-directory/state.json`。医院现有字符串科室迁移为稳定Department ID，兼容字符串投影，保留历史对象身份。销售录单、管理员医生审核、统一业务受理均读取同一目录。销售代填资质实际文件归档后供管理者受控预览；邀请入口已验证的真实提交在目录同步时幂等导入待审核状态。
+ 
+-超级管理员不能常规接管/审核订单或分配工程师，服务端拒绝，不只隐藏UI。负责组长正式账号/工作台尚未接通：`server/admin/localLeader.mjs`提供仅隔离local模式可用的组长适配，不提供公开HTTP测试按钮、不修改超级管理员身份；验证调用真实统一服务和真实本地事件。正式接入需受认证的组长账号、后台范围配置和对应工作台。
++超级管理员不能常规接管/审核订单或分配工程师，服务端拒绝，不只隐藏UI。2026-11-30已接通独立组长本地账号、#leader工作台和leader-command HTTP入口；认证、区域及当前订单责任均由服务端校验。`server/admin/localLeader.mjs`保留为旧本地测试适配器，新UI不使用它，超级管理员身份不改写。生产身份服务仍待接入。
+ 
+ 当前仍为单机隔离JSON存储，非生产数据库；正式目录需数据库事务/组织权限/文件对象存储及安全审计。旧浏览器文件只有元数据且本机缺少字节时不能伪造预览或通过审核。旧审批与历史责任记录不批量改写；医院默认关系只影响新订单。未部署、未Push，不修改冻结版本及专业工作区。
+ 
+--- a/docs/product/BUSINESS_DESIGN_V31.md
++++ b/docs/product/BUSINESS_DESIGN_V31.md
+@@ -133,3 +133,9 @@
+ ### 成员角色与授权一致性（2026-11-27）
+ 
+ 成员角色单选普通员工/业务组长/管理员，岗位不变。Drawer四组及11项管理权限固定；普通员工无管理权限，区域禁用；业务组长限定负责区域和五项业务管理权限（订单查看必需，成果分享依赖资产查询）；管理员为全部区域和全部管理权限。职业编辑、专业审核资格及订单负责组长约束仍独立。选择只影响待保存配置，确认保存后才生效；版本冲突拒绝，保存记录before/after审计。历史部分权限管理员等异常不自动补权，需核对确认并先处理原待审权限申请。已规范化成员不再使用旧单项授权入口，防止角色联动被绕过。本地JSON实现不等同正式生产IAM，正式上线仍需事务化权限服务。
++
++## V3.8业务组长职责（2026-11-30）
++
++销售提交订单，由医院当时负责组长接收。组长负责业务审核退回/受理、确认预计交付时间、按实际申请阶段分配工程师及协调进度；销售经理管理销售团队，不自动获得专业任务调度资格。订单审核不是专业成果审核。
++
++受理形成唯一主项目及实际申请任务，受理前不建项目。下游可提前分配，正式上游成果通过并锁定后才可开始。仅未开始任务可普通调整负责人/计划，已有分配调整必须留原因；执行、待审、退回和完成任务不提供普通重新分配。管理员监督及显式变更待审核/退回订单责任，不代替组长日常受理。四端显示同一正式业务号，使用稳定内部ID关联。
+--- a/docs/product/field-dictionary.md
++++ b/docs/product/field-dictionary.md
+@@ -271,7 +271,7 @@
+ 
+ ## 跨角色统一业务身份（2026-11-20）
+ 
+-CliniVol A方案当前采用“一单一主项目、多专业任务”的业务模型。销售端和超级管理员端使用“订单编号”，设计师端使用“项目编号”，三个字段展示同一个正式业务编号。底层通过独立且稳定的Order.id、Project.id、Task.id建立关联。
++CliniVol A方案当前采用“一单一主项目、多专业任务”的业务模型。销售端、业务组长端和超级管理员端使用“订单编号”，设计师端使用“项目编号”，均展示同一个正式业务编号。底层通过独立且稳定的Order.id、Project.id、Task.id建立关联。
+ 
+ | 字段 | 真实含义与约束 |
+ |---|---|
+@@ -287,7 +287,7 @@
+ 
+ ### 数据来源与存量边界
+ 
+-- `.local/unified-business/state.json`是当前新增共享链路的唯一持久化来源，三个角色读同一记录；localStorage仅为销售已有资料/UI缓存及原工程存储，不承担跨角色同步。
++- `.local/unified-business/state.json`是当前新增共享链路的唯一持久化来源，四个角色读同一记录；localStorage仅为销售已有资料/UI缓存及原工程存储，不承担跨角色同步。
+ - 新链路按现有服务端登录会话、角色、医院范围与任务受让人鉴权。合成目录仅供隔离开发，不等于真实医院主数据或生产权限配置。
+ - `ADM-*`原管理演示记录、原工程项目与既有工程文件保持原身份。没有可靠Order↔Project映射时，不按患者姓名、项目名或相似编号强行合并。
+ - 已核对的隔离预置退回订单可在下一次实际保存/提交时按明确ID登记保留原号；不覆盖浏览器历史，不补造过去审核日志。未知历史记录需人工核实映射，服务端拒绝自动重编号。
+@@ -464,3 +464,19 @@
+ 无专业岗位、工程设计师始终展示十四项平台权限，普通员工关闭禁用，组长按允许项开放，管理员全部开启禁用。普通销售十四项关闭禁用，销售经理/总监只显示对应团队权限，医生隐藏内部管理权限。无专业岗位的普通员工可以保存为等待配置权限的内部成员，不进入销售或工程师业务工作台。
+ 
+ 平台管理权限顺序为订单管理、订单审核、任务分配、账号注册审核、医生档案审核、权限申请审核、组织管理、医院管理、岗位管理、成员管理、专业成果查看、成果分享管理、导出资产信息、审计日志。职业权限继续独立存储并保护。管理员全管理范围不改变已有订单负责组长和专业资格规则；历史审批、账号身份和关联业务不得覆盖。
++
++## 业务组长投影与分配事件（2026-11-30）
++
++| 字段 | 含义与约束 |
++|---|---|
++| AuthAccount.accessRoles / Person.regions | 实际会话的leader角色及管理员维护的负责区域；同时需要orders:read、orders:review、tasks:assign及有效内部组织，不能用Body/URL/缓存声明 |
++| Order.leaderId | 当前唯一审核/调度责任；查询同时校验此ID和区域医院范围。医院默认组长作用于新单，历史责任由显式reassign变更，旧组长即时失权 |
++| Order.projectId / Project.orderId | 受理事务内唯一关联；只创建plannedStages对应任务，退回不建项目，重复受理不新建项目或事件 |
++| Task.assignee / plannedDate / version | 分配身份、阶段计划及并发版本。仅未开始可普通分配/调整，计划不晚于confirmedDeliveryDate，已有分配调整必填reason |
++| Task.upstreamId / upstreamReady | 实际前一申请阶段任务；ready仅在上游已完成且formalArtifact有效时成立，不按已分配推断 |
++| Engineer.workload | 当前权威任务中的processing、reviewing、unstarted三类真实计数，仅供参考，不代表产能百分比 |
++| Event.type=assignment-adjusted | 实际调整，before/after保留原新负责人及计划，actorId/actor/at/reason来自当前会话和服务时间；assigned为首次分配 |
++| Dashboard.pending / unassigned / processing / returned / risk | 待审核订单数、未分配任务数、处理中订单数、审核退回任务数、确认交期已过处理中订单数；分组不改变单位 |
++| riskReasons | 逾期、未分配、任务退回、上游阻塞的计算提示，不写入Task.status；待排期不算逾期 |
++
++业务组长通过#leader/home和GET /api/admin/business/leader进入，使用自身有效AuthService会话，不使用localLeaderActor，不允许超级管理员伪装。四端展示同一个Order.businessNo，内部Order/Project/Task身份独立。生产身份服务、影像归档和专业审核写入仍需接入。
+--- a/server/admin/dev.mjs
++++ b/server/admin/dev.mjs
+@@ -17,7 +17,7 @@
+ }
+ const auth=new AuthService({directory,mode:'local',demoMode:true,testConsole:true,smsProvider:async(phone,code,purpose)=>writeFileSync(join(directory,'sms-outbox.json'),JSON.stringify({phone,code,purpose,at:Date.now()}),{mode:0o600})});auth.seedLocal();seedSuperAdmin(auth,{enabled:true,password:process.env.ADMIN_DEMO_PASSWORD});
+ const devPort=Number(process.env.CV_DEV_PORT||5230),authPort=Number(process.env.CV_AUTH_PORT||5231);
+-const origin=`http://127.0.0.1:${devPort}`,admin=new AdminService({directory:resolve(root,'.local/admin'),authService:auth});
++const origin=`http://127.0.0.1:${devPort}`,admin=new AdminService({directory:resolve(root,'.local/admin'),authService:auth,leaderExamples:true});
+ const devConsoleKey=random();writeFileSync(join(directory,'dev-console-key'),devConsoleKey,{mode:0o600});
+ const server=createAuthServer(auth,{origin,devConsoleKey,devConsoleOrigins:[origin,`http://localhost:${devPort}`],adminHandler:adminHandler(auth,admin,{origin})});
+ server.listen(authPort,'127.0.0.1',()=>console.log(`Local auth/admin: 127.0.0.1:${authPort}.`));
+--- a/server/admin/http.mjs
++++ b/server/admin/http.mjs
+@@ -1,3 +1,5 @@
++import {leaderActor,leaderSnapshot,leaderCommand} from '../leader/service.mjs';
++import {isBusinessLeader,isAdministrator} from '../../src/auth/memberAccess.mjs';
+ import {adminResultPreview} from './resultPreview.mjs';
+ import {renderDoctorPreview} from '../doctor-preview.mjs';
+ import {AdminFailure} from './service.mjs';
+@@ -18,7 +20,9 @@
+     const action=url.pathname.slice('/api/admin/business/'.length);let body={};
+     if(req.method==='POST'){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(action==='doctor-upload'?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
+     let result;
+-    if(req.method==='GET'&&action==='sales')result=admin.shared.salesSnapshot(actor);
++    if(req.method==='GET'&&action==='leader')result=leaderSnapshot(admin,actor);
++    else if(req.method==='POST'&&action==='leader-command')result=leaderCommand(admin,actor,body);
++    else if(req.method==='GET'&&action==='sales')result=admin.shared.salesSnapshot(actor);
+     else if(req.method==='GET'&&action==='sales-team')result=salesTeamSnapshot(admin,actor);
+     else if(req.method==='GET'&&action==='directory')result=admin.institutions.salesSnapshot(actor);
+     else if(req.method==='POST'&&action==='doctor-upload')result=admin.institutions.upload(actor,body);
+@@ -32,10 +36,15 @@
+     else throw new AdminFailure('接口不存在。',404);
+     res.end(JSON.stringify(result));return;
+    }
+-   actor=managementActor(admin,actor);
++   if(isBusinessLeader(actor)&&!isAdministrator(actor)){
++    actor=leaderActor(admin,actor);
++    if(req.method==='GET'&&url.pathname==='/api/admin/state')throw new AdminFailure('请通过业务组长工作台查看本人负责业务。',403);
++    if(req.method==='POST'&&url.pathname==='/api/admin/command')throw new AdminFailure('请通过业务组长工作台提交操作。',403);
++   }else actor=managementActor(admin,actor);
+    if(req.method==='GET'&&url.pathname==='/api/admin/state'){res.end(JSON.stringify(admin.snapshot(actor)));return}
+    if(req.method==='GET'&&url.pathname==='/api/admin/result-preview'){res.end(JSON.stringify(adminResultPreview(admin,actor,url.searchParams.get('resultId'),url.searchParams.get('resultVersion'))));return}
+    if(req.method==='GET'&&url.pathname==='/api/admin/order-attachment'){
++    if(actor.role==='leader'){admin.shared.reload();admin.shared.order(actor,url.searchParams.get('orderId'));}
+     const result=admin.orderAttachment(actor,url.searchParams.get('orderId'),url.searchParams.get('fileId'));
+     res.setHeader('Content-Type',result.type);res.setHeader('Content-Disposition','inline');res.setHeader('X-Content-Type-Options','nosniff');
+     res.end(Buffer.from(result.bytes));return;
+@@ -47,6 +56,6 @@
+     let text='';for await(const chunk of req){text+=chunk;if(Buffer.byteLength(text)>32768)throw new AdminFailure('请求内容过大。',413)}let body;try{body=JSON.parse(text)}catch{throw new AdminFailure('请求格式不正确。')};const result=admin.command(actor,body);if(result.file){res.setHeader('Content-Type',result.mime);res.setHeader('Content-Disposition','attachment; filename="'+result.filename+'"');res.setHeader('X-Content-Type-Options','nosniff');res.end(result.file);return}res.end(JSON.stringify(result));return
+    }
+    throw new AdminFailure('接口不存在。',404)
+-  }catch(error){res.statusCode=error.status||500;res.end(JSON.stringify({error:error.status?error.message:'管理服务暂不可用，请重试。'}))}
++  }catch(error){res.statusCode=error.status||500;res.end(JSON.stringify({error:error.status?error.message:'管理服务暂不可用，请重试。',...(error.code?{code:error.code}:{})}))}
+  }
+ }
+--- a/server/admin/resultPreview.mjs
++++ b/server/admin/resultPreview.mjs
+@@ -3,6 +3,7 @@
+ /** Uses the same isolated professional display asset; no sharing token, approval or visit event is minted. */
+ export function adminResultPreview(admin,actor,resultId,resultVersion,{modelProvider=previewModel}={}){
+  admin.authorize(actor,'assets:read');
++ if(actor.role==='leader'){admin.shared.reload();const result=admin.shared.state.artifacts.find(a=>a.id===resultId&&a.version===resultVersion);if(!result)fail('成果不存在或无访问权限。',403);admin.shared.order(actor,result.orderId);}
+  const snapshot=admin.snapshot(actor),visible=snapshot.assets.find(a=>a.id===resultId&&a.version===resultVersion);
+  if(!visible)fail('成果不存在或无访问权限。',403);
+  const catalog=admin.shared.state,order=catalog.orders.find(o=>o.id===visible.orderId),project=catalog.projects.find(p=>p.id===visible.projectId&&p.orderId===order?.id),task=catalog.tasks.find(t=>t.id===visible.taskId&&t.projectId===project?.id&&t.orderId===order?.id&&project.taskIds.includes(t.id)),artifact=catalog.artifacts.find(a=>a.id===resultId&&a.version===resultVersion&&a.orderId===order?.id&&a.projectId===project?.id&&a.taskId===task?.id);
+--- a/server/admin/service.mjs
++++ b/server/admin/service.mjs
+@@ -1,3 +1,4 @@
++import {supplementLeaderExamples} from '../leader/demo.mjs';
+ import {effectiveSalesTeam} from './salesTeam.mjs';
+ import {authAuditActorId,auditPersonName,isSystemAuthEvent} from '../auth/auditIdentity.mjs';
+ import {hasManagementPermission} from '../../src/auth/memberAccess.mjs';
+@@ -28,7 +29,7 @@
+ const requireText=(v,label)=>{if(typeof v!=='string'||!v.trim()||v.length>1000)throw new AdminFailure(`请填写${label}。`);return v.trim()};
+ const actions={takeover:'orders:review','reopen-doctor-review':'doctors:review','reopen-permission-review':'permissions:grant',reassign:'hospitals:manage','review-order':'orders:review','assign-task':'tasks:assign','hospital-leader':'hospitals:manage','review-doctor':'doctors:review','doctor-status':'doctors:review','review-account':'accounts:approve','approve-permission':'permissions:grant','request-permission':'permissions:grant','revoke-permission':'permissions:grant','person-status':'people:manage','assign-reviewer':'tasks:assign','export-metadata':'assets:export-metadata','revoke-share':'shares:manage'};
+ export class AdminService {
+- constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,directoryProvider:()=>this.institutions.snapshot()});if(this.authService)this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;supplementDemoCatalog(this);this.persist()}
++ constructor({directory,authService,now=Date.now,shared,invitationProvider,shareProvider,leaderExamples=false}={}){this.directory=directory;this.authService=authService;this.shareProvider=shareProvider||localShareProvider(authService);this.now=now;if(directory){mkdirSync(directory,{recursive:true,mode:0o700})}this.state=directory&&existsSync(join(directory,'state.json'))?JSON.parse(readFileSync(join(directory,'state.json'),'utf8')):initialAdminState();if(this.state.source!=='isolated-admin')throw new Error('Unexpected admin data source');completeReviewExamples(this.state,this.authService);this.institutions=new InstitutionDirectory({directory:directory?join(directory,'../institution-directory'):undefined,seed:()=>localBusinessDirectory(this.authService,this.state),now,invitationProvider:invitationProvider||(()=>{const f=directory&&join(directory,'../sales-invitations.json');return f&&existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{leads:[],files:[]}})});migrateAnhuiDemo(this.authService,this.state,this.institutions);migrateLeaderRegions(this.authService,this.state,this.institutions);this.shared=shared||new UnifiedBusinessService({directory:directory?join(directory,'../unified-business'):undefined,now,directoryProvider:()=>this.institutions.snapshot()});if(this.authService)this.authService.organizationDirectory.hospitalProvider=()=>this.institutions.snapshot().hospitals;supplementDemoCatalog(this);if(leaderExamples)supplementLeaderExamples(this);this.persist()}
+  persist(){if(!this.directory)return;const f=join(this.directory,'state.json');writeFileSync(f+'.tmp',JSON.stringify(this.state,null,2),{mode:0o600});renameSync(f+'.tmp',f)}
+  authorize(actor,permission){if(!actor||!['super_admin','admin','leader'].includes(actor.role)||actor.status!=='approved'||!hasManagementPermission(actor,permission))throw new AdminFailure('当前账号无此管理权限。',403)}
+  scope(actor,hospitalId){if(actor.role!=='super_admin'&&!actor.hospitalIds?.includes(hospitalId))throw new AdminFailure('当前账号无权访问该医院范围。',403)}
+--- a/server/unified/service.mjs
++++ b/server/unified/service.mjs
+@@ -91,7 +91,7 @@
+     }
+     else {
+         if(o.status==='草稿')throw new BusinessFailure('订单不存在或无查看权限。',404);
+-        if (actor.status !== 'approved' || !['super_admin', 'admin', 'leader'].includes(actor.role) || !actor.permissions?.includes('orders:read') || actor.role !== 'super_admin' && !actor.hospitalIds?.includes(o.hospitalId))
++        if (actor.status !== 'approved' || !['super_admin', 'admin', 'leader'].includes(actor.role) || !actor.permissions?.includes('orders:read') || actor.role !== 'super_admin' && (!actor.hospitalIds?.includes(o.hospitalId) || actor.role === 'leader' && o.leaderId !== actor.id))
+             throw new BusinessFailure('无订单访问权限。', 403);
+     } return o; }
+     version(row, version) { if (version !== row.version)
+@@ -171,7 +171,7 @@
+     salesOrder(o) { const tasks = this.state.tasks.filter(t => t.orderId === o.id); return { ...copy(o), taskIds: tasks.map(t => t.id), stages: tasks.map(t => ({ name: designStages[t.stage], status: t.status, taskId: t.id, owner: this.directoryProvider().engineers.find(e => e.id === t.assignee)?.name || '', artifactId: t.approvedModel?.id })) }; }
+     salesSnapshot(actor) { this.reload(); this.sales(actor); const orders = this.state.orders.filter(o => o.ownerSalesId === actor.id && (o.hospitalId ? this.sales(actor).includes(o.hospitalId) : o.status === '草稿')), ids = new Set(orders.map(o => o.id)); return { catalogMode: this.state.catalogMode, orders: orders.map(o => this.salesOrder(o)), projects: copy(this.state.projects.filter(p => ids.has(p.orderId))), events: copy(this.state.events.filter(e => ids.has(e.orderId)).map(e => ({ ...e, target: e.orderId, detail: e.reason || '', read: false }))) }; }
+     adminSnapshot(actor) { this.reload(); if (!actor || actor.status !== 'approved' || !['super_admin', 'admin', 'leader'].includes(actor.role) || !actor.permissions?.includes('orders:read'))
+-        throw new BusinessFailure('无订单访问权限。', 403); const directory = this.directoryProvider(), orders = this.state.orders.filter(o => o.status !== '草稿' && o.businessNo && (actor.role === 'super_admin' || actor.hospitalIds?.includes(o.hospitalId))), ids = new Set(orders.map(o => o.id)); return { orders: orders.map(o => ({ ...copy(o), salesId: o.ownerSalesId, requestedStages: o.plannedStages.map(s => designStages.indexOf(s)), createdAt: o.created, patientRef: o.patientIdentityRef, version: o.version })), tasks: copy(this.state.tasks.filter(t => ids.has(t.orderId))), hospitals: copy(directory.hospitals.filter(h => actor.role === 'super_admin' || actor.hospitalIds?.includes(h.id))), doctors: copy(directory.doctors.filter(d => orders.some(o => o.doctorId === d.id))), people: copy(directory.people || []), assets: copy(this.state.artifacts.filter(a => actor.permissions.includes('assets:read') && ids.has(a.orderId)).map(a => ({ ...a, name: a.name || '专业提交成果', stage: this.state.tasks.find(t => t.id === a.taskId)?.stage ?? null, sourceFileAvailable: false, revision: 1 }))), events: copy(this.state.events.filter(e => actor.permissions.includes('audit:read') && ids.has(e.orderId)).map(e => ({ ...e, objectId: e.taskId || e.orderId, category: e.taskId ? '任务调度' : '订单审核', result: '成功', reason: e.reason || '' }))) }; }
++        throw new BusinessFailure('无订单访问权限。', 403); const directory = this.directoryProvider(), orders = this.state.orders.filter(o => o.status !== '草稿' && o.businessNo && (actor.role === 'super_admin' || actor.hospitalIds?.includes(o.hospitalId) && (actor.role !== 'leader' || o.leaderId === actor.id))), ids = new Set(orders.map(o => o.id)); return { orders: orders.map(o => ({ ...copy(o), salesId: o.ownerSalesId, requestedStages: o.plannedStages.map(s => designStages.indexOf(s)), createdAt: o.created, patientRef: o.patientIdentityRef, version: o.version })), tasks: copy(this.state.tasks.filter(t => ids.has(t.orderId))), hospitals: copy(directory.hospitals.filter(h => actor.role === 'super_admin' || actor.hospitalIds?.includes(h.id))), doctors: copy(directory.doctors.filter(d => orders.some(o => o.doctorId === d.id))), people: copy(directory.people || []), assets: copy(this.state.artifacts.filter(a => actor.permissions.includes('assets:read') && ids.has(a.orderId)).map(a => ({ ...a, name: a.name || '专业提交成果', stage: this.state.tasks.find(t => t.id === a.taskId)?.stage ?? null, sourceFileAvailable: false, revision: 1 }))), events: copy(this.state.events.filter(e => actor.permissions.includes('audit:read') && ids.has(e.orderId)).map(e => ({ ...e, objectId: e.taskId || e.orderId, category: e.type === 'assignment-adjusted' ? '任务分配' : e.taskId ? '任务调度' : '订单审核', result: '成功', reason: e.reason || '' }))) }; }
+     manage(actor, { action, id, version, ...input }) {
+         return this.transaction(() => {
+             const isTask = action === 'assign-task', task = isTask ? this.state.tasks.find(t => t.id === id) : null, o = this.order(actor, task?.orderId || id);
+@@ -180,8 +180,17 @@
+             if(action==='takeover')throw new BusinessFailure('常规接管已关闭，请按权限变更负责组长。',403);
+             if(['review-order','assign-task'].includes(action)&&actor.role!=='leader')throw new BusinessFailure('订单受理和专业任务分配须由当前负责组长执行。',403);
+             // A replay of a successful acceptance returns the original identities, without a second event.
+-            if (action === 'review-order' && input.result === 'approved' && o.status === '处理中' && o.projectId && o.leaderId === actor.id)
+-                return { ok: true, orderId: o.id, projectId: o.projectId };
++            if (action === 'review-order' && input.result === 'approved' && o.status === '处理中' && o.projectId && o.leaderId === actor.id) {
++                const accepted = this.state.events.filter(e => e.orderId === o.id && e.type === 'order-review' && e.result === 'approved').at(-1);
++                if (input.confirmedDeliveryDate === o.confirmedDeliveryDate && (version === o.version || version === accepted?.before?.version)) return { ok: true, orderId: o.id, projectId: o.projectId };
++                throw new BusinessFailure('订单已受理，请刷新后查看。', 409);
++            }
++            // Replay only the exact previous assignment, by its original version and payload.
++            // A changed stale request must still conflict; an executing task cannot be reassigned.
++            if (isTask && task?.status === '未开始' && o.leaderId === actor.id && task.version === version + 1 && task.assignee === input.assignee && task.plannedDate === input.plannedDate) {
++                const last = this.state.events.filter(e => e.taskId === task.id && ['assigned', 'assignment-adjusted'].includes(e.type)).at(-1);
++                if (last?.actorId === actor.id && last.before?.version === version && (last.reason || '') === (input.reason?.trim() || '')) return { ok: true, taskId: task.id, version: task.version };
++            }
+             this.version(task || o, version);
+             const before = copy(task || o);
+             if (action === 'takeover' || action === 'reassign') {
+@@ -241,11 +250,14 @@
+                     throw new BusinessFailure('工程师不具备对应专业能力。', 403);
+                 if (!date(input.plannedDate) || input.plannedDate > o.confirmedDeliveryDate)
+                     throw new BusinessFailure('计划时间不得晚于预计交付时间。');
++                if (task.assignee === engineer.id && task.plannedDate === input.plannedDate) return { ok: true, taskId: task.id, version: task.version };
++                const adjusting = !!task.assignee;
++                if (adjusting && !input.reason?.trim()) throw new BusinessFailure('请填写分配调整原因。');
+                 task.assignee = engineer.id;
+                 task.plannedDate = input.plannedDate;
+                 task.updatedAt = new Date(this.now()).toISOString();
+                 task.version++;
+-                this.event(actor, o, '专业任务已分配', 'assigned', { taskId: task.id, assignee: engineer.id, before, after: copy(task) });
++                this.event(actor, o, adjusting ? '专业任务分配已调整' : '专业任务已分配', adjusting ? 'assignment-adjusted' : 'assigned', { taskId: task.id, assignee: engineer.id, reason: input.reason?.trim() || '', before, after: copy(task) });
+                 return { ok: true };
+             }
+             throw new BusinessFailure('当前共享业务不支持此操作。', 400);
+--- a/src/admin/AdminTable.tsx
++++ b/src/admin/AdminTable.tsx
+@@ -6,7 +6,7 @@
+ import {Empty,Pagination,Table} from 'tdesign-react';
+ const displayCell=(value:ReactNode)=>value===null||value===undefined||value===''||value==='—'?'-':value;
+ export type Column<T>={key:string;label:string;width?:number;render:(row:T)=>ReactNode};
+-export function AdminTable<T extends {id:string}>({rows,columns,paginate=true,fixedPageSize}:{rows:T[];columns:Column<T>[];paginate?:boolean;fixedPageSize?:number}){
++export function AdminTable<T extends {id:string}>({rows,columns,paginate=true,fixedPageSize,expandedRow,expandedRowKeys,onExpandChange}:{rows:T[];columns:Column<T>[];paginate?:boolean;fixedPageSize?:number;expandedRow?:(row:T)=>ReactNode;expandedRowKeys?:string[];onExpandChange?:(keys:string[])=>void}){
+  const storage=useWorkspaceStorage();
+  const identity=location.hash+columns.map(c=>c.key).join('|');
+  const key='admin-table-page:'+Array.from(identity).reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0);
+@@ -17,6 +17,6 @@
+  useEffect(()=>{const reset=()=>{storage.setItem(key,'1');setPage(1)};window.addEventListener('clinivol-admin-reset-pages',reset);return()=>window.removeEventListener('clinivol-admin-reset-pages',reset)},[key,storage]);
+  useLayoutEffect(()=>{const saved=initialPage.current.key===key?initialPage.current.page:readPage();initialPage.current={key,page:saved};const frame=requestAnimationFrame(()=>{setPage(saved);storage.setItem(key,String(saved))});return()=>cancelAnimationFrame(frame)},[key]);
+  const safePage=Math.min(page,Math.max(1,Math.ceil(total/size))),visible=paginate?rows.slice((safePage-1)*size,safePage*size):rows;
+- return <div className={`admin-data-table viewport-table ${paginate&&!fixedPageSize?'admin-full-table':'admin-embedded-table'}`} ref={paging.ref} data-total={total} data-page-size={size}><Table<T> rowKey="id" data={visible} columns={columns.map((c,index)=>({colKey:c.key,title:c.label,width:c.width||(['action','actions'].includes(c.key)?110:160),fixed:fixedColumn(index,columns.length),align:'left' as const,className:['action','actions'].includes(c.key)?'business-action-cell admin-action-cell':undefined,ellipsis:['action','actions'].includes(c.key)?false:{attach:'body'},cell:({row}:{row:T})=>displayCell(c.render(row))}))} tableLayout="fixed" hover bordered={false} className="app-table" empty={<Empty title="暂无数据" description={null}/>}/>{(fixedPageSize?paginate&&total>size:paging.showPagination)&&<div className="table-pagination" data-viewport-pagination><Pagination current={safePage} pageSize={size} total={total} showPageSize={false} showJumper={false} onCurrentChange={value=>{setPage(value);storage.setItem(key,String(value))}}/></div>}</div>
++ return <div className={`admin-data-table viewport-table ${paginate&&!fixedPageSize?'admin-full-table':'admin-embedded-table'}`} ref={paging.ref} data-total={total} data-page-size={size}><Table<T> expandedRow={expandedRow?({row})=>expandedRow(row):undefined} expandIcon={expandedRow?false:undefined} expandedRowKeys={expandedRowKeys} onExpandChange={onExpandChange?(keys)=>onExpandChange(keys.map(String)):undefined} rowKey="id" data={visible} columns={columns.map((c,index)=>({colKey:c.key,title:c.label,width:c.width||(['action','actions'].includes(c.key)?110:160),fixed:fixedColumn(index,columns.length),align:'left' as const,className:['action','actions'].includes(c.key)?'business-action-cell admin-action-cell':undefined,ellipsis:['action','actions'].includes(c.key)?false:{attach:'body'},cell:({row}:{row:T})=>displayCell(c.render(row))}))} tableLayout="fixed" hover bordered={false} className="app-table" empty={<Empty title="暂无数据" description={null}/>}/>{(fixedPageSize?paginate&&total>size:paging.showPagination)&&<div className="table-pagination" data-viewport-pagination><Pagination current={safePage} pageSize={size} total={total} showPageSize={false} showJumper={false} onCurrentChange={value=>{setPage(value);storage.setItem(key,String(value))}}/></div>}</div>
+ }
+ export function FullText({children}:{children:string}){return <span>{String(displayCell(children))}</span>}
+--- a/src/auth/AccountMenu.tsx
++++ b/src/auth/AccountMenu.tsx
+@@ -12,7 +12,7 @@
+  const content=<div className="auth-account-menu" ref={panel} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();if(sub){setSub(false);panel.current?.querySelector('button')?.focus()}else{setOpen(false);trigger.current?.focus()}}}} onBlur={e=>{if(e.relatedTarget instanceof Node&&!e.currentTarget.contains(e.relatedTarget)){setOpen(false);setSub(false)}}}>
+   <button className={sub?'auth-menu-person is-open':'auth-menu-person'} aria-label="切换个人账号" aria-expanded={sub} onClick={()=>setSub(v=>!v)}><AccountAvatar account={a} size={36}/><span><strong>{a.name}</strong><small title={roleName(a)}>{roleName(a)}</small></span><ChevronRightIcon/></button>
+   {sub&&<div className="auth-account-switcher" ref={switcher} role="group" aria-label="已添加账号"><div className="auth-switcher-title">切换账号</div>{auth.session.accounts.map(account=><button key={account.id} onClick={()=>beforeChange(()=>{void auth.switchAccount(account.id).then(()=>{setOpen(false);setSub(false)}).catch(e=>setError(e.message))})}><AccountAvatar account={account}/><span><strong>{account.name}</strong><small>{roleName(account)}</small></span>{account.id===a.id&&<CheckIcon/>}</button>)}<button className="auth-add-account" onClick={()=>beforeChange(()=>{setOpen(false);auth.addAccount()})}><UserCircleIcon/><span>添加账号</span></button>{error&&<p role="alert">{error}</p>}</div>}
+-  <div className="auth-menu-items" role="group" aria-label="个人账户">{[{id:'profile',name:'个人资料',icon:UserCircleIcon},{id:'security',name:'账号安全',icon:UserSafetyIcon},{id:'preferences',name:'偏好设置',icon:SettingIcon}].map(i=><button key={i.id} onClick={()=>{setOpen(false);onSettings(i.id as 'profile'|'security'|'preferences')}}><i.icon/><span>{i.name}</span></button>)}{a.managementRole&&a.role!=='super_admin'&&a.role!=='member'&&<button onClick={()=>beforeChange(()=>{setOpen(false);location.hash=location.hash.startsWith('#admin')?'home':'admin/home'})}><UserSafetyIcon/><span>{location.hash.startsWith('#admin')?'返回工作台':'管理工作台'}</span></button>}<div className="auth-logout-group"><button onClick={()=>beforeChange(()=>{setOpen(false);window.dispatchEvent(new Event('clinivol-request-logout'))})}><LogoutIcon/><span>退出登录</span></button></div></div>
++  <div className="auth-menu-items" role="group" aria-label="个人账户">{[{id:'profile',name:'个人资料',icon:UserCircleIcon},{id:'security',name:'账号安全',icon:UserSafetyIcon},{id:'preferences',name:'偏好设置',icon:SettingIcon}].map(i=><button key={i.id} onClick={()=>{setOpen(false);onSettings(i.id as 'profile'|'security'|'preferences')}}><i.icon/><span>{i.name}</span></button>)}{a.managementRole&&a.role!=='super_admin'&&a.role!=='member'&&<button onClick={()=>beforeChange(()=>{setOpen(false);location.hash=location.hash.startsWith('#admin')||location.hash.startsWith('#leader')?'home':a.managementRole==='leader'?'leader/home':'admin/home'})}><UserSafetyIcon/><span>{location.hash.startsWith('#admin')||location.hash.startsWith('#leader')?'返回工作台':a.managementRole==='leader'?'业务组长工作台':'管理工作台'}</span></button>}<div className="auth-logout-group"><button onClick={()=>beforeChange(()=>{setOpen(false);window.dispatchEvent(new Event('clinivol-request-logout'))})}><LogoutIcon/><span>退出登录</span></button></div></div>
+  </div>
+  return <Popup content={content} placement="bottom-right" trigger="click" visible={open} onVisibleChange={v=>{setOpen(v);if(!v)setSub(false)}} overlayClassName="auth-account-overlay"><button ref={trigger} className="account-trigger" aria-label={`${a.name} ${roleName(a)} 个人账户`}><AccountAvatar account={a}/><span><strong>{a.name}</strong><small title={roleName(a)}>{roleName(a)}</small></span><ChevronDownIcon size={14}/></button></Popup>
+ }
+--- a/src/auth/IntegrationRoot.tsx
++++ b/src/auth/IntegrationRoot.tsx
+@@ -10,6 +10,7 @@
+ import SalesWorkspace from '../sales/SalesWorkspace'
+ import {SalesInvitePage} from '../sales/SalesInvite'
+ import {roleName,AccountAvatar} from './AccountMenu'
++const LeaderWorkspace=lazy(()=>import('../leader/LeaderWorkspace'))
+ const AdminWorkspace=lazy(()=>import('../admin/AdminWorkspace'))
+ const DevConsole=(import.meta.env.DEV||import.meta.env.VITE_PRESENTATION_DEMO==='1')?lazy(()=>import('./DevConsole')):null
+ const empty:Session={user:null,candidate:null,accounts:[],locked:false,capabilities:{wechat:false,sms:false,scan:false,mode:'unavailable'}}
+@@ -27,7 +28,7 @@
+  if((import.meta.env.DEV||import.meta.env.VITE_PRESENTATION_DEMO==='1')&&location.pathname==='/sales-invite')return <SalesInvitePage/>
+  if(loading)return <div className="auth-initial-loading">正在校验登录状态…</div>
+  const user=session.user
+- return <AuthContext.Provider value={auth}>{route.startsWith('#scan/')?<ScanPhonePage/>:!user||route.startsWith('#auth/')?<AuthPages route={route}/>:user.role==='member'&&!user.managementRole?<AuthPages route="#auth/access-pending"/>:(user.role==='super_admin'||user.managementRole&&(route.startsWith('#admin')||user.role==='member'))?<Suspense fallback={<div className="auth-initial-loading">正在载入工作台…</div>}><AdminWorkspace key={user.id}/></Suspense>:user.role==='designer'?<App key={user.id}/>:<SalesWorkspace key={user.id}/>}
++ return <AuthContext.Provider value={auth}>{route.startsWith('#scan/')?<ScanPhonePage/>:!user||route.startsWith('#auth/')?<AuthPages route={route}/>:user.role==='member'&&!user.managementRole?<AuthPages route="#auth/access-pending"/>:user.managementRole==='leader'&&(user.role==='member'||route.startsWith('#leader')||route.startsWith('#admin'))?<Suspense fallback={<div className="auth-initial-loading">正在载入工作台…</div>}><LeaderWorkspace key={user.id}/></Suspense>:(user.role==='super_admin'||user.managementRole&&(route.startsWith('#admin')||user.role==='member'))?<Suspense fallback={<div className="auth-initial-loading">正在载入工作台…</div>}><AdminWorkspace key={user.id}/></Suspense>:user.role==='designer'?<App key={user.id}/>:<SalesWorkspace key={user.id}/>}
+  {DevConsole&&(!user||route.startsWith('#auth/'))&&<Suspense fallback={null}><DevConsole/></Suspense>}
+  <Dialog visible={logoutOpen} header="退出登录" confirmBtn="退出登录" cancelBtn="取消" onClose={()=>setLogoutOpen(false)} onConfirm={()=>void auth.logout().then(()=>setLogoutOpen(false)).catch(e=>setError(e.message))}>确定要退出当前账号吗？{error&&<p role="alert">{error}</p>}</Dialog>
+  {user&&session.locked&&!route.startsWith('#auth/')&&<div className="lock-screen"><form className="lock-panel auth-integration-lock" onSubmit={e=>{e.preventDefault();setLockBusy(true);setLockError('');void auth.unlock(unlock).then(()=>setUnlock('')).catch(e=>setLockError(e.message)).finally(()=>setLockBusy(false))}}><img className="auth-lock-brand" src={`/assets/clinivol-logo-${document.documentElement.getAttribute('theme-mode')==='dark'?'dark':'light'}.png`} alt="科立沃"/><div className="auth-lock-person"><AccountAvatar account={user} size={58}/><h2>已锁定</h2><p>{user.name} · {roleName(user)}</p><Tag theme="warning" variant="light">当前账号处于锁定状态</Tag></div><div className="auth-lock-input"><Input type="password" value={unlock} onChange={v=>{setUnlock(v);setLockError('')}} placeholder={session.capabilities.demoUnlock?'请输入任意非空数字':'请输入账号密码'} status={lockError?'error':undefined} tips={lockError||undefined}/></div><Button theme="primary" block type="submit" loading={lockBusy}>解锁并返回</Button></form></div>}
+--- a/tests/member-layers-20261127.test.mjs
++++ b/tests/member-layers-20261127.test.mjs
+@@ -61,7 +61,7 @@
+  for(const path of ['/api/admin/state','/api/admin/business/sales','/api/admin/business/designer'])assert.equal((await request('member',path)).status,403);
+  const c=draft(admin,actor,account.id,{positionId:'none',accessRoles:['leader'],regions:['合肥']});assert.equal((await request('admin','/api/admin/command',c)).status,200);
+  const user=(await request('member','/api/auth/session')).body.user;assert.equal(user.role,'member');assert.equal(user.managementRole,'leader');
+- const view=await request('member','/api/admin/state');assert.equal(view.status,200);assert(view.body.hospitals.length);assert(view.body.hospitals.every(h=>h.region==='合肥'));
++ const view=await request('member','/api/admin/business/leader');assert.equal(view.status,200);assert.deepEqual(view.body.actor.regions,['合肥']);assert.equal((await request('member','/api/admin/state')).status,403);
+  for(const path of ['/api/admin/business/sales','/api/admin/business/designer'])assert.equal((await request('member',path)).status,403);
+  assert.equal((await request('admin','/api/admin/command',c)).status,409);
+ });
+--- a/tests/member-policy-20261127.test.mjs
++++ b/tests/member-policy-20261127.test.mjs
+@@ -81,7 +81,7 @@
+  assert.equal((await request('member','/api/auth/login/password',{phone:account.phone,password:'IsolatedMember2026',accepted:true})).status,200);assert.equal((await request('member','/api/admin/state')).status,403);
+  const c=draft(admin,actor,account.id,{accessRoles:['leader'],regions:['合肥'],managementPermissions:['orders:read','orders:review','tasks:assign']});assert.equal((await request('admin','/api/admin/command',c)).status,200);
+  const user=(await request('member','/api/auth/session')).body.user;assert.equal(user.managementRole,'leader');assert.equal(user.role,'member');assert(!user.permissions.includes('cad'));assert(!user.permissions.includes('sales:landing'));
+- const snapshot=await request('member','/api/admin/state');assert.equal(snapshot.status,200);assert(snapshot.body.hospitals.length>0);assert(snapshot.body.hospitals.every(h=>h.region==='合肥'));assert.equal((await request('member','/api/admin/command',c)).status,403);assert.equal((await request('admin','/api/admin/command',c)).status,409);
++ const snapshot=await request('member','/api/admin/business/leader');assert.equal(snapshot.status,200);assert.deepEqual(snapshot.body.actor.regions,['合肥']);assert.equal((await request('member','/api/admin/state')).status,403);assert.equal((await request('member','/api/admin/command',c)).status,403);assert.equal((await request('admin','/api/admin/command',c)).status,409);
+  for(const path of ['/api/admin/business/sales','/api/admin/business/designer'])assert.equal((await request('member',path)).status,403);
+  const reloaded=new AuthService({directory:join(root,'auth'),mode:'local',demoMode:true});assert.equal(reloaded.accounts.find(a=>a.id===account.id).rolePolicyVersion,1);
+ });
+--- a/tests/unified-business-http.test.mjs
++++ b/tests/unified-business-http.test.mjs
+@@ -17,10 +17,10 @@
+  const sales={id:'isolated-sales-http',name:'李明',phone:'13800000002',role:'sales',status:'approved',requestedRole:'sales',permissions:['sales:landing']};
+  const testPassword='IsolatedHttp123';auth.setPassword(sales,testPassword);auth.accounts.push(sales);auth.persist();
+  const engineer=auth.accounts.find(a=>a.id==='chen-yu'),manager=auth.accounts.find(a=>a.role==='super_admin');
+- const lead={id:'http-leader',name:'负责组长',phone:'13800000010',role:'leader',status:'approved',permissions:['orders:read','orders:review','tasks:assign'],hospitalIds:['http-hospital']};auth.setPassword(lead,testPassword);auth.accounts.push(lead);auth.persist();
++ const lead={id:'http-leader',name:'负责组长',phone:'13800000010',role:'member',positionId:null,accessRoles:['leader'],organizationId:'demo-clinivol',status:'approved',permissions:['orders:read','orders:review','tasks:assign'],hospitalIds:['http-hospital']};auth.setPassword(lead,testPassword);auth.accounts.push(lead);auth.persist();
+  const directory={salesScopes:{[sales.id]:['http-hospital']},hospitals:[{id:'http-hospital',name:'江淮协同医院',departments:['骨科'],leaderId:lead.id}],doctors:[{id:'http-doctor',name:'周明哲',hospitalId:'http-hospital',department:'骨科',status:'审核通过',salesId:sales.id}],engineers:[{id:engineer.id,name:engineer.name,stages:[0,1,2,3],status:'已启用'}],people:[]};
+  const shared=new UnifiedBusinessService({directory:join(dir,'business'),directoryProvider:()=>directory});
+- const admin=new AdminService({directory:join(dir,'admin'),authService:auth,shared});const origin='http://127.0.0.1:5260';
++ const admin=new AdminService({directory:join(dir,'admin'),authService:auth,shared});admin.state.people.push({id:lead.id,name:lead.name,role:'member',positionId:null,accessRoles:['leader'],organizationId:'demo-clinivol',status:'已启用',permissions:lead.permissions,regions:['合肥'],scope:[],stages:[],version:1});admin.state.people.find(p=>p.id===engineer.id).stages=[0,1,2,3];admin.institutions.transaction(()=>admin.institutions.state.hospitals.push({...directory.hospitals[0],region:'合肥',status:'已启用',version:1,departmentRecords:[{id:'http-dept',hospitalId:'http-hospital',name:'骨科',status:'已启用',version:1}]}));const origin='http://127.0.0.1:5260';
+  const server=createAuthServer(auth,{origin,adminHandler:adminHandler(auth,admin,{origin})});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+  const base=`http://127.0.0.1:${server.address().port}`;const clients=new Map();
+  function client(id){if(clients.has(id))return clients.get(id);let cookie='';const request=async(path,body,extra={})=>{const response=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{cookie,...(body===undefined?{}:{Origin:origin,'Content-Type':'application/json','X-CliniVol-Request':'1'}),...extra},body:body===undefined?undefined:JSON.stringify(body)});const set=response.headers.get('set-cookie');if(set)cookie=set.split(';')[0];return {status:response.status,body:response.headers.get('content-type')?.includes('application/json')?await response.json():new Uint8Array(await response.arrayBuffer())}};clients.set(id,request);return request}
+@@ -48,12 +48,12 @@
+  assert.equal((await sale('/api/admin/state')).status,403);assert.equal((await design('/api/admin/business/sales')).status,403);
+  assert.equal((await sale('/api/admin/command',{action:'review-order',id:order.id,version:same.version,result:'approved',role:'super_admin'})).status,403);
+  assert.equal((await management('/api/admin/command',{action:'review-order',id:order.id,version:same.version,result:'approved',confirmedDeliveryDate:'2027-12-20'},{Origin:'https://untrusted.invalid'})).status,403);
+- assert.equal((await leadClient('/api/admin/command',{action:'review-order',id:order.id,version:same.version,result:'returned',reason:'补充定位说明'})).status,200);
++ assert.equal((await leadClient('/api/admin/business/leader-command',{action:'review-order',id:order.id,version:same.version,result:'returned',reason:'补充定位说明'})).status,200);
+  let returned=(await sale('/api/admin/business/sales')).body.orders[0];assert.equal(returned.businessNo,number);assert.equal(returned.status,'审核退回');
+  const resubmitted=await sale('/api/admin/business/submit',{order:{...returned,clinicalRequirements:'补齐定位说明'},version:returned.version});assert.equal(resubmitted.body.businessNo,number);
+- assert.equal((await leadClient('/api/admin/command',{action:'review-order',id:order.id,version:resubmitted.body.version,result:'approved',confirmedDeliveryDate:'2027-12-20'})).status,200);
++ assert.equal((await leadClient('/api/admin/business/leader-command',{action:'review-order',id:order.id,version:resubmitted.body.version,result:'approved',confirmedDeliveryDate:'2027-12-20'})).status,200);
+  adminView=(await management('/api/admin/state')).body;const tasks=adminView.tasks.filter(t=>t.orderId===order.id);assert.equal(tasks.length,4);assert.equal(new Set(tasks.map(t=>t.projectId)).size,1);
+- for(const task of tasks)assert.equal((await leadClient('/api/admin/command',{action:'assign-task',id:task.id,version:task.version,assignee:engineer.id,plannedDate:'2027-12-19'})).status,200);
++ for(const task of tasks)assert.equal((await leadClient('/api/admin/business/leader-command',{action:'assign-task',id:task.id,version:task.version,assignee:engineer.id,plannedDate:'2027-12-19'})).status,200);
+  const designView=await design('/api/admin/business/designer');assert.equal(designView.status,200);assert.equal(designView.body.tasks.length,4);assert.ok(designView.body.tasks.every(t=>t.businessNo===number&&t.orderId===order.id));
+  assert.equal((await design('/api/admin/business/task',{id:tasks[1].id,action:'start',version:2})).status,409);
+  assert.equal((await design('/api/admin/business/task',{id:tasks[0].id,action:'start',version:2})).status,200);
+--- /dev/null
++++ b/src/leader/leader.css
+@@ -0,0 +1,58 @@
++/* Composition only: the established A tokens, Header, Menu, Card and Table remain authoritative. */
++.leader-app .leader-home-grid { grid-template-columns:minmax(0,1fr); align-items:stretch; }
++.leader-app .leader-home-grid .t-card__body { padding:0; }
++.leader-app .leader-home-grid .section-heading { padding:20px 24px 12px; margin:0; }
++.leader-app .leader-home-grid .admin-data-table { min-height:0; }
++.leader-app .leader-home-grid .t-table__empty { padding-block:32px; }
++.leader-app .leader-home-grid .dashboard-card { overflow:hidden; }
++.leader-app .leader-service-state { padding:80px 24px; display:flex; flex-direction:column; align-items:center; gap:16px; }
++.leader-app .leader-cohort-summary { display:flex; align-items:center; gap:16px; padding:0 24px 16px; color:var(--td-text-color-secondary); }
++.leader-app .leader-cohort-summary .t-button { padding-inline:0; }
++.leader-app .leader-task-rows { padding:16px 24px 24px; background:var(--td-bg-color-secondarycontainer); }
++.leader-app .leader-task-rows .admin-data-table { background:var(--td-bg-color-container); border-radius:var(--td-radius-default); overflow:hidden; }
++.leader-app .t-table__expanded-row > td { padding:0; }
++.leader-app .leader-attachments > .t-card__body { padding-inline:0; padding-bottom:0; }
++.leader-app .leader-attachments .section-heading { padding-inline:24px; }
++.leader-app .leader-risk-summary { margin:0 24px 20px; color:var(--td-warning-color); }
++.leader-app .leader-stage-date { margin-left:20px; }
++.leader-app .leader-filters { gap:16px; }
++.leader-command .t-dialog__body { max-height:65vh; overflow-y:auto; }
++.leader-command-form .project-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; gap:20px 24px; }
++.leader-command-form .project-info-grid dt { color:var(--td-text-color-secondary); margin-bottom:4px; }
++.leader-command-form .project-info-grid dd { margin:0; }
++.leader-command-form em { color:var(--td-error-color); font-style:normal; }
++.leader-command-form .t-date-picker { width:100%; }
++.leader-command-footer { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
++.leader-workload { padding:16px; background:var(--td-bg-color-secondarycontainer); border-radius:var(--td-radius-default); display:grid; gap:8px; }
++.leader-workload > span { color:var(--td-text-color-secondary); }
++.leader-workload dl { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:8px 0 0; }
++.leader-workload dt { color:var(--td-text-color-secondary); }
++.leader-workload dd { margin:4px 0 0; font-size:var(--td-font-size-title-medium); }
++.leader-task-drawer section + section { margin-top:32px; }
++.leader-task-drawer h2 { font:var(--td-font-title-medium); margin:0 0 20px; color:var(--td-text-color-primary); }
++.leader-task-drawer .t-drawer__body { overflow:auto; }
++.leader-task-drawer .project-info-grid { margin:0; }
++.leader-task-drawer .t-empty { padding-block:24px; }
++.leader-notices .section-heading { margin-bottom:16px; }
++.leader-notice { width:100%; display:grid; gap:6px; padding:16px; text-align:left; border:0; border-bottom:1px solid var(--td-border-level-1-color); background:var(--td-bg-color-container); color:var(--td-text-color-primary); font:inherit; cursor:pointer; }
++.leader-notice:hover { background:var(--td-bg-color-container-hover); }
++.leader-notice:focus-visible { outline:2px solid var(--td-brand-color-focus); outline-offset:-2px; }
++.leader-notice time,.leader-notice span,.leader-notice.is-read strong { color:var(--td-text-color-secondary); }
++/* Summary tables keep the full business width so their frozen columns leave useful scroll space. */
++.leader-app .project-info-card:not(.leader-attachments) > .t-card__body > .section-heading,
++.leader-app .project-flow-card > .t-card__body > .section-heading { padding:0; margin:0 0 24px; min-height:32px; border:0; }
++/* Essential stage context gets its own lines; actions cannot squeeze out dates or dependencies. */
++.leader-app .leader-stage-meta { margin-top:12px; }
++.leader-app .leader-stage-meta p { margin:0; }
++.leader-app .leader-stage-meta p + p { margin-top:8px; }
++.leader-app .leader-stage-meta time { white-space:nowrap; }
++.leader-app .project-stage .leader-stage-progress { margin:12px 0 0; white-space:normal; overflow-wrap:anywhere; }
++.leader-app .leader-stage-actions { display:flex; justify-content:flex-end; gap:12px; margin-top:auto; padding-top:16px; }
++.leader-app .leader-stage-actions .t-button { padding-inline:0; }
++.leader-drawer-footer { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
++.leader-command .t-dialog__body { max-height:min(60vh,calc(100dvh - 280px)); }
++.leader-command-footer { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
++.leader-command-buttons { display:flex; justify-content:flex-end; gap:12px; }
++.leader-command-feedback { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--td-error-color); font:var(--td-font-body-medium); text-align:left; }
++.leader-command-feedback > span { flex:1; min-width:0; overflow-wrap:anywhere; }
++.leader-command-feedback .t-button { flex:none; padding-inline:0; }
+--- /dev/null
++++ b/src/leader/LeaderCommandDialog.tsx
+@@ -0,0 +1,32 @@
++import {useRef,useState} from 'react';
++import {Button,DatePicker,Dialog,Select,Textarea} from 'tdesign-react';
++import type {LeaderCommand,Engineer} from './model';
++import {LeaderFailure} from './model';
++import {Stages,Fields,date} from './LeaderUI';
++import {stageNames} from './leaderRules.mjs';
++export function LeaderCommandDialog({initial,engineers,onClose,onSubmit,onRebase}:{initial:LeaderCommand;engineers:Engineer[];onClose:()=>void;onSubmit:(body:unknown)=>Promise<void>;onRebase:(target:LeaderCommand)=>Promise<LeaderCommand>}){
++ const [target,setTarget]=useState(initial),[assignee,setAssignee]=useState(initial.kind==='assign'?initial.task.assignee||'':''),[planned,setPlanned]=useState(initial.kind==='assign'?initial.task.plannedDate:initial.order.confirmedDeliveryDate||''),[reason,setReason]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[conflict,setConflict]=useState(false),[rebasing,setRebasing]=useState(false);
++ const lock=useRef(false),assign=target.kind==='assign',adjusting=assign&&!!target.task.assignee;
++ const candidates=engineers.filter(e=>assign&&e.stages.includes(target.task.stage)),chosen=candidates.find(e=>e.id===assignee);
++ const allowed=assign?target.task.status==='未开始':target.order.status==='待审核';
++ const send=async()=>{
++  if(lock.current||conflict||!allowed)return;
++  const validDate=/^\d{4}-\d{2}-\d{2}$/.test(planned)&&Number.isFinite(Date.parse(planned))&&new Date(planned).toISOString().slice(0,10)===planned;
++  if(target.kind==='return'&&!reason.trim()){setError('请填写退回原因。');return;}
++  if(target.kind==='accept'&&!validDate){setError('请确认有效预计交付时间。');return;}
++  if(assign&&(!chosen||!validDate||planned>target.order.confirmedDeliveryDate!)){setError(!chosen?'请选择具备对应专业能力的任务负责人。':'计划时间不得晚于预计交付时间。');return;}
++  if(adjusting&&!reason.trim()){setError('请填写分配调整原因。');return;}
++  lock.current=true;setBusy(true);setError('');
++  try{await onSubmit(assign?{action:'assign-task',id:target.task.id,version:target.task.version,assignee,plannedDate:planned,reason:reason.trim()}:{action:'review-order',id:target.order.id,version:target.order.version,result:target.kind==='return'?'returned':'approved',reason:reason.trim(),...(target.kind==='accept'?{confirmedDeliveryDate:planned}:{})});onClose();}
++  catch(e){setError((e as Error).message);setConflict(e instanceof LeaderFailure&&e.status===409);}
++  finally{setBusy(false);lock.current=false;}
++ };
++ const rebase=async()=>{setRebasing(true);try{const next=await onRebase(target);setTarget(next);setConflict(false);setError((next.kind==='assign'?next.task.status==='未开始':next.order.status==='待审核')?'已载入最新记录，请核对保留的输入后重新提交。':'该记录已处理，当前无法继续此操作。');}catch(e){setError((e as Error).message);}finally{setRebasing(false);}};
++ const title=target.kind==='accept'?'审核通过并受理':target.kind==='return'?'审核退回':adjusting?'调整任务分配':'分配任务';
++ return <Dialog visible header={title} width={560} placement="center" className="leader-command" closeOnOverlayClick={false} closeOnEscKeydown={!busy} onClose={()=>{if(!busy)onClose();}} footer={<div className="leader-command-footer">{error&&<div role="alert" aria-live="polite" className="leader-command-feedback"><span>{error}</span>{conflict&&<Button variant="text" theme="primary" loading={rebasing} onClick={()=>void rebase()}>载入最新记录</Button>}</div>}<div className="leader-command-buttons"><Button variant="outline" disabled={busy} onClick={onClose}>取消</Button><Button theme="primary" loading={busy} disabled={conflict||rebasing||!allowed} onClick={()=>void send()}>{target.kind==='accept'?'确认受理':target.kind==='return'?'确认退回':'保存分配'}</Button></div></div>}>
++  <div className="admin-command-form leader-command-form"><Fields items={[["订单编号",target.order.businessNo],["手术项目名称",target.order.name],["医院",target.order.hospital],assign?["设计阶段",stageNames[target.task.stage]]:["设计阶段",<Stages order={target.order}/>]]}/>
++   {assign?<><label><span>任务负责人 <em>*</em></span><Select aria-label="任务负责人" value={assignee} filterable placeholder={candidates.length?'搜索或选择工程师':'暂无符合专业能力的工程师'} disabled={busy||!candidates.length} options={candidates.map(e=>({label:e.name,value:e.id}))} onChange={v=>{setAssignee(String(v));if(!conflict)setError('')}}/></label>{chosen&&<div className="leader-workload"><strong>{chosen.name}</strong><span>{chosen.stages.map(i=>stageNames[i]).join('、')}</span><dl><div><dt>进行中</dt><dd>{chosen.workload.processing}</dd></div><div><dt>待审核</dt><dd>{chosen.workload.reviewing}</dd></div><div><dt>已分配未开始</dt><dd>{chosen.workload.unstarted}</dd></div></dl></div>}<label><span>计划时间 <em>*</em></span><DatePicker aria-label="计划时间" value={planned} format="YYYY-MM-DD" disabled={busy} disableDate={{after:target.order.confirmedDeliveryDate}} onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label><p className="admin-muted">预计交付时间：{date(target.order.confirmedDeliveryDate)}。分配后仍须满足上游正式成果条件才能开始。</p></>:target.kind==='accept'?<label><span>预计交付时间 <em>*</em></span><DatePicker aria-label="预计交付时间" value={planned} disabled={busy} format="YYYY-MM-DD" onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label>:null}
++   {(target.kind==='return'||adjusting)&&<label><span>{adjusting?'调整原因':'退回原因'} <em>*</em></span><Textarea aria-label={adjusting?'调整原因':'退回原因'} value={reason} disabled={busy} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={v=>{setReason(v);if(!conflict)setError('')}}/></label>}
++  </div>
++ </Dialog>;
++}
+--- /dev/null
++++ b/src/leader/leaderRules.mjs
+@@ -0,0 +1,11 @@
++export const stageNames=['三维重建','CAD 设计','有限元分析','3D 打印'];
++export const isUnassigned=t=>t.status==='未开始'&&!t.assignee;
++export const isOverdue=(o,now)=>['处理中'].includes(o.status)&&!!o.confirmedDeliveryDate&&o.confirmedDeliveryDate<String(now).slice(0,10);
++export const taskState=tasks=>tasks.length&&tasks.every(t=>t.status==='已完成')?'已完成':['审核退回','进行中','待审核'].find(s=>tasks.some(t=>t.status===s))||'未开始';
++export function riskReasons(o,tasks,now){if(o.status!=='处理中')return [];return [isOverdue(o,now)&&'已超过预计交付时间',tasks.some(isUnassigned)&&'专业任务尚未分配',tasks.some(t=>t.status==='审核退回')&&'专业任务审核退回',tasks.some(t=>t.status==='未开始'&&t.upstreamId&&!t.upstreamReady)&&'下游等待上游正式成果'].filter(Boolean);}
++export function dashboardCounts(orders,tasks,now){return {pending:orders.filter(o=>o.status==='待审核').length,unassigned:tasks.filter(isUnassigned).length,processing:orders.filter(o=>o.status==='处理中').length,returned:tasks.filter(t=>t.status==='审核退回').length,risk:orders.filter(o=>isOverdue(o,now)).length};}
++export function tasksInFilter(tasks,f){return tasks.filter(t=>(!f.stage||t.stage===Number(f.stage))&&(!f.status||t.status===f.status)&&(!f.assignment||f.assignment==='unassigned'&&isUnassigned(t)||f.assignment==='assigned'&&!!t.assignee)&&(f.cohort!=='unassigned'||isUnassigned(t))&&(f.cohort!=='returned'||t.status==='审核退回'));}
++export function ordersInFilter(orders,tasks,f,now,schedule=false){return orders.filter(o=>{
++ const own=tasks.filter(t=>t.orderId===o.id),created=o.created?.slice(0,10);
++ return (!schedule||!!o.projectId)&&(!f.number||o.businessNo?.toLowerCase().includes(f.number.trim().toLowerCase()))&&(!f.range[0]||created>=f.range[0])&&(!f.range[1]||created<=f.range[1])&&(!f.hospital||o.hospitalId===f.hospital)&&(!f.department||o.department===f.department)&&(!f.stage||(o.plannedStages||[]).some(s=>s.replaceAll(' ','')===stageNames[Number(f.stage)]?.replaceAll(' ','')))&&(!schedule?!f.status||o.status===f.status:tasksInFilter(own,f).length>0)&&(!f.cohort||({pending:o.status==='待审核',processing:o.status==='处理中',risk:isOverdue(o,now),unassigned:own.some(isUnassigned),returned:own.some(t=>t.status==='审核退回')})[f.cohort]);
++ }).sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated));}
+--- /dev/null
++++ b/src/leader/LeaderOrderDetail.tsx
+@@ -0,0 +1,26 @@
++import {useState} from 'react';
++import {Button,Card,Empty} from 'tdesign-react';
++import {PageBack} from '../PageBack';
++import {AdminTable} from '../admin/AdminTable';
++import type {Column} from '../admin/AdminTable';
++import {AdminOrderAttachmentPreview} from '../admin/OrderAttachmentPreview';
++import {ClinicalReadOnly} from '../sales/ClinicalEditor';
++import {designDemand} from '../sales/clinicalContent.mjs';
++import {deliveryDisplay} from '../sales/orderRules.mjs';
++import {fileCategory,fileFormat,fileSize} from '../admin/orderRules.mjs';
++import {ProjectStatus} from '../projects/ProjectPages';
++import type {Attachment} from '../sales/model';
++import type {LeaderData,LeaderOrder,LeaderTask,LeaderCommand} from './model';
++import {Fields,Stages,OrderStatus,History,date,stamp} from './LeaderUI';
++import {stageNames,riskReasons} from './leaderRules.mjs';
++export function LeaderOrderDetail({order,data,onBack,backLabel,onCommand,onTask,disabled}:{order:LeaderOrder;data:LeaderData;onBack:()=>void;backLabel:string;onCommand:(c:LeaderCommand)=>void;onTask:(t:LeaderTask)=>void;disabled:boolean}){
++ const [preview,setPreview]=useState<Attachment|null>(null),tasks=data.tasks.filter(t=>t.orderId===order.id).sort((a,b)=>a.stage-b.stage),demand=designDemand(order);
++ const files:Column<Attachment>[]=[{key:'name',label:'文件名',width:210,render:f=>f.name},{key:'category',label:'类别',width:120,render:f=>fileCategory(f)},{key:'format',label:'格式',width:100,render:f=>fileFormat(f)},{key:'size',label:'大小',width:110,render:f=>fileSize(f)},{key:'uploader',label:'上传人',width:130,render:f=>f.uploadedByName||f.uploadedBy||'-'},{key:'time',label:'上传时间',width:180,render:f=>stamp(f.uploadedAt)},{key:'status',label:'状态',width:110,render:f=>f.status==='success'?'已上传':'-'},{key:'actions',label:'操作',width:100,render:f=><Button variant="text" theme="primary" onClick={()=>setPreview(f)}>预览</Button>}];
++ const warnings=riskReasons(order,tasks,data.asOf);
++ return <><PageBack label={backLabel} onBack={onBack}/><Card bordered={false} className="project-info-card"><div className="section-heading"><h2>订单概览</h2>{order.status==='待审核'&&<div className="admin-actions"><Button variant="outline" disabled={disabled} onClick={()=>onCommand({kind:'return',order})}>审核退回</Button><Button theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'accept',order})}>审核通过并受理</Button></div>}</div><Fields items={[["订单编号",order.businessNo],["手术项目名称",order.name],["医院",order.hospital],["科室",order.department],["医生",order.doctor],["患者",order.patientName],["设计阶段",<Stages order={order}/>],["订单状态",<OrderStatus status={order.status}/>],["需求数量",order.quantity],["设计需求",<ClinicalReadOnly owner={order.ownerSalesId||''} value={demand.content||undefined} fallback={demand.text||'-'}/>],["预计交付时间",deliveryDisplay(order)],["创建时间",stamp(order.created)],["最近更新时间",stamp(order.updated)],["负责组长",order.leader]]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核意见</span><p>{order.reason||'未记录'}</p></div>}</Card>
++  <Card bordered={false} className="project-info-card leader-attachments"><div className="section-heading"><h2>资料附件</h2></div><AdminTable rows={order.materials||[]} columns={files} paginate={false}/></Card>
++  <Card bordered={false} className="project-stages-card"><div className="section-heading"><h2>设计阶段</h2></div>{warnings.length>0&&<p className="leader-risk-summary">{warnings.join('；')}</p>}<div className="project-stages">{order.plannedStages?.map(name=>{const index=stageNames.findIndex(n=>n.replaceAll(' ','')===name.replaceAll(' ','')),task=tasks.find(t=>t.stage===index);return <article key={name} className="project-stage admin-design-stage"><div className="project-stage-title"><h3>{String(index+1).padStart(2,'0')} {stageNames[index]}</h3>{task?<ProjectStatus status={task.status}/>:<OrderStatus status={order.status==='审核退回'?'审核退回':'待受理'}/>}</div><div className="leader-stage-meta"><p>负责人：{task?.owner||'-'}</p><p>计划时间：<time>{date(task?.plannedDate)}</time></p></div><p className="leader-stage-progress">{!task?'订单受理后建立专业任务':task.status==='未开始'?task.upstreamReady?task.assignee?'任务已分配，具备开始条件':'尚未分配工程师':'等待上游正式成果审核通过并锁定':task.status==='待审核'?'成果已提交，等待实际审核人处理':task.status==='审核退回'?'查看实际审核意见并协调修改':task.status==='已完成'?'专业任务已完成':'设计师正在处理'}</p>{task&&<div className="leader-stage-actions">{task.status==='未开始'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'assign',order,task})}>{task.assignee?'调整分配':'分配任务'}</Button>}<Button variant="text" theme="primary" onClick={()=>onTask(task)}>查看详情</Button></div>}</article>;})}</div>{!order.plannedStages?.length&&<Empty title="暂无设计阶段" description={null}/>}</Card>
++  <Card bordered={false} className="project-flow-card"><div className="section-heading"><h2>操作记录</h2></div><History events={data.events.filter(e=>e.orderId===order.id)} tasks={tasks}/></Card>
++  {preview&&<AdminOrderAttachmentPreview orderId={order.id} file={preview} onClose={()=>setPreview(null)}/>}
++ </>;
++}
+--- /dev/null
++++ b/src/leader/model.ts
+@@ -0,0 +1,17 @@
++import type {Order} from '../sales/model';
++import type {TaskStatus} from '../App';
++import type {DateRange,Period} from '../projects/projectModel';
++export type LeaderOrder=Order&{leaderId:string;leader:string;hospital:string;doctor:string;version:number;plannedStages:string[]};
++export type LeaderTask={id:string;orderId:string;projectId:string;stage:number;status:TaskStatus;assignee:string|null;owner:string;plannedDate:string;version:number;upstreamId:string|null;upstreamReady:boolean;upstreamStage?:number;updatedAt:string;review:{time:string;actor:string;status:string;note:string;submissionId?:string}[];formalResult:{id:string;version:string;reviewStatus:string;reviewedAt?:string}|null};
++export type LeaderEvent={id:string;orderId:string;taskId?:string;at:string;actor:string;actorId?:string;title:string;type:string;reason?:string;previousAssignee?:string;assigneeName?:string};
++export type Engineer={id:string;name:string;stages:number[];workload:{processing:number;reviewing:number;unstarted:number}};
++export type LeaderData={actor:{id:string;name:string;regions:string[]};orders:LeaderOrder[];tasks:LeaderTask[];projects:{id:string;orderId:string;taskIds:string[]}[];events:LeaderEvent[];engineers:Engineer[];permissions:string[];asOf:string};
++export type Cohort=''|'pending'|'unassigned'|'processing'|'returned'|'risk';
++export type LeaderFilters={number:string;period:Period;range:DateRange;hospital:string;department:string;stage:string;status:string;cohort:Cohort;assignment:string};
++export type LeaderCommand={kind:'accept'|'return';order:LeaderOrder}|{kind:'assign';order:LeaderOrder;task:LeaderTask};
++export class LeaderFailure extends Error{constructor(message:string,public status:number,public code?:string){super(message)}}
++export async function leaderRequest<T>(action='leader',body?:unknown):Promise<T>{
++ const response=await fetch('/api/admin/business/'+action,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json','X-CliniVol-Request':'1'},body:body===undefined?undefined:JSON.stringify(body)});
++ if(!response.headers.get('content-type')?.includes('application/json'))throw new LeaderFailure('业务服务未连接，请重试。',503);
++ const result=await response.json();if(!response.ok)throw new LeaderFailure(result.error||'业务操作未完成，请重试。',response.status,result.code);return result;
++}
+--- /dev/null
++++ b/src/leader/LeaderUI.tsx
+@@ -0,0 +1,19 @@
++import {Button,Tag,Empty,Tooltip} from 'tdesign-react';
++import type {ReactNode} from 'react';
++import {StageLabel,StageTypeIcon,ProjectStatus} from '../projects/ProjectPages';
++import {AdminTable} from '../admin/AdminTable';
++import type {Column} from '../admin/AdminTable';
++import type {LeaderOrder,LeaderTask,LeaderEvent} from './model';
++import {stageNames,isUnassigned} from './leaderRules.mjs';
++import {formatDate,formatAuditTime} from '../dateTime';
++export const date=(value?:string)=>value?formatDate(value):'-';
++export const stamp=(value?:string)=>value?formatAuditTime(value):'-';
++export function OrderStatus({status}:{status:string}){return <Tag theme={status==='待审核'?'warning':status==='审核退回'?'danger':status==='已完成'?'success':status==='处理中'?'primary':'default'} variant="light" className={status==='处理中'?'status-in-progress':undefined}>{status}</Tag>}
++export function Stages({order,icons=false}:{order:LeaderOrder;icons?:boolean}){return <div className="project-stage-tags">{stageNames.filter(s=>order.plannedStages?.some(n=>n.replaceAll(' ','')===s.replaceAll(' ',''))).map(stage=>icons?<StageTypeIcon key={stage} stage={stage}/>:<StageLabel key={stage} stage={stage}/>)}</div>}
++export function Fields({items}:{items:[string,ReactNode][]}){return <dl className="project-info-grid">{items.map(([label,value])=><div key={label} className={label==='设计需求'?'admin-field-demand':undefined}><dt>{label}</dt><dd>{value===undefined||value===null||value===''?'-':value}</dd></div>)}</dl>}
++export function History({events,tasks}:{events:LeaderEvent[];tasks:LeaderTask[]}){const sorted=[...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));return sorted.length?<ol className="timeline">{sorted.map(e=>{const task=tasks.find(t=>t.id===e.taskId);return <li className="timeline-item" key={e.id}><i/><div><strong>{e.title}{task&&<span className="flow-source">{stageNames[task.stage]}</span>}</strong><p><span className="timeline-meta">{stamp(e.at)} · {e.actor||'身份未记录'}</span>{e.previousAssignee&&<span className="timeline-note">{e.previousAssignee} → {e.assigneeName}</span>}{e.reason&&<span className="timeline-note">{e.reason}</span>}</p></div></li>})}</ol>:<Empty title="暂无操作记录" description={null}/>}
++export function TaskRows({tasks,onAssign,onInspect,disabled=false}:{tasks:LeaderTask[];onAssign:(t:LeaderTask)=>void;onInspect:(t:LeaderTask)=>void;disabled?:boolean}){
++ const columns:Column<LeaderTask>[]=[{key:'stage',label:'设计阶段',width:130,render:t=><StageTypeIcon stage={stageNames[t.stage]}/>},{key:'status',label:'当前任务状态',width:135,render:t=><ProjectStatus status={t.status}/>},{key:'owner',label:'任务负责人',width:150,render:t=>t.owner||'待分配'},{key:'planned',label:'计划时间',width:140,render:t=>date(t.plannedDate)},{key:'upstream',label:'上游执行条件',width:260,render:t=>!t.upstreamId?'无上游依赖':t.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[t.upstreamStage??0].replaceAll(' ','')}正式成果`},{key:'actions',label:'操作',width:190,render:t=><div className="admin-actions">{t.status==='未开始'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onAssign(t)}>{isUnassigned(t)?'分配任务':'调整分配'}</Button>}<Button variant="text" theme="primary" onClick={()=>onInspect(t)}>查看详情</Button></div>}];
++ return <div className="leader-task-rows"><AdminTable rows={tasks} columns={columns} paginate={false}/></div>;
++}
++export function FullLabel({text}:{text:string}){return <Tooltip content={text} attach="body"><span>{text}</span></Tooltip>}
+--- /dev/null
++++ b/src/leader/LeaderWorkspace.tsx
+@@ -0,0 +1,95 @@
++import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
++import type {CSSProperties,ReactNode} from 'react';
++import {Alert,Button,Card,Drawer,Empty,Input,Menu,MessagePlugin,Select,Tooltip} from 'tdesign-react';
++import {HomeIcon,TaskIcon,WorkIcon,ViewListIcon,ChevronRightIcon,TaskFilledIcon,TimeFilledIcon,WorkFilledIcon,AssignmentErrorFilledIcon,TaskCheckedFilledIcon,CloseIcon} from '../design-system/tdesign';
++import {GlobalHeader,SettingsPage} from '../App';
++import {useAuth,useWorkspaceStorage} from '../auth/AuthContext';
++import {PageBack} from '../PageBack';
++import {AssetResultViewer} from '../admin/AssetResultViewer';
++import type {Asset} from '../admin/model';
++import {AdminTable} from '../admin/AdminTable';
++import type {Column} from '../admin/AdminTable';
++import {RangeControl} from '../projects/RangeControl';
++import {periodRange} from '../projects/projectModel';
++import {ProjectStatus,StageLabel} from '../projects/ProjectPages';
++import {deliveryDisplay} from '../sales/orderRules.mjs';
++import {formatDate} from '../dateTime';
++import {LeaderCommandDialog} from './LeaderCommandDialog';
++import {LeaderOrderDetail} from './LeaderOrderDetail';
++import {leaderRequest,LeaderFailure} from './model';
++import type {LeaderData,LeaderOrder,LeaderTask,LeaderFilters,LeaderCommand,Cohort} from './model';
++import {dashboardCounts,isUnassigned,ordersInFilter,stageNames,tasksInFilter,taskState,riskReasons} from './leaderRules.mjs';
++import {Fields,History,OrderStatus,Stages,TaskRows,date,stamp} from './LeaderUI';
++import '../admin/admin.css';
++import './leader.css';
++const menus=[['home','工作台',HomeIcon],['orders','订单管理',TaskIcon],['tasks','任务调度',WorkIcon]] as const;
++const defaultFilters=():LeaderFilters=>({number:'',period:'3m',range:periodRange('3m'),hospital:'',department:'',stage:'',status:'',cohort:'',assignment:''});
++const cohortLabels:Record<string,string>={pending:'待审核订单',unassigned:'待分配任务',processing:'进行中订单',returned:'审核退回任务',risk:'交付风险订单'};
++const readRoute=()=>location.hash.replace(/^#(?:leader|admin)\/?/,'').replace(/^#/,'')||'home';
++const allowedSections=['home','orders','tasks','order','profile','security','preferences'];
++export default function LeaderWorkspace(){
++ const auth=useAuth(),storage=useWorkspaceStorage(),account=auth.user!,user={...account,role:'业务组长'};
++ const [route,setRoute]=useState(readRoute),section=route.split('/')[0],detailId=decodeURIComponent(route.split('/')[1]||'');
++ const [data,setData]=useState<LeaderData|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[configuration,setConfiguration]=useState(false);
++ const [collapsed,setCollapsed]=useState(storage.getItem('leader-collapsed')==='1'),[dark,setDark]=useState(document.documentElement.getAttribute('theme-mode')==='dark');
++ const [command,setCommand]=useState<LeaderCommand|null>(null),[inspectId,setInspectId]=useState(''),[notices,setNotices]=useState(false),[resultAsset,setResultAsset]=useState<Asset|null>(null),[expanded,setExpanded]=useState<string[]>([]);
++ const [readIds,setReadIds]=useState<string[]>(()=>{try{return JSON.parse(storage.getItem('leader-read-events')||'[]')}catch{return []}});
++ const [preferences,setPreferences]=useState({taskAssigned:true,reviewResult:true,doctorComments:true,systemMessages:true});
++ const [filters,setFilters]=useState<Record<string,LeaderFilters>>(()=>{try{const saved=JSON.parse(storage.getItem('leader-filters-v1')||'{}');return {orders:{...defaultFilters(),...saved.orders},tasks:{...defaultFilters(),...saved.tasks}}}catch{return {orders:defaultFilters(),tasks:defaultFilters()}}});
++ const main=useRef<HTMLElement>(null),positions=useRef<Record<string,number>>({}),backRoute=useRef(storage.getItem('leader-detail-origin')||'orders'),requestVersion=useRef(0),mounted=useRef(true),taskTrigger=useRef<HTMLElement|null>(null),drawerTransfer=useRef(false);
++ const openTask=(task:LeaderTask)=>{taskTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setInspectId(task.id)};
++ const closeTask=()=>setInspectId('');
++ useEffect(()=>{if(!inspectId)return;const panel=()=>document.querySelector<HTMLElement>('.leader-task-drawer');const tabbable=()=>Array.from(panel()?.querySelectorAll<HTMLElement>('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')||[]).filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');const frame=requestAnimationFrame(()=>tabbable()[0]?.focus());const key=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setInspectId('');}else if(event.key==='Tab'){const items=tabbable(),first=items[0],last=items.at(-1);if(!first){event.preventDefault();panel()?.focus();return;}if(event.shiftKey&&(document.activeElement===first||!panel()?.contains(document.activeElement))){event.preventDefault();last?.focus();}else if(!event.shiftKey&&(document.activeElement===last||!panel()?.contains(document.activeElement))){event.preventDefault();first.focus();}}};document.addEventListener('keydown',key,true);return()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',key,true);if(!drawerTransfer.current)requestAnimationFrame(()=>{if(taskTrigger.current?.isConnected)taskTrigger.current.focus()});};},[inspectId]);
++ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;requestVersion.current++}},[]);
++ const refresh=useCallback(async()=>{
++  const version=++requestVersion.current;
++  try{const next=await leaderRequest<LeaderData>();if(mounted.current&&version===requestVersion.current){setData(next);setError('');setConfiguration(false);}return next;}
++  catch(e){if(mounted.current&&version===requestVersion.current){setError((e as Error).message);if(e instanceof LeaderFailure&&[401,403].includes(e.status)){setData(null);setConfiguration(true);setCommand(null);setInspectId('');}}throw e;}
++  finally{if(mounted.current&&version===requestVersion.current)setLoading(false);}
++ },[]);
++ useEffect(()=>{void refresh().catch(()=>{});const id=setInterval(()=>{if(document.visibilityState==='visible')void refresh().catch(()=>{})},15000),focus=()=>void refresh().catch(()=>{});window.addEventListener('focus',focus);return()=>{clearInterval(id);window.removeEventListener('focus',focus)}},[refresh]);
++ useEffect(()=>{const hash=()=>setRoute(readRoute());window.addEventListener('hashchange',hash);return()=>window.removeEventListener('hashchange',hash)},[]);
++ useEffect(()=>{storage.setItem('leader-filters-v1',JSON.stringify(filters))},[filters,storage]);
++ useLayoutEffect(()=>{const frame=requestAnimationFrame(()=>main.current?.scrollTo({top:positions.current[route]||0,left:0}));return()=>cancelAnimationFrame(frame)},[route,loading]);
++ const go=(next:string)=>{setResultAsset(null);positions.current[route]=main.current?.scrollTop||0;setInspectId('');location.hash='leader/'+next;};
++ useEffect(()=>{if(!allowedSections.includes(section))location.hash='leader/home'},[section]);
++ const openOrder=(o:LeaderOrder)=>{backRoute.current=['orders','tasks'].includes(section)?section:'home';storage.setItem('leader-detail-origin',backRoute.current);go('order/'+encodeURIComponent(o.id));};
++ const theme=(value:'light'|'dark'|'system')=>{const resolved=value==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):value;localStorage.setItem('clinivol-theme-preference',value);document.documentElement.setAttribute('theme-mode',resolved);document.documentElement.dataset.theme=resolved;setDark(resolved==='dark');};
++ const f=filters[section==='tasks'?'tasks':'orders'];
++ const updateFilter=(patch:Partial<LeaderFilters>)=>{setFilters(previous=>({...previous,[section]:{...previous[section],...patch}}));setExpanded([]);window.dispatchEvent(new Event('clinivol-admin-reset-pages'));};
++ const openCohort=(cohort:Cohort,scope='orders')=>{
++  const oldest=data?.orders.reduce((day,o)=>o.created.slice(0,10)<day?o.created.slice(0,10):day,new Date().toISOString().slice(0,10))||periodRange('3m')[0];
++  setFilters(previous=>({...previous,[scope]:{...defaultFilters(),period:'custom',range:[oldest,new Date().toISOString().slice(0,10)],cohort}}));setExpanded([]);window.dispatchEvent(new Event('clinivol-admin-reset-pages'));go(scope);
++ };
++ const counts=useMemo(()=>data?dashboardCounts(data.orders,data.tasks,data.asOf):null,[data]);
++ const rows=useMemo(()=>data?ordersInFilter(data.orders,data.tasks,f,data.asOf,section==='tasks'):[],[data,f,section]);
++ const ownTasks=(o:LeaderOrder)=>data?.tasks.filter(t=>t.orderId===o.id).sort((a,b)=>a.stage-b.stage)||[];
++ const orderColumns:Column<LeaderOrder>[]=[{key:'number',label:'订单编号',width:168,render:o=>o.businessNo},{key:'name',label:'手术项目名称',width:210,render:o=>o.name},{key:'hospital',label:'医院',width:285,render:o=>o.hospital},{key:'department',label:'科室',width:165,render:o=>o.department},{key:'doctor',label:'医生',width:120,render:o=>o.doctor},{key:'patient',label:'患者',width:120,render:o=>o.patientName},{key:'stages',label:'设计阶段',width:190,render:o=><Stages order={o} icons/>},{key:'status',label:'订单状态',width:130,render:o=><OrderStatus status={o.status}/>},{key:'leader',label:'负责组长',width:120,render:o=>o.leader},{key:'created',label:'创建时间',width:195,render:o=>stamp(o.created)},{key:'due',label:'预计交付时间',width:145,render:o=>deliveryDisplay(o)},{key:'actions',label:'操作',width:115,render:o=><Button variant="text" theme="primary" onClick={()=>openOrder(o)}>查看详情</Button>}];
++ const assignmentCount=(o:LeaderOrder)=>{const tasks=ownTasks(o);return `${tasks.filter(t=>!!t.assignee).length} / ${tasks.length} 已分配`;};
++ const scheduleColumns:Column<LeaderOrder>[]=[...orderColumns.slice(0,3),{key:'stages',label:'设计阶段',width:195,render:o=><Stages order={o} icons/>},{key:'assignment',label:'分配进度',width:150,render:assignmentCount},{key:'status',label:'当前状态',width:140,render:o=><ProjectStatus status={taskState(ownTasks(o))}/>},{key:'due',label:'预计交付时间',width:150,render:o=>deliveryDisplay(o)},{key:'actions',label:'操作',width:180,render:o=><div className="admin-actions"><Button variant="text" theme="primary" onClick={()=>setExpanded(old=>old.includes(o.id)?old.filter(id=>id!==o.id):[...old,o.id])}>{expanded.includes(o.id)?'收起任务':'展开任务'}</Button><Button variant="text" theme="primary" onClick={()=>openOrder(o)}>查看详情</Button></div>}];
++ const settings=['profile','security','preferences'].includes(section),inspected=data?.tasks.find(t=>t.id===inspectId),inspectedOrder=data?.orders.find(o=>o.id===inspected?.orderId),pending=data?.orders.filter(o=>o.status==='待审核').sort((a,b)=>Date.parse(b.submittedAt||b.updated)-Date.parse(a.submittedAt||a.updated))||[],unassigned=data?.orders.filter(o=>ownTasks(o).some(isUnassigned))||[];
++ const unread=data?.events.filter(e=>!readIds.includes(e.id)&&e.actorId!==account.id).length||0;
++ const markRead=(ids:string[])=>setReadIds(previous=>{const next=[...new Set([...previous,...ids])];storage.setItem('leader-read-events',JSON.stringify(next));return next;});
++ const tableFilters=<div className="project-filters admin-filters admin-order-filters leader-filters"><label><span>订单编号</span><Input aria-label="订单编号" value={f.number} placeholder="搜索订单编号" onChange={v=>updateFilter({number:v})}/></label><div className="project-filter-date"><span>订单创建时间</span><RangeControl ariaLabel="订单创建时间范围" period={f.period} range={f.range} maxDate={new Date().toISOString().slice(0,10)} onChange={(period,range)=>updateFilter({period,range})}/></div><label><span>医院</span><Select aria-label="医院" value={f.hospital||'all'} filterable options={[{label:'全部',value:'all'},...Array.from(new Map(data?.orders.map(o=>[o.hospitalId,{label:o.hospital,value:o.hospitalId}])).values())]} onChange={v=>updateFilter({hospital:v==='all'?'':String(v),department:''})}/></label><label><span>科室</span><Select aria-label="科室" value={f.department||'all'} options={[{label:'全部',value:'all'},...[...new Set(data?.orders.filter(o=>!f.hospital||o.hospitalId===f.hospital).map(o=>o.department))].map(value=>({label:value,value}))]} onChange={v=>updateFilter({department:v==='all'?'':String(v)})}/></label><label><span>设计阶段</span><Select aria-label="设计阶段" value={f.stage||'all'} options={[{label:'全部',value:'all'},...stageNames.map((label,i)=>({label,value:String(i)}))]} onChange={v=>updateFilter({stage:v==='all'?'':String(v)})}/></label><label><span>{section==='tasks'?'任务状态':'订单状态'}</span><Select aria-label={section==='tasks'?'任务状态':'订单状态'} value={f.status||'all'} options={[{label:'全部',value:'all'},...(section==='tasks'?['未开始','进行中','待审核','审核退回','已完成']:['待审核','审核退回','处理中','已完成','已取消']).map(value=>({label:value,value}))]} onChange={v=>updateFilter({status:v==='all'?'':String(v),cohort:''})}/></label>{section==='tasks'&&<label><span>分配情况</span><Select aria-label="分配情况" value={f.assignment||'all'} options={[{label:'全部',value:'all'},{label:'未分配',value:'unassigned'},{label:'已分配',value:'assigned'}]} onChange={v=>updateFilter({assignment:v==='all'?'':String(v),cohort:''})}/></label>}<Button variant="outline" onClick={()=>updateFilter(defaultFilters())}>重置筛选</Button></div>;
++ let content:ReactNode;
++ if(settings)content=<SettingsPage section={section as 'profile'|'security'|'preferences'} onSectionChange={go} onBack={()=>go('home')} returnLabel="返回工作台" user={user} onUserChange={v=>auth.updateProfile({name:v.name,email:v.email,avatar:v.avatar})} themePreference={dark?'dark':'light'} onThemePreferenceChange={theme} notificationPreferences={preferences} onNotificationPreferencesChange={setPreferences} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/>;
++ else if(resultAsset)content=<AssetResultViewer asset={resultAsset} backLabel="返回专业任务详情" onBack={()=>{setInspectId(resultAsset.taskId);setResultAsset(null)}}/>;
++ else if(loading)content=<Card bordered={false}><div className="leader-service-state" role="status">正在载入业务记录…</div></Card>;
++ else if(!data)content=<Card bordered={false}><div className="leader-service-state"><Empty title={configuration?'等待权限配置':'业务记录暂不可用'} description={error}/><Button theme="primary" onClick={()=>{setLoading(true);void refresh().catch(()=>{});}}>刷新状态</Button>{configuration&&<Button variant="text" onClick={()=>auth.addAccount()}>切换账号</Button>}</div></Card>;
++ else if(section==='home'&&counts){
++  const stats=[{key:'pending',label:'待审核订单',count:counts.pending,note:'笔订单等待受理',Icon:TimeFilledIcon,tone:'pending'},{key:'unassigned',label:'待分配任务',count:counts.unassigned,note:'项专业任务待分配',Icon:TaskFilledIcon,tone:'review'},{key:'processing',label:'进行中订单',count:counts.processing,note:'笔已受理订单',Icon:WorkFilledIcon,tone:'progress'},{key:'returned',label:'审核退回任务',count:counts.returned,note:'项任务需要修改',Icon:AssignmentErrorFilledIcon,tone:'returned'},{key:'risk',label:'交付风险',count:counts.risk,note:'笔订单超过确认交期',Icon:TaskCheckedFilledIcon,tone:'returned'}] as const;
++  const homePendingColumns=[...orderColumns.slice(0,3),orderColumns[3],orderColumns[7],orderColumns[10],orderColumns[11]];
++  const homeTaskColumns:Column<LeaderOrder>[]=[...orderColumns.slice(0,3),orderColumns[6],{key:'unassigned',label:'待分配情况',width:145,render:o=>`${ownTasks(o).filter(isUnassigned).length} 项待分配`},orderColumns[11]];
++  content=<><section className="dashboard-welcome"><div className="dashboard-welcome-copy"><h1>{new Date().getHours()<12?'上午好':new Date().getHours()<18?'下午好':'晚上好'}，{account.name}</h1><p>有 {counts.pending} 笔订单等待审核，{counts.unassigned} 项专业任务等待分配。</p></div><time className="dashboard-date-text">{formatDate(data.asOf)}</time></section><section className="stat-grid" aria-label="业务组长统计">{stats.map(s=><Card bordered={false} className={`stat-card stat-${s.tone}`} key={s.key}><button className="project-stat-action" aria-label={`${s.label} ${s.count}`} onClick={()=>openCohort(s.key,['unassigned','returned'].includes(s.key)?'tasks':'orders')}><div className="stat-card-head"><span>{s.label}</span><i><s.Icon size={20}/></i></div><strong>{s.count}</strong><small>{s.note}</small></button></Card>)}</section><section className="dashboard-grid leader-home-grid">{[{title:'待审核订单',records:pending,columns:homePendingColumns,cohort:'pending'},{title:'待分配任务',records:unassigned,columns:homeTaskColumns,cohort:'unassigned'}].map(s=><Card bordered={false} className="dashboard-card table-card" key={s.title}><div className="section-heading"><h2>{s.title}</h2><Button className="view-all-button" theme="primary" variant="text" onClick={()=>openCohort(s.cohort as Cohort,s.cohort==='unassigned'?'tasks':'orders')}><span>查看全部</span><ChevronRightIcon size={15}/></Button></div><AdminTable rows={s.records.slice(0,7)} columns={s.columns} paginate={false}/></Card>)}</section></>;
++ }else if(section==='order'){
++  const order=data.orders.find(o=>o.id===detailId);content=order?<LeaderOrderDetail key={order.id} data={data} order={order} onBack={()=>go(backRoute.current)} backLabel={`返回${backRoute.current==='tasks'?'任务调度':backRoute.current==='home'?'工作台':'订单管理'}`} onCommand={setCommand} onTask={openTask} disabled={!!error}/>:<><PageBack label="返回订单管理" onBack={()=>go('orders')}/><Card bordered={false}><div className="leader-service-state"><Empty title="订单不存在或无访问权限" description={null}/></div></Card></>;
++ }else{
++  const taskCount=rows.flatMap(o=>tasksInFilter(ownTasks(o),f)).length;
++  content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>{section==='tasks'?'任务调度':'订单管理'}</h1></div>{tableFilters}{(f.cohort||section==='tasks')&&<div className="leader-cohort-summary"><span>{f.cohort?cohortLabels[f.cohort]:'当前查询'}：{section==='tasks'?`${taskCount} 项任务，涉及 `:''}{rows.length} 笔订单</span>{f.cohort&&<Button variant="text" theme="primary" onClick={()=>updateFilter({cohort:''})}>查看全部范围</Button>}</div>}{section==='tasks'?<AdminTable rows={rows} columns={scheduleColumns} expandedRowKeys={expanded} onExpandChange={setExpanded} expandedRow={o=><TaskRows tasks={tasksInFilter(ownTasks(o),f)} disabled={!!error} onAssign={task=>setCommand({kind:'assign',task,order:o})} onInspect={openTask}/>}/>:<AdminTable rows={rows} columns={orderColumns}/>}</Card>;
++ }
++ return <div className="app admin-app leader-app" style={{'--layout-sidebar-width':'224px','--layout-sidebar-collapsed-width':'64px'} as CSSProperties}><GlobalHeader showTaskTabs={false} screen={{kind:'home'}} openTabs={[]} tasks={[]} user={user} theme={dark?'dark':'light'} goHome={()=>go('home')} openWorkspace={()=>{}} closeTab={()=>{}} unreadCount={unread} onThemeToggle={()=>theme(dark?'light':'dark')} onNotifications={()=>setNotices(true)} onLock={()=>void auth.lock()} onOpenSettings={go} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/><div className="content-stage"><div className={`platform-shell${collapsed?' nav-collapsed':''}`}><aside className={`business-nav${collapsed?' is-collapsed':''}`}><Menu value={section==='order'?backRoute.current:section} collapsed={collapsed} width={[224,64]}>{menus.map(([value,label,Icon])=><Menu.MenuItem key={value} value={value} icon={<span className="nav-menu-icon"><Icon size={20}/></span>} onClick={()=>go(value)}>{label}</Menu.MenuItem>)}</Menu><Tooltip content={collapsed?'展开导航':'收起导航'} placement="right"><button className="nav-collapse" aria-label={collapsed?'展开导航':'收起导航'} onClick={()=>{storage.setItem('leader-collapsed',collapsed?'0':'1');setCollapsed(!collapsed)}}><ViewListIcon size={20}/></button></Tooltip></aside><main className="platform-main" ref={main}>{settings?content:<div className={`page admin-page leader-page ${section==='home'?'dashboard-page':'project-page'}${section==='order'?' project-detail-page admin-order-page':''}`}>{error&&data&&<Alert theme="error" message={`记录更新失败：${error}`} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>} {content}</div>}</main></div></div>
++ {command&&data&&<LeaderCommandDialog key={command.kind+command.order.id+(command.kind==='assign'?command.task.id:'')} initial={command} engineers={data.engineers} onClose={()=>{setCommand(null);if(drawerTransfer.current){drawerTransfer.current=false;requestAnimationFrame(()=>{if(taskTrigger.current?.isConnected)taskTrigger.current.focus()})}}} onSubmit={async body=>{await leaderRequest('leader-command',body);await refresh();void MessagePlugin.success('业务记录已保存');}} onRebase={async target=>{const latest=await refresh(),order=latest.orders.find(o=>o.id===target.order.id);if(!order)throw new Error('责任归属已变更，当前无订单访问权限。');if(target.kind!=='assign')return {...target,order};const task=latest.tasks.find(t=>t.id===target.task.id);if(!task)throw new Error('当前任务不存在或无访问权限。');return {...target,order,task};}}/>}
++ <Drawer visible={!!inspected&&!!inspectedOrder} header="专业任务详情" size="640px" closeOnEscKeydown closeBtn={<button className="admin-close-button" aria-label="关闭专业任务详情"><CloseIcon size={16}/></button>} footer={<div className="leader-drawer-footer"><Button variant="outline" onClick={closeTask}>关闭</Button>{inspected?.status==='未开始'&&<Button theme="primary" disabled={!!error} onClick={()=>{if(inspected&&inspectedOrder){drawerTransfer.current=true;setCommand({kind:'assign',task:inspected,order:inspectedOrder});setInspectId('')}}}>{inspected?.assignee?'调整分配':'分配任务'}</Button>}</div>} onClose={closeTask} className="leader-task-drawer">{inspected&&inspectedOrder&&<div className="admin-drawer-content"><section><h2>基本资料</h2><Fields items={[["订单编号",inspectedOrder.businessNo],["手术项目名称",inspectedOrder.name],["医院",inspectedOrder.hospital],["设计阶段",<StageLabel stage={stageNames[inspected.stage]}/>],["当前任务状态",<ProjectStatus status={inspected.status}/>],["任务负责人",inspected.owner||'待分配'],["计划时间",date(inspected.plannedDate)],["预计交付时间",deliveryDisplay(inspectedOrder)],["上游执行条件",!inspected.upstreamId?'无上游依赖':inspected.upstreamReady?'上游正式成果已通过并锁定':`等待${stageNames[inspected.upstreamStage??0]}正式成果审核通过并锁定`]]}/></section><section><h2>审核情况</h2>{inspected.review.length?<ol className="timeline">{[...inspected.review].reverse().map((r,i)=><li key={r.submissionId+':'+i} className="timeline-item"><i/><div><strong>{r.status}</strong><p><span className="timeline-meta">{stamp(r.time)} · {r.actor||'身份未记录'}</span>{r.note&&r.note!==r.status&&<span className="timeline-note">{r.note}</span>}</p></div></li>)}</ol>:<Empty title="暂无审核记录" description={null}/>}</section><section><h2>专业成果</h2>{inspected.formalResult?<><Fields items={[["成果版本",inspected.formalResult.version],["审核状态",inspected.formalResult.reviewStatus],["审核时间",stamp(inspected.formalResult.reviewedAt)]]}/>{data?.permissions.includes('assets:read')?<Button variant="text" theme="primary" onClick={()=>{const r=inspected.formalResult!;setResultAsset({id:r.id,version:r.version,orderId:inspected.orderId,projectId:inspected.projectId,taskId:inspected.id,stage:inspected.stage,name:stageNames[inspected.stage],reviewStatus:r.reviewStatus,type:'model',source:'isolated-shared',sourceFileAvailable:false,revision:1});setInspectId('')}}>查看成果</Button>:<p className="admin-muted">请联系管理员配置专业成果查看权限。</p>}</>:<p className="admin-muted">暂无正式成果</p>}</section><section><h2>风险提示</h2>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').length?<ul>{riskReasons(inspectedOrder,[inspected],data?.asOf||'').map(s=><li key={s}>{s}</li>)}</ul>:<p className="admin-muted">暂无风险提示</p>}</section><section><h2>操作记录</h2><History events={data?.events.filter(e=>e.taskId===inspected.id)||[]} tasks={[inspected]}/></section></div>}</Drawer>
++ <Drawer visible={notices} header="通知中心" size="640px" footer={false} onClose={()=>setNotices(false)}><div className="leader-notices"><div className="section-heading"><h2>业务动态</h2><Button variant="text" theme="primary" onClick={()=>markRead(data?.events.map(e=>e.id)||[])}>全部标为已读</Button></div>{data?.events.length?[...data.events].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).map(e=><button className={`leader-notice${readIds.includes(e.id)?' is-read':''}`} key={e.id} onClick={()=>{markRead([e.id]);setNotices(false);const o=data.orders.find(o=>o.id===e.orderId);if(o)openOrder(o)}}><strong>{e.title}</strong><span>{data.orders.find(o=>o.id===e.orderId)?.businessNo}</span><time>{stamp(e.at)} · {e.actor}</time></button>):<Empty title="暂无通知" description={null}/>}</div></Drawer>
++ </div>;
++}
+--- /dev/null
++++ b/src/leader/leaderRules.d.mts
+@@ -0,0 +1,9 @@
++import type {LeaderOrder,LeaderTask,LeaderFilters} from './model';
++export const stageNames:readonly ['三维重建','CAD 设计','有限元分析','3D 打印'];
++export function isUnassigned(t:LeaderTask):boolean;
++export function isOverdue(o:LeaderOrder,now:string):boolean;
++export function taskState(tasks:LeaderTask[]):import('../App').TaskStatus;
++export function riskReasons(o:LeaderOrder,tasks:LeaderTask[],now:string):string[];
++export function dashboardCounts(orders:LeaderOrder[],tasks:LeaderTask[],now:string):Record<'pending'|'unassigned'|'processing'|'returned'|'risk',number>;
++export function tasksInFilter(tasks:LeaderTask[],f:LeaderFilters):LeaderTask[];
++export function ordersInFilter(orders:LeaderOrder[],tasks:LeaderTask[],f:LeaderFilters,now:string,schedule?:boolean):LeaderOrder[];
+--- /dev/null
++++ b/server/leader/service.mjs
+@@ -0,0 +1,49 @@
++import {isBusinessLeader,isAdministrator} from '../../src/auth/memberAccess.mjs';
++import {coversRegion} from '../../src/admin/regions.mjs';
++import {formalArtifact} from '../unified/formalResults.mjs';
++import {BusinessFailure} from '../unified/service.mjs';
++const required=['orders:read','orders:review','tasks:assign'];
++const copy=value=>structuredClone(value);
++const fail=(message,status=403,code)=>{throw Object.assign(new BusinessFailure(message,status),{code})};
++
++// Never accepts a role, actor, region or hospital scope from request bodies or browser storage.
++export function leaderActor(service,sessionAccount){
++ const auth=service.authService,a=auth?.accounts.find(a=>a.id===sessionAccount?.id),p=service.state.people.find(p=>p.id===a?.id);
++ if(!a||a.status!=='approved'||p&&p.status!=='已启用')fail('当前账号不可使用业务组长工作台。');
++ if(!isBusinessLeader(a)||isAdministrator(a)||a.role==='super_admin')fail('当前账号未获业务组长角色。');
++ const org=auth.organizationDirectory.find(a.organizationId);
++ if(!org||org.kind!=='内部组织'||org.status!=='已启用'||!p?.regions?.length||required.some(id=>!a.permissions?.includes(id)))fail('请联系管理员配置负责区域、订单管理、订单审核及任务分配权限。',403,'LEADER_CONFIGURATION_REQUIRED');
++ const hospitals=service.institutions.snapshot().hospitals.filter(h=>coversRegion(p.regions,h.regionCode||h.region));
++ const hospitalIds=hospitals.map(h=>h.id).filter(id=>a.hospitalIds===undefined||a.hospitalIds.includes(id));
++ return {...a,role:'leader',hospitalIds};
++}
++export function qualifiedEngineers(service){
++ const directory=service.institutions.snapshot();
++ return directory.engineers.filter(p=>{
++  const a=service.authService.accounts.find(a=>a.id===p.id),member=service.state.people.find(m=>m.id===p.id),org=service.authService.organizationDirectory.find(a?.organizationId||member?.organizationId);
++  return a?.status==='approved'&&a.role==='designer'&&a.permissions?.includes('projects:own')&&p.status==='已启用'&&(!member||member.status==='已启用')&&org?.kind==='内部组织'&&org.status==='已启用';
++ }).map(p=>({id:p.id,name:p.name,stages:[...p.stages],workload:{processing:service.shared.state.tasks.filter(t=>t.assignee===p.id&&t.status==='进行中').length,reviewing:service.shared.state.tasks.filter(t=>t.assignee===p.id&&t.status==='待审核').length,unstarted:service.shared.state.tasks.filter(t=>t.assignee===p.id&&t.status==='未开始').length}}));
++}
++export function leaderSnapshot(service,sessionAccount){
++ const actor=leaderActor(service,sessionAccount),shared=service.shared;shared.reload();
++ const directory=service.institutions.snapshot(),orders=shared.state.orders.filter(o=>o.businessNo&&o.status!=='草稿'&&o.leaderId===actor.id&&actor.hospitalIds.includes(o.hospitalId)),ids=new Set(orders.map(o=>o.id));
++ const tasks=shared.state.tasks.filter(t=>ids.has(t.orderId));
++ return {actor:{id:actor.id,name:actor.name,regions:service.state.people.find(p=>p.id===actor.id).regions},
++  orders:orders.map(o=>({...copy(o),hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',doctor:directory.doctors.find(d=>d.id===o.doctorId)?.name||'',leader:actor.name})),
++  tasks:tasks.map(t=>{const up=shared.state.tasks.find(u=>u.id===t.upstreamId),result=formalArtifact(shared.state,t);return {...copy(t),owner:directory.people.find(p=>p.id===t.assignee)?.name||'',upstreamReady:!up||up.status==='已完成'&&!!formalArtifact(shared.state,up),upstreamStage:up?.stage,formalResult:result?{id:result.id,version:result.version,reviewStatus:result.reviewStatus,reviewedAt:result.reviewedAt}:null};}),
++  projects:copy(shared.state.projects.filter(p=>ids.has(p.orderId))),
++  events:copy(shared.state.events.filter(e=>ids.has(e.orderId)).map(e=>{const safe={...e};delete safe.before;delete safe.after;return {...safe,...(e.before?.assignee||e.after?.assignee?{previousAssignee:directory.people.find(p=>p.id===e.before?.assignee)?.name||'',assigneeName:directory.people.find(p=>p.id===e.after?.assignee)?.name||''}:{})};})),
++  engineers:qualifiedEngineers(service),permissions:[...actor.permissions],asOf:new Date(service.now()).toISOString()};
++}
++export function leaderCommand(service,sessionAccount,input){
++ const actor=leaderActor(service,sessionAccount);
++ if(!['review-order','assign-task'].includes(input.action))fail('当前工作台不支持此操作。');
++ service.shared.reload();
++ if(input.action==='assign-task'){
++  const task=service.shared.state.tasks.find(t=>t.id===input.id);
++  if(!task)fail('任务不存在或无访问权限。',404);
++  service.shared.order(actor,task.orderId);
++  if(!qualifiedEngineers(service).some(e=>e.id===input.assignee&&e.stages.includes(task.stage)))fail('请选择已启用且具备对应专业能力的工程师。');
++ }
++ return service.shared.manage(actor,input);
++}
+--- /dev/null
++++ b/server/leader/demo.mjs
+@@ -0,0 +1,73 @@
++import {randomBytes} from 'node:crypto';
++import {existsSync,readFileSync,writeFileSync} from 'node:fs';
++import {join} from 'node:path';
++import {coversRegion} from '../../src/admin/regions.mjs';
++import {leaderActor} from './service.mjs';
++import {fixtureAttachments} from '../../src/sales/orderFixtures.mjs';
++const source='isolated-leader-v38';
++const stages=['三维重建','CAD设计','有限元分析','3D打印'];
++// Explicit local opt-in only. No resets, renumbering, account substitution or clinical approvals.
++export function supplementLeaderExamples(service){
++ const auth=service.authService;
++ if(auth?.mode!=='local'||!auth.demoMode||auth.publicOrigin||process.env.NODE_ENV==='production'||process.env.VERCEL)return;
++ const credentials={},existingCredentials=auth.directory&&join(auth.directory,'leader-credentials.json');
++ const add=(id,name,phone,role,permissions,extra={})=>{
++  if(auth.accounts.some(a=>a.id===id||a.phone===phone))return auth.accounts.find(a=>a.id===id);
++  const person=service.state.people.find(p=>p.id===id),organizationId=person?.organizationId||'demo-clinivol',org=auth.organizationDirectory.find(organizationId);
++  if(!org||org.status!=='已启用')return;
++  const a={id,name,phone,role,requestedRole:role==='member'?'none':role,positionId:role==='member'?null:role,permissions:[...permissions],positionPermissions:role==='member'?[]:[...permissions],accessRoles:role==='member'?['leader']:[],status:'approved',organizationId,organizationNameSnapshot:org.name,department:org.name,authorizationVersion:1,source,...extra};
++  const password=randomBytes(18).toString('base64url')+'8a';auth.setPassword(a,password);auth.accounts.push(a);credentials[id]={phone,password};
++  if(!person)service.state.people.push({id,name,role,positionId:a.positionId,accessRoles:a.accessRoles,organizationId,status:'已启用',permissions:[...permissions],positionPermissions:a.positionPermissions,scope:[],regions:[],stages:extra.stages||[],version:1,source});
++  return a;
++ };
++ for(const [id,name,phone] of [['ADM-L01','赵启明','19900008101'],['ADM-L02','许文清','19900008102']]){
++  const p=service.state.people.find(p=>p.id===id);
++  if(p?.status==='已启用'&&p.regions?.length){
++   const profile=id==='ADM-L01'?{avatar:'/account-auth/avatars/portrait-07.jpg'}:{};
++   const account=add(id,name,phone,'member',p.permissions,profile);
++   // Fill the original empty fixture only; keep any avatar the user later chooses.
++   if(account?.source===source&&!account.avatar&&profile.avatar)account.avatar=profile.avatar;
++  }
++ }
++ for(const [suffix,name,phone,ability] of [['CAD','林墨舟','19900008103',[0,1]],['FEA','宋予珩','19900008104',[2]],['PRINT','顾砚之','19900008105',[3]]])add('LEADER-E-'+suffix,name,phone,'designer',['projects:own',...ability.map(i=>['reconstruction','cad','fea','print3d'][i])],{stages:ability});
++ auth.persist();service.persist();
++ if(existingCredentials&&Object.keys(credentials).length)writeFileSync(existingCredentials,JSON.stringify({...existsSync(existingCredentials)?JSON.parse(readFileSync(existingCredentials,'utf8')):{},...credentials},null,2),{mode:0o600});
++ // Both regional leaders receive independent, actually owned orders.
++ const xu=auth.accounts.find(a=>a.id==='ADM-L02'),xuPerson=service.state.people.find(p=>p.id===xu?.id);
++ const xuHospital=service.institutions.snapshot().hospitals.find(h=>h.leaderId===xu?.id&&h.status==='已启用'&&h.departments.length&&coversRegion(xuPerson?.regions,h.regionCode||h.region));
++ if(xuHospital){
++  const xuSales=add('LEADER-SALES-NORTH','陆知远','19900008106','sales',['sales:landing']);
++  if(xuSales)service.institutions.transaction(()=>{
++   if(!Object.hasOwn(service.institutions.state.salesScopes,xuSales.id))service.institutions.state.salesScopes[xuSales.id]=[xuHospital.id];
++   if(!service.institutions.state.doctors.some(d=>d.id==='LEADER-DOCTOR-NORTH'))service.institutions.state.doctors.push({id:'LEADER-DOCTOR-NORTH',name:'何景川',phone:'19900008107',hospitalId:xuHospital.id,department:xuHospital.departments[0],departmentId:xuHospital.departmentRecords.find(d=>d.name===xuHospital.departments[0])?.id,salesId:xuSales.id,status:'审核通过',version:1,materials:[],businessAccess:'hospital',source});
++  });
++ }
++ auth.persist();service.persist();
++ if(existingCredentials&&Object.keys(credentials).length)writeFileSync(existingCredentials,JSON.stringify({...existsSync(existingCredentials)?JSON.parse(readFileSync(existingCredentials,'utf8')):{},...credentials},null,2),{mode:0o600});
++ for(const [sellerId,doctorId,prefix] of [['DEMO-R3-sales-east','DEMO-R3-DOCTOR-east',''],['LEADER-SALES-NORTH','LEADER-DOCTOR-NORTH','north-']]){
++ const seller=auth.accounts.find(a=>a.id===sellerId&&a.status==='approved'),doctor=service.institutions.snapshot().doctors.find(d=>d.id===doctorId&&d.status==='审核通过');
++ if(!seller||!doctor)continue;
++ const hospital=service.institutions.snapshot().hospitals.find(h=>h.id===doctor.hospitalId),leader=auth.accounts.find(a=>a.id===hospital?.leaderId);
++ if(!leader)continue;
++ let actor;try{actor=leaderActor(service,leader)}catch{continue;}
++ const now=new Date(service.now()),day=delta=>{const d=new Date(now);d.setDate(d.getDate()+delta);return d.toISOString().slice(0,10)};
++ const specs=[...Array.from({length:9},(_,i)=>['pending-'+(i+1),['颌面结构评估','术前骨性结构模型','下颌骨定位导板','颅面缺损修复规划'][i%4],'pending',i%2?2:1]),['returned','颌面结构修复规划','returned',2],['unassigned','个体化定位导板','accepted',2],['four-stages','颅骨缺损数字修复','partial',4],['risk','术前骨性结构评估','risk',2],['reviewing','颌面三维结构模型','reviewing',1]];
++ for(const [key,name,state,count] of specs){
++  const id='LEADER-V38-'+prefix+key;service.shared.reload();if(service.shared.state.orders.some(o=>o.id===id))continue;
++  let order=service.shared.save(seller,{order:{id,name,hospitalId:hospital.id,doctorId:doctor.id,department:doctor.department,quantity:1,patientName:['苏予宁','林清禾','周承安'][specs.findIndex(s=>s[0]===key)%3],patientSex:'女',patientIdentityRef:'protected-leader-'+key,requirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',clinicalRequirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',requestedDueDate:day(21),plannedStages:stages.slice(0,count),materials:fixtureAttachments(seller.name,id,new Date(service.now()).toISOString())}},{submit:true});
++  if(state==='returned')service.shared.manage(actor,{action:'review-order',id,version:order.version,result:'returned',reason:'请补充影像检查日期及需重建的解剖范围。'});
++  if(!['pending','returned'].includes(state)){
++   const due=state==='risk'?day(-2):day(14);
++   service.shared.manage(actor,{action:'review-order',id,version:order.version,result:'approved',confirmedDeliveryDate:due});
++   const tasks=service.shared.state.tasks.filter(t=>t.orderId===id).sort((a,b)=>a.stage-b.stage);
++   if(['partial','risk','reviewing'].includes(state))for(const t of tasks.filter(t=>state==='partial'?t.stage<2:t.stage===0))service.shared.manage(actor,{action:'assign-task',id:t.id,version:t.version,assignee:'LEADER-E-CAD',plannedDate:due});
++   if(['risk','reviewing'].includes(state)){
++    let t=service.shared.state.tasks.find(t=>t.id===tasks[0].id);const engineer=auth.accounts.find(a=>a.id==='LEADER-E-CAD');
++    service.shared.taskCommand(engineer,{id:t.id,version:t.version,action:'start'});
++    if(state==='reviewing'){t=service.shared.state.tasks.find(row=>row.id===tasks[0].id);service.shared.taskCommand(engineer,{id:t.id,version:t.version,action:'submit',artifact:{id:'LEADER-RESULT-'+prefix+key,version:'V01'}});}
++   }
++  }
++  service.shared.transaction(()=>{for(const collection of ['orders','projects','tasks','events','artifacts'])for(const row of service.shared.state[collection].filter(r=>r.id===id||r.orderId===id))Object.assign(row,{demoScenario:source,synthetic:true,auditOrigin:'isolated-scenario'});});
++ }
++ }
++}
+--- /dev/null
++++ b/docs/leader/v38/HANDOFF.md
+@@ -0,0 +1,40 @@
++# 业务组长端 V3.8 本地交付
++
++2026-11-30，基于review-r7工作目录，保留既有未提交修改。只新增组长端及必要角色入口、公共Table展开和共享服务适配；不执行Git Push、部署或线上数据迁移。
++
++## 启动与身份
++
++沿用React/TypeScript/Vite、现有AuthService和统一业务持久库。`pnpm admin:dev`在本机启动，端口以终端输出为准。当前集成本地预览为http://127.0.0.1:5278/，仅本机可访问。
++
++正式角色路由为`#leader/home`。无专业岗位、已授予业务组长角色的成员默认进入；有职业岗位与组长职责的成员保留职业工作台，通过个人账号菜单进入业务组长工作台。超级管理员不借用此入口。
++
++赵启明、许文清以原成员ID建立独立有效认证账号；随机密码在运行环境的私有`auth/leader-credentials.json`，不写进本交付、不放public。现有账号不重置；公开注册仍通过手机验证、申请及管理员角色授权。没有区域、必要权限或有效内部组织时显示等待权限配置。
++
++
++赵启明头像使用原头像库`public/account-auth/avatars/portrait-07.jpg`；仅补充该初始化账号的空头像，不覆盖后续个人选择。头像资源、初始化配置和浏览器验证证据随本包交付。
++
++## 页面和业务
++
++- 工作台五项统计使用明确订单/任务单位，点击后同口径筛选全部授权历史；待审核与待分配摘要按订单组织，各最多7条。
++- 订单表、日期筛选、动态分页、前三列及末列冻结、详情四张Card沿用A规范。退回原因与受理交期必填，取消不保存。
++- 调度一笔受理订单一行，可展开实际任务，阶段固定排序；负责人搜索、真实工作量参考、计划交期校验。未开始任务允许调整，已有分配调整必填原因并记录前后快照。开始后不提供普通重新分配。
++- 可以预分配下游，但未通过和锁定的上游正式成果仍阻止开始；组长只能看审核历史，没有医学审核写权。
++- 保存失败保留输入，409提供加载最新版本；不把请求失败当成功。通知与操作记录读取同一授权事件，按稳定ID去重。
++
++## 数据、安全与幂等
++
++共用Order→Project→Task→Artifact/Review及同一个Order.businessNo。组长入口以实际会话、启用成员/内部组织、leader角色、区域、订单当前责任和三项必要权限鉴权。更换订单负责组长后旧账号即时失权。账号、本地存储、URL和Body都不能自行扩权。
++
++受理事务只生成一个主项目和申请阶段任务；重复受理不增加记录。任务分配精确重试不新增事件；改变过期版本409。已有负责人调整保留原新负责人、实际操作者、时间及原因。
++
++`leaderExamples`仅由官方本地开发入口显式启用，补充两个负责区域的独立场景、实际工程账号、稳定关联订单和任务。初始化只补缺、不覆盖编辑或重编号；隔离来源写入数据，页面名称不添加演示标签。场景提供待审核、退回、受理未分配、四阶段部分分配、进行中、待审核成果及交付逾期。没有新造医学审核通过决定。原有审核退回/完成任务保留原责任与历史，不转归新组长冒充新业务。
++
++## 真实限制
++
++这是已接通本地认证与持久化的可交互原型，生产环境接口仍关闭。生产数据库、正式短信/微信、PACS、原始影像跨设备归档、工程快照及医学审核决定写入、可靠推送仍需开发接入。
++
++销售浏览器私有上传未归档时，组长预览会明确提示不可读取；现有确定性隔离附件可通过原受控预览查看。新订单关联项目不等于生成该患者的实际医学成果；不得借现有展示模型替代。专业成果图形还需显式assets:read及该版本可用资源。
++
++## 验收与文件
++
++测试结果、跨角色ID证据、截图矩阵、冻结文件哈希与本轮Diff见本目录的验收报告和证据文件。历史测试失败与本轮测试分开列明，不将旧快照失败标成通过。
+--- /dev/null
++++ b/docs/leader/v38/ACCEPTANCE.md
+@@ -0,0 +1,102 @@
++# CliniVol A V3.8 业务组长端验收报告
++
++日期：2026-11-30。基准：review-r7及当前有效未提交修改。完成本地代码、真实交互、测试和规范更新；未Push、未部署、未迁移线上数据。
++
++## 本地使用
++
++[打开当前本地预览](http://127.0.0.1:5278/#leader/home)，仅本机可访问。沿用登录页及演示数据按钮。
++
++- 赵启明：19900008101，当前负责合肥。
++- 许文清：19900008102，当前负责其既有区域配置。
++- 可使用手机号验证码登录：先获取验证码，再在原“演示数据”面板查看本浏览器验证码后提交。随机密码仅在运行目录私有凭据文件中，不在压缩包或本报告中。
++- 有职业岗位的组长保留原职业工作台，通过个人账户菜单进入组长端；内部无专业岗位组长默认进入。普通管理员不能代替组长日常受理。
++
++## 完成结果
++
++工作台、订单管理、任务调度三菜单已接入真实会话和同一业务库。五项统计单位明确；摘要按订单组织、每组最多7条。表格前三列及操作列实际冻结；近三个月默认日期、组合筛选、动态分页、返回上下文均已点击验证。
++
++订单详情为四张纵向Card。退回原因及受理日期必填，取消无写入；受理创建唯一主项目和实际申请任务。调度按订单展开任务，可搜索合格工程师并查看真实负载；未开始任务可分配和有原因调整，计划不能晚于确认交期，执行后不可普通重分配。
++
++预分配不改变未开始状态，也不解除上游正式成果门禁。当前组长责任、区域、必要权限、有效账号与组织均在服务端校验。账号切换、停用、责任变更及请求Body冒用不能越权。通知、流转与销售/设计师/管理员状态读取真实共享保存结果。
++
++## 核心浏览器链路
++
++隔离数据副本中实际完成销售新建与提交→组长登录核对→填写原因退回→销售看到实际意见并修改重提→原号受理→建立唯一项目及两阶段任务→分配三维和提前分配CAD→设计师接收→管理员与销售读取同一记录。刷新、重新登录以及实际停止/重启服务后关系保持。CAD开始请求在上游未通过时返回409。
++
++| 对象 | 实际验收身份 |
++|---|---|
++| 业务编号 | CV-2026-0053 |
++| Order.id | SO-8e6bb8d4 |
++| Project.id | PRJ-e58ca530-7096-4df8-a1f4-9214036d84e9 |
++| 三维任务 | TASK-c652c6fb-3968-4fec-b047-0a1c87b30484 |
++| CAD任务 | TASK-c7388094-f727-47b0-91c8-1a91f51751bc |
++
++任务阶段以[持久化ID证据](evidence/flow-identity.json)和[业务链路记录](evidence/browser-flow.json)为准，表中两个Task为同一项目的真实任务，底层不按名字关联。浏览器证据与本机展示数据相互隔离，因此不要求该验收编号出现在本机日常展示列表。
++
++## 验证结果
++
++| 范围 | 结果 | 证据 |
++|---|---|---|
++| TypeScript及生产构建 | 通过；既有大chunk提示保留 | 构建日志及源码 |
++| 新组长服务/权限/幂等 | 9项通过 | [最终定向测试](evidence/last-focused.tap) |
++| 共享服务加组长 | 18项通过 | [初轮共享测试](evidence/initial-shared-tests.tap) |
++| 最终组长与审计适配 | 24项通过、0失败 | [最终定向测试](evidence/last-focused.tap) |
++| 全量既有测试 | 341项，329通过、12项历史失败 | [完整输出](evidence/full-tests.tap)、[基线对照](evidence/test-summary.json) |
++| 浏览器完整业务流 | 20步通过、页面异常0 | [跨角色记录](evidence/browser-flow.json) |
++| 统计/筛选/分页/固定列/保存/隔离 | 8组通过、页面异常0 | [交互矩阵](evidence/browser-ui.json) |
++| 视觉修正及键盘/错误恢复 | 7项通过、页面异常0 | [修正复核](evidence/browser-fix.json) |
++| Header入口 | 通知、设置、锁屏、真实账号切换通过 | [Header记录](evidence/header-check.json) |
++| 原三端及专业工作区 | 销售/管理/设计师页面通过；原陈屿三维与CAD实际打开 | [页面回归](evidence/browser-regression.json)、[专业回归](evidence/professional-smoke.json) |
++| 冻结范围 | 155个既有源码文件SHA一致；只允许3个公共入口/组件适配 | [冻结核对](evidence/frozen-check.json) |
++| 原业务记录 | 最后一次预览刷新前39笔订单、21个项目、52个任务逐项未改变，只补缺少场景 | [数据保留证据](evidence/main-preservation.json) |
++| 当前5278预览 | 两位组长独立可用，演示数据按钮保留 | [实际访问](evidence/main-smoke.json) |
++
++12项失败已在review-r7原压缩包副本复现，涉及旧迁移/权限假设和过期页面冻结快照等；没有新增失败。不将其标记为通过，也未为消除旧断言改写被冻结页面或放宽服务权限。旧副本缺配置导致的一项额外验证偏差已补齐文件重跑通过。
++
++### 历史失败清单
++
++- 20/16 baseline → new authenticated HTTP order → return/resubmit → idempotent acceptance → 21/17 → server restart
++- V30 manual patient order creates internal association without requiring a Case selection or overwriting existing records
++- all frozen UI, Header/Sidebar and professional code remain byte-identical to b77b92d
++- current numbering authorization preserves all non-adapter UI, auth, CAD and tokens
++- hospital-specific and incumbent mandate is retained only with valid permissions
++- member regions persist, constrain future hospital candidates and reject stale global changes
++- missing authorization or stage capabilities leaves the persistent database byte-identical
++- new draft → return → resubmit → acceptance → assignment keeps one number/project and survives service restart
++- one atomic migration retains verified identities, archives unmatched records and builds 16 linked projects with five/six states
++- order ID association carries identical structured requirements into every authorized designer task
++- ordinary sales cannot create historical access requests; migration preserves user records
++- overview uses exact rows and leaves attachments/stages/activity byte-identical
++
++流程截图记录实际业务验收过程；最终视觉以修正复核截图为准。
++
++## 视觉及交互证据
++
++Light/Dark均验证1366×720、1440×1000、1920×1000，另验证抽屉和分配Dialog在720/1000高度。导航展开/收起保持Header 56px、Sidebar224/64px。无数据完整列表120px留白，首页紧凑空状态。
++
++独立复核最初指出阶段日期/依赖拥挤、Drawer操作及键盘、错误恢复位于滚动区下方三处问题；已一批修正。复核裁决为ship，准确范围为这三项修正均resolved，不扩称整套生产业务认证。[完整复核](evidence/finish-review.md) / [最终修正裁决](evidence/finish-verdict.md)。
++
++- [浅色首页](evidence/home-light-1440.png) / [深色首页](evidence/home-dark-1440.png)
++- [订单列表](evidence/orders-light-1440.png) / [收起导航](evidence/orders-collapsed-1366.png)
++- [订单概览及附件](evidence/order-detail-top.png) / [四阶段与操作记录](evidence/order-detail-stages-history.png)
++- [调度展开](evidence/schedule-expanded.png) / [进行中](evidence/schedule-processing.png) / [待审核](evidence/schedule-reviewing.png)
++- [分配三维](evidence/05-assign-reconstruction.png) / [分配CAD](evidence/06-assign-CAD.png) / [调整分配](evidence/adjust-dialog.png)
++- [上游依赖及固定Footer](evidence/task-upstream-drawer.png) / [120px空状态](evidence/orders-empty-120.png)
++- [720高度失败反馈](evidence/save-network-error-720.png) / [冲突恢复](evidence/save-conflict-720.png) / [Loading](evidence/save-loading-720.png)
++- [等待权限配置](evidence/configuration-pending.png) / [服务失败](evidence/service-error.png)
++
++## 修改文件及规范
++
++新增src/leader、server/leader和组长定向测试。既有源码仅改角色路由、账号菜单入口、AdminTable可选展开、管理员HTTP组长入口与必要共享数据校验。详见CHANGE_FILES.json和source-changes.patch；Diff以review-r7为基准，不把此前有效修改归成本轮。
++
++更新UI/UX一致性、组件规则、字段字典、数据与API交付、业务设计、管理员及全模块交付文档；另新增组长surface brief。业务岗位/管理角色、当前责任与区域、统计单位、分配与执行门禁、调整及幂等的规则已写明。
++
++## 边界
++
++本轮是本地认证与持久化交互原型。生产数据库、正式短信/微信、PACS、跨设备原始影像归档、工程上传及医学审核写入、可靠推送仍需开发接入。浏览器私有上传未归档时，组长预览明确提示不可读取；不以其他文件或模型冒充。没有新增医学审核通过接口，也没有把隔离成果当作该患者真实成果。
++
++未Push、未部署。源码包排除node_modules、dist、.git、.local、.vercel、环境变量和私有认证/运行数据。开发者取得源码后使用已有本地入口建立自己的隔离环境，不能据此获得用户本机业务库或原始工程。
++
++## 头像配置补充
++
++赵启明已使用原头像库的portrait-07.jpg，Header、个人账号菜单及刷新后显示均经浏览器验证；权限未变化。[效果截图](evidence/zhao-avatar-home.png) / [验证记录](evidence/zhao-avatar-check.json)。本次打包包含对应初始化配置和原图片，不包含私有运行账号数据。
+--- /dev/null
++++ b/tests/leader-workspace.test.mjs
+@@ -0,0 +1,28 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {AuthService} from '../server/auth/service.mjs';
++import {AdminService} from '../server/admin/service.mjs';
++import {seedSuperAdmin} from '../server/admin/seedAccount.mjs';
++import {createAuthServer} from '../server/auth/http.mjs';
++import {adminHandler} from '../server/admin/http.mjs';
++import {leaderActor,leaderSnapshot,leaderCommand} from '../server/leader/service.mjs';
++import {auditBusinessType} from '../src/admin/dataAuditRules.mjs';
++import {supplementLeaderExamples} from '../server/leader/demo.mjs';
++import {fixtureAttachments} from '../src/sales/orderFixtures.mjs';
++import {dashboardCounts,ordersInFilter,tasksInFilter} from '../src/leader/leaderRules.mjs';
++const time=Date.parse('2026-11-30T08:00:00Z');
++function setup(t){const dir=mkdtempSync(join(tmpdir(),'cv-leader-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));const auth=new AuthService({directory:join(dir,'auth'),mode:'local',demoMode:true,now:()=>time});auth.seedLocal();seedSuperAdmin(auth,{enabled:true});const service=new AdminService({directory:join(dir,'admin'),authService:auth,now:()=>time,leaderExamples:true});return {dir,auth,service,leader:auth.accounts.find(a=>a.id==='ADM-L01'),other:auth.accounts.find(a=>a.id==='ADM-L02'),seller:auth.accounts.find(a=>a.id==='DEMO-R3-sales-east')};}
++function order(service,seller,id='leader-test-order'){const d=service.institutions.snapshot().doctors.find(d=>d.id==='DEMO-R3-DOCTOR-east');return service.shared.save(seller,{order:{id,name:'术前三维结构规划',hospitalId:d.hospitalId,doctorId:d.id,department:d.department,quantity:1,patientName:'周予安',patientSex:'女',patientIdentityRef:'private-reference',requirements:'标注术前三维结构范围',requestedDueDate:'2026-12-20',plannedStages:['三维重建','CAD设计'],materials:fixtureAttachments(seller.name,id,new Date(time).toISOString())}},{submit:true});}
++const accept=(s,a,o)=>leaderCommand(s,a,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2026-12-18'});
++test('real leader roles resolve from account, active organization and current configured regions, never body role',t=>{const {service:s,auth,leader,other}=setup(t);assert.equal(leader.role,'member');assert.equal(leaderActor(s,leader).role,'leader');for(const a of [auth.accounts.find(a=>a.role==='super_admin'),auth.accounts.find(a=>a.id==='chen-yu')])assert.throws(()=>leaderActor(s,{...a,role:'leader',permissions:['*']}),e=>e.status===403);const row=leaderSnapshot(s,leader);assert(row.orders.length>=14);assert(row.tasks.length);assert(row.events.length);assert(row.orders.every(o=>o.leaderId===leader.id));assert(!JSON.stringify(row).includes('passwordHash'));assert(!row.orders.some(o=>leaderSnapshot(s,other).orders.some(p=>p.id===o.id)));});
++test('return, edit/resubmit with same number, accept once, assign actual linked task, restart persistence',t=>{const {dir,service:s,auth,leader,seller}=setup(t);let o=order(s,seller);const no=o.businessNo;assert.throws(()=>leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'returned',reason:' '}),/退回原因/);leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'returned',reason:'补充解剖范围'});o=s.shared.salesSnapshot(seller).orders.find(x=>x.id===o.id);assert.equal(o.status,'审核退回');assert.equal(o.reason,'补充解剖范围');assert(!o.projectId);o=s.shared.save(seller,{order:{...o,requirements:'已补充解剖范围'},version:o.version},{submit:true});assert.equal(o.businessNo,no);const accepted=accept(s,leader,o);const events=s.shared.state.events.length;assert.equal(accept(s,leader,o).projectId,accepted.projectId);assert.equal(s.shared.state.events.length,events);assert.equal(s.shared.state.projects.filter(p=>p.orderId===o.id).length,1);assert.equal(s.shared.state.tasks.filter(t=>t.orderId===o.id).length,2);const task=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===0);leaderCommand(s,leader,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'});const engineer=auth.accounts.find(a=>a.id==='LEADER-E-CAD'),projection=s.shared.designerSnapshot(engineer).tasks.find(t=>t.id===task.id);assert.equal(projection.businessNo,no);assert.equal(projection.projectId,accepted.projectId);const reloaded=new AdminService({directory:join(dir,'admin'),authService:auth,now:()=>time,leaderExamples:true});assert.equal(reloaded.shared.designerSnapshot(engineer).tasks.find(t=>t.id===task.id).businessNo,no);assert.equal(reloaded.shared.state.projects.filter(p=>p.orderId===o.id).length,1);});
++test('assignment retry idempotence, stale conflicts, reasoned adjustment, and immutable executing assignment',t=>{const {service:s,leader,seller,auth}=setup(t),o=order(s,seller);accept(s,leader,o);let task=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===0);const input={action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'};leaderCommand(s,leader,input);const count=s.shared.state.events.length;leaderCommand(s,leader,input);assert.equal(s.shared.state.events.length,count);assert.throws(()=>leaderCommand(s,leader,{...input,plannedDate:'2026-12-14'}),e=>e.status===409);task=s.shared.state.tasks.find(t=>t.id===input.id);assert.throws(()=>leaderCommand(s,leader,{...input,version:task.version,assignee:'chen-yu'}),/调整原因/);leaderCommand(s,leader,{...input,version:task.version,assignee:'chen-yu',reason:'按专业资源安排调整'});const e=s.shared.state.events.at(-1);assert.equal(e.type,'assignment-adjusted');assert.equal(e.before.assignee,'LEADER-E-CAD');assert.equal(e.after.assignee,'chen-yu');assert.equal(e.actorId,leader.id);const audit=s.shared.adminSnapshot(auth.accounts.find(a=>a.role==='super_admin'));assert.equal(auditBusinessType(audit.events.find(row=>row.id===e.id),audit),'任务分配');task=s.shared.state.tasks.find(t=>t.id===input.id);s.shared.taskCommand(auth.accounts.find(a=>a.id==='chen-yu'),{action:'start',id:task.id,version:task.version});task=s.shared.state.tasks.find(t=>t.id===input.id);assert.throws(()=>leaderCommand(s,leader,{...input,version:task.version,reason:'改分配'}),/不能重新分配/);});
++test('preassign downstream leaves state unstarted and real formal-lock gate rejects CAD start',t=>{const {service:s,leader,seller,auth}=setup(t),o=order(s,seller);accept(s,leader,o);const cad=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===1);leaderCommand(s,leader,{action:'assign-task',id:cad.id,version:cad.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'});const current=s.shared.state.tasks.find(t=>t.id===cad.id);assert.equal(current.status,'未开始');assert.equal(leaderSnapshot(s,leader).tasks.find(t=>t.id===cad.id).upstreamReady,false);assert.throws(()=>s.shared.taskCommand(auth.accounts.find(a=>a.id==='LEADER-E-CAD'),{action:'start',id:cad.id,version:current.version}),/上游正式成果/);});
++test('foreign/current owner, revoked region/permission, disabled accounts and engineers are denied server-side',t=>{const {service:s,auth,leader,other,seller}=setup(t),o=order(s,seller);assert.throws(()=>accept(s,other,o),e=>e.status===403);const p=s.state.people.find(p=>p.id===other.id);p.regions.push('合肥');const admin=auth.accounts.find(a=>a.role==='super_admin');s.command(admin,{action:'reassign',id:o.id,version:o.version,leaderId:other.id,reason:'责任调整'});assert(!leaderSnapshot(s,leader).orders.some(r=>r.id===o.id));assert.throws(()=>accept(s,leader,o),e=>e.status===403);assert(leaderSnapshot(s,other).orders.some(r=>r.id===o.id));leader.permissions=leader.permissions.filter(p=>p!=='tasks:assign');assert.throws(()=>leaderSnapshot(s,leader),e=>e.code==='LEADER_CONFIGURATION_REQUIRED');leader.status='disabled';assert.throws(()=>leaderActor(s,leader),e=>e.status===403);const otherOrder=order(s,seller,'other-test-order');otherOrder.leaderId=other.id;/* the actual responsibility write below stays in the transaction */s.shared.transaction(()=>{s.shared.state.orders.find(r=>r.id===otherOrder.id).leaderId=other.id});accept(s,other,otherOrder);const task=s.shared.state.tasks.find(t=>t.orderId===otherOrder.id);auth.accounts.find(a=>a.id==='LEADER-E-CAD').status='disabled';assert(!leaderSnapshot(s,other).engineers.some(e=>e.id==='LEADER-E-CAD'));assert.throws(()=>leaderCommand(s,other,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-15'}),e=>e.status===403);});
++test('invalid date/qualification and changed acceptance cannot mutate data or consume a number',t=>{const {service:s,leader,seller}=setup(t),o=order(s,seller);for(const confirmedDeliveryDate of ['','2026-02-30','invalid'])assert.throws(()=>leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate}),/有效预计/);accept(s,leader,o);assert.throws(()=>leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2026-12-19'}),e=>e.status===409);const task=s.shared.state.tasks.find(t=>t.orderId===o.id&&t.stage===0);assert.throws(()=>leaderCommand(s,leader,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-FEA',plannedDate:'2026-12-15'}),e=>e.status===403);assert.throws(()=>leaderCommand(s,leader,{action:'assign-task',id:task.id,version:task.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-19'}),/晚于/);});
++test('additive seed never duplicates or overwrites edited fixtures, actor history, credentials or business numbers',t=>{const {service:s,auth}=setup(t),before=structuredClone(s.shared.state),a=structuredClone(auth.accounts);supplementLeaderExamples(s);assert.deepEqual(s.shared.state,before);assert.deepEqual(auth.accounts,a);const id='LEADER-V38-pending-1';s.shared.transaction(()=>{s.shared.state.orders.find(o=>o.id===id).name='已由用户修改'});supplementLeaderExamples(s);assert.equal(s.shared.state.orders.find(o=>o.id===id).name,'已由用户修改');assert(s.shared.state.events.filter(e=>e.demoScenario==='isolated-leader-v38').every(e=>e.actorId&&e.at&&e.synthetic));assert(!s.shared.state.events.some(e=>e.demoScenario==='isolated-leader-v38'&&e.type==='review-pass'));});
++test('stat cohorts use exact shared counts with history-inclusive dates and grouped task rows',t=>{const {service:s,leader}=setup(t),d=leaderSnapshot(s,leader),f={number:'',range:['2000-01-01','2100-01-01'],hospital:'',department:'',stage:'',status:'',assignment:'',cohort:''},counts=dashboardCounts(d.orders,d.tasks,d.asOf);for(const cohort of ['pending','processing','risk'])assert.equal(ordersInFilter(d.orders,d.tasks,{...f,cohort},d.asOf).length,counts[cohort]);for(const cohort of ['unassigned','returned']){const rows=ordersInFilter(d.orders,d.tasks,{...f,cohort},d.asOf,true),tasks=tasksInFilter(d.tasks.filter(t=>rows.some(o=>o.id===t.orderId)),{...f,cohort});assert.equal(tasks.length,counts[cohort]);assert.equal(new Set(rows.map(o=>o.id)).size,rows.length);}assert.equal(ordersInFilter(d.orders,d.tasks,{...f,number:'不存在'},d.asOf).length,0);});
++test('real cookie HTTP leader entry excludes superadmin, arbitrary body roles, unowned attachments and legacy admin entry',async t=>{const {dir,auth,service:s,leader,seller}=setup(t),origin='http://127.0.0.1:5288',server=createAuthServer(auth,{origin,adminHandler:adminHandler(auth,s,{origin})});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));const base=`http://127.0.0.1:${server.address().port}`;let cookie='';const call=async(path,body,headers={})=>{const r=await fetch(base+path,{method:body?'POST':'GET',headers:{cookie,...(body?{origin,'X-CliniVol-Request':'1','Content-Type':'application/json'}:{}),...headers},body:body?JSON.stringify(body):undefined});if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return r;};assert.equal((await call('/api/admin/business/leader')).status,401);const creds=JSON.parse(readFileSync(join(dir,'auth','leader-credentials.json')));assert.equal((await call('/api/auth/login/password',{...creds['ADM-L01'],accepted:true})).status,200);assert.equal((await call('/api/admin/business/leader')).status,200);assert.equal((await call('/api/admin/state')).status,403);assert.equal((await call('/api/admin/order-attachment?orderId=ADM-O001&fileId=none')).status,404);assert.equal((await call('/api/admin/business/leader-command',{action:'person-status',id:leader.id,role:'super_admin'})).status,403);assert.equal((await call('/api/admin/business/leader-command',{action:'review-order',id:'x'},{origin:'https://foreign.invalid'})).status,403);await call('/api/auth/lock',{});assert.equal((await call('/api/admin/business/leader')).status,423);await call('/api/auth/unlock',{password:'1'});await call('/api/auth/logout',{});const adminCred=JSON.parse(readFileSync(join(dir,'auth','admin-credentials.json')));await call('/api/auth/login/password',{...adminCred,accepted:true});assert.equal((await call('/api/admin/business/leader')).status,403);const o=order(s,seller);assert.equal((await call('/api/admin/business/leader-command',{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2026-12-18',role:'leader',actorId:leader.id})).status,403);});
+--- /dev/null
++++ b/.impeccable/surfaces/src-leader-leaderworkspace-tsx.md
+@@ -0,0 +1,72 @@
++---
++version: 1
++slug: "src-leader-leaderworkspace-tsx"
++primary_target: "src/leader/LeaderWorkspace.tsx"
++related_targets: ["src/leader/LeaderOrderDetail.tsx","src/leader/LeaderCommandDialog.tsx","src/leader/LeaderUI.tsx","src/leader/leader.css"]
++---
++
++# CliniVol A V3.8 业务组长工作台
++
++## Scope and mode
++
++Operate。面向已获业务组长授权的内部成员，完成责任范围内的订单受理/退回、专业任务分配和进度协调。正式入口为 `#leader/home`；一级菜单只有工作台、订单管理、任务调度。无专业岗位的组长默认进入，有职业工作台的组长从账号菜单进入，不借管理员会话代替组长身份。
++
++这是现有 A 世界的扩展，采用 code-led 路径，没有另选视觉方向或批准的效果图。本说明仅记录 `src/leader/` 五个目标文件形成的表面；销售、设计师、管理员、登录、GlobalHeader、专业工作区及全局设计文件不是本说明的修改范围。
++
++**历史与当前范围：** 根目录 `PRODUCT.md` 的“no backend”、设计师专用范围，以及 `DESIGN.md` 的“无服务端鉴权”是早期原型基线。当前组长表面已连接本地认证、会话及共享业务持久服务，不能再将它解释成纯前端状态演示；也不能据此宣称生产能力已完成。当前接入与限制以 [本地交接](../../docs/leader/v38/HANDOFF.md)、最新源码及本轮证据为准，本说明不改写历史文件。
++
++## Inherited visual authority
++
++继承 [UI/UX 一致性规范](../../design-system/ui-ux-consistency.md#业务组长端2026-11-30)、[组件规则](../../design-system/component-rules.md#业务组长组件边界2026-11-30) 和运行中的 A Token/TDesign 组件，不复制或另建色板、字号、阴影体系。
++
++- 稳定复用现有 Logo 和高 56px 的 GlobalHeader。Sidebar 展开/收起为 224/64px；收起不缩放 Logo、不改变 Header 布局。组长端不显示专业任务 Tabs。
++- 页面流体全宽，左右安全边距 24px；Card 沿用当前 A 已确认的 6px 组件规则。正文、模块标题、页面标题继续采用既有层级，不缩小文字弥补拥挤。
++- 默认 Light，兼容已有 Dark 偏好，二者共享同一构图。状态保留文字及既有语义色；阶段身份独立。订单编号为中性正文，操作才使用链接色。
++- 表格使用阶段 Icon，详情字段使用 StageLabel；阶段卡使用“01 三维重建”等普通编号标题。通用控件及图标继续来自既有 TDesign 适配层。
++
++## Composition and memorable interaction
++
++首屏顺序为欢迎区、五张等高统计卡、两组全宽纵向摘要。统计依次为待审核订单（笔订单）、待分配任务（项任务）、进行中订单（笔订单）、审核退回任务（项任务）、交付风险（笔逾期未完成订单）。值与跳转使用同一集合；点击覆盖全部授权历史，任务页同时说明任务数与涉及订单数，不被默认三个月截断。不将截图中的样本数量写成固定产品数据。
++
++待审核订单、待分配任务各最多显示 7 笔订单，待分配任务按订单聚合；不足自然收缩，不补空行。摘要上下排列，让冻结前三列及操作列后仍有可用阅读宽度。完整列表保留可见筛选 Label、RangeControl、动态分页和真实 Empty；默认/重置为近三个月，筛选先于分页。返回保留来源、筛选、页码和滚动上下文，各账号独立。
++
++**本表面的记忆点：** 调度先看一笔订单，再由操作区“展开任务”看它的真实专业阶段，不额外插入展开图标列。父表展示分配进度；内嵌表按三维重建、CAD 设计、有限元分析、3D 打印排序，分别展示实际任务状态、负责人、计划时间、上游条件及操作。“已分配”不等于“进行中”，预分配不解除执行门禁。
++
++详情保持订单概览、资料附件、设计阶段、操作记录四张纵向 Card。需求复用只读内容，附件复用受控预览，不增加下载。审核动作位于概览标题右侧。阶段卡把负责人、完整日期、可换行的依赖/进度、操作拆成独立行；已复核 1366px 下四阶段重排为两列，1440/1920px 保持四列，顺序不变。未受理只展示实际申请阶段，不伪造专业任务。列表 Hover 覆盖有效整行，文字按钮 Hover 仅反馈自身。
++
++## Commands, Drawer and recovery
++
++受理、退回、分配共用 560px TDesign Dialog 和独立输入草稿。退回原因、受理交期必填；任务计划不得晚于确认交期。工程师候选须符合真实专业能力，工作量展示进行中、待审核、已分配未开始三类任务。只有未开始任务允许普通分配/调整；已有分配的调整必须填原因，取消不保存。
++
++Dialog 的 Body 独立滚动，Footer 固定。校验、网络失败、版本冲突解释及“载入最新记录”在固定按钮上方立即可见，不藏在滚动 Body 尾部。失败保留输入；409 需手动加载最新快照、核对保留输入后再提交，状态已变则不能继续。字段修正清除过期必填提示。Loading 禁用输入和重复提交，成功依据服务响应和刷新后的快照反馈。
++
++专业任务 Drawer 宽 640px，分为基本资料、审核情况、专业成果、风险提示、操作记录；标题到内容 20px、分组间 32px。固定 Footer 右侧并列次要“关闭”和符合状态的主要分配/调整按钮。提供可访问的顶部关闭按钮、Escape 关闭、Tab/Shift+Tab 焦点约束；关闭恢复原入口焦点。转入分配 Dialog 时交接焦点，Dialog 关闭后回到原操作入口。
++
++事件按稳定 ID 去重、实际时间倒序，保留操作者、原因及分配前后信息，沿用绿色两行 Timeline。通知读取同一授权事件源；当前轮询不等于生产可靠推送。加载、业务服务失败和等待权限配置均有真实状态及恢复入口，不用空表或成功提示掩盖请求失败。
++
++## Service and professional boundaries
++
++当前本地交接说明：订单、项目、任务、成果/审核沿用稳定关联 ID 和同一个业务订单号；组长请求使用实际会话，并由服务校验有效成员/内部组织、组长角色、区域、必要权限、订单当前责任及版本。责任移交后旧账号失权；客户端 URL、Body 或本地存储不是授权来源。本说明是表面记录，不是独立安全认证。
++
++组长只能查看已有医学审核历史，**没有医学审核决定写入能力**。下游开始仍依赖审核通过且已锁定的上游正式版本。正式成果预览须具有 `assets:read`、精确成果 ID/版本及真实可用资源；无对应资源如实提示，不借其他患者/阶段模型替代。未归档的销售浏览器私有文件可能无法跨账号读取，不把元数据共享等同文件字节共享。
++
++本地补充场景以稳定 ID 补缺并保留用户编辑；隔离来源保留在数据和交接中，不在正常页面姓名后添加演示后缀，不补造医学审核通过决定。
++
++## Evidence and completion scope
++
++本说明核对了五个目标源码、方向合同、最终修正裁决，并打开 Light/Dark 首页、调度展开、1366/1920 阶段卡、任务 Drawer、720px 冲突恢复和退回原因修正截图。完整目标是 1366/1440/1920 桌面宽度、720/1000 高度及侧栏两态；没有新增移动端方案。
++
++| 最终证据 | 记录的结果 |
++| --- | --- |
++| [阶段 1366](../../docs/leader/v38/evidence/detail-stages-1366.png)、[阶段 1920](../../docs/leader/v38/evidence/detail-stages-1920.png) | 完整日期、可读依赖及独立操作行 |
++| [任务 Drawer](../../docs/leader/v38/evidence/task-upstream-drawer.png) | 固定关闭/调整 Footer 和可见关闭焦点 |
++| [720px 冲突恢复](../../docs/leader/v38/evidence/save-conflict-720.png)、[原因修正](../../docs/leader/v38/evidence/return-reason-fixed.png) | 固定区域可见恢复、输入保留及过期提示清除 |
++| [浏览器修正记录](../../docs/leader/v38/evidence/browser-fix.json) | 阶段布局、Tab/Shift+Tab、Escape、焦点回归/交接、两种高度的错误/Loading、取消不保存均记录通过 |
++
++[最终 verdict](../../docs/leader/v38/evidence/finish-verdict.md) 为 **ship，范围仅三项列明修正全部 resolved**：阶段可读性、Drawer 控件与键盘、可见错误恢复。这不是新的全表面或后台审查结论，也不代表生产就绪。
++
++## Unresolved and handoff
++
++保持本地运行，未 Push、未部署。生产接口仍关闭；生产数据库、正式短信/微信、PACS、跨设备原始影像归档、工程快照、医学审核决定写入及可靠推送仍待接入，详见 [HANDOFF.md](../../docs/leader/v38/HANDOFF.md)。截图、功能记录和这份设计说明均不扩大这些能力边界。
++
++这是表面级记录，未生成新的全局设计身份或 Token；根 `PRODUCT.md`、`DESIGN.md`、全局 sidecar 及其他既有 surface brief 保持原样。

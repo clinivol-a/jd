@@ -1,0 +1,9 @@
+{
+  "ordersProjectsTasksArtifactsEventsUnchanged": true,
+  "onlyAdditionalStateKeys": [
+    "reviewComments"
+  ],
+  "discussionRows": 1,
+  "noMainTestMessages": true,
+  "businessSha256": "3bfe206c7930f94db2ac67ac4d7e8db62046e350e1b9d068bae72dd6f70bdd0b"
+}

@@ -1,0 +1,4113 @@
+{
+  "views": [
+    {
+      "id": "chen-yu",
+      "role": "designer",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "SO-83c79ca9",
+          "businessNo": "CV-2026-0001",
+          "taskId": "TASK-f757aff0-4bd4-4b10-8294-9e47ffcf0065",
+          "status": "进行中"
+        },
+        {
+          "id": "SO-83c79ca9",
+          "businessNo": "CV-2026-0001",
+          "taskId": "TASK-eb90be46-2d77-470e-b151-ee0ca49878ba",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-5500d12e",
+          "businessNo": "CV-2026-0002",
+          "taskId": "TASK-52cbd0f8-5142-4ea0-b7c1-2d615a8355a0",
+          "status": "进行中"
+        },
+        {
+          "id": "SO-5500d12e",
+          "businessNo": "CV-2026-0002",
+          "taskId": "TASK-ab9b8f97-a524-4c23-ba24-21031cc29d77",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-01",
+          "businessNo": "CV-2026-0003",
+          "taskId": "TASK-8afde856-31bd-4573-b925-8f3eb06c19b0",
+          "status": "进行中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-01",
+          "businessNo": "CV-2026-0003",
+          "taskId": "TASK-a2d84b95-e243-4c03-86a9-984269e6c215",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-02",
+          "businessNo": "CV-2026-0004",
+          "taskId": "TASK-fd755777-bc7f-4d3a-a69c-9e81aa4beb34",
+          "status": "进行中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-02",
+          "businessNo": "CV-2026-0004",
+          "taskId": "TASK-fe245d21-fc00-4bad-925b-03cf88c8a00a",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-03",
+          "businessNo": "CV-2026-0005",
+          "taskId": "TASK-2f3a3a01-6ddc-4278-95c9-503c8f84a112",
+          "status": "进行中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-04",
+          "businessNo": "CV-2026-0006",
+          "taskId": "TASK-64aa79f2-7d46-4f68-a562-d63c198f9699",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-04",
+          "businessNo": "CV-2026-0006",
+          "taskId": "TASK-e76b3e58-2f90-44dc-b59b-6bae0ecf1553",
+          "status": "进行中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-05",
+          "businessNo": "CV-2026-0007",
+          "taskId": "TASK-fdca6afa-886d-457c-a3ef-32ba0a6931fa",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-05",
+          "businessNo": "CV-2026-0007",
+          "taskId": "TASK-aea761a0-d574-4254-af48-3db62fe33973",
+          "status": "进行中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-06",
+          "businessNo": "CV-2026-0008",
+          "taskId": "TASK-5fd6fc92-21d8-48a1-8959-279e6b1c2a86",
+          "status": "进行中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "taskId": "TASK-cf544e32-f6f8-4036-87b0-c5090725c2f2",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "taskId": "TASK-e0cdda65-689f-438e-8456-b98f313471e5",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-08",
+          "businessNo": "CV-2026-0010",
+          "taskId": "TASK-7a1b9a0c-396c-4feb-a80b-a84a1d8c714d",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LINK-20261123-08",
+          "businessNo": "CV-2026-0010",
+          "taskId": "TASK-4d1ea14d-10e2-4564-baab-f8f9e0c33c83",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-09",
+          "businessNo": "CV-2026-0011",
+          "taskId": "TASK-8cbae053-e5be-4350-8d83-694a749ba962",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LINK-20261123-10",
+          "businessNo": "CV-2026-0012",
+          "taskId": "TASK-8d0f26e5-e96d-447f-a7ac-362632991502",
+          "status": "审核退回"
+        },
+        {
+          "id": "DEMO-LINK-20261123-10",
+          "businessNo": "CV-2026-0012",
+          "taskId": "TASK-659ee26b-cc48-4b35-b497-210a606bf0cf",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-11",
+          "businessNo": "CV-2026-0013",
+          "taskId": "TASK-eb6a47f3-4b29-46b4-aff4-b53040507361",
+          "status": "审核退回"
+        },
+        {
+          "id": "DEMO-LINK-20261123-12",
+          "businessNo": "CV-2026-0014",
+          "taskId": "TASK-c63421ee-c938-4f91-9009-e494224234d7",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-12",
+          "businessNo": "CV-2026-0014",
+          "taskId": "TASK-73103229-fe8e-43b8-82b2-ba62a7d6a221",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-13",
+          "businessNo": "CV-2026-0015",
+          "taskId": "TASK-65e45783-6627-4806-9eb0-f26def6e1f53",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-13",
+          "businessNo": "CV-2026-0015",
+          "taskId": "TASK-61bccf17-d00d-45e1-b5b0-4aa7be849a07",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-14",
+          "businessNo": "CV-2026-0016",
+          "taskId": "TASK-cb155a57-96b8-4e49-bf8b-7b88014f9c76",
+          "status": "已完成"
+        },
+        {
+          "id": "SO-1e6b565b",
+          "businessNo": "CV-2026-0020",
+          "taskId": "TASK-c86b90ef-e4d9-4b52-96a0-4df60710bedf",
+          "status": "进行中"
+        },
+        {
+          "id": "SO-1e6b565b",
+          "businessNo": "CV-2026-0020",
+          "taskId": "TASK-04cc9d77-aca9-41fb-b65c-9c7415b50d55",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-pending-6",
+          "businessNo": "CV-2026-0030",
+          "taskId": "TASK-aa8aca30-4e1a-4bd2-863a-af5a038cee40",
+          "status": "进行中"
+        },
+        {
+          "id": "LEADER-V38-pending-6",
+          "businessNo": "CV-2026-0030",
+          "taskId": "TASK-7a449946-540c-40ff-9a21-489d5c014feb",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-d4b76f26",
+          "businessNo": "CV-2026-0062",
+          "taskId": "TASK-2ba5473f-a692-493b-8952-cd159b9d6062",
+          "status": "进行中"
+        },
+        {
+          "id": "SO-a44f4387",
+          "businessNo": "CV-2026-0063",
+          "taskId": "TASK-e8ec8e72-4839-44fd-a1f8-6757eae4c87c",
+          "status": "进行中"
+        },
+        {
+          "id": "SO-a44f4387",
+          "businessNo": "CV-2026-0063",
+          "taskId": "TASK-e1f56082-91f2-4ccd-ab27-05c5329c392b",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-e8d0b7f8",
+          "businessNo": "CV-2026-0064",
+          "taskId": "TASK-6680b1c6-0fc7-453e-8035-b8033ee45b56",
+          "status": "进行中"
+        },
+        {
+          "id": "SO-e8d0b7f8",
+          "businessNo": "CV-2026-0064",
+          "taskId": "TASK-822333a4-1878-40e8-9a3a-9f299c9831fc",
+          "status": "未开始"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-01",
+          "businessNo": "CV-2026-0065",
+          "taskId": "TASK-7d9c8a0a-698e-4318-b267-ef3b4bdcc0d5",
+          "status": "待审核"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-01",
+          "businessNo": "CV-2026-0065",
+          "taskId": "TASK-10fc262d-cfe0-4ace-9ee4-f569be05d6cd",
+          "status": "未开始"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "taskId": "TASK-10d4609d-a8ca-4295-9136-b3487eff86d9",
+          "status": "已完成"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "taskId": "TASK-79020b8f-57d7-4a92-9e6c-2759a99fca50",
+          "status": "待审核"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-03",
+          "businessNo": "CV-2026-0067",
+          "taskId": "TASK-62b995cd-ae4f-42ef-973e-00af29c22419",
+          "status": "已完成"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-03",
+          "businessNo": "CV-2026-0067",
+          "taskId": "TASK-dbfaa7a1-4d06-433f-a74e-88c5ff51f586",
+          "status": "进行中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-04",
+          "businessNo": "CV-2026-0068",
+          "taskId": "TASK-b2e1d018-67af-41ce-be1d-41b0f2b253f7",
+          "status": "已完成"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-04",
+          "businessNo": "CV-2026-0068",
+          "taskId": "TASK-91cddb53-da4d-4124-a5e0-cc27f592b257",
+          "status": "进行中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-05",
+          "businessNo": "CV-2026-0069",
+          "taskId": "TASK-32f684c5-a7e7-404e-bc26-b25f4ff7b054",
+          "status": "进行中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-05",
+          "businessNo": "CV-2026-0069",
+          "taskId": "TASK-e5ed3a2b-b2d1-479a-af94-988b23218850",
+          "status": "未开始"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-06",
+          "businessNo": "CV-2026-0070",
+          "taskId": "TASK-3087fcd7-d71e-436e-9354-d057902ad1f8",
+          "status": "已完成"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-06",
+          "businessNo": "CV-2026-0070",
+          "taskId": "TASK-39c6d0a1-5766-4dce-91b6-78cdaedff545",
+          "status": "已完成"
+        },
+        {
+          "id": "LEADER-V38-pending-4",
+          "businessNo": "CV-2026-0028",
+          "taskId": "TASK-1954bcdf-6129-4611-9f8f-6c5995acccf8",
+          "status": "进行中"
+        },
+        {
+          "id": "LEADER-V38-pending-4",
+          "businessNo": "CV-2026-0028",
+          "taskId": "TASK-934a965c-b387-4243-a9e6-fef6032c9746",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-ba8d5ac7",
+          "businessNo": "CV-2026-0077",
+          "taskId": "TASK-fb84fa19-4074-4979-bc46-3dd5ca30ffce",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-ba8d5ac7",
+          "businessNo": "CV-2026-0077",
+          "taskId": "TASK-12d4bcaa-8325-4ebc-9a09-92360277bae3",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-ff910dcc",
+          "businessNo": "CV-2026-0078",
+          "taskId": "TASK-a38c4cc8-dcb4-4142-8052-2361120d344d",
+          "status": "已完成"
+        },
+        {
+          "id": "SO-ff910dcc",
+          "businessNo": "CV-2026-0078",
+          "taskId": "TASK-5c93f10e-00b4-47fe-81c8-72e590719781",
+          "status": "进行中"
+        },
+        {
+          "id": "SO-ea3ccef4",
+          "businessNo": "CV-2026-0079",
+          "taskId": "TASK-60584979-1491-4549-a999-14ac3579c9a0",
+          "status": "已完成"
+        },
+        {
+          "id": "SO-ea3ccef4",
+          "businessNo": "CV-2026-0079",
+          "taskId": "TASK-7debfb49-61fc-442d-9536-7e088246dd67",
+          "status": "进行中"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "SO-83c79ca9",
+          "businessNo": "CV-2026-0001",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-5500d12e",
+          "businessNo": "CV-2026-0002",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-01",
+          "businessNo": "CV-2026-0003",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-02",
+          "businessNo": "CV-2026-0004",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-03",
+          "businessNo": "CV-2026-0005",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-04",
+          "businessNo": "CV-2026-0006",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-05",
+          "businessNo": "CV-2026-0007",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-06",
+          "businessNo": "CV-2026-0008",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-08",
+          "businessNo": "CV-2026-0010",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-09",
+          "businessNo": "CV-2026-0011",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-10",
+          "businessNo": "CV-2026-0012",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-11",
+          "businessNo": "CV-2026-0013",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-12",
+          "businessNo": "CV-2026-0014",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-13",
+          "businessNo": "CV-2026-0015",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-14",
+          "businessNo": "CV-2026-0016",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-15",
+          "businessNo": null,
+          "status": "草稿"
+        },
+        {
+          "id": "DEMO-LINK-20261123-16",
+          "businessNo": "CV-2026-0017",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-17",
+          "businessNo": "CV-2026-0018",
+          "status": "审核退回"
+        },
+        {
+          "id": "DEMO-LINK-20261123-18",
+          "businessNo": "CV-2026-0019",
+          "status": "已取消"
+        },
+        {
+          "id": "SO-1e6b565b",
+          "businessNo": "CV-2026-0020",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-cf98130a",
+          "businessNo": "CV-2026-0021",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-28e6f919",
+          "businessNo": "CV-2026-0022",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-65bb08b0",
+          "businessNo": "CV-2026-0061",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-d4b76f26",
+          "businessNo": "CV-2026-0062",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-a44f4387",
+          "businessNo": "CV-2026-0063",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-e8d0b7f8",
+          "businessNo": "CV-2026-0064",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-01",
+          "businessNo": "CV-2026-0065",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-03",
+          "businessNo": "CV-2026-0067",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-04",
+          "businessNo": "CV-2026-0068",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-05",
+          "businessNo": "CV-2026-0069",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-06",
+          "businessNo": "CV-2026-0070",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-01",
+          "businessNo": "CV-2026-0071",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-02",
+          "businessNo": "CV-2026-0072",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-03",
+          "businessNo": "CV-2026-0073",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-04",
+          "businessNo": "CV-2026-0074",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-05",
+          "businessNo": "CV-2026-0075",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-06",
+          "businessNo": "CV-2026-0076",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-ba8d5ac7",
+          "businessNo": "CV-2026-0077",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-ff910dcc",
+          "businessNo": "CV-2026-0078",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-ea3ccef4",
+          "businessNo": "CV-2026-0079",
+          "status": "处理中"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "super-admin",
+      "role": "super_admin",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "SO-83c79ca9",
+          "businessNo": "CV-2026-0001",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-5500d12e",
+          "businessNo": "CV-2026-0002",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-01",
+          "businessNo": "CV-2026-0003",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-02",
+          "businessNo": "CV-2026-0004",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-03",
+          "businessNo": "CV-2026-0005",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-04",
+          "businessNo": "CV-2026-0006",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-05",
+          "businessNo": "CV-2026-0007",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-06",
+          "businessNo": "CV-2026-0008",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-08",
+          "businessNo": "CV-2026-0010",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-09",
+          "businessNo": "CV-2026-0011",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-10",
+          "businessNo": "CV-2026-0012",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-11",
+          "businessNo": "CV-2026-0013",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-12",
+          "businessNo": "CV-2026-0014",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-13",
+          "businessNo": "CV-2026-0015",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-14",
+          "businessNo": "CV-2026-0016",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-16",
+          "businessNo": "CV-2026-0017",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-17",
+          "businessNo": "CV-2026-0018",
+          "status": "审核退回"
+        },
+        {
+          "id": "DEMO-LINK-20261123-18",
+          "businessNo": "CV-2026-0019",
+          "status": "已取消"
+        },
+        {
+          "id": "SO-1e6b565b",
+          "businessNo": "CV-2026-0020",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-cf98130a",
+          "businessNo": "CV-2026-0021",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-28e6f919",
+          "businessNo": "CV-2026-0022",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-R3-BUSINESS-east",
+          "businessNo": "CV-2026-0023",
+          "status": "审核退回"
+        },
+        {
+          "id": "DEMO-R3-BUSINESS-south",
+          "businessNo": "CV-2026-0024",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-1",
+          "businessNo": "CV-2026-0025",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-2",
+          "businessNo": "CV-2026-0026",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-3",
+          "businessNo": "CV-2026-0027",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-pending-4",
+          "businessNo": "CV-2026-0028",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-5",
+          "businessNo": "CV-2026-0029",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-6",
+          "businessNo": "CV-2026-0030",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-7",
+          "businessNo": "CV-2026-0031",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-pending-8",
+          "businessNo": "CV-2026-0032",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-9",
+          "businessNo": "CV-2026-0033",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-returned",
+          "businessNo": "CV-2026-0034",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-unassigned",
+          "businessNo": "CV-2026-0035",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-four-stages",
+          "businessNo": "CV-2026-0036",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-risk",
+          "businessNo": "CV-2026-0037",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-reviewing",
+          "businessNo": "CV-2026-0038",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-pending-1",
+          "businessNo": "CV-2026-0039",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-2",
+          "businessNo": "CV-2026-0040",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-3",
+          "businessNo": "CV-2026-0041",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-4",
+          "businessNo": "CV-2026-0042",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-5",
+          "businessNo": "CV-2026-0043",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-6",
+          "businessNo": "CV-2026-0044",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-7",
+          "businessNo": "CV-2026-0045",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-8",
+          "businessNo": "CV-2026-0046",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-9",
+          "businessNo": "CV-2026-0047",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-returned",
+          "businessNo": "CV-2026-0048",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-north-unassigned",
+          "businessNo": "CV-2026-0049",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-four-stages",
+          "businessNo": "CV-2026-0050",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-risk",
+          "businessNo": "CV-2026-0051",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-reviewing",
+          "businessNo": "CV-2026-0052",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-result-returned",
+          "businessNo": "CV-2026-0053",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-result-returned",
+          "businessNo": "CV-2026-0054",
+          "status": "处理中"
+        },
+        {
+          "id": "ORDER-R4-east-returned",
+          "businessNo": "CV-2026-0055",
+          "status": "审核退回"
+        },
+        {
+          "id": "ORDER-R4-east-cancelled",
+          "businessNo": "CV-2026-0056",
+          "status": "已取消"
+        },
+        {
+          "id": "ORDER-R4-east-completed",
+          "businessNo": "CV-2026-0057",
+          "status": "已完成"
+        },
+        {
+          "id": "ORDER-R4-north-returned",
+          "businessNo": "CV-2026-0058",
+          "status": "审核退回"
+        },
+        {
+          "id": "ORDER-R4-north-cancelled",
+          "businessNo": "CV-2026-0059",
+          "status": "已取消"
+        },
+        {
+          "id": "ORDER-R4-north-completed",
+          "businessNo": "CV-2026-0060",
+          "status": "已完成"
+        },
+        {
+          "id": "SO-65bb08b0",
+          "businessNo": "CV-2026-0061",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-d4b76f26",
+          "businessNo": "CV-2026-0062",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-a44f4387",
+          "businessNo": "CV-2026-0063",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-e8d0b7f8",
+          "businessNo": "CV-2026-0064",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-01",
+          "businessNo": "CV-2026-0065",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-03",
+          "businessNo": "CV-2026-0067",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-04",
+          "businessNo": "CV-2026-0068",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-05",
+          "businessNo": "CV-2026-0069",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-06",
+          "businessNo": "CV-2026-0070",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-01",
+          "businessNo": "CV-2026-0071",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-02",
+          "businessNo": "CV-2026-0072",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-03",
+          "businessNo": "CV-2026-0073",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-04",
+          "businessNo": "CV-2026-0074",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-05",
+          "businessNo": "CV-2026-0075",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-06",
+          "businessNo": "CV-2026-0076",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-ba8d5ac7",
+          "businessNo": "CV-2026-0077",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-ff910dcc",
+          "businessNo": "CV-2026-0078",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-ea3ccef4",
+          "businessNo": "CV-2026-0079",
+          "status": "处理中"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "review-account-1",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "review-account-2",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "GyH5N6Jj5acHUVuC-KuSrYSOfl0qhS6_UkisiipDsrQ",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-sales-east",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "DEMO-R3-BUSINESS-east",
+          "businessNo": "CV-2026-0023",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-pending-1",
+          "businessNo": "CV-2026-0025",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-2",
+          "businessNo": "CV-2026-0026",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-3",
+          "businessNo": "CV-2026-0027",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-pending-4",
+          "businessNo": "CV-2026-0028",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-5",
+          "businessNo": "CV-2026-0029",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-6",
+          "businessNo": "CV-2026-0030",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-7",
+          "businessNo": "CV-2026-0031",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-pending-8",
+          "businessNo": "CV-2026-0032",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-9",
+          "businessNo": "CV-2026-0033",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-returned",
+          "businessNo": "CV-2026-0034",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-unassigned",
+          "businessNo": "CV-2026-0035",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-four-stages",
+          "businessNo": "CV-2026-0036",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-risk",
+          "businessNo": "CV-2026-0037",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-reviewing",
+          "businessNo": "CV-2026-0038",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-result-returned",
+          "businessNo": "CV-2026-0053",
+          "status": "处理中"
+        },
+        {
+          "id": "ORDER-R4-east-draft",
+          "businessNo": null,
+          "status": "草稿"
+        },
+        {
+          "id": "ORDER-R4-east-returned",
+          "businessNo": "CV-2026-0055",
+          "status": "审核退回"
+        },
+        {
+          "id": "ORDER-R4-east-cancelled",
+          "businessNo": "CV-2026-0056",
+          "status": "已取消"
+        },
+        {
+          "id": "ORDER-R4-east-completed",
+          "businessNo": "CV-2026-0057",
+          "status": "已完成"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-sales-south",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "DEMO-R3-BUSINESS-south",
+          "businessNo": "CV-2026-0024",
+          "status": "处理中"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-sales-central",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-sales-west",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-sales-digital",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-sales-manager",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-sales-director",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-engineer",
+      "role": "designer",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "SO-d4b76f26",
+          "businessNo": "CV-2026-0062",
+          "taskId": "TASK-6cf2ec08-ff99-4def-9989-dd6c49b2ca33",
+          "status": "未开始"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "DEMO-R3-engineer-east",
+      "role": "designer",
+      "status": "allowed",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "ADM-L01",
+      "role": "leader",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "SO-83c79ca9",
+          "businessNo": "CV-2026-0001",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-5500d12e",
+          "businessNo": "CV-2026-0002",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-01",
+          "businessNo": "CV-2026-0003",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-02",
+          "businessNo": "CV-2026-0004",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-03",
+          "businessNo": "CV-2026-0005",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-04",
+          "businessNo": "CV-2026-0006",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-05",
+          "businessNo": "CV-2026-0007",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-06",
+          "businessNo": "CV-2026-0008",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-08",
+          "businessNo": "CV-2026-0010",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-09",
+          "businessNo": "CV-2026-0011",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-10",
+          "businessNo": "CV-2026-0012",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-11",
+          "businessNo": "CV-2026-0013",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-12",
+          "businessNo": "CV-2026-0014",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-13",
+          "businessNo": "CV-2026-0015",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-14",
+          "businessNo": "CV-2026-0016",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-16",
+          "businessNo": "CV-2026-0017",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-17",
+          "businessNo": "CV-2026-0018",
+          "status": "审核退回"
+        },
+        {
+          "id": "DEMO-LINK-20261123-18",
+          "businessNo": "CV-2026-0019",
+          "status": "已取消"
+        },
+        {
+          "id": "DEMO-R3-BUSINESS-east",
+          "businessNo": "CV-2026-0023",
+          "status": "审核退回"
+        },
+        {
+          "id": "DEMO-R3-BUSINESS-south",
+          "businessNo": "CV-2026-0024",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-1",
+          "businessNo": "CV-2026-0025",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-2",
+          "businessNo": "CV-2026-0026",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-3",
+          "businessNo": "CV-2026-0027",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-pending-4",
+          "businessNo": "CV-2026-0028",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-5",
+          "businessNo": "CV-2026-0029",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-6",
+          "businessNo": "CV-2026-0030",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-7",
+          "businessNo": "CV-2026-0031",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-pending-8",
+          "businessNo": "CV-2026-0032",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-pending-9",
+          "businessNo": "CV-2026-0033",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-returned",
+          "businessNo": "CV-2026-0034",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-unassigned",
+          "businessNo": "CV-2026-0035",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-four-stages",
+          "businessNo": "CV-2026-0036",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-risk",
+          "businessNo": "CV-2026-0037",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-reviewing",
+          "businessNo": "CV-2026-0038",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-result-returned",
+          "businessNo": "CV-2026-0053",
+          "status": "处理中"
+        },
+        {
+          "id": "ORDER-R4-east-returned",
+          "businessNo": "CV-2026-0055",
+          "status": "审核退回"
+        },
+        {
+          "id": "ORDER-R4-east-cancelled",
+          "businessNo": "CV-2026-0056",
+          "status": "已取消"
+        },
+        {
+          "id": "ORDER-R4-east-completed",
+          "businessNo": "CV-2026-0057",
+          "status": "已完成"
+        },
+        {
+          "id": "SO-d4b76f26",
+          "businessNo": "CV-2026-0062",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-a44f4387",
+          "businessNo": "CV-2026-0063",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-e8d0b7f8",
+          "businessNo": "CV-2026-0064",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-01",
+          "businessNo": "CV-2026-0065",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-03",
+          "businessNo": "CV-2026-0067",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-04",
+          "businessNo": "CV-2026-0068",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-05",
+          "businessNo": "CV-2026-0069",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-06",
+          "businessNo": "CV-2026-0070",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-01",
+          "businessNo": "CV-2026-0071",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-02",
+          "businessNo": "CV-2026-0072",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-03",
+          "businessNo": "CV-2026-0073",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-04",
+          "businessNo": "CV-2026-0074",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-05",
+          "businessNo": "CV-2026-0075",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-06",
+          "businessNo": "CV-2026-0076",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-ba8d5ac7",
+          "businessNo": "CV-2026-0077",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-ff910dcc",
+          "businessNo": "CV-2026-0078",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-ea3ccef4",
+          "businessNo": "CV-2026-0079",
+          "status": "处理中"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "ADM-L02",
+      "role": "leader",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "SO-1e6b565b",
+          "businessNo": "CV-2026-0020",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-cf98130a",
+          "businessNo": "CV-2026-0021",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-28e6f919",
+          "businessNo": "CV-2026-0022",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-1",
+          "businessNo": "CV-2026-0039",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-2",
+          "businessNo": "CV-2026-0040",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-3",
+          "businessNo": "CV-2026-0041",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-4",
+          "businessNo": "CV-2026-0042",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-5",
+          "businessNo": "CV-2026-0043",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-6",
+          "businessNo": "CV-2026-0044",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-7",
+          "businessNo": "CV-2026-0045",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-8",
+          "businessNo": "CV-2026-0046",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-9",
+          "businessNo": "CV-2026-0047",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-returned",
+          "businessNo": "CV-2026-0048",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-north-unassigned",
+          "businessNo": "CV-2026-0049",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-four-stages",
+          "businessNo": "CV-2026-0050",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-risk",
+          "businessNo": "CV-2026-0051",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-reviewing",
+          "businessNo": "CV-2026-0052",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-result-returned",
+          "businessNo": "CV-2026-0054",
+          "status": "处理中"
+        },
+        {
+          "id": "ORDER-R4-north-returned",
+          "businessNo": "CV-2026-0058",
+          "status": "审核退回"
+        },
+        {
+          "id": "ORDER-R4-north-cancelled",
+          "businessNo": "CV-2026-0059",
+          "status": "已取消"
+        },
+        {
+          "id": "ORDER-R4-north-completed",
+          "businessNo": "CV-2026-0060",
+          "status": "已完成"
+        },
+        {
+          "id": "SO-65bb08b0",
+          "businessNo": "CV-2026-0061",
+          "status": "待审核"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "LEADER-E-CAD",
+      "role": "designer",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "LEADER-V38-four-stages",
+          "businessNo": "CV-2026-0036",
+          "taskId": "TASK-71b56ef7-e074-4484-89b1-81b9263dedd4",
+          "status": "进行中"
+        },
+        {
+          "id": "LEADER-V38-four-stages",
+          "businessNo": "CV-2026-0036",
+          "taskId": "TASK-3e55f85e-f9d9-415d-9d6d-90bba4837704",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-risk",
+          "businessNo": "CV-2026-0037",
+          "taskId": "TASK-b77a6fab-5234-4b85-b0ca-dda5ec20dd78",
+          "status": "进行中"
+        },
+        {
+          "id": "LEADER-V38-risk",
+          "businessNo": "CV-2026-0037",
+          "taskId": "TASK-5ab9138d-ef04-46ad-bf61-5dab99b299f6",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-reviewing",
+          "businessNo": "CV-2026-0038",
+          "taskId": "TASK-a6fc825d-d003-4f71-a3ab-36ae2d40ddd8",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-four-stages",
+          "businessNo": "CV-2026-0050",
+          "taskId": "TASK-c705d2e2-aaa6-4106-9062-bc8d58099b14",
+          "status": "进行中"
+        },
+        {
+          "id": "LEADER-V38-north-four-stages",
+          "businessNo": "CV-2026-0050",
+          "taskId": "TASK-2a1beb8b-43b3-4a1e-8530-43b14e88a30f",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-north-risk",
+          "businessNo": "CV-2026-0051",
+          "taskId": "TASK-d567e287-8997-4bab-84f6-5fe38828fd75",
+          "status": "进行中"
+        },
+        {
+          "id": "LEADER-V38-north-risk",
+          "businessNo": "CV-2026-0051",
+          "taskId": "TASK-9456cfdd-1cbf-4ce4-8b92-ccac6b8d22bc",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-north-reviewing",
+          "businessNo": "CV-2026-0052",
+          "taskId": "TASK-14ac3273-dbf5-4060-84f7-3b38c1c7c1e3",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-result-returned",
+          "businessNo": "CV-2026-0053",
+          "taskId": "TASK-ca377156-5b8c-4600-9c6d-6b915eb13aed",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-result-returned",
+          "businessNo": "CV-2026-0053",
+          "taskId": "TASK-e8279519-1156-4700-939d-3b6bb5f35eaf",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-north-result-returned",
+          "businessNo": "CV-2026-0054",
+          "taskId": "TASK-3b0486e6-7065-4bf5-93c8-760e8fbfd5dd",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-north-result-returned",
+          "businessNo": "CV-2026-0054",
+          "taskId": "TASK-1cc83a84-d700-4456-9e8c-babe50d4c3d9",
+          "status": "未开始"
+        },
+        {
+          "id": "ORDER-R4-east-completed",
+          "businessNo": "CV-2026-0057",
+          "taskId": "TASK-d96ecf0a-ab7a-4eee-be78-862f48bfa74f",
+          "status": "已完成"
+        },
+        {
+          "id": "ORDER-R4-north-completed",
+          "businessNo": "CV-2026-0060",
+          "taskId": "TASK-c53d9691-a89c-466f-b378-1617dcdc8b92",
+          "status": "已完成"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "LEADER-E-FEA",
+      "role": "designer",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "LEADER-V38-four-stages",
+          "businessNo": "CV-2026-0036",
+          "taskId": "TASK-abcd1ca8-9bc8-4f23-8117-bd74461c3471",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-north-four-stages",
+          "businessNo": "CV-2026-0050",
+          "taskId": "TASK-d2085e11-d8e8-4270-8810-538108a88449",
+          "status": "未开始"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "LEADER-E-PRINT",
+      "role": "designer",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "LEADER-V38-four-stages",
+          "businessNo": "CV-2026-0036",
+          "taskId": "TASK-a645bf15-0a73-4920-bf2b-00f582b80fce",
+          "status": "未开始"
+        },
+        {
+          "id": "LEADER-V38-north-four-stages",
+          "businessNo": "CV-2026-0050",
+          "taskId": "TASK-16eebc8f-893c-404a-9286-ddf6787f2101",
+          "status": "未开始"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "LEADER-SALES-NORTH",
+      "role": "sales",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "LEADER-V38-north-pending-1",
+          "businessNo": "CV-2026-0039",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-2",
+          "businessNo": "CV-2026-0040",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-3",
+          "businessNo": "CV-2026-0041",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-4",
+          "businessNo": "CV-2026-0042",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-5",
+          "businessNo": "CV-2026-0043",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-6",
+          "businessNo": "CV-2026-0044",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-7",
+          "businessNo": "CV-2026-0045",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-8",
+          "businessNo": "CV-2026-0046",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-pending-9",
+          "businessNo": "CV-2026-0047",
+          "status": "待审核"
+        },
+        {
+          "id": "LEADER-V38-north-returned",
+          "businessNo": "CV-2026-0048",
+          "status": "审核退回"
+        },
+        {
+          "id": "LEADER-V38-north-unassigned",
+          "businessNo": "CV-2026-0049",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-four-stages",
+          "businessNo": "CV-2026-0050",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-risk",
+          "businessNo": "CV-2026-0051",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-reviewing",
+          "businessNo": "CV-2026-0052",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-result-returned",
+          "businessNo": "CV-2026-0054",
+          "status": "处理中"
+        },
+        {
+          "id": "ORDER-R4-north-draft",
+          "businessNo": null,
+          "status": "草稿"
+        },
+        {
+          "id": "ORDER-R4-north-returned",
+          "businessNo": "CV-2026-0058",
+          "status": "审核退回"
+        },
+        {
+          "id": "ORDER-R4-north-cancelled",
+          "businessNo": "CV-2026-0059",
+          "status": "已取消"
+        },
+        {
+          "id": "ORDER-R4-north-completed",
+          "businessNo": "CV-2026-0060",
+          "status": "已完成"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "ADM-E02",
+      "role": "designer",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "SO-83c79ca9",
+          "businessNo": "CV-2026-0001",
+          "taskId": "TASK-be047644-f1f5-41bd-afc7-832aa84ca84f",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-83c79ca9",
+          "businessNo": "CV-2026-0001",
+          "taskId": "TASK-b07c14b1-ebe9-4aeb-a8e0-9d3ba67a8572",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-5500d12e",
+          "businessNo": "CV-2026-0002",
+          "taskId": "TASK-1d755a0c-e064-4abc-87ef-0a8286dc18a2",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-5500d12e",
+          "businessNo": "CV-2026-0002",
+          "taskId": "TASK-011b6614-f5af-49c2-ae59-0e6c9a3acb5d",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-01",
+          "businessNo": "CV-2026-0003",
+          "taskId": "TASK-18bbd7de-c869-404f-a1ad-5b5812fdbdaf",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-01",
+          "businessNo": "CV-2026-0003",
+          "taskId": "TASK-91269d82-bbfb-4101-bb31-3e3a29968b0c",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-04",
+          "businessNo": "CV-2026-0006",
+          "taskId": "TASK-7c2b3b2d-dc44-42fb-b0fe-5cdb76993750",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-04",
+          "businessNo": "CV-2026-0006",
+          "taskId": "TASK-611a8cc3-4f47-450d-baf9-78034dcd4e94",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "taskId": "TASK-a2ce64d5-d135-4276-8e05-9558aac5c3f4",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "taskId": "TASK-11bbecec-5383-4fbe-8e78-bfc4d21485c6",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-10",
+          "businessNo": "CV-2026-0012",
+          "taskId": "TASK-b3a7f594-62b5-42ca-a256-59f706eb88af",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-10",
+          "businessNo": "CV-2026-0012",
+          "taskId": "TASK-b2afff02-7071-4c82-bbed-f9a07c329353",
+          "status": "未开始"
+        },
+        {
+          "id": "DEMO-LINK-20261123-12",
+          "businessNo": "CV-2026-0014",
+          "taskId": "TASK-880b5052-5fd7-4176-a2e0-0b78870bab14",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LINK-20261123-12",
+          "businessNo": "CV-2026-0014",
+          "taskId": "TASK-15d91629-060a-46f6-bf26-458b267f0d3e",
+          "status": "已完成"
+        },
+        {
+          "id": "SO-d4b76f26",
+          "businessNo": "CV-2026-0062",
+          "taskId": "TASK-073355db-bb8b-4fa4-9bcf-1526561c35c5",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-a44f4387",
+          "businessNo": "CV-2026-0063",
+          "taskId": "TASK-8b480f57-68d7-4df7-b7a5-2c1dbc9ba803",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-e8d0b7f8",
+          "businessNo": "CV-2026-0064",
+          "taskId": "TASK-07644b7b-44c3-4021-9a1f-1b686656184c",
+          "status": "未开始"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "taskId": "TASK-f1a97f3c-34e2-4dfe-b754-d45cc3e4dec5",
+          "status": "未开始"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "taskId": "TASK-1547a969-fcc7-4b19-bb3d-5b7f5a339c06",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-ba8d5ac7",
+          "businessNo": "CV-2026-0077",
+          "taskId": "TASK-96d8472a-f371-46de-a0ea-ba6c2483882a",
+          "status": "未开始"
+        },
+        {
+          "id": "SO-ff910dcc",
+          "businessNo": "CV-2026-0078",
+          "taskId": "TASK-fb8ea5a8-35e7-4f0e-b5c7-4fd79f498a68",
+          "status": "未开始"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-DEMO-05",
+      "role": "doctor",
+      "status": "allowed",
+      "orders": [
+        {
+          "id": "DEMO-LINK-20261123-07",
+          "businessNo": "CV-2026-0009",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-08",
+          "businessNo": "CV-2026-0010",
+          "status": "处理中"
+        },
+        {
+          "id": "DEMO-LINK-20261123-09",
+          "businessNo": "CV-2026-0011",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-reviewing",
+          "businessNo": "CV-2026-0038",
+          "status": "处理中"
+        },
+        {
+          "id": "LEADER-V38-north-reviewing",
+          "businessNo": "CV-2026-0052",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-01",
+          "businessNo": "CV-2026-0065",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-02",
+          "businessNo": "CV-2026-0066",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-03",
+          "businessNo": "CV-2026-0067",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-04",
+          "businessNo": "CV-2026-0068",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-05",
+          "businessNo": "CV-2026-0069",
+          "status": "处理中"
+        },
+        {
+          "id": "DOCTOR-DEMO-ORDER-06",
+          "businessNo": "CV-2026-0070",
+          "status": "已完成"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-01",
+          "businessNo": "CV-2026-0071",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-02",
+          "businessNo": "CV-2026-0072",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-03",
+          "businessNo": "CV-2026-0073",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-04",
+          "businessNo": "CV-2026-0074",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-05",
+          "businessNo": "CV-2026-0075",
+          "status": "待审核"
+        },
+        {
+          "id": "DEMO-LEADER-BOSS-20261203-06",
+          "businessNo": "CV-2026-0076",
+          "status": "待审核"
+        },
+        {
+          "id": "SO-ff910dcc",
+          "businessNo": "CV-2026-0078",
+          "status": "处理中"
+        },
+        {
+          "id": "SO-ea3ccef4",
+          "businessNo": "CV-2026-0079",
+          "status": "处理中"
+        }
+      ],
+      "pending": [
+        "RESULT-418cc1a9-2767-41fe-949d-f57304c5c18c",
+        "RESULT-81796eda-0303-4830-ad5d-c1e421a381c0",
+        "RESULT-be368f83-f826-4543-98be-f0af8ea3066c",
+        "LEADER-RESULT-reviewing",
+        "LEADER-RESULT-north-reviewing",
+        "DOCTOR-DEMO-ARTIFACT-d5c79c8d8d85af5a",
+        "DOCTOR-DEMO-ARTIFACT-60cd50518faae61d"
+      ]
+    },
+    {
+      "id": "DOCTOR-1b37af21-d1c9-498d-9e1f-3ecbc5645451",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-91076c90-ba64-42b9-acfa-5ab80132af00",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-4246b61d-0b28-41d2-84b0-2b7a51d71b8c",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-4149c504-122a-40b9-94f9-b2b42d92fd79",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-f7e3be03-4fc7-45f5-a205-935f5de284fc",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-127bcfea-2f82-44ee-b69a-2b22f20c1008",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-ab340906-3fd0-4b00-9f16-884fd044723a",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-bedf4697-0ca9-43c9-921d-b4104e2c1301",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-6f3bc9b6-5dba-4dc4-95ed-e1b306ec73d9",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-628c9fc4-d612-4f81-9a3e-fb953c110bc4",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-be8a93bc-f98c-401d-80b8-8cee650ac9ab",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-85c86417-49e6-41ac-9219-d4eb1cb31a10",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-a234845c-2435-4c75-8369-b6b82a255619",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "DOCTOR-22220102-581f-4ccc-ac2f-b1af8bd78311",
+      "role": "doctor",
+      "status": "pending-activation",
+      "orders": [],
+      "pending": []
+    },
+    {
+      "id": "WORKFLOW-REVIEWER-01",
+      "role": "doctor",
+      "status": "restricted-unverified-doctor",
+      "orders": [],
+      "pending": []
+    }
+  ],
+  "rows": [
+    {
+      "orderId": "SO-83c79ca9",
+      "businessNo": "CV-2026-0001",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-5500d12e",
+      "businessNo": "CV-2026-0002",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-01",
+      "businessNo": "CV-2026-0003",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-02",
+      "businessNo": "CV-2026-0004",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-03",
+      "businessNo": "CV-2026-0005",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-04",
+      "businessNo": "CV-2026-0006",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-05",
+      "businessNo": "CV-2026-0007",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-06",
+      "businessNo": "CV-2026-0008",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-07",
+      "businessNo": "CV-2026-0009",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-08",
+      "businessNo": "CV-2026-0010",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-09",
+      "businessNo": "CV-2026-0011",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-10",
+      "businessNo": "CV-2026-0012",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-11",
+      "businessNo": "CV-2026-0013",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-12",
+      "businessNo": "CV-2026-0014",
+      "status": "已完成",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-13",
+      "businessNo": "CV-2026-0015",
+      "status": "已完成",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-14",
+      "businessNo": "CV-2026-0016",
+      "status": "已完成",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-15",
+      "businessNo": null,
+      "status": "草稿",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-16",
+      "businessNo": "CV-2026-0017",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-17",
+      "businessNo": "CV-2026-0018",
+      "status": "审核退回",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LINK-20261123-18",
+      "businessNo": "CV-2026-0019",
+      "status": "已取消",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-1e6b565b",
+      "businessNo": "CV-2026-0020",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-cf98130a",
+      "businessNo": "CV-2026-0021",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-28e6f919",
+      "businessNo": "CV-2026-0022",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-R3-BUSINESS-east",
+      "businessNo": "CV-2026-0023",
+      "status": "审核退回",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-R3-BUSINESS-south",
+      "businessNo": "CV-2026-0024",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-south",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-1",
+      "businessNo": "CV-2026-0025",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-2",
+      "businessNo": "CV-2026-0026",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-3",
+      "businessNo": "CV-2026-0027",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-4",
+      "businessNo": "CV-2026-0028",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-5",
+      "businessNo": "CV-2026-0029",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-6",
+      "businessNo": "CV-2026-0030",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-7",
+      "businessNo": "CV-2026-0031",
+      "status": "审核退回",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-8",
+      "businessNo": "CV-2026-0032",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-pending-9",
+      "businessNo": "CV-2026-0033",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-returned",
+      "businessNo": "CV-2026-0034",
+      "status": "审核退回",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-unassigned",
+      "businessNo": "CV-2026-0035",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-four-stages",
+      "businessNo": "CV-2026-0036",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-E-FEA",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-E-PRINT",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-risk",
+      "businessNo": "CV-2026-0037",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-reviewing",
+      "businessNo": "CV-2026-0038",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-1",
+      "businessNo": "CV-2026-0039",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-2",
+      "businessNo": "CV-2026-0040",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-3",
+      "businessNo": "CV-2026-0041",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-4",
+      "businessNo": "CV-2026-0042",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-5",
+      "businessNo": "CV-2026-0043",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-6",
+      "businessNo": "CV-2026-0044",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-7",
+      "businessNo": "CV-2026-0045",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-8",
+      "businessNo": "CV-2026-0046",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-pending-9",
+      "businessNo": "CV-2026-0047",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-returned",
+      "businessNo": "CV-2026-0048",
+      "status": "审核退回",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-unassigned",
+      "businessNo": "CV-2026-0049",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-four-stages",
+      "businessNo": "CV-2026-0050",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-E-FEA",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-E-PRINT",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-risk",
+      "businessNo": "CV-2026-0051",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-reviewing",
+      "businessNo": "CV-2026-0052",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-result-returned",
+      "businessNo": "CV-2026-0053",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "LEADER-V38-north-result-returned",
+      "businessNo": "CV-2026-0054",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-east-draft",
+      "businessNo": null,
+      "status": "草稿",
+      "visibleTo": [
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-east-returned",
+      "businessNo": "CV-2026-0055",
+      "status": "审核退回",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-east-cancelled",
+      "businessNo": "CV-2026-0056",
+      "status": "已取消",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-east-completed",
+      "businessNo": "CV-2026-0057",
+      "status": "已完成",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-sales-east",
+          "role": "sales"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-north-draft",
+      "businessNo": null,
+      "status": "草稿",
+      "visibleTo": [
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-north-returned",
+      "businessNo": "CV-2026-0058",
+      "status": "审核退回",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-north-cancelled",
+      "businessNo": "CV-2026-0059",
+      "status": "已取消",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "ORDER-R4-north-completed",
+      "businessNo": "CV-2026-0060",
+      "status": "已完成",
+      "visibleTo": [
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        },
+        {
+          "id": "LEADER-E-CAD",
+          "role": "designer"
+        },
+        {
+          "id": "LEADER-SALES-NORTH",
+          "role": "sales"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-65bb08b0",
+      "businessNo": "CV-2026-0061",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L02",
+          "role": "leader"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-d4b76f26",
+      "businessNo": "CV-2026-0062",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "DEMO-R3-engineer",
+          "role": "designer"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-a44f4387",
+      "businessNo": "CV-2026-0063",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-e8d0b7f8",
+      "businessNo": "CV-2026-0064",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DOCTOR-DEMO-ORDER-01",
+      "businessNo": "CV-2026-0065",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DOCTOR-DEMO-ORDER-02",
+      "businessNo": "CV-2026-0066",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DOCTOR-DEMO-ORDER-03",
+      "businessNo": "CV-2026-0067",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DOCTOR-DEMO-ORDER-04",
+      "businessNo": "CV-2026-0068",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DOCTOR-DEMO-ORDER-05",
+      "businessNo": "CV-2026-0069",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DOCTOR-DEMO-ORDER-06",
+      "businessNo": "CV-2026-0070",
+      "status": "已完成",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LEADER-BOSS-20261203-01",
+      "businessNo": "CV-2026-0071",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LEADER-BOSS-20261203-02",
+      "businessNo": "CV-2026-0072",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LEADER-BOSS-20261203-03",
+      "businessNo": "CV-2026-0073",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LEADER-BOSS-20261203-04",
+      "businessNo": "CV-2026-0074",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LEADER-BOSS-20261203-05",
+      "businessNo": "CV-2026-0075",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "DEMO-LEADER-BOSS-20261203-06",
+      "businessNo": "CV-2026-0076",
+      "status": "待审核",
+      "visibleTo": [
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-ba8d5ac7",
+      "businessNo": "CV-2026-0077",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-ff910dcc",
+      "businessNo": "CV-2026-0078",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "ADM-E02",
+          "role": "designer"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "orderId": "SO-ea3ccef4",
+      "businessNo": "CV-2026-0079",
+      "status": "处理中",
+      "visibleTo": [
+        {
+          "id": "chen-yu",
+          "role": "designer"
+        },
+        {
+          "id": "4wX73gX6C0PZ63nF9tMh-gs24LTG8OhkMA2t_b8vsn8",
+          "role": "sales"
+        },
+        {
+          "id": "super-admin",
+          "role": "super_admin"
+        },
+        {
+          "id": "ADM-L01",
+          "role": "leader"
+        },
+        {
+          "id": "DOCTOR-DEMO-05",
+          "role": "doctor"
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "errors": [],
+  "expectedRestriction": [
+    {
+      "id": "WORKFLOW-REVIEWER-01",
+      "role": "doctor",
+      "error": "{\"access\":\"restricted\",\"restriction\":\"医生账号尚未关联有效的已核验医生档案，请联系管理员。\",\"cases\":[],\"artifacts\":[],\"events\":[],\"asOf\":\"2026-12-07T03:05:43.846Z\"}\n\n200 !== 403\n"
+    }
+  ]
+}

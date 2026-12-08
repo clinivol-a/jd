@@ -1,0 +1,10 @@
+{
+ "typecheck": "node node_modules/typescript/bin/tsc -b: passed",
+ "build": "node node_modules/vite/bin/vite.js build: passed; existing chunk size advisory retained",
+ "activationTests": "8 of 8 passed against final backend changes",
+ "targetedRegression": "73 individual tests passed in regression.tap; one TS import suite needed bundling, then all 6 tests in that suite passed. Raw direct-node test-file import failure is a harness resolution issue and is retained in the original log.",
+ "detector": "changed UI targets: 0 findings",
+ "browser": "browser-verification.json: 12 checks passed, 13 screenshots, no page errors",
+ "mainRuntimeReload": "16 existing non-session JSON files unchanged; 10 unexpired sessions retain original expiry, locks, source and credential stamps; 28 accounts preserved",
+ "deployment": "none; local preview only"
+}

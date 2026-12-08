@@ -1,3 +1,5 @@
+> **当前2026-12-08开发交付见[新版交接](HANDOFF_20261208_DEVELOPMENT.md)。已使用现有GitHub仓库的新分支与Tag，交付分支显式禁用自动部署；以下“无远端/gh不可用”仅为历史记录。上传Git不授权部署网站。**
+
 # 交付版本更新与Preview发布
 
 日常修改留在开发分支，本地构建与相关回归通过后给用户确认。未确认的实验不进入design-handoff。确认后用普通merge/fast-forward更新交付分支，禁止force push、覆盖Tag或修改Production分支。重大变更追加CHANGELOG。

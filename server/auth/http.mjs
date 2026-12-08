@@ -8,6 +8,7 @@ export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=re
  const consoleOrigins=new Set(devConsoleOrigins.filter(value=>/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(value)));
  const consoleHosts=new Set([...consoleOrigins].map(value=>new URL(value).host));
  const allowed=new Set([origin,...consoleOrigins,'http://127.0.0.1:5210','http://localhost:5210']);const limits=new Map()
+ const checkpoint=()=>{try{service.persistSessions?.()}catch{console.error('Local authentication session checkpoint failed.')}}
  const server=createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
   try{
@@ -32,7 +33,12 @@ export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=re
     const localOrigin=consoleOrigins.has(requestOrigin||'');const forwarded=req.headers['x-forwarded-host'];
     if(!devConsoleKey||!service.testConsole||process.env.NODE_ENV==='production'||req.headers['cf-connecting-ip']||req.headers.forwarded||req.headers['x-forwarded-proto']==='https'||!localOrigin||forwarded&&!consoleHosts.has(String(forwarded))||req.headers['x-clinivol-dev-console']!==devConsoleKey)throw new AuthFailure('接口不存在。',404)
     if(req.method!=='POST')throw new AuthFailure('请求方式不支持。',405)
-    if(action==='dev/risk')result=service.testRisk(d,body)
+    if(action==='dev/select-doctor'){
+     const account=service.accounts.find(a=>a.id==='DOCTOR-DEMO-05'&&a.phone==='13800000005'&&a.source==='isolated-doctor-v38-20261202'&&a.role==='doctor'&&a.status==='approved');
+     if(!service.demoMode||!account)throw new AuthFailure('医生演示账号尚未启用。',404);
+     result=service.login(d,account,'controlled-local-doctor-demo')
+    }
+    else if(action==='dev/risk')result=service.testRisk(d,body)
     else if(action==='dev/state')result=service.testState(d)
     else if(action==='dev/review')result=service.testReview(body)
     else if(action==='dev/reset-sales')result=service.resetSales(d)
@@ -40,7 +46,7 @@ export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=re
     else throw new AuthFailure('接口不存在。',404)
     res.end(JSON.stringify(result));return
    }
-   if(req.method==='GET'&&action==='organizations')result=service.organizations()
+   if(req.method==='GET'&&action==='organizations')result=service.organizations(url.searchParams.get('position'))
    else if(req.method==='GET'&&action==='roles')result=service.applicationRoles()
    else if(req.method==='GET'&&action==='registration/amendment')result=service.registrationAmendment(d)
    else if(req.method==='GET'&&action==='registration/context')result=service.registrationContext(d)
@@ -82,8 +88,8 @@ export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=re
     }
    }else throw new AuthFailure('请求方式不支持。',405)
    res.end(JSON.stringify(result))
-  }catch(error){res.statusCode=error instanceof AuthFailure?error.status:500;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({error:error instanceof AuthFailure?error.message:'服务暂时不可用，请稍后重试。'}))}
- });return server
+  }catch(error){res.statusCode=error instanceof AuthFailure?error.status:500;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({error:error instanceof AuthFailure?error.message:'服务暂时不可用，请稍后重试。'}))}finally{checkpoint()}
+ });server.on('close',checkpoint);server.on('close',()=>adminHandler?.close?.());return server
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  const directory=resolve(process.env.AUTH_DATA_DIR||'.local/auth'),mode=process.env.AUTH_MODE||'disabled',origin=process.env.AUTH_PUBLIC_ORIGIN||'http://127.0.0.1:5210'

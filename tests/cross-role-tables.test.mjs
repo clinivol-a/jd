@@ -17,7 +17,7 @@ test('same-name cases stay distinct by task/project/order IDs; reviewer identity
 });
 test('shared adapters cover all complete lists without altering export semantics',async()=>{
  for(const file of['src/admin/AdminTable.tsx','src/sales/SalesWorkspace.tsx','src/projects/ProjectPages.tsx','src/sales/business/InsuranceSummary.tsx'])assert.ok((await readFile(file,'utf8')).includes('useViewportPagination'),file);
- const insurance=await readFile('src/sales/business/InsuranceSummary.tsx','utf8');assert.deepEqual([...insurance.matchAll(/title: '([^']+)'/g)].map(m=>m[1]),['订单编号','手术项目名称','医院','患者','性别','身份证号','审核设计成果','完成时间']);assert.ok(insurance.includes("JSON.stringify({ month, ids })"));
+ const insurance=await readFile('src/sales/business/InsuranceSummary.tsx','utf8');assert.deepEqual([...insurance.matchAll(/title: '([^']+)'/g)].map(m=>m[1]),['订单编号','项目名称','医院','患者','性别','身份证号','审核设计成果','完成时间']);assert.ok(insurance.includes("JSON.stringify({ month, ids })"));
 });
 
 test('dashboard secondary routes survive refresh and retain their own navigation identity',async()=>{

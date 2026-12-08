@@ -1,0 +1,261 @@
+[
+  {
+    "path": ".local/profile-notifications-20261202/qa-px4bBp",
+    "allocatedBytes": 1063976960,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34139672
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-zbYIH0",
+    "allocatedBytes": 1063976960,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34137476
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-Olwdg1",
+    "allocatedBytes": 1063976960,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34138755
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-PfUwvY",
+    "allocatedBytes": 1063972864,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34140803
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-XUd0j9",
+    "allocatedBytes": 1063976960,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34136861
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-jlHjLW",
+    "allocatedBytes": 1063972864,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34135292
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-zSGo75",
+    "allocatedBytes": 1063972864,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34136360
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-Ezg6dJ",
+    "allocatedBytes": 1063976960,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34146082
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-vbE3Fb",
+    "allocatedBytes": 1063972864,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34145530
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-kmqCPg",
+    "allocatedBytes": 1063976960,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34137874
+  },
+  {
+    "path": ".local/profile-notifications-20261202/qa-2t4FmS",
+    "allocatedBytes": 1063976960,
+    "fileCount": 177,
+    "codeFiles": [],
+    "inode": 34138297
+  },
+  {
+    "path": ".local/0078-current-review-20261204/runtime-1796378920819",
+    "allocatedBytes": 1921613824,
+    "fileCount": 1079,
+    "codeFiles": [],
+    "inode": 34691547
+  },
+  {
+    "path": ".local/0078-current-review-20261204/runtime-1796378454962",
+    "allocatedBytes": 1685319680,
+    "fileCount": 1068,
+    "codeFiles": [],
+    "inode": 34687614
+  },
+  {
+    "path": ".local/0078-current-review-20261204/runtime-1796378885145",
+    "allocatedBytes": 1921601536,
+    "fileCount": 1079,
+    "codeFiles": [],
+    "inode": 34690191
+  },
+  {
+    "path": ".local/order-times-20261207/runtime-1796628774182",
+    "allocatedBytes": 2394132480,
+    "fileCount": 1119,
+    "codeFiles": [],
+    "inode": 35235321
+  },
+  {
+    "path": ".local/order-times-20261207/acceptance-replay",
+    "allocatedBytes": 2394112000,
+    "fileCount": 1119,
+    "codeFiles": [],
+    "inode": 35302889
+  },
+  {
+    "path": ".local/all-authorization-dialogs-20261207/runtime-1796624769431",
+    "allocatedBytes": 2158014464,
+    "fileCount": 1098,
+    "codeFiles": [],
+    "inode": 35186543
+  },
+  {
+    "path": ".local/all-authorization-dialogs-20261207/runtime-1796624649406",
+    "allocatedBytes": 2158010368,
+    "fileCount": 1097,
+    "codeFiles": [],
+    "inode": 35184013
+  },
+  {
+    "path": ".local/reconstruction-confirm-20261207/runtime-1796607405514",
+    "allocatedBytes": 1921601536,
+    "fileCount": 1079,
+    "codeFiles": [],
+    "inode": 34826216
+  },
+  {
+    "path": ".local/reconstruction-confirm-20261207/runtime-1796607485898",
+    "allocatedBytes": 1921605632,
+    "fileCount": 1079,
+    "codeFiles": [],
+    "inode": 34827705
+  },
+  {
+    "path": ".local/integration-flow-20261207/runtime-1796621527920",
+    "allocatedBytes": 2162053120,
+    "fileCount": 1109,
+    "codeFiles": [],
+    "inode": 35020492
+  },
+  {
+    "path": ".local/design-permissions-20261207/runtime-1796622933740",
+    "allocatedBytes": 2158063616,
+    "fileCount": 1097,
+    "codeFiles": [],
+    "inode": 35112516
+  },
+  {
+    "path": ".local/member-permission-copy-20261207/runtime-1796625698282",
+    "allocatedBytes": 2158022656,
+    "fileCount": 1098,
+    "codeFiles": [],
+    "inode": 35224570
+  },
+  {
+    "path": ".local/member-controls-20261207/runtime-1796623768700",
+    "allocatedBytes": 2158022656,
+    "fileCount": 1097,
+    "codeFiles": [],
+    "inode": 35177945
+  },
+  {
+    "path": ".local/selector-empty-copy-20261207/runtime-1796627018162",
+    "allocatedBytes": 2158039040,
+    "fileCount": 1098,
+    "codeFiles": [],
+    "inode": 35228691
+  },
+  {
+    "path": ".local/0078-reviewer-fix-20261204/qa-runtime",
+    "allocatedBytes": 1693343744,
+    "fileCount": 1089,
+    "codeFiles": [],
+    "inode": 34656583
+  },
+  {
+    "path": ".local/designer-followup-20261202/qa-keVHGL",
+    "allocatedBytes": 828231680,
+    "fileCount": 167,
+    "codeFiles": [],
+    "inode": 34104503
+  },
+  {
+    "path": ".local/designer-followup-20261202/qa-xdKOOG",
+    "allocatedBytes": 828235776,
+    "fileCount": 167,
+    "codeFiles": [],
+    "inode": 34106435
+  },
+  {
+    "path": ".local/0063-fixes/qa-i5Wqdw",
+    "allocatedBytes": 534401024,
+    "fileCount": 157,
+    "codeFiles": [],
+    "inode": 34074297
+  },
+  {
+    "path": ".local/0063-fixes/qa-znmB5I",
+    "allocatedBytes": 534401024,
+    "fileCount": 157,
+    "codeFiles": [],
+    "inode": 34074814
+  },
+  {
+    "path": ".local/urgent-review-20261207/runtime-1796612337164",
+    "allocatedBytes": 1925894144,
+    "fileCount": 1098,
+    "codeFiles": [],
+    "inode": 34932723
+  },
+  {
+    "path": ".local/final-review-20261204/workflow-runtime",
+    "allocatedBytes": 1193345024,
+    "fileCount": 518,
+    "codeFiles": [],
+    "inode": 34540081
+  },
+  {
+    "path": ".local/final-review-20261204/repair-clone",
+    "allocatedBytes": 1189232640,
+    "fileCount": 504,
+    "codeFiles": [],
+    "inode": 34536955
+  },
+  {
+    "path": ".local/final-review-20261204/imaging-audit-runtime",
+    "allocatedBytes": 1194618880,
+    "fileCount": 895,
+    "codeFiles": [],
+    "inode": 34575430
+  },
+  {
+    "path": ".local/final-review-20261204/source-repair-clone",
+    "allocatedBytes": 1193779200,
+    "fileCount": 983,
+    "codeFiles": [],
+    "inode": 34577166
+  },
+  {
+    "path": ".local/imaging-v38-20261202/large-runtime-lWMyVw",
+    "allocatedBytes": 2002468864,
+    "fileCount": 23,
+    "codeFiles": [],
+    "inode": 34012793
+  },
+  {
+    "path": ".local/imaging-v38-20261202/near-2GB-valid.txt",
+    "allocatedBytes": 2000003072,
+    "fileCount": 1,
+    "codeFiles": [],
+    "inode": 34012819
+  }
+]

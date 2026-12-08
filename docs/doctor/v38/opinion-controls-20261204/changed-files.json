@@ -1,0 +1,12 @@
+[
+  "design-system/component-rules.md",
+  "docs/doctor/v38/HANDOFF.md",
+  "server/unified/reviewCollaboration.mjs",
+  "src/App.tsx",
+  "src/doctor/DoctorWorkspace.tsx",
+  "src/doctor/doctor.css",
+  "src/index.css",
+  "src/review/ProfessionalReviewWorkspace.tsx",
+  "src/review/ReviewCommentsPanel.tsx",
+  "tests/review-collaboration-20261204.test.mjs"
+]

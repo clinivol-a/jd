@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "name": "main phones are complete and unique",
+      "pass": true
+    },
+    {
+      "name": "main account states are exactly the allowed three",
+      "pass": true
+    },
+    {
+      "name": "main application time then activation time",
+      "pass": true
+    },
+    {
+      "name": "main qualification fields and value agree across roles",
+      "pass": true
+    },
+    {
+      "name": "main has no script errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "08-main-admin-confirmed.png",
+    "09-main-sales-confirmed.png"
+  ],
+  "accountCounts": {
+    "已激活": 1,
+    "待激活": 14,
+    "未开通": 3
+  },
+  "totalDoctors": 18
+}

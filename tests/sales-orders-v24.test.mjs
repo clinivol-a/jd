@@ -11,9 +11,9 @@ test('processing and completed orders use agreed date; unapproved states stay pe
 });
 test('approval commits the agreed deadline without a separate scheduling event',()=>{
  const d=migrateSales(seedSales('li',now)),o=d.orders.find(o=>o.status==='待审核');
- const n=transition(d,{type:'order-advance',target:o.id,value:'处理中'},true,now),accepted=n.orders.find(x=>x.id===o.id);
- assert.equal(accepted.confirmedDeliveryDate,o.requestedDueDate);assert.equal(confirmedDelivery(accepted),o.requestedDueDate);assert.ok(n.events.some(e=>e.target===o.id&&e.title==='订单审核通过'));assert.ok(!n.events.some(e=>e.title==='预计交付时间已确认'));
- assert.throws(()=>transition(d,{type:'order-advance',target:o.id,value:'处理中'},false,now));
+ const n=transition(d,{type:'order-advance',target:o.id,value:'处理中',confirmedDeliveryDate:'2026-12-18'},true,now),accepted=n.orders.find(x=>x.id===o.id);
+ assert.equal(accepted.confirmedDeliveryDate,'2026-12-18');assert.equal(accepted.requestedDueDate,o.requestedDueDate);assert.equal(confirmedDelivery(accepted),'2026-12-18');assert.ok(n.events.some(e=>e.target===o.id&&e.title==='订单审核通过'));assert.ok(!n.events.some(e=>e.title==='预计交付时间已确认'));
+ assert.throws(()=>transition(d,{type:'order-advance',target:o.id,value:'处理中',confirmedDeliveryDate:'2026-12-18'},false,now));
  const bad=structuredClone(d),b=bad.orders.find(x=>x.id===o.id);b.requestedDueDate='';b.due='';assert.throws(()=>transition(bad,{type:'order-advance',target:o.id,value:'处理中'},true,now));
 });
 test('migration removes only superseded isolated scheduling records and preserves real history',()=>{

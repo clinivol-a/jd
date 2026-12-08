@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "initial delayed service shows loading without false counts",
+    "service failure offers explicit retry",
+    "retry restores actual authorized case data",
+    "unavailable exact history has clear safe return",
+    "unavailable detail back works",
+    "anonymous doctor history API rejected"
+  ],
+  "screens": [
+    "loading.png",
+    "service-error.png",
+    "unavailable-history.png"
+  ],
+  "errors": [],
+  "fixtures": "read-only delayed response and injected read-only HTTP 503 until retry; no business mutation"
+}

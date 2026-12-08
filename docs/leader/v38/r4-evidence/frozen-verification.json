@@ -1,0 +1,12 @@
+{
+  "unchangedSourceFiles": 152,
+  "changedFrozenFiles": [],
+  "authorizedAttachmentAdapters": [
+    "src/admin/OrderAttachmentPreview.tsx",
+    "src/admin/orderRules.mjs",
+    "src/sales/OrderPages.tsx",
+    "src/sales/business/ImagingPreview.tsx",
+    "src/sales/files.ts",
+    "src/sales/orderFixtures.mjs"
+  ]
+}

@@ -18,8 +18,8 @@
 /* Three content rows inherit the engineer card's padding, radius and border. No fourth-row reserve. */
 .sales-design-stage .sales-stage-progress{display:flex;align-items:center;gap:var(--td-comp-margin-s);min-height:22px;margin-top:var(--td-comp-margin-m)}
 .sales-stage-progress>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sales-stage-share.t-button{flex-shrink:0;white-space:nowrap;padding-inline:4px;height:22px;background:transparent}
-.sales-stage-share.t-button:hover{background:var(--td-bg-color-container-hover)}
+.sales-stage-progress>.t-button{flex-shrink:0;white-space:nowrap;padding:0 4px;height:22px;min-height:22px;gap:0;background:transparent}
+.sales-design-stage .sales-stage-progress>.t-button.t-button--variant-text:is(:hover,:focus-visible){background:var(--td-bg-color-container-hover)}
 .stage-share-code{display:flex;justify-content:center}
 .business-month-filter{margin-block:var(--td-comp-margin-l)}
 .business-result-thumb{border:0;padding:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
@@ -63,10 +63,7 @@ html:has(.business-public),html:has(.business-public) body,html:has(.business-pu
 .stage-share-record-entry .t-button{flex-shrink:0}.stage-share-record-entry .t-button__text{display:inline-flex;align-items:center;gap:var(--td-comp-margin-xs)}
 .share-records-drawer .t-drawer__body{overflow:hidden;display:flex;flex-direction:column}
 .share-records{font:var(--td-font-body-medium);min-width:0;min-height:0;flex:1;display:flex;flex-direction:column}
-.share-records .share-record-meta,.share-records .t-alert,.share-records .project-pagination{flex-shrink:0}
-.share-record-table{flex:1;min-height:0;overflow:hidden}
-.share-records-drawer .share-record-table .t-table th{background:var(--td-bg-color-container)}
-.share-records .project-pagination{margin-top:var(--td-comp-margin-l)}
+.share-records .share-record-meta,.share-records .t-alert{flex-shrink:0}
 .share-record-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--td-comp-margin-l);margin:0 0 var(--td-comp-margin-l)}
 .share-record-meta dt{color:var(--td-text-color-secondary);margin-bottom:var(--td-comp-margin-xs)}
 .share-record-meta dd{margin:0;overflow-wrap:anywhere;color:var(--td-text-color-primary)}
@@ -78,4 +75,3 @@ html:has(.business-public),html:has(.business-public) body,html:has(.business-pu
 .share-record-basic .share-record-meta{margin-bottom:0}
 .share-record-visits{display:flex;flex-direction:column;flex:1;min-height:0}
 .share-record-visits > h3{flex-shrink:0}
-.share-records-drawer .share-record-table .t-table__empty{padding:120px 0}

@@ -1,0 +1,138 @@
+.doctor-app .doctor-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.doctor-home-tables{display:grid;gap:24px}
+.doctor-home-tables .section-heading{padding:20px 24px 12px;margin:0}
+.doctor-page{min-width:0}
+.doctor-page .dashboard-welcome p{margin:8px 0 0;color:var(--td-text-color-secondary)}
+.doctor-page .doctor-filters{margin:0;padding:16px 24px;align-items:center}
+.doctor-page .doctor-filters > label.t-checkbox{gap:0}
+.doctor-home-tables .t-tabs__nav{padding-inline:24px}
+.doctor-service-state{padding:120px 0}
+.doctor-app .doctor-field-wide{grid-column:1/-1}
+.doctor-page .doctor-field-wide dd{white-space:pre-wrap}
+.doctor-page .project-info-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.doctor-page .project-info-grid dd{overflow-wrap:anywhere;white-space:normal}
+.doctor-material-tabs .t-tabs__nav{padding-inline:24px}
+.doctor-material-panel{padding:24px;min-width:0;box-sizing:border-box}
+.doctor-material-panel>.doctor-result-document{padding:0}
+.doctor-material-panel .doctor-document-image{height:440px;max-height:none}
+.doctor-material-panel .doctor-document-image img{max-height:100%;object-fit:contain}
+.doctor-review-heading{padding:0!important;margin:0!important;min-height:32px!important;height:auto!important;gap:16px;flex-wrap:wrap}
+.doctor-review-heading .admin-actions{display:flex;gap:8px}
+.doctor-review-heading .admin-actions .t-button+.t-button{margin-left:0}
+.doctor-page .project-stages-card>.t-card__body>h2{padding:20px 24px 0;margin:0 0 16px}
+.doctor-page .doctor-design-requirements{padding-inline:24px}
+.doctor-page .project-stages-card>.t-card__body>.doctor-result{padding:0 24px 24px}
+.doctor-page .project-stages-card>.t-card__body>p{padding-inline:24px}
+.doctor-material-panel>.t-empty{padding:32px 0}
+.doctor-view-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.doctor-view-toolbar>.t-select__wrap{width:min(100%,480px)}
+.doctor-result .business-model-viewer{height:440px;min-height:280px}
+.doctor-design-requirements{white-space:pre-wrap;overflow-wrap:anywhere;margin:24px 0}
+.doctor-decision-form{display:grid;gap:16px}
+.doctor-decision-form p{margin:0;white-space:pre-wrap}
+.doctor-decision-subtitle{color:var(--td-text-color-secondary)}
+.doctor-field-error{color:var(--td-error-color)}
+.doctor-mpr-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.doctor-mpr-tools label{display:flex;align-items:center;gap:8px}
+.doctor-mpr-tools .t-input-number{width:130px}
+.doctor-mpr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.doctor-mpr-view{min-width:0;background:#000;color:rgba(255,255,255,.9);border-radius:var(--td-radius-medium);overflow:hidden}
+.doctor-mpr-view>header{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:#24292d;font:var(--td-font-body-medium)}
+.doctor-mpr-canvas{--doctor-mpr-height:340px;position:relative;display:flex;align-items:center;justify-content:center;height:var(--doctor-mpr-height);overflow:hidden;touch-action:pan-y}
+.doctor-mpr-canvas[data-tool="平移"],.doctor-mpr-canvas[data-tool="缩放"]{touch-action:none}
+.doctor-mpr-canvas .source-slice-canvas{max-width:100%;max-height:100%;width:min(100%,calc(var(--doctor-mpr-height)*var(--doctor-slice-aspect)));height:auto;object-fit:contain}
+.doctor-mpr-canvas .source-view-empty{color:rgba(255,255,255,.9);text-align:center;padding:16px}
+.doctor-mpr-slider{padding:4px 16px 12px}
+.doctor-view-caption{margin:12px 0 0;color:var(--td-text-color-secondary);font:var(--td-font-body-small)}
+/* TDesign 1.18.4 writes inline display:block on open; these two bounded dialogs need a flex body. */
+.sales-doctor-assistance .t-dialog,.doctor-report-dialog .t-dialog{display:flex!important;flex-direction:column;max-height:calc(100dvh - 48px)}
+.sales-doctor-assistance .t-dialog__position,.doctor-report-dialog .t-dialog__position{padding:24px 0}
+.sales-doctor-assistance .t-dialog__header,.sales-doctor-assistance .t-dialog__footer,.doctor-report-dialog .t-dialog__header,.doctor-report-dialog .t-dialog__footer{flex-shrink:0}
+.sales-doctor-assistance .t-dialog__body,.doctor-report-dialog .t-dialog__body{min-height:0;overflow:auto}
+.doctor-assistance-body{display:grid;gap:16px}
+.doctor-assistance-body p,.doctor-assistance-body h3{margin:0}
+.doctor-assistance-confirm{display:flex;gap:24px;align-items:center;padding-top:24px;border-top:1px solid var(--td-component-stroke)}
+.doctor-assistance-confirm>div{min-width:0;display:grid;gap:12px}
+.doctor-assistance-files{display:grid;justify-items:start;gap:8px}
+.sales-doctor-assistance .business-model-viewer{height:340px}
+
+.doctor-report-body{min-height:200px}
+.doctor-report-body img{display:block;max-width:100%;height:auto;margin:auto}
+.doctor-result-document{padding:0 24px 24px}
+.doctor-document-image{max-height:560px;overflow:auto}
+.doctor-document-image img{display:block;max-width:100%;height:auto;margin:auto}
+.doctor-report-footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.doctor-report-footer>div{display:flex;align-items:center;gap:8px}
+.doctor-app .business-action-cell .t-button{padding-inline:0;border-inline-width:0}
+@media(max-width:1366px){.doctor-mpr-canvas{--doctor-mpr-height:280px}}
+@media(max-width:1100px){.doctor-mpr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doctor-mpr-view:last-child{grid-column:1/-1}.doctor-page .project-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doctor-result .business-model-viewer{height:360px}}
+@media(max-width:720px){.doctor-app .doctor-stats{grid-template-columns:1fr}.doctor-page .project-info-grid{grid-template-columns:1fr}.doctor-mpr-grid{grid-template-columns:1fr}.doctor-mpr-view:last-child{grid-column:auto}.doctor-page .doctor-filters{gap:16px}.doctor-review-heading .admin-actions{margin-left:auto}}
+.doctor-page .doctor-overview-button{height:auto;min-height:22px;padding:0;border:0;color:var(--td-text-color-primary);font:var(--td-font-body-medium);white-space:nowrap}
+.doctor-overview-popup{max-width:min(540px,calc(100vw - 48px));padding:8px}
+.doctor-overview-popup h3{font:var(--td-font-title-medium);margin:0 0 16px}
+.doctor-overview-popup ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.doctor-overview-popup li{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+/* Doctor stage cards reuse the existing order-detail card structure. */
+.doctor-app .doctor-stage-grid{grid-template-columns:minmax(0,1fr)}
+.doctor-app .doctor-stage-card .project-stage-title{justify-content:space-between;gap:12px}
+.doctor-app .doctor-stage-card h3{margin:0;display:flex;min-width:0}
+.doctor-app .doctor-stage-task{flex-shrink:0}
+.doctor-app .doctor-stage-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 0}
+.doctor-app .doctor-stage-status dt{color:var(--td-text-color-secondary)}
+.doctor-app .doctor-stage-status dd{margin:0}
+
+
+@container(min-width:640px){.doctor-app .doctor-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(min-width:1140px){.doctor-app .doctor-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Tabs share one bounded area; long reports and MPR layouts scroll within it. */
+.doctor-app .doctor-material-panel{height:clamp(480px,68vh,720px);overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-anchor:none}
+.doctor-app .doctor-material-panel>.t-empty{padding-block:32px}
+.doctor-app .doctor-material-toolbar{gap:12px;margin:0 0 16px;align-items:center;flex-shrink:0}
+.doctor-app .doctor-material-selection{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 280px;max-width:480px}
+.doctor-app .doctor-material-selection>span{flex:none;color:var(--td-text-color-secondary)}
+.doctor-app .doctor-material-selection>.t-select__wrap{flex:1;min-width:0;width:auto}
+.doctor-app .doctor-material-selection>.doctor-material-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--td-text-color-primary)}
+.doctor-app .doctor-material-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.doctor-app .doctor-material-tools:empty{display:none}
+.doctor-app .doctor-material-panel>.doctor-case-result.doctor-result{height:100%;min-height:0;display:flex;flex-direction:column}
+.doctor-app .doctor-model-viewport{flex:1;min-height:240px;display:flex;flex-direction:column;justify-content:center}
+.doctor-app .doctor-model-viewport .business-model-viewer{height:100%;min-height:0}
+.doctor-app .doctor-case-result.doctor-result-document{padding:0}
+.doctor-app .doctor-case-result .doctor-document-image{height:auto;max-height:none;overflow:visible}
+.doctor-app .doctor-case-result .doctor-document-image img{max-width:100%;max-height:none;height:auto;margin:auto}
+.doctor-app .doctor-report-inline .doctor-report-body{min-height:0}
+.doctor-app .doctor-report-inline .doctor-report-body img{max-width:100%;height:auto}
+.doctor-app .doctor-case-mpr .doctor-mpr-tools{margin-block:0;gap:12px}
+.doctor-app .doctor-case-mpr .doctor-mpr-tools label{white-space:nowrap}
+.doctor-app .doctor-case-mpr .doctor-mpr-canvas{--doctor-mpr-height:clamp(240px,30vh,360px)}
+.doctor-app .doctor-case-empty{display:grid;justify-items:center;gap:12px}
+.doctor-app .doctor-case-empty .t-empty{padding:0}
+@media(max-width:1100px){.doctor-app .doctor-case-mpr .doctor-material-tools{margin-left:0}.doctor-app .doctor-material-selection{max-width:none}}
+
+/* Keep every requested stage visible at its original icon size. */
+.doctor-app .doctor-order-stages { width:max-content; }
+.doctor-app .doctor-order-stages .design-stage-icon { flex-shrink:0; }
+
+/* Order-level review history uses the existing fixed-header TDesign Drawer. */
+.doctor-history-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px}
+.doctor-history-title>span+span{font:var(--td-font-body-medium);color:var(--td-text-color-secondary)}
+.doctor-history-filter{display:flex;align-items:center;gap:8px;margin-bottom:24px}
+.doctor-history-filter>span{flex:none;color:var(--td-text-color-secondary)}
+.doctor-history-filter .t-select__wrap{width:200px;max-width:100%}
+.doctor-history-drawer .t-drawer__header{flex-shrink:0}
+.doctor-history-drawer .t-drawer__body{overflow:auto;overscroll-behavior:contain}
+.doctor-history-content .timeline{list-style:none;margin:0}
+.doctor-history-content .timeline-item{min-width:0;padding-bottom:24px}
+.doctor-history-content .timeline-item:last-child{padding-bottom:0}
+.doctor-history-content .timeline-item>div{min-width:0}
+.doctor-history-content .timeline-item::before{background:var(--brand-7)}
+.doctor-history-event-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.doctor-history-event-heading strong{font-weight:500}
+.doctor-history-event-heading .t-button{flex:none;height:22px;min-height:22px;padding-inline:4px;border-inline-width:0}
+.doctor-history-content .timeline-item p{overflow-wrap:anywhere}
+.doctor-history-content .timeline-note{white-space:pre-wrap}
+.doctor-history-content>.t-empty{padding:32px 0}
+.doctor-page .project-info-grid .doctor-field-wide dd{white-space:pre-wrap}
+
+.doctor-review-decision-approved .t-dialog__body{padding-top:8px}

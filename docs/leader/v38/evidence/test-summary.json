@@ -1,0 +1,21 @@
+{
+  "tests": 341,
+  "passed": 329,
+  "failed": 12,
+  "historicalFailures": [
+    "20/16 baseline → new authenticated HTTP order → return/resubmit → idempotent acceptance → 21/17 → server restart",
+    "V30 manual patient order creates internal association without requiring a Case selection or overwriting existing records",
+    "all frozen UI, Header/Sidebar and professional code remain byte-identical to b77b92d",
+    "current numbering authorization preserves all non-adapter UI, auth, CAD and tokens",
+    "hospital-specific and incumbent mandate is retained only with valid permissions",
+    "member regions persist, constrain future hospital candidates and reject stale global changes",
+    "missing authorization or stage capabilities leaves the persistent database byte-identical",
+    "new draft → return → resubmit → acceptance → assignment keeps one number/project and survives service restart",
+    "one atomic migration retains verified identities, archives unmatched records and builds 16 linked projects with five/six states",
+    "order ID association carries identical structured requirements into every authorized designer task",
+    "ordinary sales cannot create historical access requests; migration preserves user records",
+    "overview uses exact rows and leaves attachments/stages/activity byte-identical"
+  ],
+  "newFailures": [],
+  "baselineResourceFailureRetestedPassed": "sales-vite-wiring.test.mjs"
+}

@@ -1,0 +1,53 @@
+{
+  "checks": [
+    "doctor opinions retain A B C D including text-only D",
+    "D opens full existing discussion without changing actual coordinates",
+    "doctor divider uses row-resize cursor",
+    "doctor divider drags up to reduce list height",
+    "doctor divider drags down to expand list height",
+    "doctor keyboard minimum keeps one opinion visible",
+    "doctor maximum retains usable discussion and composer",
+    "designer API exposes no pending-round opinions",
+    "designer has no opinion button panel or model markers before return",
+    "pending review comments are absent from designer notifications and event projection",
+    "direct premature comment requests are rejected",
+    "adding another draft still does not publish the opinion button",
+    "successful return reveals opinion button without automatically opening the panel",
+    "designer explicitly opens all released opinions",
+    "designer divider uses row-resize cursor",
+    "designer divider drags up to reduce list height",
+    "designer divider drags down to expand list height",
+    "designer keyboard minimum keeps one opinion visible",
+    "designer maximum retains usable discussion and composer",
+    "released model opinion locates the actual submitted geometry",
+    "published conversation retains original two-role replies",
+    "new submission hides opinion button and closes previously opened feedback",
+    "CAD designer likewise has no premature opinion entry",
+    "CAD opinion button appears only after formal return and remains closed",
+    "CAD opens released review discussion on explicit button click",
+    "review layout fits 1024",
+    "review layout fits 1920",
+    "no browser runtime errors",
+    "main business remains unchanged by isolated workflow"
+  ],
+  "measurements": [
+    {
+      "role": "doctor",
+      "before": 228,
+      "up": 158,
+      "down": 288,
+      "min": 56,
+      "max": 481
+    },
+    {
+      "role": "designer",
+      "before": 280,
+      "up": 210,
+      "down": 340,
+      "min": 56,
+      "max": 391
+    }
+  ],
+  "errors": [],
+  "isolated": true
+}

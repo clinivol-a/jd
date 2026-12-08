@@ -106,7 +106,8 @@ html[theme-mode="dark"] .admin-app .business-nav .t-menu__item.t-is-active .t-me
 .admin-member-sections > section > h3 { margin-bottom:var(--td-comp-margin-m); }
 .admin-member-sections > section > h3 + .admin-permission-row { padding-top:0; }
 .admin-member-sections .t-form__label--top { min-height:0; height:auto; line-height:var(--td-line-height-body-medium); padding:0 0 var(--td-comp-margin-s); }
-.admin-member-footer { display:flex; align-items:center; justify-content:flex-end; gap:var(--td-comp-margin-m); }
+.admin-member-footer { display:flex; align-items:center; justify-content:flex-end; gap:var(--td-comp-margin-s); }
+.admin-details-drawer .admin-member-footer > .t-button + .t-button { margin-left:0; }
 .admin-member-footer > .admin-error { flex:1; text-align:left; }
 .admin-member-policy-notice { margin-bottom:var(--td-comp-margin-m); }
 
@@ -126,3 +127,117 @@ html[theme-mode="dark"] .admin-app .business-nav .t-menu__item.t-is-active .t-me
 .admin-app .admin-result-viewer-card .business-model-viewer canvas {display:block;}
 
 .admin-details-drawer .admin-share-records .t-table__empty{padding:120px 0}
+
+.admin-review-hint {
+  margin: 0 0 16px;
+  color: var(--td-text-color-secondary);
+}
+
+.admin-team-permissions {
+  width: 100%;
+}
+
+.admin-audit-timeline {
+  padding: 8px 24px 24px;
+}
+
+.admin-audit-timeline section + section {
+  margin-top: 24px;
+}
+
+.admin-audit-timeline h2 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.admin-audit-timeline ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-audit-timeline li {
+  position: relative;
+  padding-left: 19px;
+}
+
+.admin-audit-timeline li::before {
+  position: absolute;
+  inset: 15px auto auto 1px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--td-brand-color);
+  border-radius: 50%;
+  content: '';
+}
+
+.admin-audit-timeline li:not(:last-child)::after {
+  position: absolute;
+  inset: 26px auto -13px 4px;
+  border-inline-start: 1px solid var(--td-component-stroke);
+  content: '';
+}
+
+.admin-audit-event {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--td-text-color-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.admin-audit-event:hover, .admin-audit-event:focus-visible {
+  background: var(--td-bg-color-container-hover);
+}
+
+.admin-audit-event > span:first-child {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-audit-event > span:last-child {
+  color: var(--td-text-color-secondary);
+}
+
+.admin-review-sections > .admin-account-pending-info > h3 {
+  margin-bottom: 8px;
+}
+
+.admin-account-pending-info > .admin-review-hint {
+  margin: 0 0 16px;
+  line-height: var(--td-line-height-body-medium);
+}
+
+.admin-audit-timeline .admin-audit-empty {
+  padding-top: 112px;
+  padding-bottom: 120px;
+}
+
+/* The doctor account confirmation keeps its identity summary and actions in view. */
+.doctor-account-command .t-dialog{display:flex!important;flex-direction:column;max-height:calc(100dvh - 48px);max-width:calc(100vw - 48px)}
+.doctor-account-command .t-dialog__position{padding:24px 0}
+.doctor-account-command .t-dialog__header,.doctor-account-command .t-dialog__footer{flex-shrink:0}
+.doctor-account-command .t-dialog__body{min-height:0;overflow:auto}
+
+.doctor-account-command .admin-command-summary>p{margin:16px 0 0;color:var(--td-text-color-secondary)}
+
+.member-authorization-dialog .t-dialog { display:flex!important; flex-direction:column; max-height:calc(100dvh - 48px); max-width:calc(100vw - 48px); }
+.member-authorization-dialog .t-dialog__position { padding:24px 0; }
+.member-authorization-dialog .t-dialog__header,
+.member-authorization-dialog .t-dialog__footer { flex-shrink:0; }
+.member-authorization-dialog .t-dialog__body { min-height:0; overflow:auto; }
+.member-authorization-content { display:flex; flex-direction:column; gap:24px; }
+.member-authorization-dialog .project-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 24px; margin:0; align-items:start; }
+.member-authorization-dialog .project-info-grid dt { margin:0 0 8px; }
+.member-authorization-dialog .project-info-grid dd { min-height:24px; margin:0; overflow-wrap:anywhere; white-space:normal; }
+.member-authorization-identity .project-info-grid { grid-template-columns:minmax(0,1fr); }
+.member-authorization-content > .t-form { margin:0; }
+.member-authorization-dialog .t-form__label--top { min-height:0; height:auto; line-height:var(--td-line-height-body-medium); padding:0 0 8px; }

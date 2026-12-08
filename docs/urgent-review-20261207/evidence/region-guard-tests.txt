@@ -1,0 +1,38 @@
+✔ no-professional-position registration remains pending and approved identity has no automatic workbench access (556.549208ms)
+✔ no-professional-position cannot register under a hospital or masquerade as a management role (495.981708ms)
+✔ member regions persist, constrain future hospital candidates and reject stale global changes (568.797708ms)
+✔ explicitly removing a professional position keeps identity and tasks, but never leaves professional edit permissions (420.535458ms)
+✔ real HTTP session gains only the saved management role and regional scope, never a sales or designer workspace (866.544625ms)
+✔ one shared catalog gives all three roles the same fourteen management rows, without professional rights (0.917625ms)
+✔ server rejects conflicting roles, employee grants, out-of-bounds leader rights and incomplete administrator rights (517.477458ms)
+✔ saved leader scope is authoritative, durable and narrowed regions never retain legacy hospital access (510.586959ms)
+✔ role transitions preserve account identity, professional capability and all unrelated business data (517.706708ms)
+✔ legacy partial administrator is never expanded by reading, and normalization respects the pending application (451.33125ms)
+✔ legacy permission endpoints cannot bypass a normalized role configuration (433.595ms)
+✔ normalized leaders cannot lose all regions through the legacy regional endpoint (427.73225ms)
+✔ HTTP persisted member configuration changes actual sessions and enforces role and scope, with stale saves rejected (785.424708ms)
+✔ institution permissions authorize only their own writes; review permission cannot edit members (405.997334ms)
+✔ only the previous complete administrator grant retains legacy institution access (0.100125ms)
+✔ old engineering labels consolidate with traceable IDs and no account permission changes (460.16675ms)
+✔ member and registration role names use the configured catalog while stable permission keys remain (463.130083ms)
+✔ regional mappings are editable, durable and constrain both browser options and direct hospital saves (481.352208ms)
+✔ clearing regions removes eligibility; invalid, unauthorized and stale changes cannot alter configuration (409.443625ms)
+✔ an engineer can receive and lose a management role without losing the same account or professional permissions (457.511625ms)
+✔ administrator role cannot be self-applied, cannot be granted by sales and the last administrator is protected (442.206417ms)
+✔ incomplete legacy save is rejected without broadening existing granular permissions (394.537625ms)
+✔ limited administrator initialization and ordinary save preserve exact effective permissions and pending requests (459.91675ms)
+✔ role alone cannot expand a limited administrator; expansion requires independent confirmation and a reason (428.455166ms)
+✔ six unique role keys match visible labels while doctor has no internal member role (0.116042ms)
+✔ medical organization follows verified record and hospital, never the internal organization value (452.962166ms)
+✔ doctor grant validates actor, verified identity, active hospital, stages, reason and version atomically (2663.768166ms)
+✔ revoking review preserves cases and audit while pending assignments explicitly require reappointment (355.022459ms)
+✔ archived-login projection uses its real archive event, preserves old records and never joins a same-name person (352.610792ms)
+✔ removing an existing leader region needs the same explicit confirmation as adding scope (352.9545ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5253.016959

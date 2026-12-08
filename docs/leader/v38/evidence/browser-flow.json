@@ -1,0 +1,56 @@
+{
+  "steps": [
+    {
+      "name": "1-2 销售实际新建提交并分配唯一编号",
+      "passed": true,
+      "orderId": "SO-8e6bb8d4",
+      "businessNo": "CV-2026-0053"
+    },
+    {
+      "name": "3-4 真实负责组长登录并收到订单",
+      "passed": true
+    },
+    {
+      "name": "5 核对同一订单四张卡片",
+      "passed": true
+    },
+    {
+      "name": "6 组长实际审核退回并记录必填原因",
+      "passed": true
+    },
+    {
+      "name": "7 销售读取实际退回意见",
+      "passed": true
+    },
+    {
+      "name": "8 销售修改重提保留原号",
+      "passed": true
+    },
+    {
+      "name": "9-12 受理并生成唯一关联项目与实际两阶段任务",
+      "passed": true,
+      "projectId": "PRJ-e58ca530-7096-4df8-a1f4-9214036d84e9",
+      "taskIds": [
+        "TASK-c652c6fb-3968-4fec-b047-0a1c87b30484",
+        "TASK-c7388094-f727-47b0-91c8-1a91f51751bc"
+      ]
+    },
+    {
+      "name": "13-14 真实分配三维与提前分配CAD",
+      "passed": true
+    },
+    {
+      "name": "15-17 设计师实际接收同号任务，CAD开始由服务端拒绝",
+      "passed": true
+    },
+    {
+      "name": "18 管理员读取相同业务号及任务",
+      "passed": true
+    },
+    {
+      "name": "19-20 销售同步处理中，刷新与重新登录数据一致",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

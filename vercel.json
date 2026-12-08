@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "design-handoff-v2": false,
-      "codex/developer-handoff-20261127": false
+      "codex/developer-handoff-20261127": false,
+      "codex/developer-handoff-20261208": false
     }
   }
 }

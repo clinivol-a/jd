@@ -19,7 +19,9 @@ export type Hospital = {
   region: string;
   departments: string[];
 };
+export type ImagingSummary={assetId:string;status:'missing'|'queued'|'processing'|'completed'|'failed';usable:boolean;stage?:string;error?:string;completedAt?:string};
 export type Attachment = {
+  orderId?:string;relativePath?:string;sha256?:string;uploadStatus?:'uploading'|'completed'|'failed';imagingAssetId?:string;imaging?:ImagingSummary;
   id: string;
   name: string;
   size: number;
@@ -30,7 +32,7 @@ export type Attachment = {
   uploadedByName?: string;
   storageOwner?: string;
   status?: "success";
-  storage?: "browser" | "invitation" | "demo-fixture" | "directory";
+  storage?: "browser" | "shared-order" | "invitation" | "demo-fixture" | "directory";
 };
 export type Doctor = {
   seedOrigin?:string;
@@ -70,7 +72,10 @@ export type Case = {
   hospitalId?: string;
   department?: string;
 };
+export type ProjectNameOption={id:string;name:string;status:"已启用"|"已停用";version:number;createdAt?:string;updatedAt?:string;updatedBy?:string};
 export type Order = {
+  projectNameId?:string;projectNameSnapshot?:string;projectNamePolicy?:number;
+  imaging?:ImagingSummary;
   businessNo?: string|null;
   version?: number;
   source?: 'isolated-shared';
@@ -123,11 +128,13 @@ export type Order = {
     owner?: string;
     description?: string;
     artifactId?: string;
+    artifactVersion?: string;
     startedAt?: string;
     completedAt?: string;
   }[];
 };
 export type Event = {
+  taskId?: string;
   source?: string;
   id: string;
   at: string;
@@ -156,6 +163,7 @@ export type Request = {
   reviewReason?: string;
 };
 export type SalesData = {
+  projectNames?:ProjectNameOption[];
   orderDoctors?:Doctor[];
   schema: 1;
   ownerId: string;
@@ -333,6 +341,7 @@ export type Command = {
   target?: string;
   value?: unknown;
   reason?: string;
+  confirmedDeliveryDate?: string;
 };
 export function transition(
   data: SalesData,
@@ -625,8 +634,8 @@ export function transition(
     )
       fail("请先完成专业阶段及必要的结果确认。");
     if (c.value === "处理中") {
-      const agreed = order!.requestedDueDate || order!.due;
-      if (!agreed || !/^\d{4}-\d{2}-\d{2}$/.test(agreed) || !Number.isFinite(Date.parse(agreed)) || new Date(agreed).toISOString().slice(0,10) !== agreed) fail("请先确认订单约定的交付日期，无法满足时应审核退回。");
+      const agreed = c.confirmedDeliveryDate;
+      if (!agreed || !/^\d{4}-\d{2}-\d{2}$/.test(agreed) || !Number.isFinite(Date.parse(agreed)) || new Date(agreed).toISOString().slice(0,10) !== agreed) fail("请先确认订单预计交付时间，无法满足时应审核退回。");
       order!.confirmedDeliveryDate = agreed;
       order!.deliveryConfirmedAt = at;
       order!.deliveryConfirmedBy = "管理员（隔离测试）";

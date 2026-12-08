@@ -1,0 +1,579 @@
+--- a/src/sales/OrderPages.tsx
++++ b/src/sales/OrderPages.tsx
+@@ -636,7 +636,7 @@
+               colKey: "type", fixed: "left",
+               title: "格式",
+               width: 85,
+-              cell: ({ row }) => row.name.split(".").at(-1)?.toUpperCase(),
++              cell: ({ row }) => /\.(dcm|dicom)$/i.test(row.name)?"DICOM":row.name.split(".").at(-1)?.toUpperCase(),
+             },
+             {
+               colKey: "size",
+--- /dev/null
++++ b/src/sales/dicomFixture.mjs
+@@ -0,0 +1,23 @@
++// Deterministic, de-identified CT format fixture. Never a patient acquisition or a clinical result.
++// DICOM PS3.10 file meta and PS3.5 Explicit VR Little Endian; no compressed pixel data.
++const ascii=value=>new TextEncoder().encode(String(value));
++const join=parts=>{const b=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){b.set(p,at);at+=p.length;}return b;};
++function element(group,tag,vr,value){
++ let bytes=value instanceof Uint8Array?value:vr==='US'?new Uint8Array([value&255,value>>8]):vr==='UL'?new Uint8Array([value&255,value>>8&255,value>>16&255,value>>24&255]):ascii(value);
++ if(bytes.length%2)bytes=join([bytes,new Uint8Array([vr==='UI'||['OB','OW'].includes(vr)?0:32])]);
++ const wide=['OB','OW','SQ','UN','UT'].includes(vr),head=new Uint8Array(wide?12:8),view=new DataView(head.buffer);view.setUint16(0,group,true);view.setUint16(2,tag,true);head.set(ascii(vr),4);if(wide)view.setUint32(8,bytes.length,true);else view.setUint16(6,bytes.length,true);return join([head,bytes]);
++}
++export function dicomCTFixture(){
++ const sop='1.2.840.10008.5.1.4.1.1.2',instance='2.25.229109689104765832364049863258276651001',study='2.25.229109689104765832364049863258276651002',series='2.25.229109689104765832364049863258276651003';
++ const meta=join([element(2,1,'OB',new Uint8Array([0,1])),element(2,2,'UI',sop),element(2,3,'UI',instance),element(2,16,'UI','1.2.840.10008.1.2.1'),element(2,18,'UI','2.25.229109689104765832364049863258276651004'),element(2,19,'SH','CLINIVOL_CT_1')]);
++ const pixels=new Uint8Array(128*128*2),v=new DataView(pixels.buffer);
++ for(let y=0;y<128;y++)for(let x=0;x<128;x++){const r=Math.hypot((x-63.5)/51,(y-63.5)/57);const value=r>1?-1000:r>.88?850:25+Math.round(20*Math.sin(x/13)*Math.cos(y/11));v.setInt16((y*128+x)*2,value,true);}
++ const fields=[
++ [8,8,'CS','DERIVED\\SECONDARY\\AXIAL'],[8,22,'UI',sop],[8,24,'UI',instance],[8,32,'DA','20261130'],[8,33,'DA','20261130'],[8,34,'DA','20261130'],[8,35,'DA','20261130'],[8,48,'TM','090000'],[8,49,'TM','090000'],[8,50,'TM','090000'],[8,51,'TM','090000'],[8,80,'SH',''],[8,96,'CS','CT'],[8,112,'LO','CliniVol'],[8,144,'PN',''],[8,4158,'LO','Synthetic CT format fixture'],
++ [16,16,'PN','SYNTHETIC^CT'],[16,32,'LO','SYNTHETIC-CT'],[16,48,'DA',''],[16,64,'CS',''],[18,98,'CS','YES'],[18,99,'LO','Synthetic phantom; no patient data'],
++ [24,80,'DS','1'],[24,96,'DS','120'],[24,4096,'LO','SYNTHETIC'],[24,20736,'CS','HFS'],
++ [32,13,'UI',study],[32,14,'UI',series],[32,16,'SH','1'],[32,17,'IS','1'],[32,19,'IS','1'],[32,50,'DS','-63.5\\-63.5\\0'],[32,55,'DS','1\\0\\0\\0\\1\\0'],[32,82,'UI','2.25.229109689104765832364049863258276651005'],[32,4160,'LO',''],[32,16384,'LT','Synthetic fixture; not a patient CT'],
++ [40,2,'US',1],[40,4,'CS','MONOCHROME2'],[40,16,'US',128],[40,17,'US',128],[40,48,'DS','1\\1'],[40,256,'US',16],[40,257,'US',16],[40,258,'US',15],[40,259,'US',1],[40,769,'CS','NO'],[40,4176,'DS','300'],[40,4177,'DS','1800'],[40,4178,'DS','0'],[40,4179,'DS','1'],[40,4180,'LO','HU'],[32736,16,'OW',pixels]
++ ];
++ const preamble=new Uint8Array(132);preamble.set(ascii('DICM'),128);return join([preamble,element(2,0,'UL',meta.length),meta,...fields.map(f=>element(...f))]);
++}
+--- a/src/sales/orderFixtures.mjs
++++ b/src/sales/orderFixtures.mjs
+@@ -1,3 +1,4 @@
++import {dicomCTFixture} from './dicomFixture.mjs';
+ export const professionalDesignRequirements = {
+   "颌骨修复数字模型": "请根据颌面部CT影像完成颌骨及缺损区域三维重建，准确保留骨缺损边界、牙根及下牙槽神经管等关键结构。缺损区域与正常骨组织需清晰区分，模型表面保持完整、连续，输出可用于后续CAD设计的三维模型。",
+   "下颌骨导板设计": "请依据下颌骨三维模型设计个体化定位导板，确保导板接触面与预定骨面稳定贴合。固定孔位置需避开牙根及下牙槽神经管，导板边缘做平滑过渡，保留必要的操作空间，输出导板三维模型及定位示意。",
+@@ -68,10 +69,11 @@
+     return { orders, events, projects };
+ }
+ export function fixtureAttachments(owner, order, at) {
+-    return ['影像资料.nii', '需求说明.pdf', '附件说明图.png'].map((name, i) => ({ id: `${order}:fixture-file:${i}`, name, type: ['application/octet-stream', 'application/pdf', 'image/png'][i], size: fixtureBytes(i).length, category: i === 0 ? 'imaging' : 'order-other', uploadedAt: at, uploadedBy: owner, status: 'success', storage: 'demo-fixture' }));
++    return ['影像资料.nii', '需求说明.pdf', '附件说明图.png', 'CT影像.dcm'].map((name, i) => ({ id: `${order}:fixture-file:${i}`, name, type: ['application/octet-stream', 'application/pdf', 'image/png', 'application/dicom'][i], size: fixtureBytes(i).length, category: i === 0 || i === 3 ? 'imaging' : 'order-other', uploadedAt: at, uploadedBy: owner, status: 'success', storage: 'demo-fixture' }));
+ }
+ /** No patient identifiers. Files are deterministic and readable, not placeholder URLs. */
+ export function fixtureBytes(kind) {
++    if(kind===3)return dicomCTFixture();
+     if (kind === 0) {
+         const b = new Uint8Array(360), v = new DataView(b.buffer);
+         v.setInt32(0, 348, true);
+--- /dev/null
++++ b/src/sales/dicomFixture.d.mts
+@@ -0,0 +1 @@
++export function dicomCTFixture():Uint8Array<ArrayBuffer>;
+--- a/src/sales/files.ts
++++ b/src/sales/files.ts
+@@ -54,7 +54,7 @@
+ export async function getFile(owner: string, a: Attachment): Promise<Blob> {
+   if (a.storage === "demo-fixture") {
+     if ((a.storageOwner||a.uploadedBy) !== owner) throw Error("文件不可用或无访问权限。");
+-    const kind = a.type === "application/pdf" ? 1 : a.type.startsWith("image/") ? 2 : 0;
++    const kind = /\.(dcm|dicom)$/i.test(a.name) ? 3 : a.type === "application/pdf" ? 1 : a.type.startsWith("image/") ? 2 : 0;
+     return new Blob([fixtureBytes(kind) as Uint8Array<ArrayBuffer>], {type:a.type});
+   }
+   if(a.storage==="directory"){const response=await fetch("/api/admin/business/doctor-file?id="+encodeURIComponent(a.id));if(!response.ok)throw Error("文件不可用或无访问权限。");return response.blob();}
+--- /dev/null
++++ b/src/sales/business/dicomImage.mjs
+@@ -0,0 +1,22 @@
++// Bounded read-only preview for uncompressed CT; unsupported transfer syntaxes fail explicitly.
++export function readDicomCT(buffer){
++ if(buffer.byteLength<132||new TextDecoder().decode(new Uint8Array(buffer,128,4))!=='DICM')throw Error('DICOM文件头不完整或格式不受支持。');
++ const view=new DataView(buffer),fields=new Map();let at=132,pixel;
++ while(at+8<=buffer.byteLength){
++  const group=view.getUint16(at,true),tag=view.getUint16(at+2,true),vr=String.fromCharCode(view.getUint8(at+4),view.getUint8(at+5)),wide=['OB','OD','OF','OL','OV','OW','SQ','UC','UR','UT','UN'].includes(vr),head=wide?12:8;
++  if(at+head>buffer.byteLength)throw Error('DICOM字段头不完整。');
++  const length=wide?view.getUint32(at+8,true):view.getUint16(at+6,true),start=at+head;
++  if(length===0xffffffff)throw Error('当前仅支持未压缩的DICOM CT单文件；压缩序列需授权影像服务。');
++  if(start+length>buffer.byteLength)throw Error('DICOM字段内容不完整。');
++  const key=group*65536+tag;
++  if(group===0x7fe0&&tag===0x0010){pixel={start,length};break;}
++  fields.set(key,{start,length,vr});
++  if(key===0x00020010){const syntax=new TextDecoder().decode(new Uint8Array(buffer,start,length)).replace(/[\0 ]+$/g,'');if(syntax!=='1.2.840.10008.1.2.1')throw Error('当前仅支持Explicit VR Little Endian的未压缩DICOM CT；其他编码需授权影像服务。');}
++  at=start+length;
++ }
++ const text=key=>{const f=fields.get(key);return f?new TextDecoder().decode(new Uint8Array(buffer,f.start,f.length)).replace(/[\0 ]+$/g,''):'';},number=key=>{const f=fields.get(key);return f?.length>=2?view.getUint16(f.start,true):0;};
++ const x=number(0x00280011),y=number(0x00280010),bits=number(0x00280100),signed=number(0x00280103),stored=number(0x00280101),high=number(0x00280102),frames=Number(text(0x00280008)||1),samples=number(0x00280002),photo=text(0x00280004),slope=Number(text(0x00281053)||1),intercept=Number(text(0x00281052)||0);
++ if(text(0x00080060)!=='CT'||!pixel||samples!==1||!['MONOCHROME1','MONOCHROME2'].includes(photo)||![8,16].includes(bits)||![0,1].includes(signed)||stored<1||stored>bits||high!==stored-1||x<1||y<1||!Number.isInteger(frames)||frames<1||x*y*frames>8e6||pixel.length<x*y*frames*bits/8||![slope,intercept].every(Number.isFinite))throw Error('当前DICOM CT像素尺寸或编码不受支持。');
++ const values=Array.from({length:x*y*frames},(_,i)=>{const offset=pixel.start+i*bits/8;let raw=(bits===8?view.getUint8(offset):view.getUint16(offset,true))&(2**stored-1);if(signed&&raw>=2**(stored-1))raw-=2**stored;return raw*slope+intercept;});
++ return {x,y,z:frames,values,invert:photo==='MONOCHROME1',format:'DICOM CT'};
++}
+--- /dev/null
++++ b/src/sales/business/dicomImage.d.mts
+@@ -0,0 +1 @@
++export function readDicomCT(buffer:ArrayBuffer):{x:number;y:number;z:number;values:number[];invert:boolean;format:string};
+--- a/src/sales/business/ImagingPreview.tsx
++++ b/src/sales/business/ImagingPreview.tsx
+@@ -1,5 +1,6 @@
+ import {useEffect,useRef,useState} from 'react';
+ import {Dialog,Alert,Slider} from 'tdesign-react';
+ import type {Attachment} from '../model';
++import {readDicomCT} from './dicomImage.mjs';
+ import {getFile} from '../files';
+-export function ImagingPreview({owner,file,onClose,load}:{owner:string;file:Attachment;onClose:()=>void;load?:()=>Promise<Blob>}){const [volume,setVolume]=useState<{x:number;y:number;z:number;values:number[]}|null>(null),[slice,setSlice]=useState(0),[error,setError]=useState('');const canvas=useRef<HTMLCanvasElement>(null);useEffect(()=>{let active=true;void (load?load():getFile(owner,file)).then(b=>b.arrayBuffer()).then(buffer=>{if(!/\.nii$/i.test(file.name))throw Error('当前仅支持未压缩的NIfTI单文件；DICOM序列和压缩资料需授权影像服务。');const v=new DataView(buffer);if(buffer.byteLength<348)throw Error('影像文件头不完整。');const le=v.getInt32(0,true)===348;if(v.getInt32(0,le)!==348)throw Error('不是支持的NIfTI-1文件。');const x=v.getInt16(42,le),y=v.getInt16(44,le),z=v.getInt16(46,le)||1,type=v.getInt16(70,le),offset=Math.max(352,v.getFloat32(108,le)),width=({2:1,4:2,8:4,16:4,512:2} as Record<number,number>)[type];if(!width||x<1||y<1||z<1||x*y*z>8e6||offset+x*y*z*width>buffer.byteLength)throw Error('影像尺寸、数据类型或体素数据不受支持。');const slope=v.getFloat32(112,le)||1,intercept=v.getFloat32(116,le)||0;const values=Array.from({length:x*y*z},(_,i)=>{const n=offset+i*width;return (type===2?v.getUint8(n):type===4?v.getInt16(n,le):type===8?v.getInt32(n,le):type===16?v.getFloat32(n,le):v.getUint16(n,le))*slope+intercept});if(active)setVolume({x,y,z,values})}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[owner,file.id,load]);useEffect(()=>{if(!volume||!canvas.current)return;const {x,y,values}=volume,data=values.slice(slice*x*y,(slice+1)*x*y);let min=Infinity,max=-Infinity;for(const n of data)if(Number.isFinite(n)){min=Math.min(min,n);max=Math.max(max,n)}const c=canvas.current;c.width=x;c.height=y;const ctx=c.getContext('2d')!,img=ctx.createImageData(x,y);data.forEach((n,i)=>{const color=Number.isFinite(n)?Math.round((n-min)/Math.max(1,max-min)*255):0;img.data.set([color,color,color,255],i*4)});ctx.putImageData(img,0,0)},[volume,slice]);return <Dialog visible header="医学影像只读预览" footer={false} width="70%" onClose={onClose}>{error?<Alert theme="warning" message={error}/>:volume?<><p>NIfTI · {volume.x} × {volume.y} × {volume.z} · 第 {slice+1} 层</p><canvas ref={canvas} style={{display:'block',maxWidth:'100%',width:512,height:400,objectFit:'contain',background:'black',imageRendering:'pixelated'}}/><Slider min={0} max={Math.max(0,volume.z-1)} value={slice} onChange={v=>setSlice(Number(v))}/></>:<p>正在读取影像…</p>}</Dialog>}
++export function ImagingPreview({owner,file,onClose,load}:{owner:string;file:Attachment;onClose:()=>void;load?:()=>Promise<Blob>}){const [volume,setVolume]=useState<{x:number;y:number;z:number;values:number[];format?:string;invert?:boolean}|null>(null),[slice,setSlice]=useState(0),[error,setError]=useState('');const canvas=useRef<HTMLCanvasElement>(null);useEffect(()=>{let active=true;setVolume(null);setSlice(0);setError('');void (load?load():getFile(owner,file)).then(b=>b.arrayBuffer()).then(buffer=>{if(/\.(dcm|dicom)$/i.test(file.name)){const ct=readDicomCT(buffer);if(active)setVolume(ct);return;}if(!/\.nii$/i.test(file.name))throw Error('当前仅支持未压缩的NIfTI单文件；DICOM序列和压缩资料需授权影像服务。');const v=new DataView(buffer);if(buffer.byteLength<348)throw Error('影像文件头不完整。');const le=v.getInt32(0,true)===348;if(v.getInt32(0,le)!==348)throw Error('不是支持的NIfTI-1文件。');const x=v.getInt16(42,le),y=v.getInt16(44,le),z=v.getInt16(46,le)||1,type=v.getInt16(70,le),offset=Math.max(352,v.getFloat32(108,le)),width=({2:1,4:2,8:4,16:4,512:2} as Record<number,number>)[type];if(!width||x<1||y<1||z<1||x*y*z>8e6||offset+x*y*z*width>buffer.byteLength)throw Error('影像尺寸、数据类型或体素数据不受支持。');const slope=v.getFloat32(112,le)||1,intercept=v.getFloat32(116,le)||0;const values=Array.from({length:x*y*z},(_,i)=>{const n=offset+i*width;return (type===2?v.getUint8(n):type===4?v.getInt16(n,le):type===8?v.getInt32(n,le):type===16?v.getFloat32(n,le):v.getUint16(n,le))*slope+intercept});if(active)setVolume({x,y,z,values})}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[owner,file.id,load]);useEffect(()=>{if(!volume||!canvas.current)return;const {x,y,values}=volume,data=values.slice(slice*x*y,(slice+1)*x*y);let min=Infinity,max=-Infinity;for(const n of data)if(Number.isFinite(n)){min=Math.min(min,n);max=Math.max(max,n)}const c=canvas.current;c.width=x;c.height=y;const ctx=c.getContext('2d')!,img=ctx.createImageData(x,y);data.forEach((n,i)=>{const color=Number.isFinite(n)?Math.round((n-min)/Math.max(1,max-min)*255):0;const display=volume.invert?255-color:color;img.data.set([display,display,display,255],i*4)});ctx.putImageData(img,0,0)},[volume,slice]);return <Dialog visible header="医学影像只读预览" footer={false} width="70%" onClose={onClose}>{error?<Alert theme="warning" message={error}/>:volume?<><p>{volume.format||'NIfTI'} · {volume.x} × {volume.y} × {volume.z} · 第 {slice+1} 层</p><canvas ref={canvas} style={{display:'block',maxWidth:'100%',width:512,height:400,objectFit:'contain',background:'black',imageRendering:'pixelated'}}/>{volume.z>1&&<Slider min={0} max={volume.z-1} value={slice} onChange={v=>setSlice(Number(v))}/>}</>:<p>正在读取影像…</p>}</Dialog>}
+--- a/src/admin/OrderAttachmentPreview.tsx
++++ b/src/admin/OrderAttachmentPreview.tsx
+@@ -5,7 +5,7 @@
+ 
+ export function AdminOrderAttachmentPreview({orderId,file,onClose}:{orderId:string;file:Attachment;onClose:()=>void}) {
+  const [url,setUrl]=useState(''),[error,setError]=useState(''),[attempt,setAttempt]=useState(0);
+- const imaging=/\.nii$/i.test(file.name);
++ const imaging=/\.(nii|dcm|dicom)$/i.test(file.name);
+  const load=useCallback(async()=>{
+   const response=await fetch(`/api/admin/order-attachment?orderId=${encodeURIComponent(orderId)}&fileId=${encodeURIComponent(file.id)}`,{credentials:'same-origin'});
+   if(!response.ok){const result=await response.json().catch(()=>({}));throw Error(result.error||'文件读取失败，请重试。')}
+--- a/src/admin/orderRules.mjs
++++ b/src/admin/orderRules.mjs
+@@ -24,6 +24,7 @@
+  return [...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0)||a.id.localeCompare(b.id));
+ }
+ export function fileFormat(file) {
++  if(/\.(dcm|dicom)$/i.test(file.name))return 'DICOM';
+  const ext=file.name.split('.').pop();
+  return ext&&ext!==file.name?ext.toUpperCase():({'application/pdf':'PDF','image/png':'PNG','image/jpeg':'JPG','application/dicom':'DICOM'}[file.type]||'-');
+ }
+--- a/src/leader/leader.css
++++ b/src/leader/leader.css
+@@ -6,8 +6,6 @@
+ .leader-app .leader-home-grid .t-table__empty { padding-block:32px; }
+ .leader-app .leader-home-grid .dashboard-card { overflow:hidden; }
+ .leader-app .leader-service-state { padding:80px 24px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+-.leader-app .leader-cohort-summary { display:flex; align-items:center; gap:16px; padding:0 24px 16px; color:var(--td-text-color-secondary); }
+-.leader-app .leader-cohort-summary .t-button { padding-inline:0; }
+ .leader-app .leader-task-rows { padding:16px 24px 24px; background:var(--td-bg-color-secondarycontainer); }
+ .leader-app .leader-task-rows .admin-data-table { background:var(--td-bg-color-container); border-radius:var(--td-radius-default); overflow:hidden; }
+ .leader-app .t-table__expanded-row > td { padding:0; }
+@@ -72,3 +70,13 @@
+ .leader-app .leader-expand-button { width:24px; height:24px; padding:0; display:grid; place-items:center; color:var(--td-text-color-secondary); border:0; border-radius:var(--td-radius-default); background:transparent; cursor:pointer; }
+ .leader-app .leader-expand-button:hover { background:var(--td-bg-color-container-hover); color:var(--td-text-color-primary); }
+ .leader-app .leader-expand-button:focus-visible { outline:2px solid var(--td-brand-color-focus); outline-offset:2px; }
++/* Order identity and controls share one spacing rhythm in each leader command. */
++.leader-command-form { gap:24px; }
++.leader-command-form .project-info-grid { gap:24px; align-items:start; }
++.leader-command-form .project-info-grid > div { display:grid; grid-template-rows:22px auto; row-gap:8px; align-content:start; }
++.leader-command-form .project-info-grid dt { margin:0; line-height:22px; }
++.leader-command-form .project-info-grid dd { min-height:24px; display:flex; align-items:center; margin:0; line-height:22px; }
++.leader-command-form .project-stage-tags { margin:0; }
++.leader-command-form > label { gap:8px; }
++.leader-command-form > label > span { min-height:0; line-height:22px; }
++.leader-command-form > p { margin:0; }
+--- a/src/leader/LeaderCommandDialog.tsx
++++ b/src/leader/LeaderCommandDialog.tsx
+@@ -2,6 +2,7 @@
+ import {Alert,Button,DatePicker,Dialog,Select,Textarea} from 'tdesign-react';
+ import type {LeaderCommand,Engineer,LeaderTask} from './model';
+ import {LeaderFailure} from './model';
++import {StageLabel} from '../projects/ProjectPages';
+ import {Stages,Fields,date} from './LeaderUI';
+ import {stageNames,businessDay,assignmentChange} from './leaderRules.mjs';
+ export function LeaderCommandDialog({initial,engineers,tasks,asOf,onClose,onSubmit,onRebase}:{initial:LeaderCommand;engineers:Engineer[];tasks:LeaderTask[];asOf:string;onClose:()=>void;onSubmit:(body:unknown)=>Promise<void>;onRebase:(target:LeaderCommand)=>Promise<LeaderCommand>}){
+@@ -27,7 +28,7 @@
+  const rebase=async()=>{setRebasing(true);try{const next=await onRebase(target);setTarget(next);setConflict(false);setError((next.kind==='assign'?next.task.status==='未开始':next.order.status==='待审核')?'已载入最新记录，请核对保留的输入后重新提交。':'该记录已处理，当前无法继续此操作。');}catch(e){setError((e as Error).message);}finally{setRebasing(false);}};
+  const title=target.kind==='accept'?'审核通过并受理':target.kind==='return'?'审核退回':adjusting?change==='plan-adjusted'?'调整计划完成时间':change==='assignee-adjusted'?'调整任务负责人':'调整任务分配':'分配任务';
+  return <Dialog visible header={title} width={560} placement="center" className="leader-command" closeOnOverlayClick={false} closeOnEscKeydown={!busy} onClose={()=>{if(!busy)onClose();}} footer={<div className="leader-command-footer">{error&&<div role="alert" aria-live="polite" className="leader-command-feedback"><span>{error}</span>{conflict&&<Button tag="button" variant="text" theme="primary" loading={rebasing} onClick={()=>void rebase()}>载入最新记录</Button>}</div>}<div className="leader-command-buttons"><Button tag="button" variant="outline" disabled={busy} onClick={onClose}>取消</Button><Button tag="button" theme="primary" loading={busy} disabled={conflict||rebasing||!allowed||change==='unchanged'} onClick={()=>void send()}>{target.kind==='accept'?'确认受理':target.kind==='return'?'确认退回':adjusting?'保存调整':'保存分配'}</Button></div></div>}>
+-  <div className="admin-command-form leader-command-form"><Fields items={[["订单编号",target.order.businessNo],["手术项目名称",target.order.name],["医院",target.order.hospital],assign?["设计阶段",stageNames[target.task.stage]]:["设计阶段",<Stages order={target.order}/>]]}/>
++  <div className="admin-command-form leader-command-form"><Fields items={[["订单编号",target.order.businessNo],["手术项目名称",target.order.name],["医院",target.order.hospital],["医生",target.order.doctor],["患者",target.order.patientName],assign?["设计阶段",<StageLabel stage={stageNames[target.task.stage]}/>]:["设计阶段",<Stages order={target.order}/>]]}/>
+    {assign?<><label><span>任务负责人 <em>*</em></span><Select aria-label="任务负责人" value={assignee} filterable placeholder={candidates.length?'搜索或选择工程师':'暂无符合专业能力的工程师'} disabled={busy||!candidates.length} options={candidates.map(e=>({label:e.name,value:e.id,content:<div className="leader-engineer-option"><strong>{e.name}</strong><span>{e.stages.map(i=>stageNames[i]).join('、')}</span><span>进行中 {e.workload.processing} · 待审核 {e.workload.reviewing} · 已分配未开始 {e.workload.unstarted}</span></div>}))} onChange={v=>{setAssignee(String(v));if(!conflict)setError('')}}/></label>{chosen&&<div className="leader-workload"><strong>{chosen.name}</strong><span>{chosen.stages.map(i=>stageNames[i]).join('、')}</span><dl><div><dt>进行中</dt><dd>{chosen.workload.processing}</dd></div><div><dt>待审核</dt><dd>{chosen.workload.reviewing}</dd></div><div><dt>已分配未开始</dt><dd>{chosen.workload.unstarted}</dd></div></dl></div>}<label><span>计划完成时间 <em>*</em></span><DatePicker aria-label="计划完成时间" value={planned} format="YYYY-MM-DD" disabled={busy} disableDate={value=>{const day=businessDay(value instanceof Date?value.getTime():value);return day<minimum||day>(target.order.confirmedDeliveryDate||'9999-12-31')}} onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label><p className="admin-muted">当前阶段工作的目标完成日期，非实际完成时间。{upstream&&<>前序{stageNames[upstream.stage]}计划完成时间：{date(upstream.plannedDate)}。<br/></>}预计交付时间：{date(target.order.confirmedDeliveryDate)}。分配后仍须满足上游正式成果条件才能开始。</p>{planWarning&&<Alert theme="warning" message={planWarning}/>}</>:target.kind==='accept'?<label><span>预计交付时间 <em>*</em></span><DatePicker aria-label="预计交付时间" value={planned} disabled={busy} format="YYYY-MM-DD" onChange={v=>{setPlanned(String(v));if(!conflict)setError('')}}/></label>:null}
+    {(target.kind==='return'||adjusting)&&<label><span>{adjusting?'调整原因':'退回原因'} <em>*</em></span><Textarea aria-label={adjusting?'调整原因':'退回原因'} value={reason} disabled={busy} maxlength={1000} autosize={{minRows:3,maxRows:6}} onChange={v=>{setReason(v);if(!conflict)setError('')}}/></label>}
+   </div>
+--- a/src/leader/LeaderOrderDetail.tsx
++++ b/src/leader/LeaderOrderDetail.tsx
+@@ -17,7 +17,7 @@
+  const [preview,setPreview]=useState<Attachment|null>(null),tasks=data.tasks.filter(t=>t.orderId===order.id).sort((a,b)=>a.stage-b.stage),demand=designDemand(order);
+  const files:Column<Attachment>[]=[{key:'name',label:'文件名',width:210,render:f=>f.name},{key:'category',label:'类别',width:120,render:f=>fileCategory(f)},{key:'format',label:'格式',width:100,render:f=>fileFormat(f)},{key:'size',label:'大小',width:110,render:f=>fileSize(f)},{key:'uploader',label:'上传人',width:130,render:f=>f.uploadedByName||f.uploadedBy||'-'},{key:'time',label:'上传时间',width:180,render:f=>stamp(f.uploadedAt)},{key:'status',label:'状态',width:110,render:f=>f.status==='success'?'已上传':'-'},{key:'actions',label:'操作',width:100,render:f=><Button variant="text" theme="primary" onClick={()=>setPreview(f)}>预览</Button>}];
+  const warnings=riskReasons(order,tasks,data.asOf);
+- return <><PageBack label={backLabel} onBack={onBack}/><Card bordered={false} className="project-info-card"><div className="section-heading"><h2>订单概览</h2>{order.status==='待审核'&&<div className="admin-actions"><Button variant="outline" disabled={disabled} onClick={()=>onCommand({kind:'return',order})}>审核退回</Button><Button theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'accept',order})}>审核通过并受理</Button></div>}</div>{success&&<Alert className="leader-accept-feedback" theme="success" message={success} operation={<Button variant="text" theme="primary" onClick={onSchedule}>去分配任务</Button>}/>}<Fields items={[["订单编号",order.businessNo],["手术项目名称",order.name],["医院",order.hospital],["科室",order.department],["医生",order.doctor],["患者",order.patientName],["设计阶段",<Stages order={order}/>],["订单状态",<OrderStatus status={order.status}/>],["负责组长",order.leader],["需求数量",order.quantity],["设计需求",<ClinicalReadOnly owner={order.ownerSalesId||''} value={demand.content||undefined} fallback={demand.text||'-'}/>],["预计交付时间",deliveryDisplay(order)],["创建时间",stamp(order.created)],["最近更新时间",stamp(order.updated)]]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核意见</span><p>{order.reason||'未记录'}</p></div>}</Card>
++ return <><PageBack label={backLabel} onBack={onBack}/><Card bordered={false} className="project-info-card"><div className="section-heading"><h2>订单概览</h2>{order.status==='待审核'&&<div className="admin-actions"><Button variant="outline" disabled={disabled} onClick={()=>onCommand({kind:'return',order})}>审核退回</Button><Button theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'accept',order})}>审核通过并受理</Button></div>}</div>{success&&<Alert className="leader-accept-feedback" theme="success" message={success} operation={<Button variant="text" theme="primary" onClick={onSchedule}>去分配任务</Button>}/>}<Fields items={[["订单编号",order.businessNo],["手术项目名称",order.name],["医院",order.hospital],["科室",order.department],["医生",order.doctor],["患者",order.patientName],["设计阶段",<Stages order={order}/>],["订单状态",<OrderStatus status={order.status}/>],["负责组长",order.leader],["需求数量",order.quantity],["设计需求",<ClinicalReadOnly owner={order.ownerSalesId||''} value={demand.content||undefined} fallback={demand.text||'-'}/>],["最近更新时间",stamp(order.updated)],["预计交付时间",deliveryDisplay(order)],["创建时间",stamp(order.created)]]}/>{order.status==='审核退回'&&<div className="admin-return-reason"><span>审核意见</span><p>{order.reason||'未记录'}</p></div>}</Card>
+   <Card bordered={false} className="project-info-card leader-attachments"><div className="section-heading"><h2>资料附件</h2></div><AdminTable rows={order.materials||[]} columns={files} paginate={false}/></Card>
+   <Card bordered={false} className="project-stages-card"><div className="section-heading"><h2>设计阶段</h2></div>{warnings.length>0&&<p className="leader-risk-summary">{warnings.join('；')}</p>}<div className="project-stages">{order.plannedStages?.map(name=>{const index=stageNames.findIndex(n=>n.replaceAll(' ','')===name.replaceAll(' ','')),task=tasks.find(t=>t.stage===index);return <article key={name} className="project-stage admin-design-stage"><div className="project-stage-title"><h3>{String(index+1).padStart(2,'0')} {stageNames[index]}</h3>{task?<ProjectStatus status={task.status}/>:<OrderStatus status={order.status==='审核退回'?'审核退回':'待受理'}/>}</div><div className="leader-stage-meta"><p>负责人：{task?.owner||'-'}</p><p>计划完成时间：<time>{date(task?.plannedDate)}</time></p></div><p className="leader-stage-progress">{!task?'订单受理后建立专业任务':task.status==='未开始'?task.upstreamReady?task.assignee?'任务已分配，具备开始条件':'尚未分配工程师':'等待上游正式成果审核通过并锁定':task.status==='待审核'?'成果已提交，等待实际审核人处理':task.status==='审核退回'?'查看实际审核意见并协调修改':task.status==='已完成'?'专业任务已完成':'设计师正在处理'}</p>{task&&<div className="leader-stage-actions">{task.status==='未开始'&&<Button variant="text" theme="primary" disabled={disabled} onClick={()=>onCommand({kind:'assign',order,task})}>{task.assignee?'调整分配':'分配任务'}</Button>}<Button variant="text" theme="primary" onClick={()=>onTask(task)}>查看详情</Button></div>}</article>;})}</div>{!order.plannedStages?.length&&<Empty title="暂无设计阶段" description={null}/>}</Card>
+   <Card bordered={false} className="project-flow-card"><div className="section-heading"><h2>操作记录</h2></div><History events={data.events.filter(e=>e.orderId===order.id)} tasks={tasks}/></Card>
+--- a/src/leader/LeaderWorkspace.tsx
++++ b/src/leader/LeaderWorkspace.tsx
+@@ -23,8 +23,8 @@
+ import '../admin/admin.css';
+ import './leader.css';
+ const menus=[['home','工作台',HomeIcon],['orders','订单管理',TaskIcon],['tasks','任务调度',WorkIcon]] as const;
++const cohortFilterFields=(cohort:Cohort)=>({status:cohort==='pending'?'待审核':cohort==='processing'?'处理中':cohort==='returned'?'审核退回':'',assignment:cohort==='unassigned'?'unassigned':''});
+ const defaultFilters=():LeaderFilters=>({number:'',period:'3m',range:periodRange('3m'),hospital:'',department:'',stage:'',status:'',cohort:'',assignment:''});
+-const cohortLabels:Record<string,string>={pending:'待审核订单',unassigned:'待分配任务',processing:'进行中订单',returned:'审核退回任务',risk:'交付风险订单'};
+ const readRoute=()=>location.hash.replace(/^#(?:leader|admin)\/?/,'').replace(/^#/,'')||'home';
+ const allowedSections=['home','orders','tasks','order','profile','security','preferences'];
+ export default function LeaderWorkspace(){
+@@ -35,7 +35,7 @@
+  const [command,setCommand]=useState<LeaderCommand|null>(null),[inspectId,setInspectId]=useState(''),[notices,setNotices]=useState(false),[resultAsset,setResultAsset]=useState<Asset|null>(null),[expanded,setExpanded]=useState<string[]>([]),[showAllTasks,setShowAllTasks]=useState<string[]>([]),[focusedOrder,setFocusedOrder]=useState(''),[success,setSuccess]=useState<{orderId:string;message:string}|null>(null);
+  const [readIds,setReadIds]=useState<string[]>(()=>{try{return JSON.parse(storage.getItem('leader-read-events')||'[]')}catch{return []}});
+  const [preferences,setPreferences]=useState({taskAssigned:true,reviewResult:true,doctorComments:true,systemMessages:true});
+- const [filters,setFilters]=useState<Record<string,LeaderFilters>>(()=>{try{const saved=JSON.parse(storage.getItem('leader-filters-v1')||'{}');return {orders:{...defaultFilters(),...saved.orders},tasks:{...defaultFilters(),...saved.tasks}}}catch{return {orders:defaultFilters(),tasks:defaultFilters()}}});
++ const [filters,setFilters]=useState<Record<string,LeaderFilters>>(()=>{try{const saved=JSON.parse(storage.getItem('leader-filters-v1')||'{}');return {orders:{...defaultFilters(),...saved.orders,...(saved.orders?.cohort?cohortFilterFields(saved.orders.cohort):{})},tasks:{...defaultFilters(),...saved.tasks,...(saved.tasks?.cohort?cohortFilterFields(saved.tasks.cohort):{})}}}catch{return {orders:defaultFilters(),tasks:defaultFilters()}}});
+  const main=useRef<HTMLElement>(null),positions=useRef<Record<string,number>>({}),backRoute=useRef(storage.getItem('leader-detail-origin')||'orders'),requestVersion=useRef(0),mounted=useRef(true),taskTrigger=useRef<HTMLElement|null>(null),drawerTransfer=useRef(false);
+  const openTask=(task:LeaderTask)=>{taskTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setInspectId(task.id)};
+  const closeTask=()=>setInspectId('');
+@@ -59,7 +59,7 @@
+  const updateFilter=(patch:Partial<LeaderFilters>)=>{setFilters(previous=>({...previous,[section]:{...previous[section],...patch}}));setExpanded([]);setShowAllTasks([]);setFocusedOrder('');window.dispatchEvent(new Event('clinivol-admin-reset-pages'));};
+  const openCohort=(cohort:Cohort,scope='orders')=>{
+   const oldest=data?.orders.reduce((day,o)=>o.created.slice(0,10)<day?o.created.slice(0,10):day,localDay(new Date()))||periodRange('3m')[0];
+-  setFilters(previous=>({...previous,[scope]:{...defaultFilters(),period:'custom',range:[oldest,localDay(new Date())],cohort}}));setExpanded([]);setShowAllTasks([]);setFocusedOrder('');window.dispatchEvent(new Event('clinivol-admin-reset-pages'));go(scope);
++  setFilters(previous=>({...previous,[scope]:{...defaultFilters(),period:'custom',range:[oldest,localDay(new Date())],cohort,...cohortFilterFields(cohort)}}));setExpanded([]);setShowAllTasks([]);setFocusedOrder('');window.dispatchEvent(new Event('clinivol-admin-reset-pages'));go(scope);
+  };
+  const counts=useMemo(()=>data?dashboardCounts(data.orders,data.tasks,data.asOf):null,[data]);
+  const rows=useMemo(()=>data?ordersInFilter(data.orders,data.tasks,f,data.asOf,section==='tasks'):[],[data,f,section]);
+@@ -71,11 +71,14 @@
+  const statusColumn:Column<LeaderOrder>={key:'status',label:'订单状态',width:110,render:o=><OrderStatus status={o.status}/>};
+  const dueColumn:Column<LeaderOrder>={key:'due',label:'预计交付时间',width:124,render:o=>deliveryDisplay(o)};
+  const actionColumn:Column<LeaderOrder>={key:'actions',label:'操作',width:96,render:o=><Button variant="text" theme="primary" onClick={()=>openOrder(o)}>查看详情</Button>};
+- const orderColumns=[...orderIdentity,patientColumn,stageColumn,statusColumn,dueColumn,actionColumn];
++ const doctorColumn:Column<LeaderOrder>={key:'doctor',label:'医生',width:90,render:o=>o.doctor};
++ const updatedColumn:Column<LeaderOrder>={key:'updated',label:'最近更新时间',width:154,render:o=>stamp(o.updated)};
++ const createdColumn:Column<LeaderOrder>={key:'created',label:'创建时间',width:154,render:o=>stamp(o.created)};
++ const orderColumns=[...orderIdentity,departmentColumn,doctorColumn,patientColumn,stageColumn,statusColumn,updatedColumn,createdColumn,dueColumn,actionColumn];
+  const assignmentCount=(o:LeaderOrder)=>{const tasks=ownTasks(o);return `${tasks.filter(t=>!!t.assignee).length} / ${tasks.length} 已分配`;};
+  const assignmentColumn:Column<LeaderOrder>={key:'assignment',label:'分配进度',width:120,render:assignmentCount};
+  const taskStatusColumn:Column<LeaderOrder>={key:'status',label:'当前状态',width:100,render:o=><ProjectStatus status={taskState(ownTasks(o))}/>};
+- const scheduleColumns=[...orderIdentity,stageColumn,assignmentColumn,taskStatusColumn,dueColumn,actionColumn];
++ const scheduleColumns=[...orderIdentity,departmentColumn,patientColumn,stageColumn,assignmentColumn,taskStatusColumn,dueColumn,actionColumn];
+  const openSchedule=(o:LeaderOrder)=>{
+   const oldest=data?.orders.reduce((day,row)=>row.created.slice(0,10)<day?row.created.slice(0,10):day,o.created.slice(0,10))||o.created.slice(0,10);
+   setFilters(previous=>({...previous,tasks:{...defaultFilters(),period:'custom',range:[oldest,localDay(new Date())],number:o.businessNo||''}}));
+@@ -93,14 +96,13 @@
+  else if(!data)content=<Card bordered={false}><div className="leader-service-state"><Empty title={configuration?'等待权限配置':'业务记录暂不可用'} description={error}/><Button theme="primary" onClick={()=>{setLoading(true);void refresh().catch(()=>{});}}>刷新状态</Button>{configuration&&<Button variant="text" onClick={()=>auth.addAccount()}>切换账号</Button>}</div></Card>;
+  else if(section==='home'&&counts){
+   const stats=[{key:'pending',label:'待审核订单',count:counts.pending,note:'笔订单等待受理',Icon:TimeFilledIcon,tone:'pending'},{key:'unassigned',label:'待分配任务',count:counts.unassigned,note:'项专业任务待分配',Icon:TaskFilledIcon,tone:'review'},{key:'processing',label:'进行中订单',count:counts.processing,note:'笔已受理订单',Icon:WorkFilledIcon,tone:'progress'},{key:'returned',label:'审核退回任务',count:counts.returned,note:'项任务需要修改',Icon:AssignmentErrorFilledIcon,tone:'returned'},{key:'risk',label:'交付风险',count:counts.risk,note:'笔订单超过确认交期',Icon:TaskCheckedFilledIcon,tone:'returned'}] as const;
+-  const homePendingColumns:Column<LeaderOrder>[]=[...orderIdentity,departmentColumn,{key:'doctor',label:'医生',width:90,render:o=>o.doctor},patientColumn,stageColumn,statusColumn,{key:'created',label:'创建时间',width:154,render:o=>stamp(o.created)},dueColumn,actionColumn];
+-  const homeTaskColumns:Column<LeaderOrder>[]=[...orderIdentity,departmentColumn,patientColumn,stageColumn,assignmentColumn,taskStatusColumn,dueColumn,{...actionColumn,render:o=><Button variant="text" theme="primary" onClick={()=>openSchedule(o)}>分配任务</Button>}];
++  const homePendingColumns=orderColumns;
++  const homeTaskColumns=scheduleColumns.map(column=>column.key==='actions'?{...column,render:(o:LeaderOrder)=><Button variant="text" theme="primary" onClick={()=>openSchedule(o)}>分配任务</Button>}:column);
+   content=<><section className="dashboard-welcome"><div className="dashboard-welcome-copy"><h1>{new Date().getHours()<12?'上午好':new Date().getHours()<18?'下午好':'晚上好'}，{account.name}</h1><p>有 {counts.pending} 笔订单等待审核，{counts.unassigned} 项专业任务等待分配。</p></div><time className="dashboard-date-text">{formatDate(data.asOf)}</time></section><section className="stat-grid" aria-label="业务组长统计">{stats.map(s=><Card bordered={false} className={`stat-card stat-${s.tone}`} key={s.key}><button className="project-stat-action" aria-label={`${s.label} ${s.count}`} onClick={()=>openCohort(s.key,['unassigned','returned'].includes(s.key)?'tasks':'orders')}><div className="stat-card-head"><span>{s.label}</span><i><s.Icon size={20}/></i></div><strong>{s.count}</strong><small>{s.note}</small></button></Card>)}</section><section className="dashboard-grid leader-home-grid">{[{title:'待审核订单',records:pending,columns:homePendingColumns,cohort:'pending'},{title:'待分配任务',records:unassigned,columns:homeTaskColumns,cohort:'unassigned'}].map(s=><Card bordered={false} className="dashboard-card table-card" key={s.title}><div className="section-heading"><h2>{s.title}</h2><Button className="view-all-button" theme="primary" variant="text" onClick={()=>openCohort(s.cohort as Cohort,s.cohort==='unassigned'?'tasks':'orders')}><span>查看全部</span><ChevronRightIcon size={15}/></Button></div><AdminTable rows={s.records.slice(0,7)} columns={s.columns} paginate={false} fixedLeadingColumns={1}/></Card>)}</section></>;
+  }else if(section==='order'){
+   const order=data.orders.find(o=>o.id===detailId);content=order?<LeaderOrderDetail key={order.id} data={data} order={order} onBack={()=>go(backRoute.current)} backLabel={`返回${backRoute.current==='tasks'?'任务调度':backRoute.current==='home'?'工作台':'订单管理'}`} onCommand={setCommand} onTask={openTask} success={success?.orderId===order.id?success.message:undefined} onSchedule={()=>openSchedule(order)} disabled={!!error}/>:<><PageBack label="返回订单管理" onBack={()=>go('orders')}/><Card bordered={false}><div className="leader-service-state"><Empty title="订单不存在或无访问权限" description={null}/></div></Card></>;
+  }else{
+-  const taskCount=rows.flatMap(o=>tasksInFilter(ownTasks(o),f)).length;
+-  content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>{section==='tasks'?'任务调度':'订单管理'}</h1></div>{tableFilters}{f.period!=='custom'&&data.orders.some(o=>['待审核','处理中','审核退回'].includes(o.status)&&o.created.slice(0,10)<f.range[0])&&<div className="leader-cohort-summary"><span>更早创建的未完成订单也可查看。</span><Button variant="text" theme="primary" onClick={()=>{const oldest=data.orders.reduce((day,o)=>o.created.slice(0,10)<day?o.created.slice(0,10):day,f.range[0]);updateFilter({period:'custom',range:[oldest,localDay(new Date())]})}}>包含更早订单</Button></div>}{(f.cohort||section==='tasks')&&<div className="leader-cohort-summary"><span>{f.cohort?cohortLabels[f.cohort]:'当前查询'}：{section==='tasks'?`${taskCount} 项任务，涉及 `:''}{rows.length} 笔订单</span>{f.cohort&&<Button variant="text" theme="primary" onClick={()=>updateFilter({cohort:''})}>查看全部范围</Button>}</div>}{section==='tasks'?<AdminTable rows={rows} columns={scheduleColumns} fixedLeadingColumns={1} showExpandIcon focusRowKey={focusedOrder} expandedRowKeys={expanded} onExpandChange={setExpanded} expandedRow={o=>{const all=ownTasks(o),matching=tasksInFilter(all,f),showing=showAllTasks.includes(o.id)?all:matching;return <TaskRows tasks={showing} total={all.length} filtered={matching.length<all.length} showingAll={showAllTasks.includes(o.id)} onToggleAll={()=>setShowAllTasks(old=>old.includes(o.id)?old.filter(id=>id!==o.id):[...old,o.id])} disabled={!!error} onAssign={task=>setCommand({kind:'assign',task,order:o})} onInspect={openTask}/>}}/>:<AdminTable rows={rows} columns={orderColumns} fixedLeadingColumns={1}/>}</Card>;
++  content=<Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>{section==='tasks'?'任务调度':'订单管理'}</h1></div>{tableFilters}{section==='tasks'?<AdminTable rows={rows} columns={scheduleColumns} fixedLeadingColumns={1} showExpandIcon focusRowKey={focusedOrder} expandedRowKeys={expanded} onExpandChange={setExpanded} expandedRow={o=>{const all=ownTasks(o),matching=tasksInFilter(all,f),showing=showAllTasks.includes(o.id)?all:matching;return <TaskRows tasks={showing} total={all.length} filtered={matching.length<all.length} showingAll={showAllTasks.includes(o.id)} onToggleAll={()=>setShowAllTasks(old=>old.includes(o.id)?old.filter(id=>id!==o.id):[...old,o.id])} disabled={!!error} onAssign={task=>setCommand({kind:'assign',task,order:o})} onInspect={openTask}/>}}/>:<AdminTable rows={rows} columns={orderColumns} fixedLeadingColumns={1}/>}</Card>;
+  }
+  return <div className="app admin-app leader-app" style={{'--layout-sidebar-width':'224px','--layout-sidebar-collapsed-width':'64px'} as CSSProperties}><GlobalHeader showTaskTabs={false} screen={{kind:'home'}} openTabs={[]} tasks={[]} user={user} theme={dark?'dark':'light'} goHome={()=>go('home')} openWorkspace={()=>{}} closeTab={()=>{}} unreadCount={unread} onThemeToggle={()=>theme(dark?'light':'dark')} onNotifications={()=>setNotices(true)} onLock={()=>void auth.lock()} onOpenSettings={go} onLogout={()=>window.dispatchEvent(new Event('clinivol-request-logout'))}/><div className="content-stage"><div className={`platform-shell${collapsed?' nav-collapsed':''}`}><aside className={`business-nav${collapsed?' is-collapsed':''}`}><Menu value={section==='order'?backRoute.current:section} collapsed={collapsed} width={[224,64]}>{menus.map(([value,label,Icon])=><Menu.MenuItem key={value} value={value} icon={<span className="nav-menu-icon"><Icon size={20}/></span>} onClick={()=>go(value)}>{label}</Menu.MenuItem>)}</Menu><Tooltip content={collapsed?'展开导航':'收起导航'} placement="right"><button className="nav-collapse" aria-label={collapsed?'展开导航':'收起导航'} onClick={()=>{storage.setItem('leader-collapsed',collapsed?'0':'1');setCollapsed(!collapsed)}}><ViewListIcon size={20}/></button></Tooltip></aside><main className="platform-main" ref={main}>{settings?content:<div className={`page admin-page leader-page ${section==='home'?'dashboard-page':'project-page'}${section==='order'?' project-detail-page admin-order-page':''}`}>{error&&data&&<Alert theme="error" message={`记录更新失败：${error}`} operation={<Button variant="text" onClick={()=>void refresh().catch(()=>{})}>重新加载</Button>}/>} {content}</div>}</main></div></div>
+  {command&&data&&<LeaderCommandDialog key={command.kind+command.order.id+(command.kind==='assign'?command.task.id:'')} initial={command} engineers={data.engineers} tasks={data.tasks} asOf={data.asOf} onClose={()=>{setCommand(null);if(drawerTransfer.current){drawerTransfer.current=false;requestAnimationFrame(()=>{if(taskTrigger.current?.isConnected)taskTrigger.current.focus()})}}} onSubmit={async body=>{const result=await leaderRequest<{change?:string}>('leader-command',body);const completed=command;let latest:LeaderData|undefined;try{latest=await refresh()}catch{/* The write succeeded; the page error preserves the separate refresh failure. */}
+--- a/server/unified/service.mjs
++++ b/server/unified/service.mjs
+@@ -172,7 +172,7 @@
+     salesOrder(o) { const tasks = this.state.tasks.filter(t => t.orderId === o.id); return { ...copy(o), taskIds: tasks.map(t => t.id), stages: tasks.map(t => ({ name: designStages[t.stage], status: t.status, taskId: t.id, owner: this.directoryProvider().engineers.find(e => e.id === t.assignee)?.name || '', artifactId: t.approvedModel?.id })) }; }
+     salesSnapshot(actor) { this.reload(); this.sales(actor); const orders = this.state.orders.filter(o => o.ownerSalesId === actor.id && (o.hospitalId ? this.sales(actor).includes(o.hospitalId) : o.status === '草稿')), ids = new Set(orders.map(o => o.id)); return { catalogMode: this.state.catalogMode, orders: orders.map(o => this.salesOrder(o)), projects: copy(this.state.projects.filter(p => ids.has(p.orderId))), events: copy(this.state.events.filter(e => ids.has(e.orderId)).map(e => ({ ...e, target: e.orderId, detail: e.reason || '', read: false }))) }; }
+     adminSnapshot(actor) { this.reload(); if (!actor || actor.status !== 'approved' || !['super_admin', 'admin', 'leader'].includes(actor.role) || !actor.permissions?.includes('orders:read'))
+-        throw new BusinessFailure('无订单访问权限。', 403); const directory = this.directoryProvider(), orders = this.state.orders.filter(o => o.status !== '草稿' && o.businessNo && (actor.role === 'super_admin' || actor.hospitalIds?.includes(o.hospitalId) && (actor.role !== 'leader' || o.leaderId === actor.id))), ids = new Set(orders.map(o => o.id)); return { orders: orders.map(o => ({ ...copy(o), salesId: o.ownerSalesId, requestedStages: o.plannedStages.map(s => designStages.indexOf(s)), createdAt: o.created, patientRef: o.patientIdentityRef, version: o.version })), tasks: copy(this.state.tasks.filter(t => ids.has(t.orderId))), hospitals: copy(directory.hospitals.filter(h => actor.role === 'super_admin' || actor.hospitalIds?.includes(h.id))), doctors: copy(directory.doctors.filter(d => orders.some(o => o.doctorId === d.id))), people: copy(directory.people || []), assets: copy(this.state.artifacts.filter(a => actor.permissions.includes('assets:read') && ids.has(a.orderId)).map(a => ({ ...a, name: a.name || '专业提交成果', stage: this.state.tasks.find(t => t.id === a.taskId)?.stage ?? null, sourceFileAvailable: false, revision: 1 }))), events: copy(this.state.events.filter(e => actor.permissions.includes('audit:read') && ids.has(e.orderId)).map(e => ({ ...e, objectId: e.taskId || e.orderId, category: ['assigned','assignment-adjusted','assignee-adjusted','plan-adjusted','assignment-and-plan-adjusted'].includes(e.type) ? '任务分配' : e.taskId ? '任务调度' : '订单审核', result: '成功', reason: e.reason || '' }))) }; }
++        throw new BusinessFailure('无订单访问权限。', 403); const directory = this.directoryProvider(), orders = this.state.orders.filter(o => o.status !== '草稿' && o.businessNo && (actor.role === 'super_admin' || actor.hospitalIds?.includes(o.hospitalId) && (actor.role !== 'leader' || o.leaderId === actor.id))), ids = new Set(orders.map(o => o.id)); return { orders: orders.map(o => ({ ...copy(o), salesId: o.ownerSalesId, requestedStages: o.plannedStages.map(s => designStages.indexOf(s)), createdAt: o.created, patientRef: o.patientIdentityRef, version: o.version })), tasks: copy(this.state.tasks.filter(t => ids.has(t.orderId))), hospitals: copy(directory.hospitals.filter(h => actor.role === 'super_admin' || actor.hospitalIds?.includes(h.id))), doctors: copy(directory.doctors.filter(d => orders.some(o => o.doctorId === d.id))), people: copy(directory.people || []), assets: copy(this.state.artifacts.filter(a => actor.permissions.includes('assets:read') && ids.has(a.orderId)).map(a => ({ ...a, name: a.name || '专业提交成果', stage: this.state.tasks.find(t => t.id === a.taskId)?.stage ?? null, sourceFileAvailable: false, revision: 1 }))), events: copy(this.state.events.filter(e => actor.permissions.includes('audit:read') && ids.has(e.orderId)).map(e => ({ ...e, objectId: e.taskId || e.orderId, category: e.type==='order-materials-added'?'订单管理':['assigned','assignment-adjusted','assignee-adjusted','plan-adjusted','assignment-and-plan-adjusted'].includes(e.type) ? '任务分配' : e.taskId ? '任务调度' : '订单审核', result: '成功', reason: e.reason || '' }))) }; }
+     manage(actor, { action, id, version, ...input }) {
+         return this.transaction(() => {
+             const isTask = action === 'assign-task', task = isTask ? this.state.tasks.find(t => t.id === id) : null, o = this.order(actor, task?.orderId || id);
+@@ -225,6 +225,7 @@
+                     o.reason = input.reason;
+                 }
+                 else {
++                    if(!(o.materials||[]).some(f=>/\.(dcm|dicom|zip)$/i.test(f.name)&&f.status==='success'&&f.storage))throw new BusinessFailure('请先补充DICOM格式的CT影像资料。',422);
+                     if (!date(input.confirmedDeliveryDate))
+                         throw new BusinessFailure('请确认有效预计交付时间。');
+                     o.status = '处理中';
+--- a/server/admin/service.mjs
++++ b/server/admin/service.mjs
+@@ -188,7 +188,7 @@
+   if(!file)throw new AdminFailure('文件不存在或不属于此订单。',404);
+   if(file.status!=='success')throw new AdminFailure('文件尚未上传完成。',409);
+   if(file.storage!=='demo-fixture')throw new AdminFailure('原文件内容尚未归档，无法读取预览。',404);
+-  const kind=/\.nii$/i.test(file.name)?0:file.type==='application/pdf'?1:file.type==='image/png'?2:null;
++  const kind=/\.(dcm|dicom)$/i.test(file.name)?3:/\.nii$/i.test(file.name)?0:file.type==='application/pdf'?1:file.type==='image/png'?2:null;
+   if(kind===null)throw new AdminFailure('当前文件格式暂不支持预览。',415);
+   return {file,bytes:fixtureBytes(kind),type:kind===0?'application/octet-stream':file.type};
+  }
+--- /dev/null
++++ b/server/leader/orderExamples.mjs
+@@ -0,0 +1,35 @@
++import {UnifiedBusinessService} from '../unified/service.mjs';
++import {fixtureAttachments} from '../../src/sales/orderFixtures.mjs';
++import {leaderActor} from './service.mjs';
++const source='isolated-order-materials-v38-r4',copy=value=>structuredClone(value);
++const ct=file=>/\.(dcm|dicom)$/i.test(file.name)&&file.status==='success'&&file.storage;
++// Explicit local opt-in only. A staged, additive fixture revision; no production files or historic reviews rewritten.
++export function completeLeaderOrderExamples(service){
++ const auth=service.authService;if(auth?.mode!=='local'||!auth.demoMode||auth.publicOrigin||process.env.NODE_ENV==='production'||process.env.VERCEL)return;
++ service.shared.reload();const original=JSON.stringify(service.shared.state),staged=new UnifiedBusinessService({directoryProvider:service.shared.directoryProvider,now:service.now});staged.state=copy(service.shared.state);let dirty=false;
++ for(const [sellerId,doctorId,prefix] of [['DEMO-R3-sales-east','DEMO-R3-DOCTOR-east','east'],['LEADER-SALES-NORTH','LEADER-DOCTOR-NORTH','north']]){
++  const seller=auth.accounts.find(a=>a.id===sellerId&&a.status==='approved'),doctor=service.institutions.snapshot().doctors.find(d=>d.id===doctorId&&d.status==='审核通过'),hospital=service.institutions.snapshot().hospitals.find(h=>h.id===doctor?.hospitalId),leader=auth.accounts.find(a=>a.id===hospital?.leaderId),engineer=auth.accounts.find(a=>a.id==='LEADER-E-CAD');
++  if(!seller||!doctor||!leader||!engineer)continue;let actor;try{actor=leaderActor(service,leader)}catch{continue;}
++  for(const [key,name,count] of [['draft','颌面骨性结构评估',2],['returned','颌骨缺损重建资料补正',2],['cancelled','术前定位导板规划',1],['completed','颌面结构重建复核',1]]){
++   const id=`ORDER-R4-${prefix}-${key}`;if(staged.state.orders.some(o=>o.id===id))continue;dirty=true;
++   let tick=0;staged.now=()=>service.now()-1200000+(++tick)*1000;const at=()=>new Date(staged.now()).toISOString(),due=new Date(service.now()+14*86400000).toISOString().slice(0,10);
++   let o=staged.save(seller,{order:{id,name,hospitalId:hospital.id,doctorId:doctor.id,department:doctor.department,quantity:1,patientName:['林知予','沈清和','周景宁','许予安'][['draft','returned','cancelled','completed'].indexOf(key)],patientSex:'女',patientIdentityRef:'isolated-r4-'+id,requirements:'依据CT影像核对骨性结构与设计范围。',clinicalRequirements:'依据CT影像核对骨性结构与设计范围。',requestedDueDate:due,plannedStages:['三维重建','CAD设计'].slice(0,count),materials:fixtureAttachments(seller.id,id,at()).map(f=>({...f,uploadedByName:seller.name,synthetic:true,fixtureSource:source}))}},{submit:key!=='draft'});
++   if(key==='returned')staged.manage(actor,{action:'review-order',id,version:o.version,result:'returned',reason:'请补充完整的DICOM格式CT影像序列，需包含全部连续层面及检查日期。'});
++   if(key==='cancelled')staged.transaction(()=>{const row=staged.state.orders.find(r=>r.id===id),before=copy(row);row.status='已取消';row.reason='手术方案调整，需求方确认取消本次订单。';row.updated=at();row.version++;staged.event(seller,row,'订单已取消','order-cancelled',{reason:row.reason,before,after:copy(row)});});
++   if(key==='completed'){
++    staged.manage(actor,{action:'review-order',id,version:o.version,result:'approved',confirmedDeliveryDate:due});let task=staged.state.tasks.find(t=>t.orderId===id);
++    staged.manage(actor,{action:'assign-task',id:task.id,version:task.version,assignee:engineer.id,plannedDate:due});task=staged.state.tasks.find(t=>t.id===task.id);staged.taskCommand(engineer,{id:task.id,version:task.version,action:'start'});task=staged.state.tasks.find(t=>t.id===task.id);staged.taskCommand(engineer,{id:task.id,version:task.version,action:'submit',artifact:{id:'RESULT-'+id,version:'V01'}});
++    staged.transaction(()=>{const t=staged.state.tasks.find(t=>t.orderId===id),a=staged.state.artifacts.find(a=>a.taskId===t.id),row=staged.state.orders.find(r=>r.id===id),time=at(),note='骨性结构及设计范围已核对，审核通过。';Object.assign(a,{reviewStatus:'审核通过',reviewedAt:time,reviewerId:doctor.id,reviewerName:doctor.name,synthetic:true,demoScenario:source,auditOrigin:'isolated-scenario'});t.status='已完成';t.version++;t.updatedAt=time;t.approvedModel={id:a.id,name:'三维重建成果',version:a.version,approvedAt:time,approvedBy:doctor.name};t.review.push({time,actor:doctor.name,status:'审核通过',note,version:a.version,submissionId:a.id,reviewerIdentity:{id:doctor.id,name:doctor.name,role:'doctor'},synthetic:true,demoScenario:source});staged.event({id:doctor.id,name:doctor.name,role:'doctor'},row,'审核通过','review-pass',{taskId:t.id,resultId:a.id,resultVersion:a.version,submissionId:a.id,version:a.version,at:time,reason:note});staged.event(engineer,row,'专业任务已完成','completed',{taskId:t.id});if(staged.state.tasks.some(t=>t.orderId===id&&t.status!=='已完成'))throw Error('Incomplete fixture task');row.status='已完成';row.completedAt=row.updated=at();row.version++;staged.event(actor,row,'订单已完成','order-completed');});
++   }
++   staged.transaction(()=>{for(const name of ['orders','projects','tasks','events','artifacts'])for(const row of staged.state[name].filter(r=>r.id===id||r.orderId===id))Object.assign(row,{demoScenario:source,synthetic:true,auditOrigin:'isolated-scenario'});});
++  }
++ }
++ staged.now=service.now;
++ for(const order of staged.state.orders){
++  if(order.source!=='isolated-shared'||order.materials?.some(ct))continue;
++  dirty=true;const seller=auth.accounts.find(a=>a.id===order.ownerSalesId),at=new Date(service.now()).toISOString();const file=fixtureAttachments(order.ownerSalesId,order.id,at).find(f=>/\.dcm$/i.test(f.name));order.materials||=[];
++  order.materials.push({...file,id:order.materials.some(f=>f.id===file.id)?file.id+':r4':file.id,uploadedByName:seller?.name||'系统',storageOwner:order.ownerSalesId,synthetic:true,fixtureSource:source});order.version++;order.updated=at;
++  staged.event({id:'system-order-materials-r4',name:'系统',role:'system'},order,'订单资料附件已更新','order-materials-added',{reason:'已补充DICOM格式CT影像。',fileIds:[file.id],synthetic:true,demoScenario:source,auditOrigin:'isolated-scenario'});
++ }
++ if(dirty)service.shared.transaction(()=>{if(JSON.stringify(service.shared.state)!==original)throw Error('Order examples changed concurrently');service.shared.state=staged.state;return {ok:true}});
++}
+--- a/server/leader/demo.mjs
++++ b/server/leader/demo.mjs
+@@ -1,3 +1,4 @@
++import {completeLeaderOrderExamples} from './orderExamples.mjs';
+ import {randomBytes} from 'node:crypto';
+ import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+ import {join} from 'node:path';
+@@ -56,7 +57,7 @@
+   const id='LEADER-V38-'+prefix+key;service.shared.reload();if(service.shared.state.orders.some(o=>o.id===id))continue;
+   const priorClock=service.shared.now;let tick=0;if(state==='review-returned')service.shared.now=()=>service.now()-300000+(++tick)*1000;
+   try{
+-  let order=service.shared.save(seller,{order:{id,name,hospitalId:hospital.id,doctorId:doctor.id,department:doctor.department,quantity:1,patientName:['苏予宁','林清禾','周承安'][specs.findIndex(s=>s[0]===key)%3],patientSex:'女',patientIdentityRef:'protected-leader-'+key,requirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',clinicalRequirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',requestedDueDate:day(21),plannedStages:stages.slice(0,count),materials:fixtureAttachments(seller.name,id,new Date(service.now()).toISOString())}},{submit:true});
++  let order=service.shared.save(seller,{order:{id,name,hospitalId:hospital.id,doctorId:doctor.id,department:doctor.department,quantity:1,patientName:['苏予宁','林清禾','周承安'][specs.findIndex(s=>s[0]===key)%3],patientSex:'女',patientIdentityRef:'protected-leader-'+key,requirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',clinicalRequirements:'区分健侧、患侧及骨缺损区域，完成术前三维结构评估。',requestedDueDate:day(21),plannedStages:stages.slice(0,count),materials:fixtureAttachments(seller.id,id,new Date(service.now()).toISOString()).map(file=>({...file,uploadedByName:seller.name,storageOwner:seller.id,synthetic:true,fixtureSource:source}))}},{submit:true});
+   if(state==='returned')service.shared.manage(actor,{action:'review-order',id,version:order.version,result:'returned',reason:'请补充影像检查日期及需重建的解剖范围。'});
+   if(!['pending','returned'].includes(state)){
+    const due=state==='risk'?day(-2):day(14);
+@@ -81,4 +82,5 @@
+   }finally{service.shared.now=priorClock;}
+  }
+  }
++ completeLeaderOrderExamples(service);
+ }
+--- /dev/null
++++ b/tests/leader-followup-r4.test.mjs
+@@ -0,0 +1,19 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {AuthService} from '../server/auth/service.mjs';
++import {AdminService} from '../server/admin/service.mjs';
++import {seedSuperAdmin} from '../server/admin/seedAccount.mjs';
++import {leaderActor,leaderSnapshot,leaderCommand} from '../server/leader/service.mjs';
++import {completeLeaderOrderExamples} from '../server/leader/orderExamples.mjs';
++import {fixtureAttachments,fixtureBytes} from '../src/sales/orderFixtures.mjs';
++import {readDicomCT} from '../src/sales/business/dicomImage.mjs';
++const time=Date.parse('2026-11-30T08:00:00Z');
++function setup(t){const dir=mkdtempSync(join(tmpdir(),'cv-leader-r4-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));const auth=new AuthService({directory:join(dir,'auth'),mode:'local',demoMode:true,now:()=>time});auth.seedLocal();seedSuperAdmin(auth,{enabled:true});const service=new AdminService({directory:join(dir,'admin'),authService:auth,now:()=>time,leaderExamples:true});return {auth,service,leader:auth.accounts.find(a=>a.id==='ADM-L01'),seller:auth.accounts.find(a=>a.id==='DEMO-R3-sales-east')};}
++test('DICOM CT fixture has file meta, signed pixels, explicit encoding and bounded read-only decoding',()=>{const bytes=fixtureBytes(3),image=readDicomCT(bytes.buffer);assert.equal(new TextDecoder().decode(bytes.slice(128,132)),'DICM');assert.equal(image.format,'DICOM CT');assert.deepEqual([image.x,image.y,image.z],[128,128,1]);assert.equal(image.values.length,16384);assert(Math.min(...image.values)<0);assert(Math.max(...image.values)>500);assert.throws(()=>readDicomCT(bytes.buffer.slice(0,400)),/不完整|不受支持/);const forged=new Uint8Array(132);assert.throws(()=>readDicomCT(forged.buffer),/DICOM文件头/);const files=fixtureAttachments('sales','order','2026-11-30');assert.deepEqual(files.slice(0,3).map(f=>f.name),['影像资料.nii','需求说明.pdf','附件说明图.png']);assert.equal(files[3].type,'application/dicom');assert.equal(files[3].category,'imaging');assert.equal(files[3].size,bytes.length);});
++test('both leaders have every visible order state; all sales states retain linked CT attachments and completion proof',t=>{const {service:s,auth,leader,seller}=setup(t);for(const id of ['ADM-L01','ADM-L02']){const d=leaderSnapshot(s,auth.accounts.find(a=>a.id===id));assert.deepEqual([...new Set(d.orders.map(o=>o.status))].sort(),['待审核','审核退回','处理中','已完成','已取消'].sort());for(const o of d.orders){const f=o.materials.find(f=>/\.dcm$/i.test(f.name)&&f.status==='success');assert(f);assert.equal(f.storageOwner||f.uploadedBy,o.ownerSalesId);}}const sale=s.shared.salesSnapshot(seller);assert(sale.orders.some(o=>o.status==='草稿'));const done=leaderSnapshot(s,leader).orders.find(o=>o.id==='ORDER-R4-east-completed'),tasks=s.shared.state.tasks.filter(t=>t.orderId===done.id);assert(tasks.every(t=>t.status==='已完成'));assert(tasks.every(t=>s.shared.state.artifacts.some(a=>a.taskId===t.id&&a.reviewStatus==='审核通过'&&a.locked)));assert(s.shared.state.events.some(e=>e.orderId===done.id&&e.type==='review-submit'));assert(s.shared.state.events.some(e=>e.orderId===done.id&&e.type==='review-pass'&&e.synthetic));assert(s.shared.state.events.some(e=>e.orderId==='ORDER-R4-east-cancelled'&&e.type==='order-cancelled'));assert.match(sale.orders.find(o=>o.id==='ORDER-R4-east-returned').reason,/DICOM格式CT影像序列/);});
++test('all prepared CT files are readable under existing exact-order authorization',t=>{const {service:s,auth,leader}=setup(t),actor=leaderActor(s,leader),orders=leaderSnapshot(s,leader).orders;for(const o of orders){const file=o.materials.find(f=>/\.dcm$/i.test(f.name)),result=s.orderAttachment(actor,o.id,file.id);assert.equal(result.type,'application/dicom');assert.equal(readDicomCT(result.bytes.buffer).x,128);}const foreign=leaderSnapshot(s,auth.accounts.find(a=>a.id==='ADM-L02')).orders[0];assert.throws(()=>s.orderAttachment(actor,foreign.id,foreign.materials.find(f=>/\.dcm$/i.test(f.name)).id),e=>[403,404].includes(e.status));});
++test('CT backfill is idempotent and preserves names, business identity, status, ownership and medical histories',t=>{const {service:s}=setup(t);s.shared.transaction(()=>{const o=s.shared.state.orders.find(o=>o.id==='LEADER-V38-pending-1');o.materials=o.materials.filter(f=>!/\.dcm$/i.test(f.name));o.name='已由用户确认的手术项目';});const before=structuredClone(s.shared.state),old=before.orders.find(o=>o.id==='LEADER-V38-pending-1');completeLeaderOrderExamples(s);const current=s.shared.state.orders.find(o=>o.id===old.id);for(const key of ['name','id','businessNo','status','ownerSalesId','leaderId','created','projectId'])assert.equal(current[key],old[key]);assert.deepEqual(s.shared.state.tasks,before.tasks);assert.deepEqual(s.shared.state.artifacts,before.artifacts);assert.deepEqual(s.shared.state.events.filter(e=>['review-submit','review-pass','review-return','order-review'].includes(e.type)),before.events.filter(e=>['review-submit','review-pass','review-return','order-review'].includes(e.type)));assert.equal(current.version,old.version+1);const stable=structuredClone(s.shared.state);completeLeaderOrderExamples(s);assert.deepEqual(s.shared.state,stable);});
++test('missing CT cannot be accepted, return has explicit correction reason and keeps the original number',t=>{const {service:s,leader}=setup(t);s.shared.transaction(()=>{const o=s.shared.state.orders.find(o=>o.id==='LEADER-V38-pending-1');o.materials=o.materials.filter(f=>!/\.dcm$/i.test(f.name));});let o=s.shared.state.orders.find(o=>o.id==='LEADER-V38-pending-1');const number=o.businessNo;assert.throws(()=>leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2026-12-15'}),e=>e.status===422&&e.message.includes('DICOM'));assert(!s.shared.state.projects.some(p=>p.orderId===o.id));leaderCommand(s,leader,{action:'review-order',id:o.id,version:o.version,result:'returned',reason:'请补充完整的DICOM格式CT影像序列。'});o=s.shared.state.orders.find(row=>row.id===o.id);assert.equal(o.businessNo,number);assert.equal(o.status,'审核退回');});
+--- a/tests/unified-business.test.mjs
++++ b/tests/unified-business.test.mjs
+@@ -5,6 +5,7 @@
+ import {join} from 'node:path';
+ import {UnifiedBusinessService} from '../server/unified/service.mjs';
+ import {AdminService} from '../server/admin/service.mjs';
++import {fixtureAttachments} from '../src/sales/orderFixtures.mjs';
+ import {orderNumber} from '../src/sales/orderNumber.mjs';
+ 
+ const now=Date.parse('2026-11-20T10:00:00+08:00');
+@@ -13,7 +14,7 @@
+ const designer={id:'engineer-a',name:'工程账号',role:'designer',status:'approved',permissions:['projects:own']};
+ const directory={hospitals:[{id:'H-A',name:'江淮协同医院',departments:['骨科'],leaderId:admin.id}],doctors:[{id:'doctor-a',name:'周明哲',hospitalId:'H-A',department:'骨科',salesId:seller.id,status:'审核通过'}],salesScopes:{'sales-a':['H-A'],'sales-b':['H-A']},engineers:[{id:designer.id,name:designer.name,stages:[0,1,2,3],status:'已启用'}],people:[]};
+ function setup(t){const path=mkdtempSync(join(tmpdir(),'cv-unified-'));t.after(()=>rmSync(path,{recursive:true,force:true}));const service=new UnifiedBusinessService({directory:path,directoryProvider:()=>directory,now:()=>now});return{service,path}}
+-function draft(id='order-a'){return{id,name:'颌面修复规划',hospitalId:'H-A',doctorId:'doctor-a',department:'骨科',caseId:'case-a',quantity:1,patientName:'沈嘉宁',patientSex:'女',patientIdentityRef:'protected-patient-reference',service:'三维重建及数字模型',requirements:'术前结构评估',clinicalRequirements:'术前结构评估',requestedDueDate:'2026-12-10',plannedStages:['三维重建','CAD设计','有限元分析','3D打印'],materials:[{id:'protected-file-reference',name:'影像.nii',category:'imaging',storage:'browser',status:'success'}]}}
++function draft(id='order-a'){return{id,name:'颌面修复规划',hospitalId:'H-A',doctorId:'doctor-a',department:'骨科',caseId:'case-a',quantity:1,patientName:'沈嘉宁',patientSex:'女',patientIdentityRef:'protected-patient-reference',service:'三维重建及数字模型',requirements:'术前结构评估',clinicalRequirements:'术前结构评估',requestedDueDate:'2026-12-10',plannedStages:['三维重建','CAD设计','有限元分析','3D打印'],materials:fixtureAttachments(seller.id,id,new Date(now).toISOString())}}
+ function approve(service,o){service.manage(admin,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2026-12-10'});return service.salesSnapshot(seller).orders.find(r=>r.id===o.id)}
+ test('draft is visible only to its sales owner; every management role sees it only after actual submission',t=>{
+  const{service:s}=setup(t);let o=s.save(seller,{order:draft('private-draft')});
+--- a/tests/unified-business-http.test.mjs
++++ b/tests/unified-business-http.test.mjs
+@@ -8,7 +8,7 @@
+ import {seedSuperAdmin} from '../server/admin/seedAccount.mjs';
+ import {AdminService} from '../server/admin/service.mjs';
+ import {adminHandler} from '../server/admin/http.mjs';
+-import {fixtureBytes} from '../src/sales/orderFixtures.mjs';
++import {fixtureBytes,fixtureAttachments} from '../src/sales/orderFixtures.mjs';
+ import {UnifiedBusinessService} from '../server/unified/service.mjs';
+ 
+ test('real HTTP sessions → sales submit → leader decision → administrator supervision → assigned designer projection, with CSRF and role enforcement',async t=>{
+@@ -40,7 +40,7 @@
+  assert(!(await sale('/api/admin/business/directory')).body.orderDoctors.some(d=>d.id==='http-new-doctor'));
+  const preview=await management('/api/admin/preview/'+proofFiles[0].id);assert.equal(preview.status,200);assert(preview.body.byteLength>0);assert.equal((await anonymous('/api/admin/preview/'+proofFiles[0].id)).status,401);
+  assert.equal((await management('/api/admin/command',{action:'review-doctor',id:'http-new-doctor',version:1,result:'approved',basis:'QA-HTTP-DOCTOR'})).status,200);assert((await sale('/api/admin/business/directory')).body.orderDoctors.some(d=>d.id==='http-new-doctor'));
+- const order={id:'http-order',name:'联合修复业务',hospitalId:'http-hospital',doctorId:'http-doctor',department:'骨科',quantity:1,patientName:'沈嘉宁',patientSex:'女',patientIdentityRef:'encrypted-test-reference',service:'数字模型',clinicalRequirements:'术前结构评估',due:'2027-12-20',plannedStages:['三维重建','CAD设计','有限元分析','3D打印'],materials:[{id:'private-file',name:'影像.nii',category:'imaging',status:'success',storage:'browser'}]};
++ const order={id:'http-order',name:'联合修复业务',hospitalId:'http-hospital',doctorId:'http-doctor',department:'骨科',quantity:1,patientName:'沈嘉宁',patientSex:'女',patientIdentityRef:'encrypted-test-reference',service:'数字模型',clinicalRequirements:'术前结构评估',due:'2027-12-20',plannedStages:['三维重建','CAD设计','有限元分析','3D打印'],materials:fixtureAttachments(sales.id,'http-order','2026-11-30T08:00:00Z')};
+  const saved=await sale('/api/admin/business/save',{order});assert.equal(saved.status,200);assert.equal(saved.body.businessNo,null);
+  const submissions=await Promise.all(Array.from({length:5},()=>sale('/api/admin/business/submit',{order:saved.body,version:saved.body.version})));
+  assert.ok(submissions.every(r=>r.status===200));assert.equal(new Set(submissions.map(r=>r.body.businessNo)).size,1);const number=submissions[0].body.businessNo;
+--- a/tests/unified-business-projections.test.mjs
++++ b/tests/unified-business-projections.test.mjs
+@@ -4,6 +4,7 @@
+ import {mkdtemp,rm} from 'node:fs/promises';
+ import {tmpdir} from 'node:os';
+ import {pathToFileURL} from 'node:url';
++import {fixtureAttachments} from '../src/sales/orderFixtures.mjs';
+ import {UnifiedBusinessService} from '../server/unified/service.mjs';
+ const temp=await mkdtemp(tmpdir()+'/cv-unified-projections-');
+ async function bundle(path,name){const outfile=temp+'/'+name+'.mjs';await build({entryPoints:[path],bundle:true,platform:'node',format:'esm',outfile});return import(pathToFileURL(outfile));}
+@@ -13,7 +14,7 @@
+ test('a shared project expands to four independent task rows and searches only its visible business number',()=>{
+  const actor={id:'sales',name:'李明',role:'sales',status:'approved',permissions:['sales:landing']},admin={id:'admin',name:'负责组长',role:'leader',hospitalIds:['H'],status:'approved',permissions:['orders:read','orders:review','tasks:assign']},engineer={id:'engineer',name:'已授权工程师',role:'designer',status:'approved',permissions:['projects:own']};
+  const service=new UnifiedBusinessService({directoryProvider:()=>({salesScopes:{sales:['H']},hospitals:[{id:'H',name:'江淮协同医院',departments:['骨科'],leaderId:admin.id}],doctors:[{id:'D',hospitalId:'H',department:'骨科',salesId:actor.id,status:'审核通过'}],engineers:[{id:engineer.id,name:engineer.name,stages:[0,1,2,3],status:'已启用'}]})});
+- const o=service.save(actor,{order:{id:'internal-order',name:'颌面业务',hospitalId:'H',department:'骨科',doctorId:'D',quantity:1,patientName:'合成身份',patientSex:'女',patientIdentityRef:'private-ref',service:'数字模型',clinicalRequirements:'术前结构评估',due:'2027-12-31',plannedStages:['3D打印','CAD设计','有限元分析','三维重建'],materials:[{name:'影像.nii',category:'imaging',status:'success',storage:'browser'}]}},{submit:true});
++ const o=service.save(actor,{order:{id:'internal-order',name:'颌面业务',hospitalId:'H',department:'骨科',doctorId:'D',quantity:1,patientName:'合成身份',patientSex:'女',patientIdentityRef:'private-ref',service:'数字模型',clinicalRequirements:'术前结构评估',due:'2027-12-31',plannedStages:['3D打印','CAD设计','有限元分析','三维重建'],materials:fixtureAttachments(actor.id,'internal-order','2026-11-30T08:00:00Z')}},{submit:true});
+  service.manage(admin,{action:'review-order',id:o.id,version:o.version,result:'approved',confirmedDeliveryDate:'2027-12-31'});
+  for(const task of service.state.tasks)service.manage(admin,{action:'assign-task',id:task.id,version:task.version,assignee:engineer.id,plannedDate:'2027-12-30'});
+  const snapshot=service.designerSnapshot(engineer),projects=pm.projectsFor(snapshot.tasks,snapshot.events),f={...pm.defaultFilters(),range:['','']};
+--- /dev/null
++++ b/docs/leader/v38/UI_UX_R4.md
+@@ -0,0 +1,46 @@
++# 业务组长订单与CT资料修订（leader-r4）
++
++2026-11-30，基于当前leader-r3工作目录。仅本地修改、构建与浏览器验收，未Git Push、未线上部署。
++
++## 本次六项修改
++
++1. 首页待审核和二级订单管理共用同一份12列表头；首页待分配和任务调度共用同一份10列表头。二级调度仅额外包含行首展开箭头；顺序不再分叉。最近更新时间位于创建时间前。
++2. 删除列表上方的待审核数量、任务/涉及订单数量、“查看全部范围”等范围说明，不新增替代说明行。待审核、未分配等范围由原有实际筛选值呈现，重置仍可恢复完整列表。
++3. 受理/退回/分配弹窗均显示订单编号、手术项目名称、医院、医生、患者、设计阶段六项定位信息；不复制整个概览。
++4. 订单概览最后一行依次为最近更新时间、预计交付时间、创建时间，保持三列布局。
++5. 当前63笔本地准备订单均有DICOM CT附件，覆盖全部状态。销售包含草稿及另外五态；组长不越权读取销售草稿，其余五态均有可筛选记录。补充明确的DICOM连续层面/检查日期退回意见，以及独立的已完成、已取消、草稿完整场景。缺少DICOM CT文件或序列包时，服务端拒绝受理，不创建项目。
++6. 弹窗实际测量：Label到Value8px，摘要行间24px，表单块间24px、Label到控件8px，普通文本与阶段Tag的值起点一致。720/1000高度固定Footer仍可见；样式只作用于组长组件。
++
++预计交付时间是**组长本次受理时确认的承诺日期**，销售提交的是期望完成时间，二者不是重复录入同一个字段。弹窗六项只读信息用于核对当前操作的订单；该日期是本次需要确认的新值，后续各阶段计划不得晚于它。
++
++## 文件与数据真实性
++
++- CT附件是可解析的DICOM二进制，不是改名的NIfTI或空文件。文件Meta通过独立pydicom解析，Modality=CT、Explicit VR Little Endian、128×128、16位有符号像素；像素范围和字节数已验证。无真实患者身份，是本地合成格式样本，不代表完整临床CT检查或医学审核依据。
++- 保留NIfTI预览，新增未压缩DICOM CT只读预览；两端读取同一订单、同一附件，销售的文件归属使用真实Account ID，新初始化与存量补齐均校验。格式栏统一显示DICOM。压缩序列和其他不支持的编码明确反馈，不显示空白iframe。单层文件不显示无效的层号滑块。
++- 原55笔订单的编号、状态、责任人及其他业务字段保持；只追加CT、更新updated和version。原30项目、69任务、18成果、273事件逐条保留。新加8笔明确隔离准备订单；已完成场景拥有自己的提交、审核、正式成果锁定链路，没有改写原有医疗记录。影像来源、合成标记和维护事件保留在内部数据，不在业务名称追加演示后缀。
++- 当前仍是本地认证和存储原型；真实跨设备影像归档、压缩影像服务、PACS及生产医学审核仍属原接入边界。新单三种来源继续共用既有医学影像必传校验，受理时进一步检查DICOM CT存在性；存在文件与格式正确不等于医学完整性。
++
++格式依据：[DICOM PS3.10文件格式](https://dicom.nema.org/medical/dicom/current/output/chtml/part10/chapter_7.html)、[PS3.5 Explicit VR Little Endian](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.2.html)。[独立解析结果](r4-evidence/dicom-validation.json)不冒称完整IOD或医学有效性认证。
++
++## 验证与证据
++
++| 项目 | 证据 |
++|---|---|
++| 同序12列订单表 | [截图](r4-evidence/orders-columns.png)；首页与二级表头逐项比较一致 |
++| 同序10列任务调度 | [截图](r4-evidence/tasks-columns.png)；保留原生展开箭头 |
++| 六项身份和统一间距 | [弹窗](r4-evidence/accept-dialog-aligned.png)、[720高度](r4-evidence/accept-dialog-height-720.png)、[测量坐标](r4-evidence/browser-results.json) |
++| 概览时间字段顺序 | [截图](r4-evidence/order-overview-time-order.png) |
++| 各订单状态 | 证据目录含待审核、审核退回、处理中、已完成、已取消逐项筛选截图 |
++| 明确的CT补正意见 | [退回订单](r4-evidence/ct-correction-reason.png) |
++| 同一份CT两端可预览 | [业务组长](r4-evidence/leader-ct-preview.png)、[销售](r4-evidence/sales-ct-preview.png)；实际canvas尺寸128×128且读取到非零像素 |
++| Light/Dark与1440/1920 | 证据目录含两主题两尺寸的订单列表与受理弹窗；Header不位移、页面无额外横向溢出 |
++| 数据保护 | [原编号、状态和医疗历史保留](r4-evidence/main-data-preservation.json) |
++| 非本轮页面保护 | [冻结校验](r4-evidence/frozen-verification.json)，只允许组长及明确附件适配改动 |
++
++TypeScript与Vite构建通过；相关20项测试通过，浏览器7组通过，均无pageerror。完整套件351项、339通过、12项历史失败，失败名称与上一轮完全一致，无新增失败；见[测试说明](r4-evidence/test-summary.json)。旧链路测试使用标准CT测试附件更新，不放宽本轮受理条件，不修改无关历史失败。
++
++## 本轮文件与规范
++
++[修改清单](CHANGE_FILES_R4.json)与[本轮Diff](source-changes-r4.patch)。现行一致性规范、组件规则、字段字典、组长交接均已修改冲突条款；R3验收明确标记为历史记录并指向本轮。
++
++[本地预览](http://127.0.0.1:5278/#leader/home)，仅本机可访问，原头像和登录入口保持。
+--- a/docs/leader/v38/UI_UX_R3.md
++++ b/docs/leader/v38/UI_UX_R3.md
+@@ -1,6 +1,8 @@
+ # 业务组长端 UI/UX 与任务调度专项交付（leader-r3）
+ 
+ 日期：2026-11-30。基准为 `CliniVol-A-V3.8-20261130-leader-r2`；实际工作目录为 `clinivol-a-v38-sales-designer`。保留原未提交修改，不执行 Git Push、线上部署或线上数据变更。
++
++> 本文为leader-r3历史验收；表头简化、范围说明、时间顺序等已被[leader-r4修订](UI_UX_R4.md)替代，当前按R4执行。
+ 
+ ## 已完成的页面与流程
+ 
+--- a/docs/leader/v38/HANDOFF.md
++++ b/docs/leader/v38/HANDOFF.md
+@@ -16,7 +16,7 @@
+ ## 页面和业务
+ 
+ - 工作台五项统计使用明确订单/任务单位，点击后同口径筛选全部授权历史；待审核与待分配摘要按订单组织，各最多7条。
+-- leader-r3订单表为8列、首页摘要保留完整字段；组长专项仅冻结编号与操作列，其余端保持原固定规则。日期筛选、动态分页和详情四张Card沿用A规范。退回原因与受理交期必填，取消不保存。
++- leader-r4订单表与首页待审核共用12列，调度与首页待分配共用10列；组长专项仅冻结编号与操作列，其余端保持原固定规则。日期筛选、动态分页和详情四张Card沿用A规范。退回原因与受理交期必填，取消不保存。
+ - 调度一笔受理订单一行，可展开实际任务，阶段固定排序；负责人搜索、真实工作量参考、计划交期校验。未开始任务允许调整，已有分配调整必填原因并记录前后快照。开始后不提供普通重新分配。
+ - 可以预分配下游，但未通过和锁定的上游正式成果仍阻止开始；组长只能看审核历史，没有医学审核写权。
+ - 保存失败保留输入，409提供加载最新版本；不把请求失败当成功。通知读取同一授权事件并按当前待处理状态、临近交期和上游阻塞投影，按稳定ID去重；不再把全部历史事件作为通知。
+@@ -40,3 +40,5 @@
+ 测试结果、跨角色ID证据、截图矩阵、冻结文件哈希与本轮Diff见本目录的验收报告和证据文件。历史测试失败与本轮测试分开列明，不将旧快照失败标成通过。
+ 
+ 最新leader-r3专项字段、交互、验收证据与本轮变更见[UI_UX_R3.md](UI_UX_R3.md)。
++
++当前以[leader-r4修订](UI_UX_R4.md)为准：同序表头、移除范围说明、六项身份弹窗、统一间距，以及CT资料和全状态补齐。
+--- a/docs/product/field-dictionary.md
++++ b/docs/product/field-dictionary.md
+@@ -481,3 +481,9 @@
+ | riskReasons | 逾期、未分配、任务退回、上游阻塞的计算提示，不写入Task.status；待排期不算逾期 |
+ 
+ 业务组长通过#leader/home和GET /api/admin/business/leader进入，使用自身有效AuthService会话，不使用localLeaderActor，不允许超级管理员伪装。四端展示同一个Order.businessNo，内部Order/Project/Task身份独立。生产身份服务、影像归档和专业审核写入仍需接入。
++
++### 业务组长订单字段与CT资料（2026-11-30 leader-r4）
++
++组长首页待审核与订单管理共用：订单编号、手术项目名称、医院、科室、医生、患者、设计阶段、订单状态、最近更新时间、创建时间、预计交付时间、操作。首页待分配与任务调度共用：订单编号、手术项目名称、医院、科室、患者、设计阶段、分配进度、当前状态、预计交付时间、操作。概览最后一行改为最近更新时间、预计交付时间、创建时间，时间字段分别取updated、confirmedDeliveryDate、created。
++
++CT附件仍属于Order.materials，category=imaging，DICOM MIME为application/dicom，界面格式为DICOM。准备文件内部记录synthetic/fixtureSource；不混淆患者真实影像和合成格式样本。系统补齐保留原文件、编号、状态和全部医疗历史，只追加附件、递增version并刷新updated；维护事件类型为order-materials-added，归订单管理。已保存医学影像是三种销售提交来源的共同校验；组长受理前进一步要求DICOM CT文件/序列包存在。格式及存在性不等于医学完整性，完整序列与检查日期仍可能需要审核退回补正。
+--- a/design-system/ui-ux-consistency.md
++++ b/design-system/ui-ux-consistency.md
+@@ -369,22 +369,22 @@
+ - 操作角色/开关时仅联动待保存配置；保存变更先显示确认，服务端成功后才更新实际授权并反馈。旧记录不一致时使用字段区警告，明确原授权仍有效；不得将预览配置伪装成实际已授权。待审核原权限申请须先处理，不自动覆盖。
+ - 管理权限与职业能力分离，不显示CAD/三维重建等职业开关；不因为管理员全开就允许日常受理或专业任务分配绕过负责组长。固定footer、32px组间/12px标题内容间/8px标签控件间距继续执行，仅作用于成员Drawer。默认筛选在职，离职归档需确认并完成业务交接，重新入职需本人核验后重新审核。
+ 
+-## 业务组长端（2026-11-30，leader-r3专项）
++## 业务组长端（2026-11-30，leader-r4修订）
+ 
+ 业务组长复用稳定的 GlobalHeader（56px）、Sidebar（224/64px）、24px安全边距、PageBack、TDesign Card/Table/RangeControl。一级菜单为工作台、订单管理、任务调度。无专业岗位的组长默认进入，有职业工作台的组长通过账号菜单进入；实际会话、当前订单负责关系、区域及三项必要权限缺一不可，不能以管理员会话代替。
+ 
+ 首页五张等高统计卡：待审核订单（订单数）、待分配任务（任务数）、进行中订单（订单数）、审核退回任务（任务数）、交付风险（确认交期已过的处理中订单数）。统计及跳转共用同口径、覆盖全部授权历史。下面继续为两张全宽纵向Card：待审核订单、待分配任务；各最多7笔真实订单，无分页器、无固定高度、不补空行。待审核按当前提交时间升序、稳定ID次序，重提按本次提交时间排队；待分配按逾期优先、确认交期升序、创建时间与稳定ID排序。
+ 
+-- 待审核摘要：订单编号｜手术项目名称｜医院｜科室｜医生｜患者｜设计阶段｜订单状态｜创建时间｜预计交付时间｜操作（查看详情）。创建时间来自created，待审核交期为待排期。
++- 待审核摘要：订单编号｜手术项目名称｜医院｜科室｜医生｜患者｜设计阶段｜订单状态｜最近更新时间｜创建时间｜预计交付时间｜操作（查看详情）。创建时间来自created，待审核交期为待排期。
+ - 待分配摘要：订单编号｜手术项目名称｜医院｜科室｜患者｜设计阶段｜分配进度｜当前状态｜预计交付时间｜操作（分配任务）。按订单聚合，分配进度为真实已分配/总任务数；入口直接进入调度、定位并展开该订单。
+-- 二级订单管理：订单编号｜手术项目名称｜医院｜患者｜设计阶段｜订单状态｜预计交付时间｜操作。其余身份字段保留详情，不机械复制管理员的完整列。
+-- 任务调度：行首展开箭头＋订单编号｜手术项目名称｜医院｜设计阶段｜分配进度｜当前状态｜预计交付时间｜操作（仅查看详情）。箭头只展开任务，不跳详情。
+-
+-上述组长表为本轮明确的固定列例外：只固定订单编号和操作列，调度另用TDesign原生展开箭头；中间内容可单层横向滚动。1440宽度完整列表优先完整可见，医院合理省略并带Tooltip，不能缩小字号或行高塞列。其他端仍执行前三列及末列冻结。操作表头和首项操作实际文字起点一致，编号深色左对齐，表格阶段Icon-only、状态用既有Tag。
+-
+-订单筛选顺序为订单编号、订单创建时间、医院、科室、设计阶段、订单状态、重置筛选；近3/6/12个月与自定义共用RangeControl，全部为真实选项，AND筛选先于动态分页，默认及重置近三个月。历史未完成订单可通过全部历史待办入口或“包含更早订单”明确找到，不静默扩大接口授权。返回恢复筛选、分页、展开与滚动，上下文按账号隔离。
+-
+-详情保持订单概览、资料附件、设计阶段、操作记录四张纵向Card。概览三列五行：①订单编号/手术项目名称/医院；②科室/医生/患者；③设计阶段/订单状态/负责组长；④需求数量/设计需求（跨两列）；⑤预计交付时间/创建时间/最近更新时间。同排顶部对齐，Label/Value间8px、行间24px。ClinicalReadOnly和受控附件不重做。阶段卡标题为01 三维重建等普通标题。审核动作放概览标题右侧，主操作在右。受理成功明确显示实际任务数量及“去分配任务”，进入调度定位展开；退回原因必填，重提保留原号。
++- 二级订单管理与首页待审核摘要共用同一份12列表头配置、顺序和字段来源，包含最近更新时间、创建时间和预计交付时间；不再采用精简8列。首页只限制最多7条，完整列表使用动态分页。
++- 任务调度与首页待分配摘要共用同一份10列配置：订单编号｜手术项目名称｜医院｜科室｜患者｜设计阶段｜分配进度｜当前状态｜预计交付时间｜操作。完整列表增加原生行首展开箭头；首页操作定位分配，完整列表操作仅查看详情。箭头不跳详情。
++
++上述组长表为本轮明确的固定列例外：只固定订单编号和操作列，调度另用TDesign原生展开箭头；中间内容可单层横向滚动。首页与完整列表按同序完整字段展示；宽表允许单层横向滚动，医院合理省略并带Tooltip，不能缩小字号或行高塞列。其他端仍执行前三列及末列冻结。操作表头和首项操作实际文字起点一致，编号深色左对齐，表格阶段Icon-only、状态用既有Tag。
++
++订单筛选顺序为订单编号、订单创建时间、医院、科室、设计阶段、订单状态、重置筛选；近3/6/12个月与自定义共用RangeControl，全部为真实选项，AND筛选先于动态分页，默认及重置近三个月。历史未完成订单可通过全部历史待办入口或RangeControl自定义时间找到，不静默扩大接口授权。返回恢复筛选、分页、展开与滚动，上下文按账号隔离。
++
++详情保持订单概览、资料附件、设计阶段、操作记录四张纵向Card。概览三列五行：①订单编号/手术项目名称/医院；②科室/医生/患者；③设计阶段/订单状态/负责组长；④需求数量/设计需求（跨两列）；⑤最近更新时间/预计交付时间/创建时间。同排顶部对齐，Label/Value间8px、行间24px。ClinicalReadOnly和受控附件不重做。阶段卡标题为01 三维重建等普通标题。审核动作放概览标题右侧，主操作在右。受理成功明确显示实际任务数量及“去分配任务”，进入调度定位展开；退回原因必填，重提保留原号。完整列表不显示“待审核订单：N笔/待分配任务：N项、涉及M笔/查看全部范围”等范围说明；待办范围通过实际筛选值反映，不额外增加说明行。
+ 
+ 展开表为设计阶段、当前任务状态、任务负责人、计划完成时间、上游执行条件、操作，按真实阶段排序。父表保留全量申请阶段，子任务筛选时说明“当前显示N项符合条件的任务，共M项专业任务”，可切换查看全部任务；此切换只影响显示，不改关联或状态。
+ 
+@@ -393,3 +393,7 @@
+ 首次分配、只换负责人、只改计划、同时修改分别保存真实事件与前后值；已有分配调整必填原因，执行后不能普通改分配。Dialog固定Footer、Body滚动，Loading防重、失败保留输入、409载入最新记录。成功写入后的快照刷新失败单独提示，不伪装保存失败。任务Drawer保持固定Footer、键盘焦点和精确成果权限。
+ 
+ 通知只投影当前待审核/重提、最近有效分配结果、成果退回、上游阻塞与临近/超过确认交期，按优先级排序。复用事件稳定ID，派生提醒用稳定条件ID，不制造第二条业务事件；未读按当前账号实际未读集合计算，自己执行的结果不计未读，本地已读跨刷新保存。轮询和本地已读不是生产推送与跨设备通知服务。
++
++受理、退回与分配弹窗仅保留六项身份摘要：订单编号、手术项目名称、医院、医生、患者、设计阶段。摘要用于核对操作对象，不复制整个订单概览；预计交付时间是在受理时确认的承诺日期，区别于销售期望完成时间。摘要两列，Label/Value间8px、字段行间24px，Value最小24px并与阶段Tag顶端对齐，正文表单块间24px、Label/控件间8px；只作用于leader-command，固定Footer不变。
++
++本地准备数据的所有订单状态必须有DICOM CT附件，不只补待审核。销售包含草稿、待审核、审核退回、处理中、已完成、已取消；组长按原权限不看销售草稿，其余五态必须可筛选。CT补齐以显式local/demo初始化执行，保留原附件及Order/Project/Task/Artifact/Review和历史身份，仅更新补齐记录的materials、updated、version并记录系统维护事件。文件须为可解析的真实DICOM二进制，不能将NIfTI或空文件改扩展名；合成来源只作内部标识，不在业务名称中添加演示后缀。受理前校验DICOM CT文件或序列包存在，缺失则退回补正，不生成项目。新返回样例意见具体说明DICOM格式、连续层面与检查日期；已完成样例包含明确隔离的提交、审核和成果锁定链路，不改原医学记录。
+--- a/design-system/component-rules.md
++++ b/design-system/component-rules.md
+@@ -207,7 +207,13 @@
+ 
+ - 新页面位于src/leader，样式仅作用于leader-app及专用Dialog/Drawer。继承当前A方案Card 6px、24px安全边距、标题和字段Token，不改Header及专业界面。
+ - AdminTable新增可选expandedRow、expandedRowKeys、onExpandChange；默认行为不变。调度使用原生行首箭头展开，操作列只保留查看详情；内嵌任务复用同一Table。新增可选fixedLeadingColumns、showExpandIcon、focusRowKey只为本次组长列表指定首列固定、箭头及定位页码；默认仍为前三列/操作列固定、无箭头、无定位，既有端不变。
+-- 组长首页两张纵向全宽Card各最多7笔、不分页；首页完整字段与二级精简字段按ui-ux-consistency.md专项执行，不共用错误列子集。受理成功反馈实际专业任务数，并提供去分配任务入口。
++- 组长首页两张纵向全宽Card各最多7笔、不分页；各自与对应二级列表共用同一份表头顺序。待审核/订单管理12列，待分配/任务调度10列。不再保留二级8列简表，也不增加范围说明行。受理成功反馈实际专业任务数，并提供去分配任务入口。
+ - 表格StageTypeIcon，详情字段StageLabel，阶段卡普通编号标题。未分配负责人显示“待分配”，缺数据用短横线“-”。
+ - LeaderCommandDialog创建独立输入草稿，成功后读取服务端快照；失败不丢失选择。409手动载入新版本并核对输入，状态已变则不可继续。错误及恢复操作放固定Footer上方，不能藏在Body下方。字段修正后清除过期必填提示。取消不保存。
+ - 任务Drawer各标题距内容20px、Section间32px，固定Footer包含次要关闭按钮，并仅对未开始任务提供主要分配/调整按钮；Escape关闭、Tab约束焦点、关闭后回到原操作入口。成果预览仍需assets:read、精确版本及真实可用资源，不借其他模型替代。
++
++### 组长弹窗与CT附件（2026-11-30 leader-r4）
++
++LeaderCommandDialog摘要字段为订单编号、手术项目名称、医院、医生、患者、设计阶段，六项两列。字段Label/Value间8px、行间24px、Value最小24px；表单块间24px、Label/控件间8px，段落默认Margin清零，消除Tag与普通文本的高度差。不改变TDesign Dialog和Drawer的固定操作区域。
++
++CT附件使用医学影像分类和DICOM格式名称；通过原订单权限读取，不放开其他订单或匿名访问。现有只读影像预览增加未压缩Explicit VR Little Endian的DICOM CT读取，保持NIfTI能力；明确拒绝损坏、压缩或其他不支持的编码，不以空白iframe或下载提示替代。文件切换清空旧画布与层号。资料来源、像素和DICOM文件头须独立验证，不把格式校验当作医学有效性或PACS归档完成。
+--- a/.impeccable/surfaces/src-leader-leaderworkspace-tsx.md
++++ b/.impeccable/surfaces/src-leader-leaderworkspace-tsx.md
+@@ -70,3 +70,5 @@
+ 保持本地运行，未 Push、未部署。生产接口仍关闭；生产数据库、正式短信/微信、PACS、跨设备原始影像归档、工程快照、医学审核决定写入及可靠推送仍待接入，详见 [HANDOFF.md](../../docs/leader/v38/HANDOFF.md)。截图、功能记录和这份设计说明均不扩大这些能力边界。
+ 
+ 这是表面级记录，未生成新的全局设计身份或 Token；根 `PRODUCT.md`、`DESIGN.md`、全局 sidecar 及其他既有 surface brief 保持原样。
++
++2026-11-30 R4：首页与二级列表分别复用12/10列同序配置；移除范围统计说明，最近更新时间在创建之前。概览末行依次最近更新时间、预计交付、创建。Dialog六项身份包含医生和患者，8px标签值/24px字段行与表单块；CT准备资料及全状态见当前UI_UX_R4交付。

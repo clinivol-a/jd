@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "name": "copy doctor phone to real clipboard",
+      "pass": true
+    },
+    {
+      "name": "doctor is directly after business leader",
+      "pass": true
+    },
+    {
+      "name": "copied 13800000005 reaches doctor workspace by SMS",
+      "pass": true
+    },
+    {
+      "name": "no main preview script errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "14-main-doctor-copy-account.png",
+    "15-main-doctor-sms-home.png"
+  ]
+}

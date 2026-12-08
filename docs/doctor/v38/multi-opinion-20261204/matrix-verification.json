@@ -1,0 +1,41 @@
+{
+  "checks": [
+    "checkbox uses TDesign default 8px with no duplicated flex gap",
+    "title to controls uses 16px shared filter top padding and 32px total gap",
+    "stage cards use numbered text titles and one unambiguous state",
+    "history drawer has only operation-style history without filters or detail hops",
+    "stage review reuses original reconstruction toolbar and four-view workspace",
+    "heading restores PageBack arrow and removes result selector and opinion button",
+    "review header uses 24px left arrow and official 8px icon gaps without repeated stage or order",
+    "primary review button inherits correct anti foreground",
+    "review uses exact actual result ref",
+    "professional workspace fits viewport 1920",
+    "professional workspace fits viewport 1440",
+    "professional workspace fits viewport 1366",
+    "professional workspace fits viewport 1024",
+    "return dialog has only optional textarea without explanatory blocks",
+    "approval keeps consequence subtitle and optional placeholder",
+    "discussion panel can close and reveal full viewport",
+    "history shows actual decision, doctor, time and plain note without V01 codes",
+    "audit time includes full year and opinion uses original two-block operation record component",
+    "CAD route uses original CAD workspace without any reconstruction slices",
+    "submitted CAD file is classified under design models",
+    "read-only browser checks leave main business state byte identical",
+    "no browser runtime errors"
+  ],
+  "errors": [],
+  "measurements": [
+    {
+      "titleToControl": 32,
+      "checkboxGap": 8,
+      "filterTopPadding": "16px",
+      "filterGap": "0px"
+    },
+    {
+      "backIconLeft": 24,
+      "backGap": 8,
+      "addGap": 8,
+      "context": "返回病例详情"
+    }
+  ]
+}

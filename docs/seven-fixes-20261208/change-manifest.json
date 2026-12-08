@@ -1,0 +1,327 @@
+[
+  {
+    "path": "AGENTS.md",
+    "before": "922381ca29bded2bc35d257b883f9b0ac07cc3c5e77815973dc3fa5ba44257b6",
+    "after": "0906ee7f731cebdfc47c892c8c55a5797a2097e129c76ed907e7092dcb270060"
+  },
+  {
+    "path": "START_HERE.md",
+    "before": "c7a2c0270a5ca0b34396b4b2f64faa29d8379545c55918947847ada6baaf1a59",
+    "after": "c86b977a2dec0d1da684e9aa7e9760dbc8ea49a6687da5e166c996d35367c79a"
+  },
+  {
+    "path": "design-system/component-rules.md",
+    "before": "a16632ecd323110dce0f7665bc30f23cd76379b3be0a54e7e52e3d80108f8cfe",
+    "after": "6d81c5abe5dfc2e4edece341f390d796aac87797082c76dc519d9bc274bc36a6"
+  },
+  {
+    "path": "design-system/icons.md",
+    "before": "1e69b15929b670a3931de3967ad70304d07d3eef8f2ecaf67f890d868761950b",
+    "after": "2e03c35b0d5d572090a3f0be18e9500cedcbf4bc60cfbdf26808589811429189"
+  },
+  {
+    "path": "design-system/ui-ux-consistency.md",
+    "before": "a43ef88918c1c9a7f057d6d06cff9e52cb7d9b30c5ab2f3d77409b5590bbf712",
+    "after": "96997b68a7348a6914cc97ff42fe0378fe06ba80e674de7e0bd3d30011f2d601"
+  },
+  {
+    "path": "docs/DATA_AND_API_HANDOFF.md",
+    "before": "3ff14159237d558a05c964089cf79fe8d5ed11b01682365d9e0809d98d720349",
+    "after": "0cbfcfb0c1347e20fd75889c0a1f48413247326962286f940a53bab67f8886eb"
+  },
+  {
+    "path": "docs/product/BUSINESS_DESIGN_V31.md",
+    "before": "49b6a960915e3362a2167f1deee5a60a047f61b93ebc2f729ac1ce10ac24cae5",
+    "after": "a47354b82e2cfc7447687f15e2328264359d3362227baddea4650a67871b5304"
+  },
+  {
+    "path": "docs/product/field-dictionary.md",
+    "before": "7fa7ac6dbdfef80bf9e0656842c6adc6900132e75682a6d67b70cd2fbc28502c",
+    "after": "0266ce910950576898ec086b98d082120dca7c9ba66504850be996677762465c"
+  },
+  {
+    "path": "docs/seven-fixes-20261208/REPORT.md",
+    "before": null,
+    "after": "cc1e8b7b1bfd34592f875c0558eb085c601eeec2976cd61ac8315e7584d3e41c"
+  },
+  {
+    "path": "docs/seven-fixes-20261208/REQUIREMENTS.md",
+    "before": null,
+    "after": "d94c6ae117ad6e90838aa8cb9950cf86b3c3153d46a856096f9c21c79723cfda"
+  },
+  {
+    "path": "docs/seven-fixes-20261208/SCREENSHOTS.md",
+    "before": null,
+    "after": "dc14df551712459c49e2d4e3173f318c49bdc1b0611d400080719bfdf2cb3d63"
+  },
+  {
+    "path": "server/admin/assetExport.mjs",
+    "before": "56bff5f44a9d848715fe450815313967103111bb6deb162b05af8627ff91b339",
+    "after": "63992adfe8342ca8f501ebc19d4d9375e8a1de8d9451fc99eeac7725d504779a"
+  },
+  {
+    "path": "server/admin/http.mjs",
+    "before": "a8c66b98e8dec72047eea5d9e35f7fbc2f58703a75dd386899f91df4f66e58fb",
+    "after": "11068d070a2ab206da071dbebd8c128a68d76bf7838e0f86d10962bf96bc6ef6"
+  },
+  {
+    "path": "server/admin/orderExport.mjs",
+    "before": null,
+    "after": "c494583872cfcc6baa59bb3339f1745a225d4b538c1826915f7d70eb05429c93"
+  },
+  {
+    "path": "server/admin/service.mjs",
+    "before": "40091ffb6dfdd37b00c81f180bb808e5b681ae66b4bb57ed6132bb8c8b897991",
+    "after": "a8c3dd78a787d0d75e45ba7c3ff53a05a85a1e3773bf31397e7492b295867b53"
+  },
+  {
+    "path": "server/business/linkedInsurance.mjs",
+    "before": "f05e304c3b7581c93ef2b20bbc77d9b156d93a777f6eeaafe44b47a8e60b3577",
+    "after": "9be7f1ec61bd5e93bf8670bd35e79321862d9a00ce6b6b79feea959045a054b2"
+  },
+  {
+    "path": "server/business/service.mjs",
+    "before": "c3d01be50e56229400c24f55a08ad715395d1fd5bcf0c5ab6917b9f10d7df65f",
+    "after": "b3241c95eafb510641e76155c7229ec6c4138aad197cc9a5f74e978ff0424d6a"
+  },
+  {
+    "path": "server/business/xlsx.mjs",
+    "before": "352e4f24fa343d6b645d762b6f23eba65902ffd1f176a3dcedd8d4189257e792",
+    "after": "83d12278d4ba681b7a7bcbccc9d48103510f9219d5fa19399b5b5d141e601f27"
+  },
+  {
+    "path": "server/doctor/demo.mjs",
+    "before": "95c0d17e0ee5442215c394952f6eb0ffbb7625a229dbb091645180b5f12ea556",
+    "after": "05e55d680550366933c02491caa9eb75765e88b23ed0984d8627b008e396cc65"
+  },
+  {
+    "path": "server/doctor/legacyDemoPhones.mjs",
+    "before": "9fbc8d93ef1b2c2158a6e325c71dcd408f28f467228138629e65ce61efa63780",
+    "after": "685730ab46b35f56ef6e5fb93b0af68f3fabeaa5c77dd23c73f839849292bb50"
+  },
+  {
+    "path": "server/leader/orderExamples.mjs",
+    "before": "e9a3435cb8fdd5cc0e21b070f0873af9784451638bb3c39c8802ba8ae5c850b9",
+    "after": "310deb49ef3e028dd80caa1e0080d04baebf7ddb558fcfca779924375ab3ecee"
+  },
+  {
+    "path": "server/unified/projectNames.mjs",
+    "before": null,
+    "after": "07c59069e053bd413d8f346eaa349519a848a778dda3bd7ec50d69b7df51b62f"
+  },
+  {
+    "path": "server/unified/reviewCollaboration.mjs",
+    "before": "afc45fe25e08347594afd147bca6ba1ff2b57237102d7dc9ecb2d0d9990bebd4",
+    "after": "9040d2c628b0cf18a30dd23b12688699a4235aaee8eb23e1725ecc75954826e6"
+  },
+  {
+    "path": "server/unified/service.mjs",
+    "before": "b5e5a9d09e6dfbd506270d21ebcbf8a106e2b3110c96ec6294fb443826ac5cf8",
+    "after": "f57f0067a277942faee28dc0a56c702eced67fc344fdbecde44f13fb68b16f12"
+  },
+  {
+    "path": "src/App.tsx",
+    "before": "de309e942a074bec674018b7d9c265eac697835a34d94813b43206fbc7c31eb4",
+    "after": "f03127fc4bb53a66af1861bcd480a6776b48d45c240c3792336fa9434a9050fd"
+  },
+  {
+    "path": "src/admin/AdminWorkspace.tsx",
+    "before": "d2760d605d8e571f0ced4400de3331bf85be90fb47ad110fe829dc68be66ffb0",
+    "after": "867db905a18e140426cbdd2d6d3c1236adec06dc8c16227dd425014c682182c3"
+  },
+  {
+    "path": "src/admin/AssetOrderDetails.tsx",
+    "before": "f6e2307a4a8c2aea9253ec408ec11b2a8cac03520a6ff02e8635e9bd4ec1fc58",
+    "after": "0e260646909e02f5fa1ab3a27f364c53fea0d2ee1cdb19aa2f4c4eaf82d07fbf"
+  },
+  {
+    "path": "src/admin/DataAuditPanel.tsx",
+    "before": "38c1eacda214cfd6df2b61d9ec3db763a9416ba2a522e5de3c7893b334f86388",
+    "after": "37c31196627295d14a0a14fa04fbec1092c79676b3e01428cc05a6d10c08b0bb"
+  },
+  {
+    "path": "src/admin/ProjectNameManager.tsx",
+    "before": null,
+    "after": "2b52f24483ce0f2cf342487820b9a45288dbe68e9c19e59ef4bf07537b3dc178"
+  },
+  {
+    "path": "src/admin/model.ts",
+    "before": "3bbf66fedf590209291f5aa7eb698642c9487e9c4ef0975af13c229c589df5bf",
+    "after": "18a6af94e3341421c497f477cc34f2c0092ec0c852b1c61881cc8b54a6fe1d5b"
+  },
+  {
+    "path": "src/auth/AccountMenu.tsx",
+    "before": "e61dfb418fa5a90e5d12dc7e51ba8b20e532f2f2f0836bcec25eff1e5dffde24",
+    "after": "8bd0913515985e179a14b2b7b87f9db1b614b4d6d1d83dfac7d29a26786baa67"
+  },
+  {
+    "path": "src/business/ReviewerWorkspace.tsx",
+    "before": "30f0345a9c7afeb63bc507c0950c4874c6dc4b6a0f3ffb2ecd3b970d54daaf53",
+    "after": "c6cf6d839ddf1c0a149641bcda330128c6b8fc22003dc02b6d6822c004d6b7c4"
+  },
+  {
+    "path": "src/business/unifiedClient.ts",
+    "before": "422eed4cab47272bddfc6246cd2c8614bb46a26d1dfcdf1ead3d70ba0dbe0e38",
+    "after": "33ae64dc3d01ec690295a92270938082546f45e9a3c96ca59c29cd27383275c8"
+  },
+  {
+    "path": "src/doctor/orderPresentation.tsx",
+    "before": "f6c5d1a1f3194bdfbcb2d7bed50ffa6a6f023e8677cadb3c48f4def02f5e48af",
+    "after": "e4a548a9f336c8e9cb7ad0fd6d81165528a13af105db17c8d8548d19ffe717e1"
+  },
+  {
+    "path": "src/leader/LeaderCommandDialog.tsx",
+    "before": "8f0d41257e0e0fde89fc9c3c0a3157f49173562dc0de290f73a866ff6ae71a30",
+    "after": "e1e103227715068f84fe336d67b2c36c16eeb7913ef36afc53ce2b52840e1a89"
+  },
+  {
+    "path": "src/leader/LeaderOrderAssignmentDialog.tsx",
+    "before": "9c63edaa8d61fdcd3811c4237c8a96eb654314728487563e13e427b3b56e0f2c",
+    "after": "354b1431fa07da5ef38caa5c2e15452257b53e170380cf157a79a398d18b3a5f"
+  },
+  {
+    "path": "src/leader/LeaderOrderDetail.tsx",
+    "before": "7db492d371ca785ba7b58785a1fa9428b9f65fddc2d28a2891ef5faefeab4a28",
+    "after": "59b2632a5328a0de4b500d71ceadbcbca97ed1d280a7c795b7c5fe4e26ce87a4"
+  },
+  {
+    "path": "src/leader/LeaderWorkspace.tsx",
+    "before": "ecfcd2948f6bcc05e6071ccf49d1e7076c1830c8e1d2adcbca1e72478adb9796",
+    "after": "143c28a4e9d880741759eead06628f78a56db13e0c39bf8356cfcbc04fe50f9b"
+  },
+  {
+    "path": "src/leader/leader.css",
+    "before": "027e6d05652849af56ecffc1f9ebc7376a60351df049252e36226354382b7459",
+    "after": "69ca70132e88b3dfb9906b00ccc48d3b0ba26dbaa55bf558cbad96be894cc779"
+  },
+  {
+    "path": "src/projects/DashboardLists.tsx",
+    "before": "cc66d3d0fe29f97ab6c024a1fc7f14a641c59f2cde34139ce09d756dddce140f",
+    "after": "39aceb5a92622fd72940559e8647b59d3b94a919c93d882b2c25496e3e681a8f"
+  },
+  {
+    "path": "src/projects/ProjectPages.tsx",
+    "before": "567c330a1949b06e342d14b7b12db804e6d261309adff910d8ea2a4cc60741fb",
+    "after": "9593df10c0e3206a4291490af76ff0430db41d4610a567660552166de3ba14f3"
+  },
+  {
+    "path": "src/projects/designerTables.css",
+    "before": "a4476dde87b043e97722bb460404f003bb586485b7e476be73896b858872689c",
+    "after": "26c7b5456c1ef9641a9a0b8400c3388a5224642b88482e8dafeda8669ad43f92"
+  },
+  {
+    "path": "src/projects/taskRemaining.d.mts",
+    "before": null,
+    "after": "cce7012d8d40c9b6faba2fdf7bda59a0d97f10ac1d2e34ac2c91a011ea34a3a9"
+  },
+  {
+    "path": "src/projects/taskRemaining.mjs",
+    "before": null,
+    "after": "7dd508cf7d566efc2dfc47a3d02af7a77759521733171e461cf13fbac7f1582d"
+  },
+  {
+    "path": "src/review/DoctorIdentityIcon.tsx",
+    "before": null,
+    "after": "964209a6f7052cb3be62fd8db5dced788ad1e1ba98fdaab6a24b60f4d5341df1"
+  },
+  {
+    "path": "src/review/ReviewCommentsPanel.tsx",
+    "before": "49b9c585a9a236d1fa939c1494e036a4859dd420d95bfc4650921f4a9800fc16",
+    "after": "e086ee2f981a38444399800105fc80b8bb5cb62a951e1a4e6d76977691e0bc33"
+  },
+  {
+    "path": "src/review/review.css",
+    "before": "0cb86f50be1bdb464ac8c28c8034822896adfc3ab815ebd7ef2aa81ca64daea5",
+    "after": "f124a22481b2abb9eccaed5bd322f390086aed758add4fb1e049982304fb6756"
+  },
+  {
+    "path": "src/review/types.ts",
+    "before": "2d2068b1f09a0f09ef57fda342b96de989a2f53debfb52751c2d038df9e41dc4",
+    "after": "253f7c0090556614df45aa3a20e983f6554a435b39e9053ee9e263706179c296"
+  },
+  {
+    "path": "src/sales/OrderPages.tsx",
+    "before": "eddd04dfe9f7a9bf26e9536db40551609272fba673be6cb27836fd7754515617",
+    "after": "1404e05904b3a60d07fd20636c5585bac35cac086aedddee9d3114d93104f520"
+  },
+  {
+    "path": "src/sales/SalesTeamCard.tsx",
+    "before": "3f45050f84c6409d980b0cab083dfcc9b0f79f1a2ce49c12c0228a5db4d1e5ab",
+    "after": "1315c926dd9c75aca571fff8e916aada2d9389972dbd140431760f97eceefaeb"
+  },
+  {
+    "path": "src/sales/SalesWorkspace.tsx",
+    "before": "3abe6a3627c5544fdc8f181231cac1380c55449c8773bea5d19fe3df2f1b38fb",
+    "after": "8f311f6c9d3146f6750da1f9a7c8c5afd54ac773f1b40662ffdb4c971b84ddb6"
+  },
+  {
+    "path": "src/sales/business/InsuranceSummary.tsx",
+    "before": "7e395db2b12b0e6bdbe6ea4c2922f047b1e6fc7d28dc2f637037732037bc18e1",
+    "after": "310005e8188c31ef1944af8ab64e614664ccbb7b7d6b42577700292048df5882"
+  },
+  {
+    "path": "src/sales/business/ShareRecordsDrawer.tsx",
+    "before": "4186df7b24c3716500a852b04899b10750de5eeffd356badf93718c739b86e91",
+    "after": "8cdc7819434c18871e28706f4c0e0b99f9f6a9e3b037fba17473a8153b7e2313"
+  },
+  {
+    "path": "src/sales/model.ts",
+    "before": "7b94da790c34a9fd9e2f5997d5966360f4ecf68e5f1c6fa0753f52179794dff6",
+    "after": "5ea0e2f6033e699aafc832e9eb0e4108828c8c3e41b08ad0b91c835baa5a54ee"
+  },
+  {
+    "path": "src/sales/orderRules.mjs",
+    "before": "0202683b6c5af437f85d82549818388c4c8eb1502bea150bea535b777e48c22f",
+    "after": "2e96577d9b99e024e0f81d9df1ee66b54bf825d8b43667b37757ae52f55831c0"
+  },
+  {
+    "path": "tests/assigned-state-compatibility-20261202.test.mjs",
+    "before": "d7f8235de3d37210decd3399f56f5b82fd5fa84e1dd7b30f3bbe94b60bbd8a2d",
+    "after": "67bd48c9c6027abd859ace027953ad61054743d1544f1e361e7e724f18faa941"
+  },
+  {
+    "path": "tests/cross-role-flow-20261201.test.mjs",
+    "before": "ff859743a7e4c165995ff93817e09c3c9c86dc9d1886b5c7274adbd21f24fed2",
+    "after": "aadce6a6aa73d45edef99e2556335c9ac383e5cfbe7d63d6b69299d595aec7ea"
+  },
+  {
+    "path": "tests/cross-role-tables.test.mjs",
+    "before": "cfd4ae10275cb24687bb3685141d204589fb06d2ddd59a3c4b0fe8eb0a7f8044",
+    "after": "1d281c399f64d08c6780fe8afa871099d256d34be6ef40d979524d694718f14b"
+  },
+  {
+    "path": "tests/design-demand.test.mjs",
+    "before": "61a7718f19193bf3994cbc9d5fcef173f8a6ffa0de0180705030809669c85df0",
+    "after": "cb7e16067c0d3a52f40a19d7a28131bd17ee6d1d121f8122ba9a1768013f760a"
+  },
+  {
+    "path": "tests/imaging-pipeline-20261202.test.mjs",
+    "before": "f997bb88c57a1121f965eb9edba4532ab4296abc1095716f83d225c1861e7156",
+    "after": "df5f4837e10917466ccff15d498db2c3038e3107673966a95d8ba84fd54e91ed"
+  },
+  {
+    "path": "tests/institution-directory.test.mjs",
+    "before": "d67193962d85d447fc0af59a1aaa6daac050472ce7a570e95982832e41d34f91",
+    "after": "6ea7c68de5d9fb53f558c9d4805d7f219528ba233ab35891d99eab51ed920dd9"
+  },
+  {
+    "path": "tests/leader-workspace.test.mjs",
+    "before": "6feeb0a744b91909ad253bbf4120da65fe338deb0343c6b258eee913093180e5",
+    "after": "af0b9a071ce70898de2f768b3bf80f40ded497163a41323eb29d1988a2bb4e47"
+  },
+  {
+    "path": "tests/review-collaboration-20261204.test.mjs",
+    "before": "43c1d5846338ace88d1f13c3e5e7aeddd40a53d4391ba4cc23aa63dcec6dd346",
+    "after": "01a868e2b5961316bafc1e0f7cce775282c6368e38b3be3876bdcd1092fc80cf"
+  },
+  {
+    "path": "tests/sales-order-fields.test.mjs",
+    "before": "acff1243aa2ceca9dd1a54c44e6b70756e99742edfc238409c6ad9ef728139fb",
+    "after": "a5cae576754c4214a97a399fd8e5c9938cac5d6627ef60a7e96981120ae97ad9"
+  },
+  {
+    "path": "tests/seven-fixes-20261208.test.mjs",
+    "before": null,
+    "after": "3c8343c85f0c8273c6b85d4f77059fc1dcd792de1f179a8f6c403358ab495d45"
+  }
+]

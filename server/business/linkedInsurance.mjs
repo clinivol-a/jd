@@ -13,7 +13,7 @@ export function linkedInsuranceRows(service,user) {
   const patient=service.state.patients[o.patientIdentityRef];let identity='',sex=['男','女'].includes(o.patientSex)?o.patientSex:'';
   if(patient?.owner===user.id){try{const v=service.unseal(patient.record);if(v.sex===o.patientSex&&validIdentity(v.identityNumber)){identity=v.identityNumber;sex=v.sex}}catch{}}
   const image=result?service.linkedResultImage?.({order:o,task:result.t,artifact:result.a}):null;
-  const issues=[...(!o.businessNo?['订单编号']:[]),...(!o.name?['手术项目名称']:[]),...(!sex?['患者性别']:[]),...(!identity?['身份证号']:[]),...(!image?.length?['已审核成果图片']:[])];
+  const issues=[...(!o.businessNo?['订单编号']:[]),...(!o.name?['项目名称']:[]),...(!sex?['患者性别']:[]),...(!identity?['身份证号']:[]),...(!image?.length?['已审核成果图片']:[])];
   return {id:o.id,businessNo:o.businessNo||'-',owner:user.id,status:o.status,hospital:catalog.hospitals?.find(h=>h.id===o.hospitalId)?.name||'',patientName:o.patientName,surgery:o.name||'',sex,identityNumber:identity,completedAt:o.completedAt,projectId:project?.id,resultId:result?.a.id,resultVersion:result?.a.version,taskId:result?.t.id,image,issues,dataOrigin:'isolated-shared-insurance'};
  });
 }

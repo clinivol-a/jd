@@ -1,0 +1,1524 @@
+{
+  "preview": "http://127.0.0.1:5278",
+  "roles": [
+    "admin",
+    "director",
+    "doctor",
+    "engineer",
+    "leader",
+    "limited-admin",
+    "manager",
+    "sales"
+  ],
+  "browserChecks": 116,
+  "outcome": "passed",
+  "browserErrors": [],
+  "measurements": [
+    {
+      "role": "engineer",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 433,
+          "y": 227,
+          "width": 574,
+          "height": 54,
+          "bottom": 281,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 433,
+          "y": 305,
+          "width": 275,
+          "height": 54,
+          "bottom": 359,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 732,
+          "y": 305,
+          "width": 275,
+          "height": 54,
+          "bottom": 359,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 433,
+          "y": 379,
+          "width": 275,
+          "height": 54,
+          "bottom": 433,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 732,
+          "y": 379,
+          "width": 275,
+          "height": 54,
+          "bottom": 433,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原专业设计权限",
+          "x": 433,
+          "y": 457,
+          "width": 275,
+          "height": 54,
+          "bottom": 511,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后专业设计权限",
+          "x": 732,
+          "y": 457,
+          "width": 275,
+          "height": 54,
+          "bottom": 511,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "新增权限",
+          "x": 433,
+          "y": 535,
+          "width": 275,
+          "height": 54,
+          "bottom": 589,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "撤销权限",
+          "x": 732,
+          "y": 535,
+          "width": 275,
+          "height": 54,
+          "bottom": 589,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 504,
+      "clientHeight": 504,
+      "footer": {
+        "x": 433,
+        "y": 715,
+        "width": 574,
+        "height": 48,
+        "bottom": 763,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 154,
+        "width": 640,
+        "height": 642,
+        "bottom": 796,
+        "right": 1040
+      }
+    },
+    {
+      "role": "engineer",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 112,
+          "width": 574,
+          "height": 54,
+          "bottom": 166,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 190,
+          "width": 275,
+          "height": 54,
+          "bottom": 244,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 190,
+          "width": 275,
+          "height": 54,
+          "bottom": 244,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 264,
+          "width": 275,
+          "height": 54,
+          "bottom": 318,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 264,
+          "width": 275,
+          "height": 54,
+          "bottom": 318,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原专业设计权限",
+          "x": 225,
+          "y": 342,
+          "width": 275,
+          "height": 54,
+          "bottom": 396,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后专业设计权限",
+          "x": 524,
+          "y": 342,
+          "width": 275,
+          "height": 54,
+          "bottom": 396,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "新增权限",
+          "x": 225,
+          "y": 420,
+          "width": 275,
+          "height": 54,
+          "bottom": 474,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "撤销权限",
+          "x": 524,
+          "y": 420,
+          "width": 275,
+          "height": 54,
+          "bottom": 474,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 504,
+      "clientHeight": 504,
+      "footer": {
+        "x": 225,
+        "y": 600,
+        "width": 574,
+        "height": 48,
+        "bottom": 648,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 39,
+        "width": 640,
+        "height": 642,
+        "bottom": 681,
+        "right": 832
+      }
+    },
+    {
+      "role": "sales",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 433,
+          "y": 360,
+          "width": 574,
+          "height": 54,
+          "bottom": 414,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 433,
+          "y": 438,
+          "width": 275,
+          "height": 54,
+          "bottom": 492,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 732,
+          "y": 438,
+          "width": 275,
+          "height": 54,
+          "bottom": 492,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 433,
+          "y": 512,
+          "width": 275,
+          "height": 54,
+          "bottom": 566,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 732,
+          "y": 512,
+          "width": 275,
+          "height": 54,
+          "bottom": 566,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 238,
+      "clientHeight": 238,
+      "footer": {
+        "x": 433,
+        "y": 582,
+        "width": 574,
+        "height": 48,
+        "bottom": 630,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 287,
+        "width": 640,
+        "height": 376,
+        "bottom": 663,
+        "right": 1040
+      }
+    },
+    {
+      "role": "sales",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 245,
+          "width": 574,
+          "height": 54,
+          "bottom": 299,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 323,
+          "width": 275,
+          "height": 54,
+          "bottom": 377,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 323,
+          "width": 275,
+          "height": 54,
+          "bottom": 377,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 397,
+          "width": 275,
+          "height": 54,
+          "bottom": 451,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 397,
+          "width": 275,
+          "height": 54,
+          "bottom": 451,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 238,
+      "clientHeight": 238,
+      "footer": {
+        "x": 225,
+        "y": 467,
+        "width": 574,
+        "height": 48,
+        "bottom": 515,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 172,
+        "width": 640,
+        "height": 376,
+        "bottom": 548,
+        "right": 832
+      }
+    },
+    {
+      "role": "manager",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 433,
+          "y": 350,
+          "width": 574,
+          "height": 54,
+          "bottom": 404,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 433,
+          "y": 428,
+          "width": 275,
+          "height": 54,
+          "bottom": 482,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 732,
+          "y": 428,
+          "width": 275,
+          "height": 54,
+          "bottom": 482,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 433,
+          "y": 502,
+          "width": 275,
+          "height": 74,
+          "bottom": 576,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 732,
+          "y": 502,
+          "width": 275,
+          "height": 74,
+          "bottom": 576,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 258,
+      "clientHeight": 258,
+      "footer": {
+        "x": 433,
+        "y": 592,
+        "width": 574,
+        "height": 48,
+        "bottom": 640,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 277,
+        "width": 640,
+        "height": 396,
+        "bottom": 673,
+        "right": 1040
+      }
+    },
+    {
+      "role": "manager",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 235,
+          "width": 574,
+          "height": 54,
+          "bottom": 289,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 313,
+          "width": 275,
+          "height": 54,
+          "bottom": 367,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 313,
+          "width": 275,
+          "height": 54,
+          "bottom": 367,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 387,
+          "width": 275,
+          "height": 74,
+          "bottom": 461,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 387,
+          "width": 275,
+          "height": 74,
+          "bottom": 461,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 258,
+      "clientHeight": 258,
+      "footer": {
+        "x": 225,
+        "y": 477,
+        "width": 574,
+        "height": 48,
+        "bottom": 525,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 162,
+        "width": 640,
+        "height": 396,
+        "bottom": 558,
+        "right": 832
+      }
+    },
+    {
+      "role": "director",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 433,
+          "y": 350,
+          "width": 574,
+          "height": 54,
+          "bottom": 404,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 433,
+          "y": 428,
+          "width": 275,
+          "height": 54,
+          "bottom": 482,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 732,
+          "y": 428,
+          "width": 275,
+          "height": 54,
+          "bottom": 482,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 433,
+          "y": 502,
+          "width": 275,
+          "height": 74,
+          "bottom": 576,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 732,
+          "y": 502,
+          "width": 275,
+          "height": 74,
+          "bottom": 576,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 258,
+      "clientHeight": 258,
+      "footer": {
+        "x": 433,
+        "y": 592,
+        "width": 574,
+        "height": 48,
+        "bottom": 640,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 277,
+        "width": 640,
+        "height": 396,
+        "bottom": 673,
+        "right": 1040
+      }
+    },
+    {
+      "role": "director",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 235,
+          "width": 574,
+          "height": 54,
+          "bottom": 289,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 313,
+          "width": 275,
+          "height": 54,
+          "bottom": 367,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 313,
+          "width": 275,
+          "height": 54,
+          "bottom": 367,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 387,
+          "width": 275,
+          "height": 74,
+          "bottom": 461,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 387,
+          "width": 275,
+          "height": 74,
+          "bottom": 461,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 258,
+      "clientHeight": 258,
+      "footer": {
+        "x": 225,
+        "y": 477,
+        "width": 574,
+        "height": 48,
+        "bottom": 525,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 162,
+        "width": 640,
+        "height": 396,
+        "bottom": 558,
+        "right": 832
+      }
+    },
+    {
+      "role": "leader",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 433,
+          "y": 360,
+          "width": 574,
+          "height": 54,
+          "bottom": 414,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 433,
+          "y": 438,
+          "width": 275,
+          "height": 54,
+          "bottom": 492,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 732,
+          "y": 438,
+          "width": 275,
+          "height": 54,
+          "bottom": 492,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 433,
+          "y": 512,
+          "width": 275,
+          "height": 54,
+          "bottom": 566,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 732,
+          "y": 512,
+          "width": 275,
+          "height": 54,
+          "bottom": 566,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 238,
+      "clientHeight": 238,
+      "footer": {
+        "x": 433,
+        "y": 582,
+        "width": 574,
+        "height": 48,
+        "bottom": 630,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 287,
+        "width": 640,
+        "height": 376,
+        "bottom": 663,
+        "right": 1040
+      }
+    },
+    {
+      "role": "leader",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 245,
+          "width": 574,
+          "height": 54,
+          "bottom": 299,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 323,
+          "width": 275,
+          "height": 54,
+          "bottom": 377,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 323,
+          "width": 275,
+          "height": 54,
+          "bottom": 377,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 397,
+          "width": 275,
+          "height": 54,
+          "bottom": 451,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 397,
+          "width": 275,
+          "height": 54,
+          "bottom": 451,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 238,
+      "clientHeight": 238,
+      "footer": {
+        "x": 225,
+        "y": 467,
+        "width": 574,
+        "height": 48,
+        "bottom": 515,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 172,
+        "width": 640,
+        "height": 376,
+        "bottom": 548,
+        "right": 832
+      }
+    },
+    {
+      "role": "limited-admin",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24,
+        24,
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 433,
+          "y": 234,
+          "width": 574,
+          "height": 54,
+          "bottom": 288,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 433,
+          "y": 312,
+          "width": 275,
+          "height": 54,
+          "bottom": 366,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 732,
+          "y": 312,
+          "width": 275,
+          "height": 54,
+          "bottom": 366,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 433,
+          "y": 386,
+          "width": 275,
+          "height": 54,
+          "bottom": 440,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 732,
+          "y": 386,
+          "width": 275,
+          "height": 54,
+          "bottom": 440,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "新增权限",
+          "x": 433,
+          "y": 464,
+          "width": 275,
+          "height": 118,
+          "bottom": 582,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "撤销权限",
+          "x": 732,
+          "y": 464,
+          "width": 275,
+          "height": 54,
+          "bottom": 518,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 490,
+      "clientHeight": 490,
+      "footer": {
+        "x": 433,
+        "y": 708,
+        "width": 574,
+        "height": 48,
+        "bottom": 756,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 161,
+        "width": 640,
+        "height": 628,
+        "bottom": 789,
+        "right": 1040
+      }
+    },
+    {
+      "role": "limited-admin",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24,
+        24,
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 119,
+          "width": 574,
+          "height": 54,
+          "bottom": 173,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 197,
+          "width": 275,
+          "height": 54,
+          "bottom": 251,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 197,
+          "width": 275,
+          "height": 54,
+          "bottom": 251,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 271,
+          "width": 275,
+          "height": 54,
+          "bottom": 325,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 271,
+          "width": 275,
+          "height": 54,
+          "bottom": 325,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "新增权限",
+          "x": 225,
+          "y": 349,
+          "width": 275,
+          "height": 118,
+          "bottom": 467,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "撤销权限",
+          "x": 524,
+          "y": 349,
+          "width": 275,
+          "height": 54,
+          "bottom": 403,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 490,
+      "clientHeight": 490,
+      "footer": {
+        "x": 225,
+        "y": 593,
+        "width": 574,
+        "height": 48,
+        "bottom": 641,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 46,
+        "width": 640,
+        "height": 628,
+        "bottom": 674,
+        "right": 832
+      }
+    },
+    {
+      "role": "limited-admin",
+      "width": 1024,
+      "height": 560,
+      "sectionGaps": [
+        24,
+        24,
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 97,
+          "width": 574,
+          "height": 54,
+          "bottom": 151,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 175,
+          "width": 275,
+          "height": 54,
+          "bottom": 229,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 175,
+          "width": 275,
+          "height": 54,
+          "bottom": 229,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 249,
+          "width": 275,
+          "height": 54,
+          "bottom": 303,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 249,
+          "width": 275,
+          "height": 54,
+          "bottom": 303,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "新增权限",
+          "x": 225,
+          "y": 327,
+          "width": 275,
+          "height": 118,
+          "bottom": 445,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "撤销权限",
+          "x": 524,
+          "y": 327,
+          "width": 275,
+          "height": 54,
+          "bottom": 381,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 490,
+      "clientHeight": 374,
+      "footer": {
+        "x": 225,
+        "y": 455,
+        "width": 574,
+        "height": 48,
+        "bottom": 503,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 24,
+        "width": 640,
+        "height": 512,
+        "bottom": 536,
+        "right": 832
+      }
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 433,
+          "y": 360,
+          "width": 574,
+          "height": 54,
+          "bottom": 414,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 433,
+          "y": 438,
+          "width": 275,
+          "height": 54,
+          "bottom": 492,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 732,
+          "y": 438,
+          "width": 275,
+          "height": 54,
+          "bottom": 492,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 433,
+          "y": 512,
+          "width": 275,
+          "height": 54,
+          "bottom": 566,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 732,
+          "y": 512,
+          "width": 275,
+          "height": 54,
+          "bottom": 566,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 238,
+      "clientHeight": 238,
+      "footer": {
+        "x": 433,
+        "y": 582,
+        "width": 574,
+        "height": 48,
+        "bottom": 630,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 287,
+        "width": 640,
+        "height": 376,
+        "bottom": 663,
+        "right": 1040
+      }
+    },
+    {
+      "role": "admin",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "成员",
+          "x": 225,
+          "y": 245,
+          "width": 574,
+          "height": 54,
+          "bottom": 299,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原岗位与角色",
+          "x": 225,
+          "y": 323,
+          "width": 275,
+          "height": 54,
+          "bottom": 377,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后岗位与角色",
+          "x": 524,
+          "y": 323,
+          "width": 275,
+          "height": 54,
+          "bottom": 377,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "原授权范围",
+          "x": 225,
+          "y": 397,
+          "width": 275,
+          "height": 54,
+          "bottom": 451,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "调整后授权范围",
+          "x": 524,
+          "y": 397,
+          "width": 275,
+          "height": 54,
+          "bottom": 451,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 238,
+      "clientHeight": 238,
+      "footer": {
+        "x": 225,
+        "y": 467,
+        "width": 574,
+        "height": 48,
+        "bottom": 515,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 172,
+        "width": 640,
+        "height": 376,
+        "bottom": 548,
+        "right": 832
+      }
+    },
+    {
+      "role": "doctor",
+      "width": 1440,
+      "height": 950,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "医生",
+          "x": 433,
+          "y": 344,
+          "width": 275,
+          "height": 54,
+          "bottom": 398,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "所属医院",
+          "x": 732,
+          "y": 344,
+          "width": 275,
+          "height": 54,
+          "bottom": 398,
+          "right": 1007,
+          "labelGap": 8
+        },
+        {
+          "label": "专业成果审核",
+          "x": 433,
+          "y": 418,
+          "width": 275,
+          "height": 54,
+          "bottom": 472,
+          "right": 708,
+          "labelGap": 8
+        },
+        {
+          "label": "审核阶段",
+          "x": 732,
+          "y": 418,
+          "width": 275,
+          "height": 54,
+          "bottom": 472,
+          "right": 1007,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 270,
+      "clientHeight": 270,
+      "footer": {
+        "x": 433,
+        "y": 598,
+        "width": 574,
+        "height": 48,
+        "bottom": 646,
+        "right": 1007
+      },
+      "box": {
+        "x": 400,
+        "y": 271,
+        "width": 640,
+        "height": 408,
+        "bottom": 679,
+        "right": 1040
+      }
+    },
+    {
+      "role": "doctor",
+      "width": 1024,
+      "height": 720,
+      "sectionGaps": [
+        24
+      ],
+      "buttonGap": 8,
+      "pairs": [
+        {
+          "label": "医生",
+          "x": 225,
+          "y": 229,
+          "width": 275,
+          "height": 54,
+          "bottom": 283,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "所属医院",
+          "x": 524,
+          "y": 229,
+          "width": 275,
+          "height": 54,
+          "bottom": 283,
+          "right": 799,
+          "labelGap": 8
+        },
+        {
+          "label": "专业成果审核",
+          "x": 225,
+          "y": 303,
+          "width": 275,
+          "height": 54,
+          "bottom": 357,
+          "right": 500,
+          "labelGap": 8
+        },
+        {
+          "label": "审核阶段",
+          "x": 524,
+          "y": 303,
+          "width": 275,
+          "height": 54,
+          "bottom": 357,
+          "right": 799,
+          "labelGap": 8
+        }
+      ],
+      "bodyOverflowX": 0,
+      "scrollHeight": 270,
+      "clientHeight": 270,
+      "footer": {
+        "x": 225,
+        "y": 483,
+        "width": 574,
+        "height": 48,
+        "bottom": 531,
+        "right": 799
+      },
+      "box": {
+        "x": 192,
+        "y": 156,
+        "width": 640,
+        "height": 408,
+        "bottom": 564,
+        "right": 832
+      }
+    }
+  ],
+  "tests": {
+    "total": 536,
+    "passed": 536
+  },
+  "build": "passed",
+  "removedMembers": {
+    "ids": [
+      "DEMO-R3-doctor",
+      "WORKFLOW-REVIEWER-01"
+    ],
+    "mainApiVerified": true,
+    "remainingDoctors": 15,
+    "businessStateUnchanged": true
+  }
+}

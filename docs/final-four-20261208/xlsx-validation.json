@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "file": "orders-actual.xlsx",
+  "rows": 87,
+  "timeZone": "Asia/Shanghai",
+  "counts": {
+    "K_datetime": 87,
+    "L_date": 87,
+    "M_date": 57,
+    "text_placeholders": {
+      "待排期": 27,
+      "-": 3
+    }
+  },
+  "dateOnlyHasFractionalTime": false,
+  "calendarDatesMatchOriginalBusinessValues": true,
+  "fields": 13,
+  "autoFilter": "A3:M90",
+  "numericSortAndDateRange": {
+    "K": {
+      "min": 46335.60453577547,
+      "max": 46363.71419593751,
+      "count": 87
+    },
+    "L": {
+      "min": 46366.0,
+      "max": 46387.0,
+      "count": 87
+    },
+    "M": {
+      "min": 46345.0,
+      "max": 46387.0,
+      "count": 57
+    }
+  },
+  "validation": "ZIP/XML numeric types, number formats, exact serial values, calendar dates and text placeholders; no database writes",
+  "manualExcelDesktopInteraction": "Not performed; verified actual XLSX internals independently of application serializer"
+}

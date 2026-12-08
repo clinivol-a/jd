@@ -134,14 +134,14 @@ test("order draft-submit-accept-stage-confirm-complete, no shortcuts and no fabr
   assert.throws(() =>
     transition(
       d,
-      { type: "order-advance", target: "NEW", value: "处理中" },
+      { type: "order-advance", target: "NEW", value: "处理中", confirmedDeliveryDate: "2026-12-18" },
       false,
       now,
     ),
   );
   d = transition(
     d,
-    { type: "order-advance", target: "NEW", value: "处理中" },
+    { type: "order-advance", target: "NEW", value: "处理中", confirmedDeliveryDate: "2026-12-18" },
     true,
     now,
   );
@@ -389,7 +389,7 @@ test("six order states; acceptance creates stable project/task IDs; completion r
   d = transition(d, { type: "order-submit", target: o.id }, false, now);
   d = transition(
     d,
-    { type: "order-advance", target: o.id, value: "处理中" },
+    { type: "order-advance", target: o.id, value: "处理中", confirmedDeliveryDate: "2026-12-18" },
     true,
     now,
   );

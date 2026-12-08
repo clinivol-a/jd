@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "light actual pending-review tags retain semantic colors and a derived 1px border",
+    "dark actual pending-review tags retain semantic colors and a derived 1px border",
+    "admin light card appearance remains identical",
+    "admin dark card appearance remains identical",
+    "sales light card appearance remains identical",
+    "sales dark card appearance remains identical",
+    "doctor light card appearance remains identical",
+    "doctor dark card appearance remains identical",
+    "designer light card appearance remains identical",
+    "designer dark card appearance remains identical",
+    "no uncaught browser errors"
+  ]
+}

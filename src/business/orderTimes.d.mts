@@ -1,0 +1,12 @@
+export type OrderTimeSource = {status?:string;created?:string;createdAt?:string;requestedDueDate?:string|null;due?:string|null;confirmedDeliveryDate?:string|null};
+export type OrderTimeEvent = {type?:string;result?:string;before?:unknown;after?:unknown;previousRequestedDueDate?:string;requestedDueDate?:string;previousConfirmedDeliveryDate?:string;confirmedDeliveryDate?:string};
+export const orderTimeLabels: string[];
+export function isOrderDate(value:unknown):value is string;
+export function requestedOrderDate(order:OrderTimeSource):string;
+export function requestedDisplay(order:OrderTimeSource,format?:(value:string)=>string):string;
+export function orderDeliveryDisplay(order:OrderTimeSource,format?:(value:string)=>string):string;
+export function orderTimeFields(order:OrderTimeSource,createdFormat?:(value:string)=>string,dateFormat?:(value:string)=>string):[string,string][];
+export function deliveryLaterThanRequested(order:OrderTimeSource,confirmed:unknown):boolean;
+export const lateDeliveryMessage:string;
+export function orderTimeIntegrity(order:OrderTimeSource):string;
+export function orderTimeChangeSummary(event:OrderTimeEvent):string;

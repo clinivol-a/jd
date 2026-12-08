@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "warm backend outage preserves the verified workspace and route",
+    "warm backend restart restores the same session without password entry",
+    "page reload during outage shows reconnection instead of a login form",
+    "cold reload automatically recovers current account and original page",
+    "outages retries and backend replacement do not extend session expiry",
+    "original lock and explicit unlock still work",
+    "explicit logout wins over an older delayed session response",
+    "valid session on a stale login URL returns to the saved doctor page",
+    "intentional add-account flow remains on the login form after refresh",
+    "a genuinely unverified browser still requires normal sign-in",
+    "no browser runtime errors",
+    "main business data is unchanged"
+  ],
+  "errors": [],
+  "isolated": true
+}

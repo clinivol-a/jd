@@ -1,0 +1,21 @@
+{
+  "outcome": "passed",
+  "checks": [
+    "CAD review uses CAD professional editor, not MPR",
+    "failed network response keeps note and task state",
+    "CAD shows full returned text with zero spatial points",
+    "CAD opinion is bound to its exact submitted file",
+    "CAD locates a real server point in the exact file snapshot",
+    "CAD discussion and modified action are persisted",
+    "CAD snapshot marker stays visible 1366 light",
+    "CAD snapshot marker stays visible 1366 dark",
+    "CAD snapshot marker stays visible 1440 light",
+    "CAD snapshot marker stays visible 1440 dark",
+    "CAD snapshot marker stays visible 1920 light",
+    "CAD snapshot marker stays visible 1920 dark",
+    "closing snapshot restores the original editable CAD workspace",
+    "main business remains unchanged",
+    "no uncaught browser errors"
+  ],
+  "errors": []
+}

@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "name": "historical approval automatically prepared account",
+      "pass": true
+    },
+    {
+      "name": "no manual account-opening button",
+      "pass": true
+    },
+    {
+      "name": "historical doctor first SMS reaches doctor desk without registration",
+      "pass": true
+    },
+    {
+      "name": "real activation time returned to administrator",
+      "pass": true
+    },
+    {
+      "name": "invalid history is explicit and still has no open-account button",
+      "pass": true
+    },
+    {
+      "name": "all original credentials preserved",
+      "pass": true
+    },
+    {
+      "name": "no browser script errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "01-history-pending-without-button.png",
+    "02-history-pending-tablet.png",
+    "03-automatic-account-status-list.png",
+    "04-first-sms-doctor-workspace.png",
+    "05-real-first-login-activation-time.png",
+    "06-incomplete-history-has-real-reason.png"
+  ]
+}

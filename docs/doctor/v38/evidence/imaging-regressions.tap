@@ -1,0 +1,25 @@
+✔ byte-exact upload limits, resume metadata, real SHA rejection and owner binding (1630.69275ms)
+✔ uploaded ZIP parses before any leader/designer visit; queued and processing block acceptance, complete indexing unlocks assignment and exact planes (2007.252583ms)
+✔ corrupt ZIP parses to failure, leader return and replacement keep business number and preserve old source and audit (2666.091166ms)
+✔ ZIP path traversal is rejected by the background parser; NIfTI and gzip produce real indexed volumes (2914.458709ms)
+✔ ordinary attachments are decoded, receipt metadata is authoritative and fabricated fixtures cannot be submitted (1993.770583ms)
+✔ indexed views return exact canonical voxels, including reversed superior rows, without a decoder process (5.126292ms)
+✔ initial assignment validates every stage and commits all or none, then survives reload and exact retry (1364.851625ms)
+✔ single-stage initial bypass is rejected; incomplete legacy assignment blocks starts but complete assignment preserves upstream gate (1270.32525ms)
+✔ unstarted stage adjustment requires a reason; foreign leader, disabled assignee and admin cannot batch assign (1367.272459ms)
+✔ prepared returned scenario is fully allocated; legacy fixture correction preserves clinical history and skips user changes (1506.464958ms)
+✔ business categories distinguish review actions from ordinary workflow and account events (0.738208ms)
+✔ category and read state filter intersect while leaving source events and read flags intact (0.451417ms)
+✔ actual event timestamps sort newest first, unknown timestamps last and ties stay stable (6.1505ms)
+✔ DICOM preserves real dimensions, signed/rescaled pixels, geometry and window values (4.290959ms)
+✔ multiple DICOM slices sort by physical position; different series, repeated or missing layers cannot be merged (1.682208ms)
+✔ rendered native-axis pixels sample the correct voxels and apply the actual window and photometric inversion (0.243459ms)
+✔ NIfTI parser reads bytes without fabricating geometry and rejects truncated or oversized data (0.199083ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11866.232416

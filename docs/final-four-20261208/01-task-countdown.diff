@@ -1,0 +1,69 @@
+--- before/src/projects/taskRemaining.mjs
++++ after/src/projects/taskRemaining.mjs
+@@ -5,9 +5,23 @@
+  // Offset-less legacy timestamps are interpreted in the business timezone.
+  const normalized=value.replace(' ','T');if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?$/.test(normalized))return NaN;const calendar=normalized.slice(0,10),calendarEpoch=Date.parse(calendar+'T00:00:00Z');if(!Number.isFinite(calendarEpoch)||new Date(calendarEpoch).toISOString().slice(0,10)!==calendar)return NaN;return Date.parse(/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?$/.test(normalized)?normalized+'+08:00':normalized);
+ }
+-export function taskRemaining(task,now=Date.now()){
++// Shared with workspace admission: an upstream ID alone is not an approval.
++export function taskUpstreamReady(task,tasks=[]){
++ if(task.sharedBusiness)return !task.upstreamTaskId||task.upstreamApproved===true;
++ if(task.taskType==='CAD 设计'){
++  const upstream=tasks.find(t=>t.id===task.upstreamTaskId);
++  return upstream?.status==='已完成'&&!!upstream.approvedModel;
++ }
++ return true;
++}
++export function taskRemaining(task,now=Date.now(),tasks=[]){
+  if(task.status==='已完成')return {text:'-',tone:'default',remaining:null};
+  if(task.status==='待审核')return {text:'等待审核',tone:'default',remaining:null};
++ // Do not suppress a real deadline for work already started or returned.
++ if(task.status==='未开始'){
++  if(task.orderAssignmentReady===false)return {text:'等待分配',tone:'default',remaining:null};
++  if(!taskUpstreamReady(task,tasks))return {text:'等待上游',tone:'default',remaining:null};
++ }
+  const due=taskDeadline(task.deadline),remaining=due-now;if(!Number.isFinite(remaining))return {text:'-',tone:'default',remaining:null};
+  const hours=Math.floor(Math.abs(remaining)/hour),days=Math.floor(hours/24),rest=hours%24;
+  const duration=hours?(days?days+'天':'')+(rest?rest+'小时':''):'不足1小时';
+--- before/src/projects/taskRemaining.d.mts
++++ after/src/projects/taskRemaining.d.mts
+@@ -1,2 +1,4 @@
+ export function taskDeadline(value:unknown):number;
+-export function taskRemaining(task:{deadline?:string;status:string},now?:number):{text:string;tone:string;remaining:number|null};
++type TaskReadiness={id?:string;status:string;taskType?:string;sharedBusiness?:boolean;orderAssignmentReady?:boolean;upstreamTaskId?:string;upstreamApproved?:boolean;approvedModel?:unknown};
++export function taskUpstreamReady(task:TaskReadiness,tasks?:TaskReadiness[]):boolean;
++export function taskRemaining(task:TaskReadiness&{deadline?:string},now?:number,tasks?:TaskReadiness[]):{text:string;tone:string;remaining:number|null};
+--- before/src/projects/projectModel.ts
++++ after/src/projects/projectModel.ts
+@@ -1,4 +1,5 @@
+ import {deliveryEventTitle} from '../deliveryTerminology.mjs';
++import {taskUpstreamReady} from './taskRemaining.mjs';
+ import {patientDisplayName} from './patientDisplay'
+ import { localDay, parseTimestamp, timestamp, formatAuditTime, formatDynamicTime, formatDateTime } from '../dateTime'
+ export { formatDate } from '../dateTime'
+@@ -121,12 +122,11 @@
+ }
+ export function sortedNotices(notices:Notice[],events:FlowEvent[] = []) {return [...notices].sort((a,b)=>(parseTimestamp(noticeTimestamp(b,events))?.getTime()??-Infinity)-(parseTimestamp(noticeTimestamp(a,events))?.getTime()??-Infinity)||b.id-a.id)}
+ export function canEnter(task:Task,tasks:Task[]) {
+-  if(task.sharedBusiness)return !!task.accessible&&(task.status!=='未开始'||task.orderAssignmentReady!==false)&&(!task.upstreamTaskId||task.upstreamApproved===true)
++  if(task.sharedBusiness)return !!task.accessible&&(task.status!=='未开始'||task.orderAssignmentReady!==false)&&taskUpstreamReady(task,tasks)
+   if(task.status==='未开始')return false
+   if(['已完成','待审核'].includes(task.status))return true
+   if(!owns(task))return false
+-  if(task.taskType==='CAD 设计') {const upstream=tasks.find(t=>t.id===task.upstreamTaskId);return upstream?.status==='已完成'&&!!upstream.approvedModel}
+-  return true
++  return taskUpstreamReady(task,tasks)
+ }
+ export function taskAction(task:Task){return task.status==='已完成'?'查看成果':task.status==='待审核'?'查看提交成果':task.status==='审核退回'?'查看意见并修改':'继续设计'}
+ export function projectEvents(project:Project,events:FlowEvent[]) {
+--- before/src/projects/ProjectPages.tsx
++++ after/src/projects/ProjectPages.tsx
+@@ -58,7 +58,7 @@
+     {colKey:'status',title:'当前状态',width:155,cell:({row})=><ProjectStatus status={row.task.status}/>},
+     {colKey:'createdAt',title:'创建时间',width:120,cell:({row})=><span className="project-date-value">{formatDate(row.project.createdAt)}</span>},
+     {colKey:'dueAt',title:'任务预计交付时间',width:160,cell:({row})=><span className="project-date-value">{formatDate(isoDisplayTime(row.task.deadline))}</span>},
+-    {colKey:'remaining',title:'剩余时间',width:160,cell:({row})=>{const value=taskRemaining(row.task,remainingNow);return <span className={'task-remaining task-remaining-'+value.tone}>{value.text}</span>}},
++    {colKey:'remaining',title:'剩余时间',width:160,cell:({row})=>{const value=taskRemaining(row.task,remainingNow,tasks);return <span className={'task-remaining task-remaining-'+value.tone}>{value.text}</span>}},
+     {colKey:'operation',title:'操作',width:190,align:'left',className:'designer-action-cell',fixed:'right',cell:({row})=><TaskOperations task={row.task} tasks={tasks} onOpen={onOpen}/>},
+   ]
+   return <div className="page project-page designer-list-page"><Card bordered={false} className="project-list-card"><div className="project-page-heading"><h1>我的项目</h1><div className="project-view-switch" role="group" aria-label="列表视角">{(['projects','tasks'] as const).map(view=><Button key={view} theme={filters.view===view?'primary':'default'} variant={filters.view===view?'base':'text'} aria-pressed={filters.view===view} onClick={()=>change({view})}>{view==='projects'?'项目视角':'任务视角'}</Button>)}</div></div><div className="project-filters"><label><span>项目编号</span><Input value={filters.search} clearable placeholder="搜索项目编号" onChange={v=>change({search:String(v)})}/></label><div className="project-filter-date"><span>{filters.source?'任务操作时间':'项目创建时间'}</span><RangeControl period={filters.period} range={filters.range} onChange={(period,range)=>change({period,range})}/></div><label><span>设计阶段</span><Select value={filters.stage} options={['全部',...stages].map(value=>({label:compactText(value),value}))} onChange={v=>change({stage:v as Filters['stage']})}/></label><label><span>任务状态</span><Select value={filters.status} options={['全部',...(filters.status==='待处理'?['待处理']:[]),...statuses].map(value=>({label:value==='待处理'?'待处理（进行中＋审核退回）':value,value}))} onChange={v=>change({status:v as Filters['status']})}/></label><Button variant="outline" onClick={()=>onFilters({...defaultFilters(),view:filters.view})}>重置筛选</Button></div>{filters.view==='projects'?<ProjectTable projects={matchedProjects} onProject={onProject} paginated page={filters.page} onPage={page=>onFilters({...filters,page})}/>:<div className="viewport-table" ref={taskPaging.ref}><Table className="app-table project-data-table designer-list-table" rowKey="task.id" data={matchedTasks.slice(taskPaging.start,taskPaging.end)} columns={taskColumns} tableLayout="fixed" hover bordered={false} empty="没有符合条件的专业任务"/>{taskPaging.showPagination&&<div className="project-pagination" data-viewport-pagination><Pagination current={taskPaging.page} pageSize={taskPaging.pageSize} total={matchedTasks.length} showPageSize={false} showJumper={false} onCurrentChange={taskPaging.setPage}/></div>}</div>}</Card></div>
