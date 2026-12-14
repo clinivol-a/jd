@@ -1,10 +1,12 @@
 # CliniVol A · 项目进度与交付边界
 
-**2026 年 12 月 14 日 · V3.8 · `dev-handoff-v3.8-20261214`**
+**2026 年 12 月 14 日 · V3.8 R2 · `dev-handoff-v3.8-20261214-r2`**
 
 销售创建订单到医生审核通过 CAD 设计成果的主流程已在本地原型中跑通。**当前做到 CAD 成果锁定、交给有限元查看。接下来要设计有限元分析和 3D 打印两个专业工作区。**
 
-[本版已改页面与历史对比](HANDOFF_20261214_CHANGES.md) · [全部设计规范](../design-system/README.md) · [新同事启动指南](../START_HERE.md)
+[12 月 8 日以来的完整差异](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r2) · [本版已改页面与历史对比](HANDOFF_20261214_CHANGES.md) · [全部设计规范](../design-system/README.md) · [新同事启动指南](../START_HERE.md)
+
+相对上午版，本次补齐了医生端三维重建的审核意见浮窗，业务进度保持不变。下表覆盖从建单到下游任务的全流程。
 
 ## 从销售建单看完整流程
 
@@ -25,7 +27,8 @@
 
 - **跨角色流程**　[隔离订单测试](../tests/cross-role-flow-20261201.test.mjs)使用测试账号、合成影像和测试成果文件，验证建单、上传、组长受理和分配、提交、退回、重提、审批锁定、上下游交接及状态同步。后两阶段用测试文件检查业务流转，不能据此认定有限元分析或打印操作已经实现。
 - **CAD 实体交付**　[批量镂空交付](../tests/cad-batch-delivery-20261214.test.mjs)与[多对象交接](../tests/professional-handoff-20261211.test.mjs)覆盖医生审核、版本锁定和有限元读取同一成果，检查提前读取及越权访问被拒绝。
-- **双端审核操作**　可按[医生添加意见](../tests/browser/professional-handoff/07-cad-review.mjs)、[设计师修改重提](../tests/browser/professional-handoff/08-cad-v02.mjs)、[医生复核与下游接收](../tests/browser/professional-handoff/09-approve-fea.mjs)核对界面。脚本运行条件见[浏览器验收说明](../tests/browser/README.md)。本次交付复核使用接口和专项测试，没有重新逐屏操作整条流程。
+- **三维重建审核**　使用隔离测试数据，在浏览器中核对了[初审](../tests/browser/professional-handoff/04-reconstruction-review.mjs)、[复审](../tests/browser/professional-handoff/05-reconstruction-v02.mjs)和历史只读页面。验证了浮窗开关、发送建议后自动打开、旧意见定位后关闭返回当前版本，中央视图尺寸和对象栏展开状态均保持不变。
+- **CAD 双端审核操作**　可按[医生添加意见](../tests/browser/professional-handoff/07-cad-review.mjs)、[设计师修改重提](../tests/browser/professional-handoff/08-cad-v02.mjs)、[医生复核与下游接收](../tests/browser/professional-handoff/09-approve-fea.mjs)核对界面。脚本运行条件见[浏览器验收说明](../tests/browser/README.md)。本次交付复核使用接口和专项测试，没有重新逐屏操作整条流程。
 
 ## 待核对与上线限制
 

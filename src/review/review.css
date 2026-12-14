@@ -1,5 +1,4 @@
 .professional-review-workspace{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--td-bg-color-container);color:var(--td-text-color-primary)}
-.professional-review-workspace .workspace-body>.review-comments-panel{inset-block:0;right:0;width:var(--object-panel-width,308px);max-width:none;border:0;border-left:1px solid var(--td-border-level-1-color);border-radius:0;box-shadow:none}
 .review-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px 12px 8px;border-bottom:1px solid var(--td-border-level-1-color);flex:none;flex-wrap:wrap}
 .review-workspace-context,.review-workspace-actions{display:flex;align-items:center;gap:16px;min-width:0}.review-workspace-context .page-back-row{margin:0}.review-workspace-actions .admin-actions{display:flex;gap:8px}
 .professional-review-workspace>.workspace-shell,.professional-review-workspace>.cad-editor{flex:1;height:auto;min-height:0}

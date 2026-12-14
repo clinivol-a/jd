@@ -1,4 +1,6 @@
-# CliniVol A V3.8 开发入门 · 2026 年 12 月 14 日
+# CliniVol A V3.8 开发入门 · 2026 年 12 月 14 日 R2
+
+本次开发基准为 `dev-handoff-v3.8-20261214-r2`。[对比 12 月 8 日版本](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r2)可查看完整变更。
 
 **第一次接手**　先读[项目进度与交付边界](docs/PROJECT_STATUS.md)，了解从销售建单到医生审核 CAD 的完整流程，以及有限元分析和 3D 打印尚待设计的部分。
 
@@ -18,14 +20,14 @@
 ## 获取这次交付
 
 ```sh
-git clone --branch codex/developer-handoff-20261214 https://github.com/clinivol-a/jd.git
+git clone --branch dev-handoff-v3.8-20261214-r2 https://github.com/clinivol-a/jd.git
 cd jd
 git rev-parse HEAD
-git rev-parse 'dev-handoff-v3.8-20261214^{commit}'
+git rev-parse 'dev-handoff-v3.8-20261214-r2^{commit}'
 node scripts/check-design-docs.mjs
 ```
 
-首次交付时两个提交号应相同。已有工作副本可先执行 `git fetch origin --tags`，保存本地改动后从固定标签创建自己的开发分支。
+两个提交号应相同。按标签克隆后处于分离头指针状态，开始修改前请创建自己的开发分支。已有工作副本可先执行 `git fetch origin --tags`，保存本地改动后从 `dev-handoff-v3.8-20261214-r2` 创建分支。
 
 ## 启动前端和本地服务
 

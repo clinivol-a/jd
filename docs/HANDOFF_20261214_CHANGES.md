@@ -1,4 +1,6 @@
-# CliniVol A V3.8 · 12 月 14 日旧页面改动清单
+# CliniVol A V3.8 · 12 月 14 日 R2 旧页面改动清单
+
+**主要对比范围**　[12 月 8 日交付版 → 12 月 14 日 R2 开发交付版](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r2)。页面表与文件清单覆盖这段时间的全部变更。
 
 [先看全局流程、当前进度与待设计界面](PROJECT_STATUS.md)
 
@@ -12,14 +14,18 @@
 
 ## 选自己的接入版本
 
-点击日期查看从该次交付到本次固定标签 `dev-handoff-v3.8-20261214` 的累计差异。下表只统计 `src/` 与 `server/` 下的文件，包含样式、类型及目录内说明。GitHub 对比页还包含规范、测试、依赖和其他文件。
+点击日期查看从该次交付到本次固定标签 `dev-handoff-v3.8-20261214-r2` 的累计差异。下表只统计 `src/` 与 `server/` 下的文件，包含样式、类型及目录内说明。GitHub 对比页还包含规范、测试、依赖和其他文件。
 
 | 上次接入版本 | 起点 | 已有文件改动 | 新增文件 | 需要补看的旧版变化 |
 | --- | --- | ---: | ---: | --- |
-| [12 月 8 日](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214) | `ffc7c92` | 50 | 60 | 直接看下方的页面表 |
-| [11 月 27 日](https://github.com/clinivol-a/jd/compare/dev-handoff-20261127...dev-handoff-v3.8-20261214) | `25d01fb` | 107 | 193 | 先核对 [12 月 8 日交付](HANDOFF_20261208_DEVELOPMENT.md)、[跨角色变化](seven-fixes-20261208/REPORT.md)与[任务状态调整](final-four-20261208/REPORT.md) |
-| [11 月 23 日 · V2](https://github.com/clinivol-a/jd/compare/a7f8d6ec39c9d6f953e19253a34ea6be8b0d524a...dev-handoff-v3.8-20261214) | `a7f8d6e` | 79 | 245 | 再补看 [11 月 27 日全模块交付](HANDOFF_20261127_ALL_MODULES.md)的管理员、成员岗位、权限、区域和资产管理 |
-| [11 月 4 日 · V1](https://github.com/clinivol-a/jd/compare/3f4911050c6b21e496c20a809730ca70cdfcd8f9...dev-handoff-v3.8-20261214) | `3f49110` | 27 | 350 | 从[设计师工作台、项目详情、审核记录和通知的变化](DESIGNER_DELTA_V1_TO_V2.md)及 [V2 销售和账号交付](HANDOFF_20261123_V2.md)开始核对 |
+| [12 月 8 日](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r2) | `ffc7c92` | 50 | 60 | 直接看下方的页面表 |
+| [11 月 27 日](https://github.com/clinivol-a/jd/compare/dev-handoff-20261127...dev-handoff-v3.8-20261214-r2) | `25d01fb` | 107 | 193 | 先核对 [12 月 8 日交付](HANDOFF_20261208_DEVELOPMENT.md)、[跨角色变化](seven-fixes-20261208/REPORT.md)与[任务状态调整](final-four-20261208/REPORT.md) |
+| [11 月 23 日 · V2](https://github.com/clinivol-a/jd/compare/a7f8d6ec39c9d6f953e19253a34ea6be8b0d524a...dev-handoff-v3.8-20261214-r2) | `a7f8d6e` | 79 | 245 | 再补看 [11 月 27 日全模块交付](HANDOFF_20261127_ALL_MODULES.md)的管理员、成员岗位、权限、区域和资产管理 |
+| [11 月 4 日 · V1](https://github.com/clinivol-a/jd/compare/3f4911050c6b21e496c20a809730ca70cdfcd8f9...dev-handoff-v3.8-20261214-r2) | `3f49110` | 27 | 350 | 从[设计师工作台、项目详情、审核记录和通知的变化](DESIGNER_DELTA_V1_TO_V2.md)及 [V2 销售和账号交付](HANDOFF_20261123_V2.md)开始核对 |
+
+### 已拿到 12 月 14 日上午版的同事
+
+上午标签 `dev-handoff-v3.8-20261214` 保留作历史记录。R2 的界面补改集中在医生审核三维重建成果时的「审核意见」，涉及[工具栏](../src/App.tsx)、[审核工作区](../src/review/ProfessionalReviewWorkspace.tsx)和[浮窗样式](../src/review/review.css)。同步更新了规范和测试，服务端及业务流程没有新增改动。下方清单以 12 月 8 日为基准，已包含这次补改。
 
 ## 12 月 8 日以后，原有页面改在哪里
 
@@ -31,6 +37,7 @@
 | 医生 · [工作台病例表、我的病例](../src/doctor/model.ts) | 两张表由待审核优先、按更新时间等排序改为按病例创建时间倒序，保留待我审核等筛选。 | 旧病例收到新审核任务后不应挤到新病例前面。两页筛选一致。 |
 | 三维重建 · [影像序列](../src/review/SeriesPanel.tsx) | 搜索、收起与 CAD 一致。读取异常时可重试，成功后可关闭提示。患者节点固定，检查、序列及成果的展示名称可双击编辑。 | 名称按用户和任务保存。别名不改患者信息、源文件、审核版本或模型标识。 |
 | 三维重建 · [源影像与模型](../src/reconstruction/SourceImagingViews.tsx) | 从任务影像生成 STL，显示计算状态并可重试。相同输入可复用结果。提交与最终成果显示版本和锁定状态。 | 首次生成、失败保留上次有效模型、重新打开以及医生看到的版本一致。 |
+| 医生 · [三维重建审核意见](../src/review/ProfessionalReviewWorkspace.tsx) | 与 CAD 一致，进入时默认关闭。从三维重建专业工具栏打开独立浮窗，点击同一按钮或右上角关闭。发送建议后自动打开。 | 初审、复审和历史只读页均可开关。浮窗不挤压视图，不改变对象栏状态。关闭旧意见后回到当前版本。 |
 | CAD · [工具方案、模型树和属性](../src/cad/CadWorkspace.tsx) | 按项目匹配[七套工具方案](../src/cad/medicalCatalog.ts)。参考模型、设计模型、提交成果分开，审核通过后显示最终成果。设计层和选区可重命名，分组和孔不自动加编号。 | 分别检查体外支具和手术导板。核对上游缺失提示、重命名、属性摘要和成果只读状态。 |
 | CAD · [视口与工具面板](../design-system/cad-interaction-model-tree-20261211.md) | 视图并入顶部工具栏，移除原左侧四按钮和单独的建模历史入口。左键选择或取点，右键旋转，中键平移，滚轮缩放。浮动面板可拖动，错误放在标题下方。 | 标尺下仍能展开侧栏，操作视角不丢草稿，撤销和重做仍可用，错误不遮住底部按钮。 |
 | CAD · 体外支具 → [透气镂空](../src/cad/HollowBatchPanel.tsx) | 放置前在壳体表面预览图案，过小时显示缩略图。可锁比例，逐项编辑、停用和删除，整批预览后确认。 | 取消不改工程，撤销按整批处理。重新编辑单孔后其他孔保留，提交按成品壳体交付。 |
@@ -54,8 +61,8 @@ GitHub 可能折叠较大的差异。获取完整仓库和标签后，可将下�
 
 ```sh
 git fetch origin --tags
-git diff --name-status dev-handoff-v3.8-20261208 dev-handoff-v3.8-20261214 -- src server
-git diff dev-handoff-v3.8-20261208 dev-handoff-v3.8-20261214 -- src/doctor src/review src/auth/IntegrationRoot.tsx
+git diff --name-status dev-handoff-v3.8-20261208 dev-handoff-v3.8-20261214-r2 -- src server
+git diff dev-handoff-v3.8-20261208 dev-handoff-v3.8-20261214-r2 -- src/App.tsx src/doctor src/review src/auth/IntegrationRoot.tsx
 ```
 
 <details>
