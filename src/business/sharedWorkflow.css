@@ -12,3 +12,8 @@
 .shared-text-review-opinions article+article{margin-top:20px}
 .shared-text-review-opinions p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .shared-text-review-opinions span{color:var(--td-text-color-secondary);font:var(--td-font-body-small)}
+
+.finite-element-model { height: min(60vh,640px); min-height:360px; }
+.finite-element-model .business-model-viewer { height:100%; }
+
+.finite-element-objects { display:flex; flex-wrap:wrap; gap:12px 24px; }

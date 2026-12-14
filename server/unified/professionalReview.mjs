@@ -2,6 +2,7 @@ import {simulationEnabled} from './simulation.mjs';
 import {storedFile,stlModel} from './files.mjs';
 import {doctorIdentity,doctorOrder,reviewResponsibility} from '../doctor/access.mjs';
 import {activateDownstreamTasks} from './taskActivation.mjs';
+import {cadPreview} from './cadResults.mjs';
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status})};
 const clone=structuredClone;
 export function eligibleReviewers(service,stage){return (service.directoryProvider().people||[]).filter(p=>p.status==='已启用'&&p.permissions?.includes('professional:review')&&p.reviewStages?.includes(stage));}
@@ -57,7 +58,7 @@ export function resultAccess(service,actor,id,version){
  const stored=storedFile(service,a.fileId);if(stored.row.taskId!==t.id||stored.row.sha256!==a.fileHash)fail('成果文件关联校验失败。',409);
  return {...stored,artifact:clone(a)};
 }
-export function resultPreview(service,actor,id,version){const r=resultAccess(service,actor,id,version);return {artifact:r.artifact,file:r.file,...(r.type==='model/stl'?{model:stlModel(r.bytes)}:{})};}
+export function resultPreview(service,actor,id,version){const r=resultAccess(service,actor,id,version);return {artifact:r.artifact,file:{...r.file,sha256:r.row.sha256},...(r.type==='model/stl'?{model:stlModel(r.bytes)}:{}),...(r.artifact.cad?{cad:cadPreview(service,r.artifact)}:{})};}
 export function reviewResult(service,actor,input,authentication){
  const {id,resultVersion,version,result,reason=''}=input;
  return service.transaction(()=>{
@@ -71,7 +72,7 @@ export function reviewResult(service,actor,input,authentication){
   service.version({version:a.revision||1},version);
   if(a.locked||a.reviewStatus!=='待审核'||t.status!=='待审核'||t.review.at(-1)?.submissionId!==a.id)fail('成果已更新，请刷新后审核。',409);
   if(a.simulated&&!simulationEnabled(service))fail('模拟成果仅供联调环境审核。',403);
-  if(result==='approved'){if(!a.fileId)fail('请先补充可核验的成果文件。',422);const file=storedFile(service,a.fileId);if(t.stage===0&&file.row.type!=='model/stl')fail('三维重建成果不是可用于下游设计的STL模型，请退回设计师重新提交。',422);if(file.row.taskId!==t.id||file.row.sha256!==a.fileHash)fail('成果文件校验失败。',409);}
+  if(result==='approved'){if(!a.fileId)fail('请先补充可核验的成果文件。',422);const file=storedFile(service,a.fileId);if(t.stage===0&&file.row.type!=='model/stl')fail('三维重建成果不是可用于下游设计的STL模型，请退回设计师重新提交。',422);if(file.row.taskId!==t.id||file.row.sha256!==a.fileHash)fail('成果文件校验失败。',409);if(a.cad)cadPreview(service,a);if(a.cad&&(service.state.reviewComments||[]).some(c=>c.taskId===t.id&&c.anchor&&['待修改','审核退回','已修改 · 待复核'].includes(c.status)))fail('请先复核并确认当前任务尚未完成的空间意见。',409);}
   const responsibility=reviewResponsibility(service,actor,a,input,authentication);
   const at=new Date(service.now()).toISOString(),before=clone(a);
   a.reviewResponsibility=clone(responsibility);

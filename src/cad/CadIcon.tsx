@@ -1,15 +1,65 @@
 import type { ReactNode } from 'react'
+import {LayersIcon} from 'tdesign-icons-react'
 import { CliniVolIcon } from '../design-system/CliniVolIcon'
-import { EditIcon, Move1Icon, ZoomInIcon } from '../design-system/tdesign'
-export default function CadIcon({ name, size = 20 }: { name: string; size?: number }) {
-  if (name === '草图') return <EditIcon size={size} />
-  if (name === '移动' || name === '平移') return <Move1Icon size={size} />
-  if (name === '缩放') return <ZoomInIcon size={size} />
-  const paths: Record<string, ReactNode> = {
+import { EditIcon, EllipsisIcon, Move1Icon, ZoomInIcon } from '../design-system/tdesign'
+export const cadIconPaths: Record<string, ReactNode> = {
+    框选缩放: <><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/><circle cx="11" cy="11" r="4"/><path d="m14 14 3 3"/></>,
+    视图选项: <><path d="M4 7h16M4 17h16M8 3v8m8 2v8"/><circle cx="8" cy="7" r="2" fill="var(--cad-control-bg)"/><circle cx="16" cy="17" r="2" fill="var(--cad-control-bg)"/></>,
+    轨道旋转: <><path d="m9 10 3-2 3 2v4l-3 2-3-2Zm0 0 3 2 3-2m-3 2v4M4 8C2 10 2 14 5 16m-1-4 1 4-4-1M20 16c2-2 2-6-1-8m1 4-1-4 4 1"/></>,
+    骨面贴合: <path d="M3 5c6-3 12 4 18 1v4c-6 3-12-4-18-1ZM3 17c6-3 12 4 18 1"/>,
+    孔轴调整: <><ellipse cx="9" cy="17" rx="6" ry="4"/><path d="m10 10 3-7m-4 1 4-1 2 4"/></>,
+    矫形区域: <><path d="m8 3-4 4 3 4v10h10V11l3-4-4-4"/><path d="M9 12h6v6H9Z"/></>,
+    矫形壳体: <><path d="m8 3-4 4 3 4v10h10V11l3-4-4-4M9 7c1 2 5 2 6 0M10 12v6m4-6v6"/></>,
+    牙科附件: <><path d="M5 4c2-2 4 0 7 0s5-2 7 0c2 4-1 6-2 13-1 7-3 0-5 0s-4 7-5 0C6 10 3 8 5 4Z"/><rect x="9.5" y="8" width="5" height="4"/></>,
+    矫治器成型: <path d="M5 4C2 12 4 21 12 21s10-9 7-17l-4 2c2 5 1 10-3 10S7 11 9 6ZM9 6h6"/>,
+    导板基体: <path d="M3 8c6-5 12 5 18 0v7c-6 5-12-5-18 0ZM3 18c6-5 12 5 18 0"/>,
+    支具成型: <><path d="M5 3c4 2 10 2 14 0-3 6-3 12 0 18-4-2-10-2-14 0 3-6 3-12 0-18Z"/><rect x="10" y="8" width="4" height="8" rx="1.5"/></>,
+    修补固定孔: <><path d="M9 3C14 3 20 6 21 11L17 19c-4 3-10 1-13-3L3 9c1-3 3-5 6-6Z"/><circle cx="12" cy="12" r="3"/></>,
+    修补体成型: <><path d="m4 10 5-6 9 2 3 8-6 6-9-2ZM7 11l3-3 6 1 2 5-4 3-5-1"/></>,
+    鞋垫局部调整: <path d="M8 3c5 0 2 8 5 12 3 4 2 6-1 6C5 21 1 3 8 3ZM19 4v8m-3-5 3-3 3 3M18 17h4"/>,
+    固定连接: <><path d="M3 8h6l3 4h9v8h-9l-3-4H3Z"/><circle cx="16" cy="16" r="2"/></>,
+
+    载入模型: <path d="M3 8V5h6l2 3h10v12H3ZM12 17v-6m-3 3 3-3 3 3"/>,
+    距离: <path d="M4 4v16m16-16v16M7 12h10m-7-3-3 3 3 3m4-6 3 3-3 3"/>,
+    角度: <path d="M5 4v15h15M5 19 19 5M5 12c4 0 7 3 7 7"/>,
+    选区: <path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M8 8h8v8H8Z"/>,
+    显示: <><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0Z"/><circle cx="12" cy="12" r="3"/></>,
+    躯干分区: <path d="M9 3v3C7 7 4 7 4 10c0 3 3 5 2 11h12c-1-6 2-8 2-11 0-3-3-3-5-4V3M8 13h8"/>,
+    牙列分区: <path d="M4 4c-3 9-1 17 8 17s11-8 8-17M8 5c-2 6-1 12 4 12s6-6 4-12M4 12l3 1m5 4v4m5-8 3-1"/>,
+    足底轮廓: <><path d="M9 3c7 0 3 9 7 13 5 6-2 7-5 5C3 17 2 4 9 3Z" strokeDasharray="3 2"/></>,
+    涂选: <><path d="m8 14 8-10 4 3-9 10M8 14c-4-1-5 3-4 6 4 1 7-1 7-3"/></>,
+    套索: <><path d="M7 17c-8-1-6-13 4-13s14 10 6 13c-5 2-10-1-9-4s8-2 7 2c-1 4-5 5-8 6"/></>,
+    闭合轮廓: <path d="m5 7 8-3 7 8-7 8-9-6Z"/>,
+    清空选区: <><path d="m4 13 8-9 8 7-8 9H9ZM8 9l8 7M14 20h7"/></>,
+    贴合体: <path d="M3 8c6-6 12 6 18 0v6c-6 6-12-6-18 0ZM9 19l3 3 3-3M12 18v4"/>,
+    镂空: <><rect x="3" y="5" width="18" height="14"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></>,
+    图案标签: <><path d="M3 4h10l8 8-9 9-9-9Z"/><circle cx="8" cy="9" r="1.5"/><path d="m11 13 3-3m-1 5 3-3"/></>,
+    固定带: <path d="M3 7h18v10H3ZM8 7v10m8-10v10M8 12h8"/>,
+    边缘修整: <path d="M4 20V9c0-3 2-5 5-5h11M8 20V10c0-1 1-2 2-2h10M14 15l6 5m0-5-6 5"/>,
+    贴合检查: <><path d="M3 6c6-5 12 5 18 0M3 12c6-5 12 5 18 0m-11 6 3 3 7-7"/></>,
+    壁厚检查: <path d="M5 4v16M19 4v16M8 12h8m-5-3-3 3 3 3m2-6 3 3-3 3"/>,
+    定位标记: <path d="M12 3v2m0 14v2M3 12h2m14 0h2M17 12a5 5 0 1 0-10 0 5 5 0 0 0 10 0Z"/>,
+    导向轴线: <path d="M12 3v7m-3-4 3-3 3 3M12 20v1M4 15a8 3 0 1 0 16 0 8 3 0 1 0-16 0Z"/>,
+    导向孔: <><path d="m3 8 12-5 6 6-12 5ZM3 8v9l6 4 12-5V9M9 14v7"/><ellipse cx="12" cy="8.75" rx="2.5" ry="1.4"/></>,
+    导向套: <><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 4 14 4 14 0V6"/></>,
+    固定孔: <><rect x="4" y="4" width="16" height="16"/><circle cx="12" cy="12" r="4"/></>,
+    孔位检查: <path d="M9 8a3 3 0 1 0-6 0 3 3 0 1 0 6 0ZM21 8a3 3 0 1 0-6 0 3 3 0 1 0 6 0ZM6 14v7m12-7v7M9 18h6"/>,
+    干涉检查: <path d="M3 5h8v8H3ZM13 11h8v9h-8M14 4l6 6m0-6-6 6"/>,
+    缺损边界: <><path d="M3 17 5 5l6-2 2 5 7 2 1 9-7 2-3-6Z" strokeDasharray="3 2"/></>,
+    曲面补全: <path d="M3 19V5c6 5 12-5 18 0v14c-6-5-12 5-18 0ZM9 10v6m6-8v6"/>,
+    形态调整: <path d="M3 8c6-7 12 9 18 2M3 17c6-7 12 9 18 2M11 3h4m-2-2v4"/>,
+    板体路径: <><path d="M9 16c4 0 2-7 6-8"/><circle cx="4" cy="18" r="1.75"/><circle cx="20" cy="6" r="1.75"/></>,
+    板体成型: <><path d="M5 5c4-2 8 5 12 3a4.1 4.1 0 0 1 2 8c-5 2-9-5-12-3a4.1 4.1 0 0 1-2-8Z"/><circle cx="6" cy="9" r="1.25"/><circle cx="18" cy="12" r="1.25"/></>,
+    开口: <path d="M10 4H4v16h6m4-16h6v16h-6M12 5v3m0 4v3m0 4v2"/>,
+    鞋垫成型: <><path d="M8 2c8 0 4 10 8 13 6 6-1 8-5 6C2 17 2 3 8 2ZM6 11c3 2 5 2 7 0"/></>,
+    足弓: <path d="M3 19c4 0 5-9 9-9s5 9 9 9M12 3v3m-2-1 2-2 2 2"/>,
+    后跟: <path d="M4 9c0-5 16-5 16 0v6c0 8-16 8-16 0ZM4 9c0 5 16 5 16 0"/>,
     返回: <path d="M20 12H4m6-6-6 6 6 6" />,
-    立方体: <><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></>,
+    参考模型: <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Zm-8 4.5 8 4.5 8-4.5M12 12v9"/>,
+    建模历史: <><path d="M4 8a9 9 0 1 1-1 7M4 3v5h5m3-1v6l4 2"/></>,
+    立方体: <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Zm-8 4.5 8 4.5 8-4.5M12 12v9"/>,
     拉伸: <><path d="M5 9h10v12H5zM5 9l4-5h10l-4 5M15 9l4-5v12l-4 5M9 9v12" /></>,
-    旋转: <><path d="M7 17a8 8 0 1 1 13-6M20 5v6h-6M7 7v10h7V7z" /></>,
+    旋转: <path d="M6 17a8 8 0 1 1 14-5m0-6v6h-6"/>,
     扫掠: <><path d="M4 19c2-8 5 1 9-7S20 8 20 3M3 16l5 1-1 5-5-1z" /></>,
     放样: <><path d="m4 18 6 3 5-3-6-3ZM10 4l5-2 5 3-5 2ZM4 18l6-14M10 21l5-14M15 18l5-13" /></>,
     孔: <><path d="M5 5h14v15H5zM5 5l4-3h14v15l-4 3" /><circle cx="12" cy="12" r="3" /></>,
@@ -18,16 +68,15 @@ export default function CadIcon({ name, size = 20 }: { name: string; size?: numb
     布尔: <><path d="m3 7 6-3 6 3v7l-6 3-6-3ZM10 11l6-3 6 3v7l-6 3-6-3Z" /></>,
     阵列: <>{[4, 12, 20].map((x) => [4, 12, 20].map((y) => <rect key={`${x}-${y}`} x={x - 2} y={y - 2} width="4" height="4" />))}</>,
     镜像: <><path d="M12 2v20M8 5 3 19h5ZM16 5l5 14h-5Z" /></>,
-    参考几何: <><path d="m3 18 15-8 3 4-15 8ZM11 4v13M7 8l4-4 4 4" /></>,
+    参考几何: <path d="m3 15 12-7 6 4-12 7ZM12 3v7M9 6l3-3 3 3"/>,
     测量: <><path d="M3 6v14h18M6 10v4m4-5v5m4-7v7m4-9v9" /></>,
     截面: <><path d="M4 4h16v16H4zM4 20 20 4M2 14l8 8M10 2l12 12" /></>,
     分析: <><path d="M3 19h18M6 16V9m6 7V4m6 12v-5" /></>,
-    更多工具: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
     旋转体: <><path d="M12 2v20M5 5h5v13H5zM14 6c8 0 9 11 1 12M16 3l-2 3 3 2" /><path d="M5 9h5M5 14h5" /></>,
     面混合: <><path d="M3 4h6v16H3zM15 4h6v16h-6M9 5c2 0 4 14 6 14M9 19c2 0 4-14 6-14" /></>,
     抽壳: <><path d="m3 7 9-4 9 4v13H3zM3 7l9 4 9-4M12 11v9M7 7l5-2 5 2-5 2zM7 7v9l3 2M17 7v9l-3 2" /></>,
     拔模: <><path d="M4 20 8 5h8l4 15ZM8 5l4-3 4 3M12 2v20M4 20h16" /><path d="M4 11h4m-2-2 2 2-2 2" /></>,
-    加厚: <><path d="m3 9 12-5 6 3-12 5ZM3 9v5l6 4 12-5V7M9 12v6M4 19l4 2m-2-3v4" /></>,
+    加厚: <path d="m3 8 11-5 7 4v6l-11 5-7-4ZM3 8l7 4 11-5M10 12v6"/>,
     加强筋: <><path d="M3 4v17h18v-4H7V4ZM7 9l8 8M7 12l5 5" /></>,
     线性阵列: <>{[3, 10, 17].map((x) => <rect key={x} x={x} y="9" width="4" height="7" />)}<path d="M3 4h18m-3-2 3 2-3 2" /></>,
     圆周阵列: <><circle cx="12" cy="12" r="2" />{[[10,2],[18,9],[13,18],[2,12]].map(([x,y],i)=><rect key={i} x={x} y={y} width="4" height="4" />)}<path d="M5 7a8 8 0 0 1 3-3M19 15a8 8 0 0 1-3 4" /></>,
@@ -35,7 +84,7 @@ export default function CadIcon({ name, size = 20 }: { name: string; size?: numb
     分割: <><path d="m3 7 6-3 6 3v8l-6 3-6-3ZM12 9l6-3 4 2v8l-6 3-4-2M12 2v20" /></>,
     对象旋转: <><path d="m5 9 5-3 5 3v6l-5 3-5-3ZM5 9l5 3 5-3M10 12v6M16 4a8 8 0 0 1 4 13M17 17h3v-4" /></>,
     对象缩放: <><rect x="3" y="13" width="8" height="8" /><path d="M3 9V3h18v18h-6M12 12l6-6m-5 0h5v5" /></>,
-    轴: <><path d="M12 2v4m0 3v6m0 3v4M5 8l14 8M5 16l14-8" /><circle cx="12" cy="12" r="3" /></>,
+    轴: <path d="M12 3v5m0 8v5M4 8l4 2m8 4 4 2M4 16l4-2m8-4 4-2"/>,
     基准点: <><path d="M12 3v5m0 8v5M3 12h5m8 0h5" /><circle cx="12" cy="12" r="3" /></>,
     螺旋线: <><path d="M12 2v20M6 4c0-3 12-3 12 0S6 9 6 12s12 1 12 4S6 23 6 20M6 4c0 3 12 3 12 6S6 15 6 18" /></>,
     '3D 拟合样条': <><path d="M3 19C20 22 2 2 21 5M3 19l7-9 5 3 6-8" strokeDasharray="2 3" /><circle cx="3" cy="19" r="1.5" /><circle cx="10" cy="10" r="1.5" /><circle cx="15" cy="13" r="1.5" /><circle cx="21" cy="5" r="1.5" /></>,
@@ -49,7 +98,7 @@ export default function CadIcon({ name, size = 20 }: { name: string; size?: numb
     移动面: <><path d="M4 6h12v14H4zM7 3h12v14M10 12h12m-3-3 3 3-3 3" /></>,
     删除面: <><path d="M4 4h14v16H4zM10 8l7 7m0-7-7 7" /></>,
     替换面: <><path d="M3 5h7v15H3zM14 2h7v15h-7M10 10h4m-2-2 2 2-2 2" /></>,
-    网格信息: <><path d="M3 3h18v18H3zM3 3l18 18M3 21 21 3M3 12h18M12 3v18" /></>,
+    网格信息: <path d="M4 4h16v16H4ZM4 4l16 16M4 20l8-8"/>,
     直线: <><path d="m4 20 16-16" /><circle cx="4" cy="20" r="1" /><circle cx="20" cy="4" r="1" /></>,
     矩形: <rect x="3" y="5" width="18" height="14" />,
     圆: <circle cx="12" cy="12" r="8" />,
@@ -100,5 +149,16 @@ export default function CadIcon({ name, size = 20 }: { name: string; size?: numb
     结束钣金模型: <><path d="M3 3v18h18v-5H8V3ZM12 8l4 4 6-8" /></>,
     适应视窗: <><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /><circle cx="12" cy="12" r="3" /></>,
   }
-  return <CliniVolIcon size={size}>{paths[name] ?? paths.立方体}</CliniVolIcon>
+
+export const cadIconNames=new Set([...Object.keys(cadIconPaths),'更多工具','草图','移动','平移','缩放','旋转','设计模型'])
+const missing=new Set<string>()
+export default function CadIcon({name,size=20}:{name:string;size?:number}){
+ if(name==='更多工具')return <EllipsisIcon size={size}/>
+ if(name==='草图')return <EditIcon size={size}/>
+ if(name==='设计模型')return <CliniVolIcon source={LayersIcon} size={size}/>
+ if(name==='移动'||name==='平移')return <Move1Icon size={size}/>
+ if(name==='缩放')return <ZoomInIcon size={size}/>
+ const path=cadIconPaths[name]
+ if(!path&&import.meta.env.DEV&&!missing.has(name)){missing.add(name);console.error('CAD Icon 未映射：'+name)}
+ return <CliniVolIcon size={size}>{path||<path d="M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4m0 4v.01"/>}</CliniVolIcon>
 }

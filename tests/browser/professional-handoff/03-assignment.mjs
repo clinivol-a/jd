@@ -1,0 +1,6 @@
+export default async function(h,ctx){const p=ctx.l.p;
+ ctx.date=async(p,input,day)=>{await p.waitForTimeout(250);await input.click();await p.waitForTimeout(250);await p.locator('.t-date-picker__panel:visible').getByText(String(day),{exact:true}).last().click()};
+ await p.getByRole('button',{name:'审核通过并受理',exact:true}).click();await ctx.date(p,p.locator('.t-dialog:visible .t-date-picker input'),25);await p.getByRole('button',{name:'确认受理',exact:true}).click();await p.getByRole('button',{name:'分配任务',exact:true}).click();
+ for(const [i,name,day]of[[0,'陈屿',14],[1,'陈屿',18],[2,'宋予珩',22]]){const row=p.locator(`.leader-assignment-row[data-stage="${i}"]`);await row.locator('.t-select').click();await p.locator('.t-select-option:visible').filter({hasText:name}).click();await ctx.date(p,row.locator('.t-date-picker input'),day)}
+ await p.getByRole('button',{name:'确认分配',exact:true}).click();await p.locator('.leader-order-assignment').waitFor({state:'hidden'});h.check('leader UI assigns exactly three requested stages',ctx.tasks().length===3&&ctx.tasks().every(t=>t.assignee));ctx.recon=ctx.tasks()[0];ctx.cad=ctx.tasks()[1];ctx.fea=ctx.tasks()[2];await ctx.e.go('workspace/'+ctx.recon.id);return {tasks:ctx.tasks().map(t=>({id:t.id,stage:t.stage,status:t.status,assignee:t.assignee})),body:(await ctx.e.p.locator('body').innerText()).slice(-500)};
+}

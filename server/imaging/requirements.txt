@@ -6,3 +6,4 @@ pylibjpeg==2.1.0
 pylibjpeg-libjpeg==2.3.0
 Pillow==12.0.0
 pypdf==6.4.2
+scikit-image==0.26.0

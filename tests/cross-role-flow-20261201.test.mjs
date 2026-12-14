@@ -1,3 +1,5 @@
+import{cadFixture}from'./helpers/cadDeliveryFixture.mjs';
+import{createHash}from'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import test from 'node:test';
@@ -59,13 +61,13 @@ test('cookie sessions carry a new uploaded order through reassignment, full allo
  for(let stage=0;stage<4;stage++){
   const designer=engineers[stage<2?0:stage-1],tid=tasks()[stage].id;
   assert.equal((await designer(path+'task',{id:tid,action:'start',version:tasks()[stage].version})).status,200);
-  const submit=async()=>{const f=await designer(path+'result-upload',{taskId:tid,file:{name:'成果-'+stage+'.stl',content:stl.toString('base64')}});assert.equal(f.status,200,JSON.stringify(f.body));const s=await designer(path+'task',{id:tid,action:'submit',version:tasks()[stage].version,artifact:{id:crypto.randomUUID(),version:'server',fileId:f.body.id}});assert.equal(s.status,200,JSON.stringify(s.body));return admin.shared.state.artifacts.filter(a=>a.taskId===tid).at(-1);};
+  const submit=async()=>{const f=await designer(path+'result-upload',{taskId:tid,file:{name:'成果-'+stage+'.stl',content:stl.toString('base64')}});assert.equal(f.status,200,JSON.stringify(f.body));const s=await designer(path+'task',{id:tid,action:'submit',version:tasks()[stage].version,artifact:{id:crypto.randomUUID(),version:'server',...(stage===1?cadFixture(admin.shared,auth.accounts.find(a=>a.id==='LEADER-E-CAD'),tasks()[stage]):{fileId:f.body.id})}});assert.equal(s.status,200,JSON.stringify(s.body));return admin.shared.state.artifacts.filter(a=>a.taskId===tid).at(-1);};
   let artifact=await submit();
   assert.equal(artifact.reviewerId,reviewerId,'qualified order doctor is assigned automatically');
   assert.equal((await management(path+'review-result',{id:artifact.id,resultVersion:artifact.version,version:artifact.revision,result:'approved'})).status,403);
   assert.equal((await sales(path+'result-file?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).status,403);
   assert((await reviewer(path+'reviewer')).body.artifacts.some(a=>a.id===artifact.id&&a.orderId===id&&a.businessNo===businessNo));
-  assert.equal((await reviewer(path+'result-preview?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).body.model.positions.length,9);
+  assert.equal((await reviewer(path+'result-preview?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).body.model.positions.length,stage===1?36:9);
   if(stage===0){
    const returned=await reviewer(path+'review-result',{id:artifact.id,resultVersion:artifact.version,version:artifact.revision,result:'returned',reason:'请修改边界并重新提交。'});assert.equal(returned.status,200,JSON.stringify(returned.body));
    const old=structuredClone(admin.shared.state.artifacts.find(a=>a.id===artifact.id));
@@ -83,5 +85,5 @@ test('cookie sessions carry a new uploaded order through reassignment, full allo
  assert.equal(order().status,'已完成');assert.equal((await sales(path+'sales')).body.orders.find(o=>o.id===id).status,'已完成');assert.equal((await view()).orders.find(o=>o.id===id).status,'已完成');
  assert.equal(tasks()[2].inputArtifact.taskId,tasks()[1].id);assert.equal(tasks()[3].inputArtifact.taskId,tasks()[2].id);
  const restored=new AdminService({directory:join(dir,'admin'),authService:auth,now:()=>clock,leaderExamples:true});assert.equal(restored.shared.state.orders.find(o=>o.id===id).status,'已完成');assert.deepEqual(restored.shared.state.artifacts.filter(a=>a.orderId===id&&a.locked).map(a=>[a.fileId,a.fileHash]),originalFiles);
- for(const [fileId]of originalFiles)assert(readFileSync(join(dir,'unified-business','files',fileId+'.bin')).equals(stl));
+ for(const [fileId,fileHash]of originalFiles)assert.equal(createHash('sha256').update(readFileSync(join(dir,'unified-business','files',fileId+'.bin'))).digest('hex'),fileHash);
 });

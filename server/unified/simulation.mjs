@@ -9,6 +9,7 @@ export function localSimulationConfigured(auth,directory){
 }
 export const simulationEnabled=service=>process.env.NODE_ENV!=='production'&&service.simulationMode?.()===true;
 export function createSimulationFile(service,actor,task,requestId){
+ if((service.state.files||[]).some(f=>f.orderId===task.orderId&&f.purpose==='order'))throw Object.assign(Error('真实影像订单不能使用模拟成果。'),{status:403});
  if(!simulationEnabled(service))throw Object.assign(Error('当前环境不允许模拟成果提交。'),{status:403});
  const sequence=service.state.artifacts.filter(a=>a.taskId===task.id).length+1,size=20+task.stage*3+sequence;
  const triangles=[[[0,0,0],[size,0,0],[0,20,0]],[[0,0,0],[0,20,0],[0,0,20]],[[0,0,0],[0,0,20],[size,0,0]],[[size,0,0],[0,0,20],[0,20,0]]];

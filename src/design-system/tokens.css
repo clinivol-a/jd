@@ -185,6 +185,10 @@
   --cv-space-6: 24px;
   --cv-info: var(--cv-palette-info-light-7);
   --cv-info-light: var(--cv-palette-info-light-1);
+  /* Shared professional coordinate axes; inherit semantic theme definitions. */
+  --cv-axis-x: var(--cv-error-color);
+  --cv-axis-y: var(--cv-success-color);
+  --cv-axis-z: var(--cv-info);
   --cv-stat-returned: #6F49A8;
   --cv-stat-returned-light: #F2EDFA;
   --cv-stage-cyan: #004E6D;

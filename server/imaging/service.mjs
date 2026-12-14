@@ -91,5 +91,5 @@ export class ImagingService{
   const path=join(this.orderDirectory(orderId),view.id,series.id+'.preview');response.setHeader('Content-Type','application/octet-stream');response.setHeader('Content-Length',statSync(path).size);this.audit('imaging-volume-preview-read',orderId,{actorId:actor.id,assetId:view.id,seriesId:series.id});
   const {pipeline}=await import('node:stream/promises');await pipeline(createReadStream(path),response);
  }
- close(){this.closed=true;for(const timer of this.timers.values())clearTimeout(timer);for(const entry of this.planeWaiters||[]){clearTimeout(entry.timer);entry.reject(Object.assign(Error('影像读取服务正在重启，请重试。'),{status:503}));}this.planeWaiters=[];this.child?.kill();}
+ close(){this.closed=true;for(const entry of this.reconstructionJobs?.values()||[])entry.child.kill();for(const timer of this.timers.values())clearTimeout(timer);for(const entry of this.planeWaiters||[]){clearTimeout(entry.timer);entry.reject(Object.assign(Error('影像读取服务正在重启，请重试。'),{status:503}));}this.planeWaiters=[];this.child?.kill();}
 }

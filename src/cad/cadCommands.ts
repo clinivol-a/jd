@@ -49,7 +49,7 @@ export function prepareCadCommand(project: CadProject, command: string, p: Comma
   const id=preview ? `preview-${command}` : newCadId(); let objects=[...project.objects]; let selectedId=target?.id
   if (creates) {
     const kind=command==='平面'||command==='轴'||command==='基准点' ? 'datum' : command==='螺旋'||command==='3D 拟合样条' ? 'curve' : 'generated'
-    objects.push({id,name:`${command}${objects.filter((item)=>item.construction?.type===command).length+1}`,kind,visible:true,locked:false,color:kind==='generated'?'#7299ad':'#638cb0',opacity:command==='平面'?.22:1,material:'未指定',position:[p.x,p.y,p.z+(sketch?.plane==='XY'?45:0)],fillet:0,holes:[],sketchId:p.sketchId,construction:{type:command,parameters:{...p}}}); selectedId=id
+    objects.push({id,name:command,kind,visible:true,locked:false,color:kind==='generated'?'#7299ad':'#638cb0',opacity:command==='平面'?.22:1,material:'未指定',position:[p.x,p.y,p.z+(sketch?.plane==='XY'?45:0)],fillet:0,holes:[],sketchId:p.sketchId,construction:{type:command,parameters:{...p}}}); selectedId=id
   } else if (command.endsWith('阵列')) {
     for(let i=1;i<p.count;i++) {
       const copy=structuredClone(target!); copy.id=preview?`${id}-${i}`:newCadId(); copy.name=`${target!.name} · ${i+1}`

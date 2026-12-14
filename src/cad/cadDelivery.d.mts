@@ -1,0 +1,10 @@
+import type{CadObject}from'./cadProject';
+import type{MeshBuffer}from'./medicalMesh';
+export function deliveryMesh(object:CadObject):MeshBuffer;
+export function deliveryCandidate(object:CadObject):boolean;
+export const deliveryKinds:Set<string>;
+export type DeliveryMetrics={vertices:number;triangles:number;volume:number;openEdges:number;nonManifoldEdges:number;inconsistentEdges:number;degenerateFaces:number;welded:boolean};
+export function deliveryCheck(object:CadObject):{eligible:boolean;reason:string;metrics?:DeliveryMetrics};
+export function deliveryCenter(model:{positions:number[]}):number[];
+export function deliveryWorldMesh(object:CadObject,origin?:number[]):MeshBuffer;
+export function deliveryStl(meshes:MeshBuffer[]):Uint8Array;

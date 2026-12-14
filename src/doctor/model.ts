@@ -56,7 +56,7 @@ export function inDoctorCaseFilter(order:DoctorCase,filter:DoctorFilter){
  if(filter.stage==='all'&&filter.status==='all')return true;
  return (order.stageSummaries||[]).some(stage=>(filter.stage==='all'||stage.stage===Number(filter.stage))&&(filter.status==='all'||stage.reviewStatus===filter.status));
 }
-/** Both case tables use these same authorized orders, filters and pending priority. */
+/** Both case tables use the same authorized orders and creation-date order. */
 export function doctorCaseRows(data:Pick<DoctorData,'cases'|'artifacts'>&Partial<Pick<DoctorData,'events'>>,filter:DoctorFilter,accountId=''){
  const pending=new Map<string,number>();
  for(const artifact of data.artifacts){
@@ -65,12 +65,7 @@ export function doctorCaseRows(data:Pick<DoctorData,'cases'|'artifacts'>&Partial
   pending.set(artifact.orderId,Math.min(pending.get(artifact.orderId)??Infinity,at));
  }
  const reviewed=new Set((data.events||[]).filter(e=>e.actorId===accountId&&['review-pass','review-return'].includes(e.type)&&day(e.at).slice(0,7)===filter.reviewedMonth).map(e=>e.orderId));
- return data.cases.filter(order=>(!filter.reviewedMonth||reviewed.has(order.id))&&(!filter.myPendingOnly||pending.has(order.id))&&inDoctorCaseFilter(order,filter)).sort((a,b)=>{
-  const left=pending.get(a.id),right=pending.get(b.id);
-  if(left!==undefined&&right!==undefined)return left-right||a.id.localeCompare(b.id);
-  if(left!==undefined)return -1;if(right!==undefined)return 1;
-  return Date.parse(b.updated)-Date.parse(a.updated)||a.id.localeCompare(b.id);
- });
+ return data.cases.filter(order=>(!filter.reviewedMonth||reviewed.has(order.id))&&(!filter.myPendingOnly||pending.has(order.id))&&inDoctorCaseFilter(order,filter)).sort((a,b)=>(Date.parse(b.created)||0)-(Date.parse(a.created)||0)||a.id.localeCompare(b.id));
 }
 export const doctorResultKey=(ref:DoctorResultRef)=>JSON.stringify([ref.id,ref.version]);
 export function doctorStageResult(artifacts:DoctorArtifact[],order:DoctorCase,stage:DoctorStageSummary,ref:DoctorResultRef|null){

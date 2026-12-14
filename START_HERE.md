@@ -1,10 +1,59 @@
-# 当前开发交付｜CliniVol A V3.8｜2026-12-08
+# CliniVol A V3.8 开发入门 · 2026 年 12 月 14 日
+
+**第一次接手**　先读[项目进度与交付边界](docs/PROJECT_STATUS.md)，了解从销售建单到医生审核 CAD 的完整流程，以及有限元分析和 3D 打印尚待设计的部分。
+
+**已有开发版本**　打开[旧页面改动清单](docs/HANDOFF_20261214_CHANGES.md)，按上次接入的版本对比，逐页核对改动、源码和回归场景。
+
+先打开 **[设计规范总目录](design-system/README.md)**。阅读规范不需要安装依赖、登录系统或访问原开发电脑。开发专业工作区时请同时核对[模型树与影像序列](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)、[CAD 交互](design-system/cad-interaction-model-tree-20261211.md)和[成果交接与审核](design-system/professional-handoff-20261211.md)。
+
+## 上线前核对
+
+| 工具栏 | 仅供本地测试，正式版不显示 | 正式版从左到右 |
+| --- | --- | --- |
+| CAD · 模型树 | 移除模型（删除模型）、载入模型 | 搜索、收起 |
+| 三维重建 · 影像序列 | 载入影像 | 搜索、收起 |
+
+验收时使用生产构建，检查两个工具栏。各角色均不显示上述三个测试入口。详见[正式版验收要求](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)。
+
+## 获取这次交付
+
+```sh
+git clone --branch codex/developer-handoff-20261214 https://github.com/clinivol-a/jd.git
+cd jd
+git rev-parse HEAD
+git rev-parse 'dev-handoff-v3.8-20261214^{commit}'
+node scripts/check-design-docs.mjs
+```
+
+首次交付时两个提交号应相同。已有工作副本可先执行 `git fetch origin --tags`，保存本地改动后从固定标签创建自己的开发分支。
+
+## 启动前端和本地服务
+
+使用 Node.js 24、pnpm 11.25.0 和 Python 3.11 或更高版本。推荐 macOS 或 Linux。新增的影像依赖 `scikit-image==0.26.0` 需要 Python 3.11 起，旧版文档中的 3.10 已不适用。进入仓库根目录后执行以下命令。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm imaging:setup
+CV_DEV_PORT=5260 CV_AUTH_PORT=5261 pnpm admin:dev
+```
+
+打开 [本地工作台](http://127.0.0.1:5260/)。`pnpm dev` 只启动前端。首次运行会在本机生成单独的运行数据。账号初始化和影像依赖见[安装与完整启动](docs/HANDOFF_20261208_DEVELOPMENT.md#安装与完整启动)。
+
+这次交付包括专业工作区源码、批量镂空、视角操作、模型树、跨专业成果交接和 CAD 审核交互。仓库不提供原机业务库、会话、原始影像、私人测试模型或录屏。历史验收报告中标注为本地的附件不随本次交付分发。
+
+现有的 `scripts/check-design-system.mjs` 会在登录页 `src/auth/AuthPages.tsx` 的图标适配检查处停止。该问题在上次交付时已存在，与上方的规范文档链接检查相互独立。
+
+## 历史版本
+
+以下日期、分支、端口和测试结果对应各自交付时点。获取本版请使用上方的分支和标签。
+
+### 2026-12-08 开发交付
 
 - [开发获取、安装、完整启动与交付范围](docs/HANDOFF_20261208_DEVELOPMENT.md)
 - [最新四项收尾修复、Diff及验收](docs/final-four-20261208/REPORT.md)
 - [已确认的全角色卡片配色](design-system/stage-card-colors.md) · [锁定高度和间距](design-system/stage-card-dimensions.md)
 
-当前交付分支 `codex/developer-handoff-20261208`，固定Tag `dev-handoff-v3.8-20261208`。本机已有预览仍为5278/5279；开发新电脑按交付说明生成自己的本地运行数据。此前“最新”“未Push”等文字均为历史时点记录，本轮以此入口为准。未部署网站。
+当时的交付分支 `codex/developer-handoff-20261208`，固定Tag `dev-handoff-v3.8-20261208`。本机已有预览仍为5278/5279；开发新电脑按交付说明生成自己的本地运行数据。此前“最新”“未Push”等文字均为历史时点记录，本轮以此入口为准。未部署网站。
 
 ---
 

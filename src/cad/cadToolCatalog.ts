@@ -114,8 +114,8 @@ export const cadToolbarGroups: CadToolbarGroup[] = [
 ]
 export const cadEntryWidth = (item: CadToolbarEntry) => item.children ? 48 : 34
 export function cadPaletteWidth(groups: CadToolbarGroup[]) { return groups.reduce((width, group) => width + group.entries.reduce((sum, item) => sum + cadEntryWidth(item), 0), 0) + Math.max(0, groups.length - 1) * 9 }
-export function fitCadToolbar(width: number) {
-  const groups = cadToolbarGroups.map((group) => ({ ...group, entries: [...group.entries] }))
+export function fitCadToolbar(width: number, sourceGroups = cadToolbarGroups) {
+  const groups = sourceGroups.map((group) => ({ ...group, entries: [...group.entries] }))
   const hidden: CadToolbarEntry[] = []
   // Only remove a contiguous tail when the actual available width is exhausted.
   // 48px is reserved for overflow only if overflow really exists.

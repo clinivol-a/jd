@@ -31,6 +31,16 @@ export function uploadBusinessFile(service,actor,{orderId,taskId,file}={}){
  });}catch(e){if(created)unlinkSync(created);throw e;}
 }
 export const publicFile=f=>({id:f.id,name:f.name,type:f.type,size:f.size,storage:'shared-order',status:'success',uploadedBy:f.ownerId,uploadedByName:f.uploadedByName,storageOwner:f.ownerId,uploadedAt:f.uploadedAt,orderId:f.orderId});
+/** Caller owns the transaction and removes new bytes on rollback. */
+export function archiveGeneratedFile(service,actor,task,bytes,name,metadata={},created=[]){
+ if(!bytes?.length||bytes.length>limit)fail('生成的STL为空或超过20MB，请减少模型复杂度。',413);
+ stlModel(bytes);const sha256=createHash('sha256').update(bytes).digest('hex'),old=service.state.files?.find(f=>f.ownerId===actor.id&&f.taskId===task.id&&f.orderId===task.orderId&&f.sha256===sha256&&f.name===name);
+ if(old){storedFile(service,old.id);return old}
+ const row={...metadata,id:randomUUID(),name:String(name).replace(/[\r\n\0]/g,'').slice(0,180),type:'model/stl',size:bytes.length,sha256,ownerId:actor.id,orderId:task.orderId,taskId:task.id,purpose:'result',uploadedAt:new Date(service.now()).toISOString()};
+ if(service.directory){mkdirSync(join(service.directory,'files'),{recursive:true,mode:0o700});writeFileSync(join(service.directory,'files',row.id+'.bin'),bytes,{mode:0o600,flag:'wx'})}else{service.fileBytes??=new Map();service.fileBytes.set(row.id,bytes)}
+ created.push(row.id);(service.state.files||=[]).push(row);return row;
+}
+export function discardGeneratedFiles(service,created){for(const id of created){try{if(service.directory)unlinkSync(join(service.directory,'files',id+'.bin'));else service.fileBytes?.delete(id)}catch{}}}
 export function storedFile(service,id){const row=service.state.files?.find(f=>f.id===id);if(!row)fail('文件尚未归档或不存在。',404);let bytes;try{bytes=service.directory?readFileSync(join(service.directory,'files',row.id+'.bin')):service.fileBytes?.get(row.id);}catch{fail('归档文件暂不可用。',404)}if(!bytes||createHash('sha256').update(bytes).digest('hex')!==row.sha256)fail('文件校验失败，请重新上传。',409);return {file:publicFile(row),bytes,type:row.type,row};}
 export function validateOrderFiles(service,actor,order,{submit=false,fixtureSeed=false,previous}={}){
  const files=[...(order.materials||[]),...(order.clinicalContent?.blocks||[]).flatMap(b=>b.file?[b.file]:[])];

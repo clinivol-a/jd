@@ -1,4 +1,5 @@
 .professional-review-workspace{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--td-bg-color-container);color:var(--td-text-color-primary)}
+.professional-review-workspace .workspace-body>.review-comments-panel{inset-block:0;right:0;width:var(--object-panel-width,308px);max-width:none;border:0;border-left:1px solid var(--td-border-level-1-color);border-radius:0;box-shadow:none}
 .review-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px 12px 8px;border-bottom:1px solid var(--td-border-level-1-color);flex:none;flex-wrap:wrap}
 .review-workspace-context,.review-workspace-actions{display:flex;align-items:center;gap:16px;min-width:0}.review-workspace-context .page-back-row{margin:0}.review-workspace-actions .admin-actions{display:flex;gap:8px}
 .professional-review-workspace>.workspace-shell,.professional-review-workspace>.cad-editor{flex:1;height:auto;min-height:0}
@@ -6,7 +7,9 @@
 .review-document-body{position:relative;flex:1;min-height:0;overflow:auto;padding:24px}.review-document-body .business-model-viewer{height:100%}
 .spatial-model-viewer{position:relative;overflow:hidden}.spatial-model-viewer canvas{display:block}
 .review-marker{position:absolute;z-index:4;width:24px;height:24px;transform:translate(-50%,-50%);border:1px solid #fff;border-radius:50%;background:var(--td-brand-color);color:var(--td-text-color-anti);font:500 12px/22px sans-serif;cursor:pointer;box-shadow:0 1px 4px #0008;padding:0}.review-marker.is-selected{outline:2px solid var(--td-warning-color);outline-offset:2px}
-.review-placing :is(.source-slice-canvas,.business-model-viewer canvas,.cad-webgl-host canvas){cursor:crosshair}
+.review-placing :is(.source-slice-canvas,.business-model-viewer canvas,.cad-webgl-host){cursor:crosshair}
+/* Override the CAD navigation cursor only while a suggestion is being placed. */
+.review-placing .cad-webgl-host canvas{cursor:crosshair!important}
 .doctor-app.doctor-professional .business-nav{display:none}.doctor-app.doctor-professional .platform-shell{grid-template-columns:minmax(0,1fr)}.doctor-app.doctor-professional .platform-main{padding:0;overflow:hidden}.doctor-app.doctor-professional .doctor-page{height:100%;padding:0;max-width:none;display:block}.doctor-app.doctor-professional .content-stage{overflow:hidden}
 
 .review-workspace-heading :is(.page-back,.review-add-suggestion).t-button{gap:0}

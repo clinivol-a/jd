@@ -1,0 +1,16 @@
+/* Professional parameter controls: separate borders and symmetric 8px gaps. */
+.t-input-number.cv-professional-number:not(.t-input-number--column) {
+ display:grid; grid-template-columns:var(--td-comp-size-m) minmax(0,1fr) var(--td-comp-size-m);
+ align-items:start; gap:0 var(--cv-space-2); width:100%; min-width:0; padding:0;
+}
+.t-input-number.cv-professional-number:not(.t-input-number--column) > .t-input-number__decrease,
+.t-input-number.cv-professional-number:not(.t-input-number--column) > .t-input-number__increase {
+ position:static; inset:auto; flex-shrink:0; margin:0; width:var(--td-comp-size-m); height:var(--td-comp-size-m);
+}
+.t-input-number.cv-professional-number:not(.t-input-number--column) > .t-input__wrap {
+ margin:0; width:100%; min-width:0;
+}
+.t-input-number.cv-professional-number .t-input__inner { text-align:center; min-width:0; }
+.t-input-number.cv-professional-number:not(.t-input-number--column) > .t-input__tips {
+ position:static; grid-column:1/-1; width:100%;
+}

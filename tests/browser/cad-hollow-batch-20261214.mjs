@@ -1,0 +1,287 @@
+import {join} from 'node:path'
+import {writeFileSync} from 'node:fs'
+import {createArtifactManager} from '../../scripts/local-artifacts.mjs'
+import {deliveryCheck} from '../../src/cad/cadDelivery.mjs'
+import {checkCube} from './cad-cube-check-20261214.mjs'
+const {start}=await import(process.env.CLINIVOL_QA_HARNESS||new URL('../../.local/media-review-20261207/harness.mjs',import.meta.url).href)
+const task='cad-hollow-batch-20261214',run=createArtifactManager().createRun(task)
+const h=await start(),{check}=h
+let success=false,p
+const shot=async name=>{
+  await p.mouse.move(50,100)
+  await p.waitForTimeout(380)
+  await p.screenshot({path:join(run.directory,name+'.png'),animations:'disabled'})
+  run.keep(name+'.png')
+}
+try {
+  const c=await h.client('chen-yu')
+  p=c.p
+  await p.setViewportSize({width:1920,height:1140})
+  await c.go('cad/QA-MEDICAL-CAD-20261209-arm-cad')
+  const canvas=p.locator('.cad-webgl-host canvas')
+  await canvas.waitFor()
+  const load=async()=>{
+    await p.getByLabel('载入STL模型',{exact:true}).setInputFiles(process.env.CLINIVOL_ARM_STL||'.local/qa-fixtures/手臂.stl')
+    await p.locator('.cad-load-overlay').waitFor({state:'hidden'})
+    await canvas.waitFor()
+    await p.waitForTimeout(550)
+  }
+  await load()
+  const button=name=>p.getByRole('button',{name,exact:true})
+  const click=async name=>name==='透气镂空'?p.locator('.cad-medical-specific').getByRole('button',{name,exact:true}).click():button(name).click()
+  const menu=async(name,text)=>{
+    await click(name)
+    await p.locator('.t-dropdown__item:visible').filter({hasText:text}).last().click()
+    await p.waitForTimeout(550)
+  }
+  const state=async()=>p.evaluate(()=>{
+    const key=Object.keys(localStorage).find(k=>k.includes('local-model-')&&k.includes('clinivol-cad-project-QA-MEDICAL-CAD-20261209-arm-cad'))
+    return key?JSON.parse(localStorage.getItem(key)):null
+  })
+  const saved=async()=>{await p.waitForTimeout(1350);return state()}
+  const field=label=>p.locator('[data-cad-param="'+label+'"] input,[data-cad-param="'+label+'"] textarea').first()
+  const fill=async(label,value)=>{
+    const input=field(label)
+    await input.click();await input.press('ControlOrMeta+A')
+    await input.pressSequentially(String(value),{delay:15});await input.press('Tab')
+  }
+  const preview=async(label='确认生成')=>{
+    await click('生成预览')
+    const alert=p.locator('.cad-medical-panel .t-alert:visible')
+    await button(label).or(alert).first().waitFor({timeout:60000})
+    if(await alert.count())throw Error(await alert.first().innerText())
+  }
+  const body=project=>project.objects.find(o=>o.kind==='generated')
+  const holes=project=>body(project).medical.steps?.filter(s=>s.tool==='hollow')||[]
+  await menu('视图',/^等轴测$/);await menu('视图','适配全部可见模型')
+  await menu('选区',/^涂选$/)
+  await fill('笔刷直径',36)
+  const b=await canvas.boundingBox()
+  const mouseAt=(x,y)=>[b.x+b.width*x,b.y+b.height*y]
+  await p.mouse.move(...mouseAt(.48,.49));await p.mouse.down()
+  await p.mouse.move(...mouseAt(.56,.54),{steps:12});await p.mouse.up()
+  await click('保存选区');await p.waitForTimeout(500)
+  await click('支具成型');await fill('厚度',2);await fill('法向偏移',0)
+  await preview();await click('确认生成')
+  const base=await saved()
+  check('existing brace task builds a real shell from the arm surface',body(base)?.mesh?.indices>0)
+  const source=p.locator('.cad-tree-row[data-object-id="jaw"]')
+  await source.hover();await p.getByLabel('隐藏手臂.stl',{exact:true}).click()
+  await menu('视图','适配全部可见模型')
+  await click('透气镂空')
+  check('empty preview is blocked',await button('生成预览').isDisabled())
+  const rows=p.locator('.cad-hollow-list li')
+  const sizeIs=async(length,width)=>+await field('开口长度').inputValue()===length&&+await field('开口宽度').inputValue()===width
+  const unlock=async()=>{if(await button('解锁比例').isVisible())await click('解锁比例')}
+  check('a fresh hollow draft starts at 8 × 8 mm with linked dimensions',await sizeIs(8,8)&&await button('解锁比例').isVisible())
+  const ratioBox=await button('解锁比例').boundingBox()
+  const labelBox=await p.locator('[data-cad-param="图案轮廓"] .cad-parameter-label label').boundingBox()
+  const pickBox=await p.locator('[data-cad-param="表面位置"] .cad-parameter-label button').boundingBox()
+  check('ratio control is right aligned with surface picking on the pattern title row',
+    ratioBox.x>=labelBox.x+labelBox.width-1&&Math.abs(ratioBox.y+ratioBox.height/2-labelBox.y-labelBox.height/2)<=2&&
+    Math.abs(ratioBox.x+ratioBox.width-pickBox.x-pickBox.width)<=2)
+  const cursor=()=>canvas.evaluate(el=>getComputedStyle(el).cursor)
+  const idleCursor=await cursor()
+  await click('星形')
+  check('preset uses its original aspect',await sizeIs(8,8.412))
+  const inkAt=async(x,y)=>canvas.evaluate((el,[x,y])=>{
+    const sample=document.createElement('canvas')
+    sample.width=sample.height=48
+    const ctx=sample.getContext('2d')
+    ctx.drawImage(el,el.width*x-24,el.height*y-24,48,48,0,0,48,48)
+    const rgba=ctx.getImageData(0,0,48,48).data
+    let count=0
+    for(let i=0;i<rgba.length;i+=4)if(rgba[i+1]>rgba[i]+12)count++
+    return count
+  },[x,y])
+  const initialInk=await inkAt(.43,.47)
+  await p.mouse.move(...mouseAt(.43,.47))
+  await p.waitForTimeout(380)
+  check('WebGL displays the selected shape on the body at the cursor',await inkAt(.43,.47)>initialInk+200)
+  check('hovering over the shell hides the system cursor without committing a pick',
+    await cursor()==='none'&&!await field('表面位置').inputValue()&&await button('添加到列表').isDisabled()&&await rows.count()===0)
+  await p.screenshot({path:join(run.directory,'00-hover.png'),animations:'disabled'})
+  run.keep('00-hover.png')
+  await p.mouse.move(...mouseAt(.57,.53))
+  await p.waitForTimeout(250)
+  check('moving the pointer removes the first footprint and projects the next',await inkAt(.43,.47)<=initialInk+10&&await inkAt(.57,.53)>200)
+  await p.mouse.move(...mouseAt(.5,.08))
+  await p.waitForTimeout(160)
+  check('empty canvas clears the preview and restores the cursor',await cursor()===idleCursor&&await inkAt(.57,.53)<200)
+  await fill('开口长度',0.3)
+  await p.mouse.move(...mouseAt(.43,.47))
+  await p.locator('.cad-hollow-pointer:not([hidden]) img:not([hidden])').waitFor({state:'attached',timeout:4000})
+  await p.locator('.cad-hollow-pointer img').evaluate(img=>img.decode())
+  const iconBounds=await p.locator('.cad-hollow-pointer img').boundingBox()
+  check('small pattern thumbnail is legible next to the point',iconBounds?.width>=22&&iconBounds.height>=22)
+  check('small footprint gets a separate pointer thumbnail without changing the cut',await sizeIs(.3,.315)&&await cursor()==='none')
+  await p.screenshot({path:join(run.directory,'tiny-pattern.png'),animations:'disabled'})
+  run.keep('tiny-pattern.png')
+  await p.mouse.move(50,100)
+  const upload=p.getByLabel('自定义图案',{exact:true})
+  await upload.setInputFiles({name:'invalid.svg',mimeType:'image/svg+xml',buffer:Buffer.from('invalid')})
+  const patternAlert=p.locator('.cad-hollow-panel > .cad-tool-alert')
+  check('upload errors also use the fixed top alert',/PNG/.test(await patternAlert.innerText()))
+  await click('矩形')
+  check('valid choice clears the upload alert',await patternAlert.count()===0)
+  await fill('开口长度',8)
+  await shot('01-panel')
+  check('leaving the canvas restores the cursor and keeps the draft unplaced',
+    idleCursor!=='none'&&await cursor()===idleCursor&&!await field('表面位置').inputValue()&&await button('添加到列表').isDisabled())
+  await fill('开口长度',6)
+  check('linked length updates width',await sizeIs(6,6))
+  await fill('开口宽度',8)
+  check('linked width updates length',await sizeIs(8,8))
+  await click('解锁比例')
+  await fill('开口长度',6)
+  check('unlocked length leaves width unchanged',await button('锁定比例').isVisible()&&await sizeIs(6,8))
+  await fill('开口宽度',7)
+  check('unlocked width leaves length unchanged',await sizeIs(6,7))
+  await click('锁定比例')
+  check('ratio control can be locked again',await button('解锁比例').isVisible())
+  const add=async(name,length,width,rotation,x,y)=>{
+    await click(name)
+    await unlock()
+    for(const [key,n] of [['开口长度',length],['开口宽度',width],['旋转',rotation]])await fill(key,n)
+    await p.mouse.click(...mouseAt(x,y))
+    await p.waitForTimeout(160)
+    check(name+' received surface point and normal',!!await field('表面位置').inputValue()&&!!await field('轴向向量').inputValue())
+    await click('添加到列表')
+  }
+  const toggle=async i=>rows.nth(i).locator('.t-checkbox').click()
+  const select=async i=>rows.nth(i).locator('.cad-hollow-item').click()
+  await add('矩形',5,5,0,.43,.47)
+  await toggle(0)
+  check('all off is blocked and retains row',await rows.count()===1&&await button('生成预览').isDisabled())
+  await toggle(0);await click('删除矩形')
+  check('last deletion clears list and disables preview',await rows.count()===0&&await button('生成预览').isDisabled())
+  await add('圆形',6,6,0,.43,.47)
+  for (const [x,y] of [[.50,.50],[.57,.53]]) {
+    await p.mouse.click(...mouseAt(x,y))
+    await click('添加到列表')
+  }
+  await select(1);await unlock();await fill('开口长度',5)
+  check('repeated pattern keeps distinct items and only selected size changes',await rows.evaluateAll(els=>els.map(el=>el.querySelector('small').textContent.slice(0,3)).join(',')==='6.0,5.0,6.0'))
+  await shot('same-pattern')
+  await rows.nth(1).getByRole('button',{name:'删除圆形'}).click()
+  check('deleting a same-name item preserves siblings',await rows.count()===2&&!(await rows.allInnerTexts()).join('').includes('5.0'))
+  await click('清空')
+  check('clear resets draft list',await rows.count()===0&&await button('生成预览').isDisabled())
+  await click('撤销清空')
+  check('clear is reversible',await rows.count()===2)
+  await click('清空')
+  await add('圆形',6,6,0,.43,.47)
+  await add('心形',7,7,15,.50,.50)
+  await add('星形',7,7,30,.57,.53)
+  check('three independent rows',await rows.count()===3)
+  await select(1)
+  const position=await field('表面位置').inputValue()
+  await unlock()
+  await fill('开口长度',6.5)
+  await click('继续添加')
+  await add('矩形',5,5,0,.50,.50)
+  await click('生成预览')
+  const warning=p.locator('.cad-hollow-panel .t-alert')
+  await warning.waitFor({timeout:45000})
+  check('overlap identifies the original row and rolls back the entire batch',/第 4 项.*重叠/.test(await warning.innerText())&&body(await state()).mesh.data===body(base).mesh.data)
+  const content=p.locator('.cad-hollow-panel .cad-medical-content')
+  await p.waitForTimeout(250)
+  const barePixel=await canvas.evaluate(el=>{
+    const c=document.createElement('canvas'),ctx=c.getContext('2d')
+    ctx.drawImage(el,el.width*.5,el.height*.12,1,1,0,0,1,1)
+    return ctx.getImageData(0,0,1,1).data[2]
+  })
+  check('failed preview preserves hidden reference mesh',barePixel>245)
+  const viewport=p.viewportSize()
+  const shrink=await content.evaluate(el=>el.scrollHeight<=el.clientHeight)
+  if(shrink)await p.setViewportSize({...viewport,height:720})
+  const alertLayout=()=>warning.evaluate(alert=>{
+    const panel=alert.closest('.cad-command-panel')
+    const content=panel.querySelector('.cad-medical-content')
+    const title=panel.querySelector('.cad-panel-header').getBoundingClientRect()
+    const box=alert.getBoundingClientRect(),body=content.getBoundingClientRect()
+    const footer=panel.querySelector('.cad-tool-footer').getBoundingClientRect()
+    return {
+      y:box.top,scroll:content.scrollTop,
+      ordered:!!(alert.compareDocumentPosition(content)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+        box.top>=title.bottom-1&&box.bottom<=body.top+1&&body.bottom<=footer.top+1&&box.bottom<=footer.top
+    }
+  })
+  await content.evaluate(el=>{el.scrollTop=0})
+  const startLayout=await alertLayout()
+  await content.evaluate(el=>{el.scrollTop=el.scrollHeight})
+  const endLayout=await alertLayout()
+  check('overlap alert is below the title, before the scrollable fields and clear of the footer',startLayout.ordered&&endLayout.ordered)
+  check('overlap alert stays fixed while the fields scroll',endLayout.scroll>startLayout.scroll&&Math.abs(endLayout.y-startLayout.y)<1)
+  if(shrink)await p.setViewportSize(viewport)
+  await content.evaluate(el=>{el.scrollTop=0})
+  await shot('error-overlap')
+  await click('删除矩形')
+  check('repairing the batch clears its error',await warning.count()===0)
+  await toggle(2)
+  await select(1)
+  check('editing in list retains location and new independent size',await field('表面位置').inputValue()===position&&await sizeIs(6.5,7))
+  await preview()
+  check('two enabled items preview, third item retained',await rows.count()===3&&await button('确认生成').isEnabled())
+  await toggle(2)
+  check('reenabling clears the stale two-hole preview',await button('生成预览').isEnabled())
+  await select(1)
+  const rotate=async button=>{
+    await p.mouse.move(...mouseAt(.5,.5));await p.mouse.down({button})
+    await p.mouse.move(...mouseAt(.507,.496),{steps:4});await p.mouse.up({button})
+  }
+  await rotate('right');await rotate('middle');await p.mouse.wheel(0,-40);await p.waitForTimeout(400)
+  check('right drag, middle drag and wheel preserve the same draft',await rows.count()===3&&await field('表面位置').inputValue()===position)
+  await shot('02-list')
+  await preview();await shot('03-preview')
+  check('preview leaves saved mesh intact',body(await state()).mesh.data===body(base).mesh.data)
+  await click('确认生成')
+  const confirmed=await saved()
+  check('three cut recipes on one actual new mesh',holes(confirmed).length===3&&body(confirmed).mesh.data!==body(base).mesh.data)
+  check('confirmed arm brace passes formal delivery validation',deliveryCheck(body(confirmed)).eligible)
+  await p.locator('.cad-tree-history').filter({hasText:'透气镂空'}).click()
+  await p.waitForTimeout(2100)
+  const tree=p.locator('.cad-tree-history').filter({hasText:/^透气孔$/})
+  check('three 16px unnumbered feature rows',await tree.count()===3&&await tree.locator('svg').first().evaluate(el=>el.getBoundingClientRect().width===16))
+  await shot('04-final')
+  await click('撤销')
+  const undone=await saved()
+  check('undo removes the entire batch in one step',!holes(undone).length&&body(undone).mesh.data===body(base).mesh.data)
+  await click('重做')
+  const redone=await saved()
+  check('redo restores all IDs and original mesh',JSON.stringify(holes(redone))===JSON.stringify(holes(confirmed))&&body(redone).mesh.data===body(confirmed).mesh.data)
+  if(!await tree.count())await p.locator('.cad-tree-history').filter({hasText:'透气镂空'}).click()
+  await tree.nth(1).click()
+  await field('开口长度').waitFor()
+  check('second hole opens with saved parameters',+await field('开口长度').inputValue()===6.5)
+  await unlock()
+  await fill('开口长度',5)
+  await preview('确认修改')
+  await click('确认修改')
+  const edited=await saved(),steps=holes(edited),before=holes(confirmed)
+  check('replaying one edited hole keeps both siblings and all IDs',steps.length===3&&steps[1].values.length===5&&steps[1].values._featureId===before[1].values._featureId&&[0,2].every(i=>JSON.stringify(steps[i])===JSON.stringify(before[i]))&&body(edited).mesh.data!==body(confirmed).mesh.data)
+  check('edited feature metadata and delivery mesh are consistent',edited.features.find(f=>f.id===steps[1].values._featureId)?.parameters.length===5&&deliveryCheck(body(edited)).eligible)
+  await shot('05-edited')
+  await click('透气镂空')
+  await add('矩形',3,3,0,.52,.42)
+  await preview()
+  await click('取消')
+  check('cancel discards a completed preview',body(await saved()).mesh.data===body(edited).mesh.data)
+  await p.reload()
+  await p.locator('.global-header').waitFor()
+  await p.getByLabel('载入STL模型',{exact:true}).waitFor({state:'attached'})
+  if(!await p.locator('.cad-tree-row').filter({hasText:'手臂.stl'}).count())await load()
+  await p.getByText('支具壳体',{exact:true}).first().waitFor()
+  const recovered=await saved()
+  check('reload with the same local STL restores geometry and independent steps',body(recovered).mesh.data===body(edited).mesh.data&&JSON.stringify(holes(recovered))===JSON.stringify(steps))
+  await checkCube(p,check,shot)
+  check('browser produced no page errors',h.errors.length===0)
+  success=true
+} catch(e) {
+  if(p){console.log('pointer',await p.locator('.cad-hollow-pointer img').evaluateAll(els=>els.map(el=>({box:el.getBoundingClientRect().toJSON(),hidden:el.hidden,parent:el.parentElement.hidden,style:el.style.cssText,display:getComputedStyle(el).display}))))
+    console.log('failure state',await p.locator('.cad-command-panel').innerText({timeout:1000}).catch(()=>''),h.errors.slice(0,2));await shot('failure')}
+  throw e
+} finally {
+  writeFileSync(join(run.directory,'proof.json'),JSON.stringify({checks:h.checks,errors:h.errors},null,2))
+  run.keep('proof.json');await h.stop(task,{success});console.log(run.finish({success}))
+}

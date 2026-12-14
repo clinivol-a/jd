@@ -8,5 +8,5 @@ const directory=resolve('.local/imaging-python'),python=resolve(directory,proces
 function run(command,args){const result=spawnSync(command,args,{stdio:'inherit'});if(result.status!==0)process.exit(result.status||1);}
 if(!existsSync(python))run(base,['-m','venv',directory]);
 run(python,['-m','pip','install','--disable-pip-version-check','-r','server/imaging/requirements.txt']);
-run(python,['-c','import pydicom, nibabel, numpy, SimpleITK, pylibjpeg, PIL, pypdf; print("影像解析依赖检查通过。")']);
+run(python,['-c','import pydicom, nibabel, numpy, SimpleITK, pylibjpeg, PIL, pypdf, skimage; print("影像解析与重建依赖检查通过。")']);
 console.log('解析器默认使用 '+python+'；自定义服务环境可设置 CV_IMAGING_PYTHON。');

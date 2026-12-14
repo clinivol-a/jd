@@ -1,0 +1,40 @@
+/* Shared semantic axes. Each adapter retains its own real coordinate system. */
+.cv-viewcube { position:absolute; top:var(--cv-space-3); right:var(--cv-viewcube-inset-inline-end,var(--cv-space-3)); width:clamp(112px,24cqw,176px); aspect-ratio:200/216; container-type:inline-size; z-index:4; isolation:isolate; user-select:none; }
+.cv-cube-shape { display:block; width:100%; height:auto; aspect-ratio:1; overflow:visible; touch-action:none; }
+.cv-cube-hit { cursor:pointer; outline:none; }
+.cv-cube-outline { fill:var(--td-component-border); stroke:none; pointer-events:none; }
+.cv-cube-outline { pointer-events:none; }
+.cv-cube-panel { fill:var(--td-bg-color-secondarycontainer); stroke:none; }
+.cv-cube-top .cv-cube-panel { fill:var(--td-bg-color-container); }
+.cv-cube-side-right .cv-cube-panel { fill:var(--td-bg-color-component); }
+.cv-cube-label { pointer-events:none; }
+.cv-cube-label text { font:500 20px "PingFang SC",sans-serif; fill:var(--td-text-color-primary); }
+/* The face panel alone changes color; the gray frame and rounded outer silhouette stay intact. */
+.cv-cube-face:hover .cv-cube-panel { fill:var(--td-brand-color); }
+.cv-cube-face:hover text { fill:var(--td-text-color-anti); }
+.cv-cube-face:active .cv-cube-panel { fill:var(--td-brand-color-active); }
+.cv-cube-face:focus-visible .cv-cube-panel { stroke:var(--td-brand-color-focus); stroke-width:2; }
+.cv-cube-axis { pointer-events:none; }
+.cv-cube-axis circle { fill:currentColor; }
+.cv-cube-axis text { fill:var(--td-text-color-anti); font:500 12px "PingFang SC",sans-serif; }
+.cv-cube-axis-x { color:var(--cv-axis-x); }.cv-cube-axis-y { color:var(--cv-axis-y); }.cv-cube-axis-z { color:var(--cv-axis-z); }
+.cv-viewcube .cv-cube-control { position:absolute; display:grid; place-items:center; padding:0; border:0; border-radius:var(--cv-radius-small); background:transparent; color:var(--cv-cube-control-foreground,var(--td-text-color-placeholder)); width:14cqw; height:14cqw; }
+.cv-cube-control svg { width:100%; height:100%; fill:currentColor; }
+.cv-viewcube .cv-cube-control:hover { color:var(--td-brand-color); background:transparent; }
+.cv-viewcube .cv-cube-control:active { color:var(--td-brand-color-active); }
+.cv-viewcube .cv-cube-control:focus-visible { outline:2px solid var(--td-brand-color-focus); outline-offset:2px; }
+.cv-viewcube .cv-cube-control:disabled { color:var(--td-text-color-disabled); cursor:not-allowed; }
+.cv-cube-hit[aria-disabled="true"] { pointer-events:none; opacity:.5; }
+.cv-cube-up { top:6cqw; left:43cqw; }.cv-cube-down { top:92cqw; left:43cqw; transform:rotate(180deg); }
+.cv-cube-left { top:49cqw; left:0; transform:rotate(-90deg); }.cv-cube-right.cv-cube-control { top:49cqw; right:0; transform:rotate(90deg); }
+.cv-viewcube .cv-cube-roll-left,.cv-viewcube .cv-cube-roll-right { width:34cqw; height:18cqw; top:0; }
+.cv-cube-roll-left { left:10%; }.cv-cube-roll-right { right:10%; transform:scaleX(-1); }
+.cv-cube-roll-left svg,.cv-cube-roll-right svg { fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.business-model-viewer.cv-navigable,.source-volume-preview,.cad-viewport { container-type:inline-size; }
+.business-model-viewer.cv-navigable { position:relative; }
+
+/* Legacy reconstruction has an existing 40px quick toolbar, inset 8px. Reserve it plus an 8px gap. */
+.view-3 > .review-submitted-result { --cv-viewcube-inset-inline-end:calc(var(--cv-space-2) + 40px + var(--cv-space-2)); }
+
+/* Reconstruction renderers retain a real white canvas even under the dark application theme. */
+.cv-viewcube[data-surface="light"] { --cv-cube-control-foreground:var(--cv-palette-gray-7); }

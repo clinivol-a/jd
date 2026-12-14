@@ -1,0 +1,4 @@
+.professional-panel-action { width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; padding:0; border:0; border-radius:var(--cv-radius-default); background:transparent; color:var(--cv-text-color-primary); cursor:pointer; }
+.professional-panel-action:hover:not(:disabled), .professional-panel-action[aria-expanded="true"] { background:var(--td-bg-color-container-hover); }
+.professional-panel-action:active:not(:disabled) { background:var(--td-bg-color-container-active); }
+.professional-panel-action:disabled { color:var(--td-text-color-disabled); cursor:not-allowed; }

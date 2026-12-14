@@ -1,3 +1,4 @@
+import {clearCadAccountSession} from '../cad/cadModelSession'
 import {PublicOrderResults} from '../sales/business/OrderResults';
 import '../sales/business/business.css';
 import {lazy,Suspense,useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
@@ -21,7 +22,7 @@ export default function IntegrationRoot(){const [session,setSession]=useState<Se
  const authGeneration=useRef(0),sessionRequest=useRef<AbortController|null>(null),retryTimer=useRef<ReturnType<typeof setTimeout>|null>(null),retryDelay=useRef(500),mounted=useRef(true);
  const cancelRefresh=useCallback(()=>{authGeneration.current++;sessionRequest.current?.abort();if(retryTimer.current){clearTimeout(retryTimer.current);retryTimer.current=null}},[])
  const handoff=location.hash.startsWith('#doctor/assisted/')?location.hash:null; if(handoff)sessionStorage.setItem('clinivol-doctor-assistance-route',handoff)
- const accept=useCallback((next:Session,keepRoute=false)=>{const previous=sessionRef.current.user;const scan=location.hash.startsWith('#scan/');if(previous&&previous.id!==next.user?.id&&!location.hash.startsWith('#auth/')&&!scan)sessionStorage.setItem(`clinivol-auth-route:${previous.id}`,location.hash);if(!scan&&!keepRoute){if(next.user&&(!previous||previous.id!==next.user.id||location.hash.startsWith('#auth/')))history.replaceState(null,'',next.user.role==='doctor'?(sessionStorage.getItem('clinivol-doctor-assistance-route')||(sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`)?.startsWith('#doctor/')?sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`):null)||'#doctor/home'):(sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`)||'#home'));else if(!next.user&&next.candidate)history.replaceState(null,'','#auth/status');else if(!next.user&&!location.hash.startsWith('#auth/'))history.replaceState(null,'','#auth/wechat')};sessionRef.current=next;setSession(next);setError('');setRoute(location.hash)},[])
+ const accept=useCallback((next:Session,keepRoute=false)=>{const previous=sessionRef.current.user;if(previous&&!next.user)clearCadAccountSession(previous.id);const scan=location.hash.startsWith('#scan/');if(previous&&previous.id!==next.user?.id&&!location.hash.startsWith('#auth/')&&!scan)sessionStorage.setItem(`clinivol-auth-route:${previous.id}`,location.hash);if(!scan&&!keepRoute){if(next.user&&(!previous||previous.id!==next.user.id||location.hash.startsWith('#auth/')))history.replaceState(null,'',next.user.role==='doctor'?(sessionStorage.getItem('clinivol-doctor-assistance-route')||(sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`)?.startsWith('#doctor/')?sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`):null)||'#doctor/home'):(sessionStorage.getItem(`clinivol-auth-route:${next.user.id}`)||'#home'));else if(!next.user&&next.candidate)history.replaceState(null,'','#auth/status');else if(!next.user&&!location.hash.startsWith('#auth/'))history.replaceState(null,'','#auth/wechat')};sessionRef.current=next;setSession(next);setError('');setRoute(location.hash)},[])
  const refresh=useCallback(async()=>{
   cancelRefresh();const generation=authGeneration.current,controller=new AbortController();sessionRequest.current=controller;
   try{
@@ -40,13 +41,30 @@ export default function IntegrationRoot(){const [session,setSession]=useState<Se
  },[accept,cancelRefresh]);
  useEffect(()=>{
   mounted.current=true;void refresh();const interval=setInterval(()=>void refresh(),30000),reconnect=()=>void refresh();
-  const hash=()=>setRoute(location.hash),logout=()=>setLogoutOpen(true);window.addEventListener('hashchange',hash);window.addEventListener('popstate',hash);window.addEventListener('clinivol-request-logout',logout);window.addEventListener('online',reconnect);window.addEventListener('focus',reconnect);
+  let historyNavigationPending=false
+  const hash=(event:Event)=>{
+   const cad=document.querySelector<HTMLElement>('.app .cad-editor'),next=location.hash
+   // The doctor's read-only CAD review uses DoctorWorkspace's own hashchange listener.
+   const doctorNavigation=sessionRef.current.user?.role==='doctor'&&next.startsWith('#doctor/')
+   if(cad&&!doctorNavigation&&/^#(?:admin|leader|reviewer|sales|doctor|auth|scan)(?:\/|$)/.test(next)){
+    event.stopImmediatePropagation()
+    const previous='#cad/'+encodeURIComponent(cad.dataset.taskId!)
+    history.replaceState(null,'',previous)
+    if(historyNavigationPending)return
+    historyNavigationPending=true
+    const checks:(boolean|Promise<boolean>)[]=[]
+    window.dispatchEvent(new CustomEvent('clinivol-cad-before-leave',{detail:{checks}}))
+    void Promise.all(checks).then(result=>{if(result.every(Boolean)){history.replaceState(null,'',next);setRoute(next)}}).finally(()=>{historyNavigationPending=false})
+    return
+   }
+   setRoute(next)
+  },logout=()=>setLogoutOpen(true);window.addEventListener('hashchange',hash,true);window.addEventListener('popstate',hash,true);window.addEventListener('clinivol-request-logout',logout);window.addEventListener('online',reconnect);window.addEventListener('focus',reconnect);
   const channel=new BroadcastChannel('clinivol-auth-session');channel.onmessage=reconnect;
-  return()=>{mounted.current=false;cancelRefresh();clearInterval(interval);channel.close();window.removeEventListener('hashchange',hash);window.removeEventListener('popstate',hash);window.removeEventListener('clinivol-request-logout',logout);window.removeEventListener('online',reconnect);window.removeEventListener('focus',reconnect)}
+  return()=>{mounted.current=false;cancelRefresh();clearInterval(interval);channel.close();window.removeEventListener('hashchange',hash,true);window.removeEventListener('popstate',hash,true);window.removeEventListener('clinivol-request-logout',logout);window.removeEventListener('online',reconnect);window.removeEventListener('focus',reconnect)}
  },[refresh,cancelRefresh]);
  const announce=()=>{const c=new BroadcastChannel('clinivol-auth-session');c.postMessage('changed');c.close()}
  const mutate=async(action:string,body:unknown)=>{cancelRefresh();try{const next=await authRequest<Session>(action,body);cancelRefresh();sessionStorage.removeItem('clinivol-auth-add-account');accept(next);announce()}catch(e){void refresh();throw e}}
- const perform=async(action:string,body:unknown)=>{await flushWorkspace();await mutate(action,body)}
+ const perform=async(action:string,body:unknown)=>{await flushWorkspace();const owner=sessionRef.current.user?.id;await mutate(action,body);if(action==='logout'&&owner)clearCadAccountSession(owner)}
  const auth={session,user:session.user,loading,error,refresh,accept:(s:Session)=>{cancelRefresh();sessionStorage.removeItem('clinivol-auth-add-account');accept(s);setLoading(false);announce()},switchAccount:async(id:string)=>perform('switch',{accountId:id}),switchDoctorDemo:async()=>perform('dev/select-doctor',{}),logout:async()=>perform('logout',{}),addAccount:()=>{void flushWorkspace().then(()=>{if(session.user)sessionStorage.setItem(`clinivol-auth-route:${session.user.id}`,location.hash);sessionStorage.setItem('clinivol-auth-add-account','1');location.hash='auth/wechat'}).catch(e=>setError(e.message))},lock:async()=>mutate('lock',{}),unlock:async(password:string)=>mutate('unlock',{password}),updateProfile:async(profile:{name:string;email:string;avatar?:string})=>mutate('profile',profile)}
  useEffect(()=>{const stored=localStorage.getItem('clinivol-theme-preference');const dark=stored==='dark'||stored==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('theme-mode',dark?'dark':'light');document.documentElement.dataset.theme=dark?'dark':'light'},[])
  useLayoutEffect(()=>{document.documentElement.dataset.authScreen=String(!session.user||session.user.role==='member'&&!session.user.managementRole||route.startsWith('#auth/')||route.startsWith('#scan/'));return()=>{delete document.documentElement.dataset.authScreen}},[session.user?.id,session.user?.role,session.user?.managementRole,route])

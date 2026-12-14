@@ -1,5 +1,7 @@
 import {reviewCollaboration,reviewCommentCommand} from '../unified/reviewCollaboration.mjs';
 import {reconstructionModel,submitReconstruction} from '../unified/reconstruction.mjs';
+import {generateReconstruction,reconstructionStatus} from '../unified/reconstructionJobs.mjs';
+import {taskInputPreview} from '../unified/taskInput.mjs';
 import {imagingHttp} from '../imaging/http.mjs';
 import {uploadBusinessFile,orderFile,sourceAttachment} from '../unified/files.mjs';
 import {reviewerSnapshot,reviewResult,resultAccess,resultPreview} from '../unified/professionalReview.mjs';
@@ -27,7 +29,7 @@ export function adminHandler(auth,admin,{origin}) {
     const action=url.pathname.slice('/api/admin/business/'.length);let body={};
     const fileActor=isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor;
     if(await imagingHttp(admin.shared,fileActor,action,req,res,url))return;
-    if(req.method==='POST'){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(['doctor-upload','order-upload','result-upload'].includes(action)?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
+    if(req.method==='POST'){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(['doctor-upload','order-upload','result-upload','cad-submit'].includes(action)?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
     let result;
     const authentication={authenticationEventId:auth.audit.filter(e=>e.accountId===actor.id&&e.deviceId===auth.device(token).id&&['login','scan-confirmed'].includes(e.type)).at(-1)?.id||null,sessionReference:createHash('sha256').update(token).digest('hex')};
     if(req.method==='GET'&&action==='leader')result=leaderSnapshot(admin,actor);
@@ -44,6 +46,9 @@ export function adminHandler(auth,admin,{origin}) {
     else if(req.method==='GET'&&['order-file','task-file','result-file'].includes(action)){const fileActor=isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor;const r=action==='order-file'?orderFile(admin.shared,fileActor,url.searchParams.get('id')):action==='task-file'?sourceAttachment(admin.shared,fileActor,url.searchParams.get('orderId'),url.searchParams.get('fileId')):resultAccess(admin.shared,fileActor,url.searchParams.get('resultId'),url.searchParams.get('version'));res.setHeader('Content-Type',r.type);res.setHeader('Content-Disposition','inline');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox");res.end(Buffer.from(r.bytes));return;}
     else if(req.method==='GET'&&action==='result-preview')result=resultPreview(admin.shared,isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor,url.searchParams.get('resultId'),url.searchParams.get('version'));
     else if(req.method==='GET'&&action==='reconstruction-model')result=reconstructionModel(admin.shared,actor,url.searchParams.get('taskId'),url.searchParams.get('fileId'));
+    else if(req.method==='GET'&&action==='reconstruction-status')result=reconstructionStatus(admin.shared,actor,url.searchParams.get('taskId'));
+    else if(req.method==='POST'&&action==='reconstruction-generate')result=generateReconstruction(admin.shared,actor,body);
+    else if(req.method==='GET'&&action==='task-input-preview')result=taskInputPreview(admin.shared,actor,url.searchParams.get('taskId'));
     else if(req.method==='POST'&&action==='reconstruction-submit')result=submitReconstruction(admin.shared,actor,body);
     else if(req.method==='GET'&&action==='review-collaboration')result=reviewCollaboration(admin.shared,actor,{resultId:url.searchParams.get('resultId'),version:url.searchParams.get('version')});
     else if(req.method==='POST'&&action==='review-comment')result=reviewCommentCommand(admin.shared,actor,body);
@@ -63,6 +68,7 @@ export function adminHandler(auth,admin,{origin}) {
     else if(req.method==='POST'&&action==='save')result=admin.shared.save(actor,body);
     else if(req.method==='POST'&&action==='submit')result=admin.receiveOrder(actor,body);
     else if(req.method==='POST'&&action==='delete')result=admin.shared.remove(actor,body);
+    else if(req.method==='POST'&&action==='cad-submit')result=admin.shared.taskCommand(actor,{...body,action:'submit'},{requireFile:true});
     else if(req.method==='POST'&&action==='task')result=admin.shared.taskCommand(actor,body,{requireFile:true});
     else throw new AdminFailure('接口不存在。',404);
     res.end(JSON.stringify(result));return;

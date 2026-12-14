@@ -19,7 +19,7 @@ import {presentationConsoleState} from './demoConsole.mjs';
 const config=JSON.parse(readFileSync(new URL('./runtime-config.json',import.meta.url),'utf8'));
 const cloud=createPreviewStore(config);
 const fields=['devices','scans','codes','proofs','oauthStates','attempts','audit','riskPermits','challenges','phoneSendAttempts'];
-const paths=['auth/accounts.json','auth/organizations.json','auth/application-roles.json','admin/state.json','institution-directory/state.json','unified-business/state.json'];
+const paths=['auth/accounts.json','auth/organizations.json','auth/application-roles.json','admin/state.json','institution-directory/state.json','unified-business/state.json','business-configuration/project-names.json'];
 const equal=(a,b)=>typeof a==='string'&&typeof b==='string'&&Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const cookies=h=>Object.fromEntries((h||'').split(';').map(x=>{const i=x.indexOf('=');return[x.slice(0,i).trim(),x.slice(i+1)]}));
 const json=(status,value)=>({status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'},body:Buffer.from(JSON.stringify(value))});

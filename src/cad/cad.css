@@ -1,8 +1,31 @@
-.cad-editor { --cad-viewport-bg: #ffffff; --cad-viewport-fg: #47535e; --cad-viewport-muted: #697783; --cad-control-bg: #ffffff; --cad-control-fg: #52606b; --cad-control-border: #e1e5e8; --cad-cube-bg: #fafcfd; --cad-cube-fg: #647480; --cad-scale-color: #7a8790; --cad-loading-bg: rgba(255,255,255,.94); --cad-axis-x: #bc4848; --cad-axis-y: #268255; --cad-axis-z: #3272c4; height: 100%; min-height: 0; display: grid; grid-template-rows: var(--professional-toolbar-height) minmax(0, 1fr) 32px; color: var(--td-text-color-primary); background: var(--td-bg-color-container); font-size: var(--cv-font-size-body-medium); line-height: var(--cv-line-height-body-medium); }
-html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport-fg: var(--td-text-color-primary); --cad-viewport-muted: var(--td-text-color-secondary); --cad-control-bg: var(--td-bg-color-container); --cad-control-fg: var(--td-text-color-secondary); --cad-control-border: var(--td-border-level-2-color); --cad-cube-bg: var(--td-bg-color-secondarycontainer); --cad-cube-fg: var(--td-text-color-primary); --cad-scale-color: var(--td-text-color-secondary); --cad-loading-bg: #24292d; --cad-axis-x: var(--td-error-color); --cad-axis-y: var(--td-success-color); --cad-axis-z: var(--td-info-color); }
+.cad-editor { --cad-viewport-bg: #ffffff; --cad-viewport-fg: #47535e; --cad-viewport-muted: #697783; --cad-control-bg: #ffffff; --cad-control-fg: var(--td-text-color-primary); --cad-control-border: #e1e5e8; --cad-scale-color: #7a8790; --cad-loading-bg: rgba(255,255,255,.94); height: 100%; min-height: 0; display: grid; grid-template-rows: var(--professional-toolbar-height) minmax(0, 1fr) 32px; color: var(--td-text-color-primary); background: var(--td-bg-color-container); font-size: var(--cv-font-size-body-medium); line-height: var(--cv-line-height-body-medium); }
+html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport-fg: var(--td-text-color-primary); --cad-viewport-muted: var(--td-text-color-secondary); --cad-control-bg: var(--td-bg-color-container); --cad-control-fg: var(--td-text-color-primary); --cad-control-border: var(--td-border-level-2-color); --cad-scale-color: var(--td-text-color-secondary); --cad-loading-bg: #24292d; }
 .cad-editor button, .cad-editor input, .cad-editor .t-button, .cad-editor .t-input, .cad-editor .t-select { font-size: var(--cv-font-size-body-medium); line-height: var(--cv-line-height-body-medium); font-weight: 400; }
 .cad-editor button { cursor: pointer; }
 .cad-editor button:disabled { cursor: not-allowed; }
+.cad-tool-scheme { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 8px; padding-right: 4px; white-space: nowrap; }
+.cad-tool-scheme .t-select__wrap { width: 162px; }
+.cad-medical-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.cad-medical-fields { padding: 16px; display: grid; gap: 12px; }
+.cad-medical-fields .cad-field { margin: 0; grid-template-columns: minmax(0,1fr); gap: 6px; }
+.cad-medical-fields .cad-field > div { min-width: 0; }
+.cad-medical-fields .t-input-number, .cad-medical-fields .t-input__wrap { width: 100%; }
+.cad-medical-fields .cad-muted { margin: 0; }
+.cad-medical-notice { padding: 12px 16px 0; }
+.cad-medical-panel .cad-tool-footer { position: static; flex-shrink: 0; margin: 0; border-top: 1px solid var(--td-border-level-1-color); }
+.cad-medical-panel .cad-tool-footer > span { display: flex; flex: 1; }
+.cad-medical-panel .cad-tool-footer > span .t-button { flex: 1; }
+.cad-inspector .cad-command-scroll { flex: 1; }
+.cad-pattern-draft { display: grid; gap: 8px; }
+.cad-pattern-upload { display: inline-flex; position: relative; justify-content: center; padding: 4px 12px; border: 1px solid var(--td-border-level-2-color); border-radius: var(--td-radius-default); cursor: pointer; }
+.cad-pattern-upload input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.cad-pattern-upload:focus-within { outline: 2px solid var(--td-brand-color-focus); }
+.cad-pattern-draft figure { margin: 0; }
+.cad-pattern-draft img { display: block; max-height: 120px; max-width: 100%; object-fit: contain; }
+.cad-pattern-draft figcaption { overflow-wrap: anywhere; color: var(--td-text-color-secondary); }
+.cad-surface-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cad-lasso-path { fill: var(--td-warning-color-light); fill-opacity: .4; stroke: var(--td-warning-color); stroke-width: 1.5; }
+.cad-brush-ring { fill: none; stroke: var(--td-warning-color); stroke-width: 1.5; }
 .cad-editor button:focus-visible { outline: 2px solid var(--td-brand-color-focus); outline-offset: 1px; }
 .cad-toolbar { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-bottom: 1px solid var(--td-border-level-1-color); background: var(--td-bg-color-container); }
 .cad-tools-scroll { min-width: 0; display: flex; align-items: center; flex: 1; gap: 3px; overflow-x: auto; scrollbar-width: thin; }
@@ -18,15 +41,12 @@ html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport
 .cad-tool-palette .cad-tool svg { display: block; }
 .cad-tool-menu .t-dropdown__item-text { width: 100%; min-width: 0; white-space: nowrap; text-overflow: clip; }
 .cad-menu-command { width: 100%; display: flex; align-items: center; gap: 8px; font-size: var(--cv-font-size-body-medium); line-height: var(--cv-line-height-body-medium); }
-.cad-menu-command > svg { flex: 0 0 auto; }
 .cad-menu-command > span { flex: 1; white-space: nowrap; }
-.cad-menu-command > small { flex: 0 0 auto; color: var(--td-text-color-disabled); font-size: var(--cv-font-size-body-medium); line-height: var(--cv-line-height-body-medium); }
 .cad-tools-scroll > span { display: inline-flex; flex: 0 0 auto; }
-.cad-tool { flex: 0 0 auto; min-width: 49px; height: 54px; padding: 5px 7px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--td-text-color-secondary); background: transparent; border: 0; border-radius: var(--cv-radius-default); white-space: nowrap; }
+.cad-tool { flex: 0 0 auto; min-width: 49px; height: 54px; padding: 5px 7px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--td-text-color-primary); background: transparent; border: 0; border-radius: var(--cv-radius-default); white-space: nowrap; }
 .cad-tool > span { display: inline-flex; align-items: center; gap: 3px; }
 .cad-tool svg { flex-shrink: 0; }
 .cad-tool:hover:not(:disabled) { color: var(--td-text-color-primary); background: var(--td-bg-color-container-hover); }
-.cad-tool.cad-tool-active, .cad-tool.cad-tool-active:hover { color: #fff; background: var(--cv-brand-color); }
 .cad-tool:disabled { color: var(--td-text-color-disabled); background: transparent; }
 .cad-tool-group-start { position: relative; padding-left: 9px; margin-left: 4px; }
 .cad-tool-group-start::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: 0; width: 1px; background: var(--td-border-level-1-color); }
@@ -38,8 +58,6 @@ html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport
 .cad-save-state button { color: var(--td-error-color); background: none; border: 0; padding: 0; }
 .cad-unread { width: 6px; height: 6px; background: var(--td-error-color); border-radius: var(--cv-radius-circle); }
 .cad-body { min-height: 0; min-width: 0; display: grid; grid-template-columns: var(--cad-left-width) 1px minmax(0, 1fr) 1px var(--cad-right-width); position: relative; overflow: hidden; }
-.cad-body-review { padding-right: 390px; }
-.cad-body .review-comments-panel { width: 390px; }
 .cad-tree-panel, .cad-inspector { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--td-bg-color-container); }
 .cad-tree-panel { grid-column: 1; }
 .cad-inspector { grid-column: 5; }
@@ -52,8 +70,9 @@ html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport
 .cad-tree-panel, .cad-inspector, .cad-viewport { grid-row: 1; }
 .cad-panel-header { height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 18px; border-bottom: 1px solid var(--td-border-level-1-color); }
 .cad-panel-header h2 { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--cv-font-size-body-medium); line-height: var(--cv-line-height-body-medium); font-weight: 500; }
-.cad-panel-header button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; color: var(--td-text-color-secondary); border-radius: var(--cv-radius-default); }
-.cad-panel-header button:hover { background: var(--td-bg-color-container-hover); }
+.cad-panel-header button:not(.professional-panel-action) { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; color: var(--td-text-color-primary); border-radius: var(--cv-radius-default); }
+.cad-panel-header { gap:4px; }
+.cad-panel-header button:hover:not(:disabled) { background: var(--td-bg-color-container-hover); }
 .cad-tree-scroll, .cad-inspector-scroll { min-height: 0; flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--td-scrollbar-color) transparent; }
 .cad-tree-search { padding: 8px 12px; }
 .cad-project-label { display: flex; align-items: flex-start; gap: 8px; padding: 16px 15px 8px; }
@@ -61,10 +80,10 @@ html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport
 .cad-project-label strong { font-weight: 500; }
 .cad-project-version { display: flex; align-items: center; gap: 7px; color: var(--td-text-color-secondary); padding: 0 16px 12px 40px; }
 .cad-tree-group { margin-bottom: 9px; }
-.cad-tree-group-title { width: 100%; min-height: 34px; display: flex; align-items: center; gap: 8px; padding: 3px 12px; color: var(--td-text-color-primary); text-align: left; border: 0; background: transparent; }
+.cad-tree-group-title { width: 100%; min-height: 34px; display: flex; align-items: center; gap: var(--cv-space-1); padding: 3px 12px; color: var(--td-text-color-primary); text-align: left; border: 0; background: transparent; }
 .cad-tree-group-title:hover { background: var(--td-bg-color-container-hover); }
 .cad-tree-group-title > span { font-weight: 500; }
-.cad-tree-children { padding: 0 8px 0 32px; }
+.cad-tree-children { padding:0 var(--cv-space-2) 0 var(--cv-space-3); }
 .cad-upstream-version { color: var(--td-text-color-secondary); padding: 2px 0 6px 12px; }
 .cad-tree-row { min-height: 34px; display: flex; align-items: center; gap: 0; border-radius: var(--cv-radius-default); }
 .cad-tree-row:hover, .cad-tree-row:focus-within { background: var(--td-bg-color-container-hover); }
@@ -84,12 +103,6 @@ html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport
 .cad-viewport { grid-column: 3; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--cad-viewport-bg); color: var(--cad-viewport-fg); }
 .cad-webgl-host { position: absolute; inset: 0; }
 .cad-webgl-host canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-.cad-view-tools { position: absolute; left: 12px; top: 14px; display: grid; gap: 3px; padding: 5px; background: var(--cad-control-bg); border: 1px solid var(--cad-control-border); border-radius: var(--cv-radius-default); }
-.cad-view-tools button { height: 32px; width: 32px; display: grid; place-items: center; color: var(--cad-control-fg); border: 0; border-radius: var(--cv-radius-default); background: var(--cad-control-bg); }
-.cad-view-tools button:hover { color: var(--td-text-color-primary); background: var(--td-bg-color-container-hover); }
-.cad-view-tools .cad-view-active, .cad-view-tools .cad-view-active:hover { background: var(--cv-brand-color-light); color: var(--cv-text-color-brand); }
-html[data-theme="dark"] .cad-view-tools .cad-view-active, html[data-theme="dark"] .cad-view-tools .cad-view-active:hover { background: var(--td-brand-color-light); color: var(--td-text-color-brand); }
-.cad-canvas-hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 200px); color: var(--cad-viewport-muted); font-size: var(--cv-font-size-body-small); line-height: var(--cv-line-height-body-small); text-align: center; pointer-events: none; }
 .cad-scale { position: absolute; left: 22px; bottom: 27px; height: 7px; border: 1px solid var(--cad-scale-color); border-top: 0; }
 .cad-scale span { position: absolute; top: -22px; left: 0; right: 0; text-align: center; font-size: var(--cv-font-size-body-small); }
 .cad-load-overlay { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 12px; background: var(--cad-loading-bg); color: var(--cad-viewport-fg); }
@@ -119,19 +132,21 @@ html[data-theme="dark"] .cad-view-tools .cad-view-active, html[data-theme="dark"
 .cad-plane-options { display: grid; gap: 10px; margin-top: 15px; }
 .cad-tool-footer { padding: 12px 18px; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; border-top: 1px solid var(--td-border-level-1-color); }
 .cad-tool-footer > .t-button { flex: 1; }
-.cad-command-panel { width: 296px; max-width: calc(100% - 80px); max-height: min(490px, calc(100% - 28px)); position: absolute; top: 14px; left: 62px; z-index: 12; display: flex; flex-direction: column; color: var(--td-text-color-primary); background: var(--td-bg-color-container); border: 1px solid var(--td-border-level-1-color); border-radius: var(--cv-radius-default); box-shadow: var(--td-shadow-1); }
+.cad-command-panel { width: 296px; max-width: calc(100% - 24px); max-height: min(490px, calc(100% - 28px)); position: absolute; top: 14px; left: 12px; z-index: 12; display: flex; flex-direction: column; color: var(--td-text-color-primary); background: var(--td-bg-color-container); border: 1px solid var(--td-border-level-1-color); border-radius: var(--cv-radius-default); box-shadow: var(--td-shadow-1); }
 .cad-command-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .cad-command-panel .cad-property-group { border-bottom: 0; }
 .cad-command-panel .cad-property-group > summary { padding-top: 10px; }
 .cad-command-panel .cad-panel-header { height: 38px; flex-basis: 38px; }
-.cad-command-panel .cad-tool-footer { flex-shrink: 0; padding: 10px 14px; }
-.cad-inspector-empty { min-height: 230px; padding: 30px; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--td-text-color-secondary); text-align: center; }
-.cad-inspector-empty p { margin: 15px 0 5px; }.cad-inspector-empty span { color: var(--td-text-color-placeholder); }
+.cad-command-panel .cad-tool-footer { flex-shrink: 0; padding: 12px 16px; }
+.cad-command-panel .cad-tool-footer > span { display:flex; flex:1; min-width:0; }
+.cad-command-panel .cad-tool-footer > span .t-button { flex:1; }
+.cad-inspector-empty { padding: 120px 16px 24px; text-align:center; }
+.cad-inspector-empty .t-empty { margin:0; }
+.cad-inspector-empty .t-empty__title:empty { display:none; }
 .cad-review-marker { position: absolute; width: 30px; height: 30px; color: white; background: var(--td-error-color); border: 2px solid #fff; border-radius: var(--cv-radius-circle); }
-.workspace-status.cad-status { grid-template-columns: auto auto minmax(12px,1fr) auto auto; }
+.workspace-status.cad-status { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:var(--cv-space-4); }
 .cad-snapshots > div { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--td-border-level-1-color); }
 .cad-snapshots > div > span { flex: 1; }.cad-snapshots strong { font-weight: 500; }.cad-snapshots small { display: block; font-size: var(--cv-font-size-body-medium); color: var(--td-text-color-secondary); margin-top: 5px; }
-.cad-history-empty { padding: 25px 0; color: var(--td-text-color-secondary); }.cad-history-empty p { margin: 8px 0 0; }
 html[data-theme="dark"] .cad-editor .t-input,
 html[data-theme="dark"] .cad-editor .t-input-number,
 html[data-theme="dark"] .cad-editor .t-button--variant-outline { color: var(--td-text-color-primary); background: var(--td-bg-color-component); border-color: var(--td-border-level-2-color); }
@@ -139,8 +154,6 @@ html[data-theme="dark"] .cad-editor .t-input__inner { color: var(--td-text-color
 html[data-theme="dark"] .cad-editor .t-input--disabled .t-input__inner { color: var(--td-text-color-disabled); }
 html[data-theme="dark"] .cad-editor .cad-tree-selected { color: var(--td-text-color-brand); }
 @media (max-width: 1550px) {
-  .cad-body-review { padding-right: 370px; }
-  .cad-body .review-comments-panel { width: 370px; }
   .cad-toolbar { gap: 5px; padding: 0 8px; }.cad-task-actions { padding-left: 8px; }.cad-tool { min-width: 47px; padding-inline: 5px; }
 }
 @media (max-width: 1100px) {
@@ -168,9 +181,8 @@ html[data-theme="dark"] .cad-editor .cad-tree-selected { color: var(--td-text-co
 .cad-tool-palette .cad-tool-menu-arrow { width: 14px; min-width: 14px; }
 .cad-tool-palette .cad-tool-group-trigger { width: 44px; min-width: 44px; gap: 4px; }
 .cad-tool-entry > .t-popup { display: inline-flex; }
-.cad-tool-entry:has(button:hover:not(:disabled)) { background: var(--td-bg-color-container-hover); border-radius: var(--cv-radius-default); }
-.cad-tool-entry.cad-entry-active { background: var(--td-brand-color-light); color: var(--td-brand-color); }
-.cad-tool-entry.cad-entry-active .cad-tool-menu-arrow { color: var(--td-brand-color); }
+.cad-tool-entry:not(.cad-entry-active):has(button:hover:not(:disabled)) { background: var(--td-bg-color-container-hover); border-radius: var(--cv-radius-default); }
+.cad-tool-entry.cad-entry-active { border-radius:var(--cv-radius-default); }
 .cad-dropdown-chevron { flex: 0 0 11px; width: 11px; height: 11px; }
 .cad-menu-surface .t-dropdown__item, .cad-tool-menu .t-dropdown__item { font: 400 14px/22px "PingFang SC", sans-serif; }
 .cad-menu-surface .t-dropdown__item:not(.t-dropdown__item--disabled):not(.t-dropdown__item--active):hover,
@@ -178,36 +190,8 @@ html[data-theme="dark"] .cad-editor .cad-tree-selected { color: var(--td-text-co
 .cad-menu-surface .t-dropdown__item.t-dropdown__item--active, .cad-tool-menu .t-dropdown__item.t-dropdown__item--active { color: var(--td-brand-color); background: var(--td-brand-color-light); }
 .cad-menu-surface .t-dropdown__item.t-dropdown__item--disabled, .cad-tool-menu .t-dropdown__item.t-dropdown__item--disabled { color: var(--td-text-color-disabled); background: transparent; }
 .cad-menu-surface .t-dropdown__item:focus-visible, .cad-tool-menu .t-dropdown__item:focus-visible { outline: 1px solid var(--td-brand-color-focus); outline-offset: -1px; }
-.cad-menu-command > small { display: none; }
-.cad-view-menu-label { display: flex; align-items: center; gap: 8px; min-height: 24px; white-space: nowrap; }
-.cad-menu-check { width: 16px; flex: 0 0 16px; display: flex; align-items: center; }
-.cad-view-menu-label > span:last-child { flex: 1; }
 
 /* Bevelled direction cube: six faces, twelve edges and eight corner targets. */
-.cad-view-cube { position: absolute; display: flex; flex-direction: column; width: 152px; align-items: flex-end; gap: 0; top: 12px; right: 14px; }
-.cad-cube-navigation { width: 152px; height: 152px; position: relative; }
-.cad-cube-shape { width: 152px; height: 152px; overflow: visible; }
-.cad-cube-hit { cursor: pointer; outline: none; }
-.cad-cube-face polygon { fill: var(--cad-cube-bg); stroke: var(--cad-control-border); stroke-width: 1; stroke-linejoin: round; }
-.cad-cube-bevel polygon { fill: var(--cad-control-border); stroke: var(--cad-viewport-bg); stroke-width: 1.6; stroke-linejoin: round; }
-.cad-cube-face text { fill: var(--cad-cube-fg); font: 400 12px/20px "PingFang SC",sans-serif; pointer-events: none; }
-.cad-cube-hit:hover polygon { fill: var(--td-bg-color-container-hover); stroke: var(--cad-cube-fg); }
-.cad-cube-hit:focus-visible polygon { stroke: var(--td-brand-color); stroke-width: 2; }
-.cad-cube-shape .cad-axis line { stroke: currentColor; stroke-width: 1.2; }
-.cad-cube-shape .cad-axis text { fill: currentColor; font: 400 11px/16px "PingFang SC",sans-serif; }
-.cad-axis-x { color: var(--cad-axis-x); }.cad-axis-y { color: var(--cad-axis-y); }.cad-axis-z { color: var(--cad-axis-z); }
-.cad-cube-shape .cad-axis { pointer-events: none; }
-.cad-view-cube .cad-cube-turn, .cad-view-cube .cad-cube-roll { position: absolute; padding: 0; border: 0; background: transparent; color: var(--cad-control-border); border-radius: var(--cv-radius-small); display: grid; place-items: center; }
-.cad-view-cube .cad-cube-turn { width: 24px; height: 24px; }
-.cad-cube-turn svg { width: 18px; height: 18px; fill: currentColor; }
-.cad-view-cube .cad-cube-roll { width: 48px; height: 28px; }
-.cad-cube-roll svg { width: 46px; height: 24px; fill: none; stroke: currentColor; stroke-width: 4px; }
-.cad-view-cube .cad-cube-turn:hover, .cad-view-cube .cad-cube-roll:hover { color: var(--cad-cube-fg); background: transparent; }
-.cad-cube-turn-up { top: 0; left: 64px; }.cad-cube-turn-down { bottom: 0; left: 64px; transform: rotate(180deg); }
-.cad-cube-turn-left { top: 66px; left: 0; transform: rotate(-90deg); }.cad-cube-turn-right { top: 66px; right: 0; transform: rotate(90deg); }
-.cad-cube-roll-left { top: 5px; left: 13px; }.cad-cube-roll-right { top: 5px; right: 13px; transform: scaleX(-1); }
-.cad-view-cube .cad-tool-group-trigger { width: 48px; min-width: 48px; height: 28px; flex-direction: row; gap: 5px; padding: 0; border: 1px solid var(--cad-control-border); background: var(--cad-control-bg); color: var(--cad-control-fg); }
-.cad-view-cube .cad-tool-group-trigger:hover { background: var(--td-bg-color-container-hover); }
 .cad-named-views { display: grid; gap: 8px; }
 .cad-named-views > div:not(.t-input__wrap) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cad-named-views p { color: var(--td-text-color-secondary); font: 400 14px/22px "PingFang SC", sans-serif; }
@@ -223,9 +207,214 @@ html[data-theme="dark"] .cad-editor .cad-tree-selected { color: var(--td-text-co
 .cad-named-views > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 html[data-theme="dark"] .cad-tool-menu .t-dropdown__item.t-dropdown__item--active,
 html[data-theme="dark"] .cad-tool-menu .t-dropdown__item.t-dropdown__item--active:hover { color: var(--td-text-color-brand); }
-html[data-theme="dark"] .cad-view-cube .cad-cube-turn,
-html[data-theme="dark"] .cad-view-cube .cad-cube-roll { color: var(--td-text-color-placeholder); }
-html[data-theme="dark"] .cad-view-cube .cad-cube-turn:hover,
-html[data-theme="dark"] .cad-view-cube .cad-cube-roll:hover { color: var(--cad-cube-fg); }
 .cad-extended-parameters { padding: 14px; }
-.cad-command-validation { font-size: var(--cv-font-size-body-medium); line-height: var(--cv-line-height-body-medium); margin: 12px 0 0; color: var(--td-text-color-secondary); }
+
+/* Medical toolbar: A 214px, B 286px, adjacent 16px gap and shared 20px divider. */
+.cad-medical-specific { display:flex; align-items:center; flex:0 1 214px; width:214px; min-width:0; overflow:visible; }
+.cad-medical-common { display:flex; align-items:center; position:relative; flex:0 0 286px; width:286px; margin-left:16px; }
+.cad-medical-common .cad-ab-divider { position:absolute; left:-8px; top:50%; transform:translateY(-50%); margin:0; }
+.cad-toolbar .cad-tool-palette { flex:0 1 516px; width:516px; min-width:346px; }
+.cad-task-actions { margin-left:auto; }
+.cad-measure-result { font-size:var(--cv-font-size-title-medium); color:var(--td-text-color-primary); font-variant-numeric:tabular-nums; }
+.cad-command-panel:has(.cad-medical-panel) { width:320px; }
+.cad-command-panel:has(.cad-pattern-draft) { width:348px; }
+.cad-command-panel:has(.cad-medical-panel) > .cad-command-scroll { display:flex; min-height:0; overflow:hidden; }
+.cad-command-panel .cad-medical-panel { width:100%; }
+/* CAD walkthrough: shared default boundary; manual tree resizing stays independent. */
+.cad-tool-scheme { box-sizing:border-box; flex:0 0 calc(var(--layout-sidebar-width) - 12px); width:calc(var(--layout-sidebar-width) - 12px); padding-right:12px; border-right:1px solid var(--td-border-level-1-color); height:20px; }
+.cad-tool-scheme .t-select__wrap { flex:1; min-width:0; width:auto; }
+.cad-tool-scheme .t-select .t-input { cursor:pointer; }
+.cad-compatibility-notice { position:absolute; z-index:6; top:12px; left:56px; right:12px; max-width:660px; }
+.cad-editor:has(> .cad-save-notice) { grid-template-rows:var(--professional-toolbar-height) auto minmax(0,1fr) 32px; }
+.cad-save-notice .t-alert { border-radius:0; }
+.cad-tree-scroll { padding-top:12px; }
+
+
+.cad-tree-select >span { min-width:0; }
+.cad-tree-source-state { margin:0 8px 6px 36px; color:var(--td-text-color-secondary); overflow-wrap:anywhere; }
+.cad-tree-object-features { padding:var(--cv-space-1) 0 var(--cv-space-1) calc(2 * var(--td-comp-margin-xxl) - var(--cv-space-2)); }
+.cad-tree-object-features .cad-tree-history { padding-inline:var(--cv-space-2); }
+.cad-tree-scroll .cad-tree-history + .cad-tree-history { margin-top:var(--cv-space-1); }
+.cad-feature-group-children { padding-top:var(--cv-space-1); padding-left:var(--td-comp-margin-xxl); }
+.cad-tree-history >span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cad-tree-history >svg { flex-shrink:0; }
+.cad-tool-status { padding:12px 18px; border-top:1px solid var(--td-border-level-1-color); }
+.cad-tool-status h3 { font-size:inherit; font-weight:500; margin:0 0 8px; }
+.cad-tool-status p { margin:0; color:var(--td-text-color-secondary); overflow-wrap:anywhere; }
+@media(max-width:1550px) { .cad-toolbar .cad-tool-scheme { flex-basis:calc(var(--layout-sidebar-width) - 8px); width:calc(var(--layout-sidebar-width) - 8px); } }
+
+/* Match reconstruction .context-tool-active: brand fill, white icon, default radius. */
+.cad-editor .cad-tool.cad-tool-active:not(:disabled), .cad-editor .cad-tool.cad-tool-active:not(:disabled):hover {
+  color:var(--cv-palette-white-1); background:var(--cv-brand-color); border-radius:var(--cv-radius-default);
+}
+html[data-theme="dark"] .cad-editor .cad-tool.cad-tool-active:not(:disabled),
+html[data-theme="dark"] .cad-editor .cad-tool.cad-tool-active:not(:disabled):hover { background:var(--brand-7); }
+.cad-tool-menu .t-dropdown__item { min-height:var(--td-comp-size-s); padding:var(--td-comp-paddingTB-xs) var(--td-comp-paddingLR-m); }
+.cad-menu-command { gap:0; }
+.cad-medical-content { min-height:0; flex:1; overflow-y:auto; scrollbar-width:thin; }
+.cad-tool-context { display:grid; gap:8px; margin:0; padding:16px; border-bottom:1px solid var(--td-border-level-1-color); }
+.cad-tool-context >div { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:16px; align-items:start; }
+.cad-tool-context dt { color:var(--td-text-color-secondary); }
+.cad-tool-context dd { margin:0; color:var(--td-text-color-primary); overflow-wrap:anywhere; font-weight:400; }
+.cad-tool-parameter { display:grid; gap:8px; min-width:0; }
+.cad-tool-parameter >label { color:var(--td-text-color-primary); }
+.cad-tool-parameter .t-input-number, .cad-tool-parameter .t-input__wrap, .cad-tool-parameter .t-select__wrap { width:100%; min-width:0; }
+.cad-tool-hint { margin:0; color:var(--td-text-color-secondary); overflow-wrap:anywhere; }
+.cad-selection-actions { display:flex; align-items:center; gap:4px; }
+.cad-selection-actions >.t-button:last-child { margin-left:auto; }
+.cad-command-panel .cad-field { grid-template-columns:minmax(0,1fr); gap:8px; margin:0 0 12px; }
+.cad-command-panel .cad-field .t-input-number, .cad-command-panel .cad-field .t-select__wrap { width:100%; }
+.cad-command-panel .cad-values >div { display:grid; grid-template-columns:84px minmax(0,1fr); gap:12px; }
+.cad-command-panel .cad-values dd { text-align:left; overflow-wrap:anywhere; }
+.cad-command-panel .cad-tool-footer { gap:8px; }
+
+/* Short tool tasks have one title and one reading path; inspector groups stay collapsible. */
+.cad-command-panel { width:320px; }
+.cad-tool-section, .cad-measure-content { padding:16px; display:grid; gap:16px; }
+.cad-tool-section .cad-field { margin:0; }
+.cad-tool-section .cad-values { margin:0; }
+.cad-measure-content .cad-measure-result { display:flex; align-items:baseline; gap:8px; margin:0; font-size:var(--cv-font-size-title-large,24px); line-height:32px; font-weight:500; color:var(--td-text-color-primary); }
+.cad-measure-result >span { font-size:var(--cv-font-size-body-medium); line-height:var(--cv-line-height-body-medium); font-weight:400; color:var(--td-text-color-secondary); }
+.cad-measure-progress { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--td-text-color-secondary); }
+.cad-menu-state { display:flex; align-items:center; justify-content:space-between; gap:24px; width:100%; }
+.cad-menu-state >span:last-child { color:var(--td-text-color-secondary); }
+.cad-parameter-fields { display:grid; gap:16px; padding:0; margin:0; border:0; min-width:0; }
+.cad-pattern-manager,.cad-pattern-input { display:grid; gap:8px; min-width:0; }
+.cad-pattern-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.cad-pattern-presets button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; border:1px solid var(--td-border-level-1-color); border-radius:var(--cv-radius-default); color:var(--td-text-color-primary); background:var(--td-bg-color-container); cursor:pointer; font:inherit; }
+.cad-pattern-presets button svg { width:24px; height:24px; fill:currentColor; }
+.cad-pattern-presets button:hover { background:var(--td-bg-color-container-hover); }
+.cad-pattern-presets button[aria-pressed=true] { color:var(--td-brand-color); background:var(--td-brand-color-light); border-color:var(--td-brand-color); }
+.cad-pattern-presets button:focus-visible { outline:2px solid var(--td-brand-color-focus); outline-offset:2px; }
+.cad-pattern-presets button:disabled { color:var(--td-text-color-disabled); cursor:not-allowed; }
+.cad-pattern-source-actions { display:flex; align-items:center; gap:8px; }
+.cad-parameter-label { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:24px; }
+.cad-parameter-label label { color:var(--td-text-color-primary); }
+.cad-command-panel .cad-inspection-results { margin:0; padding:16px 0 0; border-top:1px solid var(--td-border-level-1-color); }
+.cad-inspection-results >div { padding:4px 0; }
+.cad-command-panel .cad-view-setting-actions { display:grid; gap:8px; }
+
+.cad-passive-tooltip, .cad-passive-tooltip * { pointer-events:none; }
+/* Tree presentation follows real objects; source selections and features open on demand. */
+.cad-tree-row .cad-tree-expand { flex:0 0 20px; width:20px; height:28px; display:grid; place-items:center; padding:0; border:0; background:transparent; color:var(--td-text-color-primary); border-radius:var(--cv-radius-small); }
+.cad-tree-row .cad-tree-expand:hover { background:var(--td-bg-color-container-hover); }
+.cad-tree-subtitle { display:block; padding:var(--cv-space-1) var(--cv-space-2); color:var(--td-text-color-secondary); font-size:var(--cv-font-size-body-small); }
+.cad-tree-expand-slot { flex:0 0 20px; width:20px; }
+.cad-tree-row { padding-left:var(--td-comp-margin-xxl); }
+.cad-tree-row .cad-tree-select { padding-left:var(--cv-space-2); }
+
+/* R6: camera tools have one viewport owner. B retains six fixed commands. */
+.cad-scale{box-sizing:border-box;white-space:nowrap}
+
+
+.cad-viewport{container-name:cadViewport;container-type:inline-size}
+@container cadViewport (max-width:560px){
+ .cad-command-panel{max-height:calc(100% - 224px)}
+ .cad-command-panel~.cad-view-cube{top:auto;bottom:64px}
+}
+
+.cad-tree-history[aria-current="true"]{color:var(--td-brand-color);background:var(--td-brand-color-light)}
+
+/* Continuous engineering coordinates overlay the unchanged WebGL viewport. */
+.cad-coordinate-rulers { position:absolute; inset:0; pointer-events:none; z-index:2; color:var(--td-text-color-secondary); font-size:var(--cv-font-size-body-small); font-variant-numeric:tabular-nums; }
+.cad-coordinate-axis { position:absolute; background:var(--td-bg-color-container); overflow:hidden; }
+.cad-coordinate-horizontal { top:0; left:0; border-bottom:1px solid var(--td-border-level-1-color); }
+.cad-coordinate-vertical { left:0; top:0; border-right:1px solid var(--td-border-level-1-color); }
+.cad-coordinate-axis path { stroke:var(--td-text-color-secondary); stroke-width:1; fill:none; }
+.cad-coordinate-axis text { fill:currentColor; font:inherit; }
+.cad-coordinate-unit { position:absolute; top:0; left:0; width:20px; height:20px; text-align:center; line-height:20px; background:var(--td-bg-color-container); border-right:1px solid var(--td-border-level-1-color); border-bottom:1px solid var(--td-border-level-1-color); }
+.cad-viewport[data-coordinate-rulers="true"] .cad-command-panel { left:32px; top:34px; max-width:calc(100% - 48px); max-height:min(490px,calc(100% - 48px)); }
+
+.cad-ruler-axis-label rect { fill:var(--td-bg-color-container); }
+
+@container cadViewport (max-width:560px) {
+ .cad-viewport[data-coordinate-rulers="true"] .cad-command-panel { max-height:calc(100% - 244px); }
+}
+
+/* Reserve the20px ruler plus the existing12px navigation inset. Keep narrow-panel bottom placement. */
+.cad-viewport[data-coordinate-rulers="true"]>.cad-view-cube { top:calc(20px + var(--cv-space-3)); }
+@container cadViewport (max-width:560px) {
+ .cad-viewport[data-coordinate-rulers="true"] .cad-command-panel~.cad-view-cube { top:auto; bottom:64px; }
+}
+
+.cad-tree-node-icon { width:20px; flex:0 0 20px; display:grid; place-items:center; }
+
+/* Property edits share the heading baseline; fields remain a clean label/value grid. */
+.cad-property-group { position:relative; }
+.cad-property-group >summary { gap:var(--cv-space-2); }
+.cad-property-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cad-property-action-space { width:6em; flex:0 0 6em; }
+.cad-property-heading-action { position:absolute; top:14px; right:42px; height:22px; display:flex; align-items:center; line-height:22px; }
+.cad-property-edit.t-button { height:22px; min-width:0; padding:0; border:0; background:transparent; }
+.cad-property-edit.t-button:not(:disabled):not(.t-is-disabled), .cad-property-edit.t-button:hover:not(:disabled):not(.t-is-disabled), .cad-property-edit.t-button:active:not(:disabled):not(.t-is-disabled) { color:var(--td-text-color-brand); background:transparent; }
+.cad-property-edit.t-button:disabled, .cad-property-edit.t-button.t-is-disabled { color:var(--td-text-color-disabled); background:transparent; }
+.cad-inspector-handle { z-index:6; }
+.cad-viewport[data-coordinate-rulers="true"]>.cad-tree-handle { left:20px; }
+
+
+.cad-dropdown-trigger-wrap { display:inline-flex; align-items:center; }
+
+.cad-region-rename .t-input__wrap { flex:1; min-width:0; }
+.cad-region-rename .cad-region-face-count { flex:0 0 auto; color:var(--td-text-color-secondary); }
+
+.cad-delivery-empty,.cad-delivery-status{margin:8px 16px 12px 40px;color:var(--td-text-color-secondary);font-size:12px;line-height:1.6}
+
+.cad-property-values>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:var(--cv-space-3);padding-block:var(--cv-space-1)}
+.cad-property-values dd{min-width:0}
+
+.cad-tree-group-title>.cad-delivery-version{margin-left:auto;color:var(--td-text-color-secondary);font:var(--td-font-body-small);font-variant-numeric:tabular-nums}
+.cad-command-drag-handle{cursor:grab;touch-action:none;user-select:none}
+.cad-command-dragging .cad-command-drag-handle{cursor:grabbing}
+.cad-command-drag-handle>button{cursor:pointer}
+.cad-command-panel .cad-command-drag-handle h2{pointer-events:none}
+.cad-status .cad-mouse-hint{text-align:center;font-size:var(--cv-font-size-body-small);color:var(--td-text-color-secondary)}
+@media(max-width:1100px){.cad-status .cad-mouse-hint{display:none}}
+.cad-status-left,.cad-status-right{min-width:0;display:flex;align-items:center;gap:var(--cv-space-4);white-space:nowrap}
+.cad-status-right{justify-content:flex-end}
+@media(max-width:1100px){.workspace-status.cad-status{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+.cad-status-left>span:last-child,.cad-status-right>span:first-child{color:var(--td-text-color-secondary)}
+
+.cad-toolbar{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+
+/* The batch editor stays in the existing non-modal CAD command panel. */
+.cad-command-panel:has(.cad-hollow-panel) { width:368px; }
+@container cadViewport (min-width:561px) {
+ .cad-command-panel:has(.cad-hollow-panel) { max-height:min(896px,calc(100% - 28px)); }
+ .cad-viewport[data-coordinate-rulers="true"] .cad-command-panel:has(.cad-hollow-panel) { max-height:min(896px,calc(100% - 48px)); }
+}
+.cad-hollow-panel .cad-tool-context { padding:12px 16px; }
+.cad-hollow-panel .cad-medical-fields { grid-template-columns:minmax(0,1fr); padding:12px 16px 16px; }
+.cad-hollow-panel .cad-hollow-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.cad-hollow-panel .cad-tool-parameter { gap:6px; }
+.cad-hollow-panel .cad-tool-hint { overflow-wrap:anywhere; }
+.cad-hollow-add { display:flex; }
+.cad-hollow-list { padding:12px 16px 16px; border-top:1px solid var(--td-border-level-1-color); }
+.cad-hollow-list-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.cad-hollow-list-header > span { font:var(--td-font-body-small); color:var(--td-text-color-secondary); }
+.cad-hollow-list-header .t-button { margin-left:auto; }
+.cad-hollow-list h3 { margin:0; font:var(--td-font-body-medium); font-weight:600; }
+.cad-hollow-list ul { margin:0; padding:0; display:grid; gap:4px; list-style:none; }
+.cad-hollow-list li { display:grid; grid-template-columns:16px minmax(0,1fr) 24px; gap:8px; align-items:center; padding:0 8px; border-radius:var(--cv-radius-default); }
+.cad-hollow-list li:hover { background:var(--td-bg-color-container-hover); }
+.cad-hollow-list li[data-active=true] { color:var(--td-brand-color); background:var(--td-brand-color-light); }
+.cad-hollow-item { display:flex; align-items:center; gap:8px; text-align:left; background:transparent; color:inherit; font:inherit; padding:6px 0; border:0; min-width:0; cursor:pointer; }
+.cad-hollow-item span { min-width:0; }
+.cad-hollow-item svg { flex:none; }
+.cad-hollow-item strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:400; }
+.cad-hollow-item small { display:block; font:var(--td-font-body-small); color:var(--td-text-color-secondary); font-variant-numeric:tabular-nums; }
+.cad-hollow-list li[data-enabled=false] .cad-hollow-item { color:var(--td-text-color-secondary); }
+.cad-hollow-feedback { margin:0; padding:8px 16px; font:var(--td-font-body-small); color:var(--td-text-color-secondary); }
+.cad-command-panel .cad-tool-alert {
+  flex:none; overflow-wrap:anywhere;
+  max-height:min(140px,20vh); overflow-y:auto; scrollbar-width:thin;
+}
+.cad-command-panel .cad-tool-alert .t-alert { padding:10px 16px; border-radius:0; }
+.cad-hollow-pointer {
+  position:absolute; left:0; top:0; width:36px; height:36px; pointer-events:none;
+}
+.cad-hollow-pointer::before {
+  content:""; position:absolute; left:-3px; top:-3px; width:4px; height:4px; box-sizing:content-box;
+  border-radius:50%; border:1px solid white; background:var(--td-brand-color);
+}
+.cad-hollow-pointer img { position:absolute; left:12px; top:12px; max-width:none; max-height:none; }

@@ -404,8 +404,8 @@ button.global-tab { justify-content: center; gap: 7px; }
 .panel-resizer:hover, .panel-resizer:focus-visible { background: var(--brand-4); }
 .series-panel, .professional-panel { min-width: 0; min-height: 0; overflow: auto; background: #fff; }
 .professional-panel-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--td-border-level-1-color); font-size: var(--type-body-size); line-height: var(--type-body-line-height); font-weight: 500; }
-.professional-panel-head div { display: flex; }
-.professional-panel-head button { width: 30px; height: 30px; display: grid; place-items: center; color: #65727a; background: transparent; border: 0; }
+.professional-panel-head div { display: flex; gap:4px; }
+.patient-info-trigger { margin-right:7px; }
 .series-load-state { min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--td-text-color-brand); background: var(--brand-1); border-bottom: 1px solid var(--brand-2); font-size: var(--type-secondary-size); line-height: var(--type-secondary-line-height); }
 .series-load-state > span { min-width: 0; flex: 1; }
 .series-load-close { width: 28px; height: 28px; display: grid; flex: 0 0 28px; place-items: center; color: var(--td-text-color-brand); background: transparent; border: 0; border-radius: var(--cv-radius-default); }
@@ -418,7 +418,6 @@ button.global-tab { justify-content: center; gap: 7px; }
 .tree-row:hover { background: var(--td-bg-color-container-hover); }
 .tree-row-main { min-width: 0; height: 100%; display: flex; flex: 1 1 auto; align-items: center; gap: 6px; padding: 0; color: inherit; background: transparent; border: 0; text-align: left; }
 .tree-row-main span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.patient-info-trigger { width: 28px; height: 28px; display: grid; flex: 0 0 28px; place-items: center; margin-right: 7px; color: #65727a; background: transparent; border: 0; border-radius: var(--cv-radius-default); }
 .patient-info-trigger:hover { color: var(--td-text-color-primary); background: var(--td-bg-color-container-hover); }
 .patient-info-trigger[aria-expanded="true"], .patient-info-trigger[aria-expanded="true"]:hover { color: var(--td-text-color-primary); background: var(--td-bg-color-container-hover); }
 .patient-info-popover-surface { width: min(300px, calc(100vw - 32px)); padding: 0 !important; overflow: hidden; border-radius: var(--cv-radius-medium) !important; }
@@ -429,11 +428,11 @@ button.global-tab { justify-content: center; gap: 7px; }
 .patient-info-popover dt { color: var(--td-text-color-secondary); font-size: var(--type-secondary-size); line-height: var(--type-secondary-line-height); }
 .patient-info-popover dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--td-text-color-primary); font-size: var(--type-body-size); line-height: var(--type-body-line-height); }
 .series-options { padding: 2px 9px 7px 47px; }
-.series-options button { width: 100%; min-height: 42px; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 3px; padding: 0 8px; color: var(--td-text-color-secondary); background: transparent; border: 0; border-radius: var(--cv-radius-default); text-align: left; font-size: var(--type-body-size); line-height: var(--type-body-line-height); }
-.series-options button > span { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid #bdc8cd; border-radius: var(--cv-radius-default); font-size: var(--type-toolbar-size); line-height: 18px; }
-.series-options button > small { font-size: var(--type-secondary-size); line-height: var(--type-secondary-line-height); }
-.series-options button > small { color: #90999e; }
-.series-options button:hover:not(.series-selected) { background: var(--td-bg-color-container-hover); }
+.series-options >.series-option { width: 100%; min-height: 42px; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 3px; padding: 0 8px; color: var(--td-text-color-secondary); background: transparent; border: 0; border-radius: var(--cv-radius-default); text-align: left; font-size: var(--type-body-size); line-height: var(--type-body-line-height); }
+.series-options >.series-option > .series-index { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid #bdc8cd; border-radius: var(--cv-radius-default); font-size: var(--type-toolbar-size); line-height: 18px; }
+.series-options >.series-option > small { font-size: var(--type-secondary-size); line-height: var(--type-secondary-line-height); }
+.series-options >.series-option > small { color: #90999e; }
+.series-options >.series-option:hover:not(.series-selected) { background: var(--td-bg-color-container-hover); }
 .series-options .series-selected, .series-options .series-selected:hover { color: var(--td-text-color-brand); background: var(--brand-1); }
 .series-options .series-selected > small { color: var(--brand-7); }
 .view-area { min-width: 0; min-height: 0; position: relative; overflow: hidden; background: #101417; }
@@ -743,8 +742,6 @@ html[data-theme="dark"] .context-tool,
 html[data-theme="dark"] .toolbar-more,
 html[data-theme="dark"] .toolbar-focus,
 html[data-theme="dark"] .workspace-mode-button,
-html[data-theme="dark"] .professional-panel-head button,
-html[data-theme="dark"] .patient-info-trigger,
 html[data-theme="dark"] .object-list-title button,
 html[data-theme="dark"] .object-actions button { color: var(--td-text-color-secondary); }
 html[data-theme="dark"] .workspace-mode-group { background: var(--td-bg-color-component); }
@@ -888,3 +885,5 @@ html[data-theme="dark"] .panel-edge-handle { background: var(--td-bg-color-conta
 .review-thread-resizer:hover::before{background:var(--td-text-color-secondary)}
 .review-thread-resizer:focus-visible{outline:2px solid var(--td-brand-color);outline-offset:-2px}
 .review-split-resizing,.review-split-resizing *{cursor:row-resize!important;user-select:none}
+
+.order-switch-error{color:var(--td-error-color);margin-bottom:0}

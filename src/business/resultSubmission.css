@@ -1,0 +1,8 @@
+.result-submission-content{display:flex;flex-direction:column;gap:var(--td-comp-margin-m)}
+.result-submission-content>p{margin:0;font:inherit;color:inherit}
+.result-submission-objects{display:flex;flex-direction:column;gap:var(--td-comp-margin-s);max-height:320px;overflow-y:auto;padding:var(--cv-space-1) 0}
+.result-submission-item{min-width:0;display:grid;gap:var(--cv-space-1)}
+.result-submission-item .t-checkbox__label{min-width:0;overflow-wrap:anywhere}
+.result-submission-reason{display:flex;align-items:baseline;justify-content:space-between;gap:var(--cv-space-2);padding-left:var(--cv-space-6);color:var(--td-text-color-secondary);font:var(--td-font-body-small)}
+.result-submission-reason>span{min-width:0}
+.result-submission-reason .t-button{flex:0 0 auto;padding:0;height:auto;font:inherit}

@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dropdown, Tooltip } from 'tdesign-react'
-import type { DropdownProps } from 'tdesign-react'
+import type { DropdownProps, TooltipProps } from 'tdesign-react'
 import { ChevronDownIcon } from '../design-system/tdesign'
 
 // Shared geometry for every CAD dropdown, including the camera menu trigger.
-export default function CadToolDropdown({ label, icon, children, options, onChoose, active = false, placement = 'bottom-left', minWidth = 236 }: {
+export default function CadToolDropdown({ label, icon, children, options, onChoose, active = false, placement = 'bottom-left', tooltipPlacement = 'top', minWidth = 236 }: {
   label: string; icon?: ReactNode; children?: ReactNode; options: DropdownProps['options']; onChoose: (id: string) => void
-  active?: boolean; placement?: DropdownProps['placement']; minWidth?: number
+  active?: boolean; placement?: DropdownProps['placement']; tooltipPlacement?:TooltipProps['placement']; minWidth?: number
 }) {
   const root = useRef<HTMLSpanElement>(null)
   const popupClass = `cad-popup-${useId().replace(/:/g, '')}`
@@ -39,7 +39,7 @@ export default function CadToolDropdown({ label, icon, children, options, onChoo
   return <span ref={root} className={`cad-tool-entry${children ? ' cad-tool-split' : ''}${active ? ' cad-entry-active' : ''}`}>
     {children}
     <Dropdown options={options} trigger="click" placement={placement} direction={placement === 'bottom-right' ? 'left' : 'right'} minColumnWidth={minWidth} maxColumnWidth={360} maxHeight={Math.min(600, Math.max(220, window.innerHeight - 180))} popupProps={{ overlayClassName: `cad-tool-menu ${popupClass}`, overlayInnerClassName: 'cad-menu-surface', onVisibleChange: setOpen, popperOptions: { strategy: 'fixed', modifiers: [{ name: 'preventOverflow', options: { mainAxis: true, altAxis: true, padding: 8, tether: false, rootBoundary: 'viewport' } }] } }} onClick={(item) => onChoose(String(item.value))}>
-      <button type="button" className={`cad-tool ${children ? 'cad-tool-menu-arrow' : 'cad-tool-group-trigger'}`} aria-label={label} aria-haspopup="menu" aria-expanded={open} onKeyDown={(event) => { if (!open && event.key === 'ArrowDown') { event.preventDefault(); event.currentTarget.click() } }}><Tooltip content={label}><span className="cad-trigger-icons">{icon}<ChevronDownIcon className="cad-dropdown-chevron" size={11} /></span></Tooltip></button>
+      <span className="cad-dropdown-trigger-wrap"><Tooltip overlayClassName="cad-passive-tooltip" content={label} placement={tooltipPlacement}><button type="button" className={`cad-tool ${children ? 'cad-tool-menu-arrow' : 'cad-tool-group-trigger'}${active?' cad-tool-active':''}`} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-pressed={active} onKeyDown={(event) => { if (!open && event.key === 'ArrowDown') { event.preventDefault(); event.currentTarget.click() } }}><span className="cad-trigger-icons">{icon}<ChevronDownIcon className="cad-dropdown-chevron" size={11} /></span></button></Tooltip></span>
     </Dropdown>
   </span>
 }

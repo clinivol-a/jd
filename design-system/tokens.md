@@ -348,3 +348,15 @@ Dark使用同一TDesign文件既有Dark值：
 通用Card是官方6px组件例外，不把其余3px、4px、8px、12px、16px、50%体系全部改成6px。按钮继续引用原有`text-color-anti`及主题别名，不以“更白”为由改值。后续新页面引用本文件现有Token，不能在跨角色规范里重新定义颜色或间距变量。
 
 维护数值时须有用户确认，并核对JSON、运行CSS和[Figma映射](figma-variable-mapping.md)；本节不表示已经将变量写入Figma。[validation.md](validation.md)是历史验证记录，不是覆盖本文件的新Token来源。
+
+## 专业坐标轴派生别名（2026-12-10）
+
+共享ViewCube运行CSS在既有语义层之上引用以下派生别名；它们只表达专业方向轴，不改动原语义、基础色板或Light/Dark映射。
+
+| 运行别名 | 既有来源 | 用途 |
+|---|---|---|
+| `--cv-axis-x` | `var(--cv-error-color)` | X轴圆点 |
+| `--cv-axis-y` | `var(--cv-success-color)` | Y轴圆点 |
+| `--cv-axis-z` | `var(--cv-info)` | Z轴圆点，Info仍独立于品牌绿 |
+
+来源为[运行CSS](../src/design-system/tokens.css)及[共享Cube样式](../src/professional/view-cube.css)。当前`tokens.json`没有派生别名专用结构，本轮只在此记录已存在的CSS关系，不新增JSON schema、调色或复制颜色值。坐标方向与相机适配属于各专业模块，不由颜色别名决定。

@@ -17,6 +17,8 @@ const { cadHistoryReducer: reduce } = load('src/cad/useCadHistory.ts')
 const { initialCadProject, cadProjectContent, saveCadProject } = load('src/cad/cadProject.ts')
 const { transformCadObject } = load('src/cad/cadTransforms.ts')
 const initial = initialCadProject('CAD-UNIT-TEST', 'MODEL-006-V05', 'V05')
+// Explicit historical engineering fixture. New projects no longer seed a plate.
+initial.objects.push({...initial.objects[0],id:'plate',name:'修复板',kind:'plate',locked:false,holes:[]});initial.selectedId='plate'
 let state = { present: initial, past: [], future: [] }
 const reference = JSON.stringify(initial.objects[0])
 const rename = (name) => (project) => ({ ...project, objects: project.objects.map((object) => object.id === 'plate' ? { ...object, name } : object) })

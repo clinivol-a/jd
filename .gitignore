@@ -30,3 +30,6 @@ docs/seven-fixes-20261208/rollback-before-seven-fixes.zip
 # Reviewed acceptance logs belong to the developer handoff.
 !docs/final-four-20261208/build.log
 !docs/final-four-20261208/tests.log
+
+# Imaging worker bytecode is local runtime output.
+server/imaging/__pycache__/

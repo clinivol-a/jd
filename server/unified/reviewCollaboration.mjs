@@ -2,6 +2,7 @@ import {taskFeedbackAvailable,resultFeedbackReturned,taskTextReviews} from './re
 import {randomUUID} from 'node:crypto';
 import {resultAccess,reviewerSnapshot} from './professionalReview.mjs';
 import {stlModel} from './files.mjs';
+import {cadObjectModel} from './cadResults.mjs';
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status})};
 const vec=(v)=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<1e7);
 function context(service,actor,id,version){
@@ -17,11 +18,11 @@ function context(service,actor,id,version){
 function anchorFor(service,actor,ctx,input){
  if(input?.kind==='model'){
   if(ctx.file.type!=='model/stl')fail('当前成果不支持三维表面标注。',422);
-  const model=stlModel(ctx.file.bytes),{face,barycentric,camera,target,cameraView}=input;
+  const object=ctx.a.cad?cadObjectModel(service,ctx.a,input.objectId):null,model=object?.model||stlModel(ctx.file.bytes),{face,barycentric,camera,target,cameraView}=input;
   if(!Number.isInteger(face)||face<0||face*3+2>=model.indices.length||!vec(barycentric)||barycentric.some(n=>n<0||n>1)||Math.abs(barycentric.reduce((a,b)=>a+b,0)-1)>1e-5||!vec(camera)||!vec(target))fail('标注位置无效，请在模型表面重新选择。',422);
   const point=[0,1,2].map(axis=>barycentric.reduce((sum,weight,j)=>sum+weight*model.positions[model.indices[face*3+j]*3+axis],0));
   if(cameraView&&(!['orthographic','perspective'].includes(cameraView.projection)||!Number.isFinite(cameraView.zoom)||cameraView.zoom<=0||cameraView.zoom>100||cameraView.frustumHeight!==undefined&&(!Number.isFinite(cameraView.frustumHeight)||cameraView.frustumHeight<=0||cameraView.frustumHeight>1e7)||cameraView.up&&!vec(cameraView.up)))fail('标注视角无效。',422);
-  return {kind:'model',face,barycentric:[...barycentric],point,camera:[...camera],target:[...target],...(cameraView?{cameraView:structuredClone(cameraView)}:{})};
+  return {kind:'model',face,barycentric:[...barycentric],point,camera:[...camera],target:[...target],...(object?{objectId:input.objectId,objectFileHash:object.fileHash}:{}),...(cameraView?{cameraView:structuredClone(cameraView)}:{})};
  }
  if(input?.kind==='slice'){
   const index=service.imaging?.snapshot(actor,ctx.o.id),s=index?.series.find(s=>s.id===input.seriesId);

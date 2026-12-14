@@ -1,4 +1,24 @@
-> **当前开发交付（2026-12-08）**：先读[本次开发交付](docs/HANDOFF_20261208_DEVELOPMENT.md)及[最新四项收尾验收](docs/final-four-20261208/REPORT.md)。分支 `codex/developer-handoff-20261208`，固定Tag `dev-handoff-v3.8-20261208`。本分支禁用自动部署，原机私有数据和登录不随Git上传。
+# CliniVol A V3.8 开发交付 · 2026 年 12 月 14 日
+
+## 当前进度
+
+**本地主流程已跑通到医生审核通过 CAD 设计成果。** 销售建单 → 组长受理并分配 → 三维重建 → 医生审核 → CAD 设计与提交 → 医生复核并锁定成果 → 有限元接收预览。
+
+**待设计的专业界面**　有限元分析、3D 打印。有限元目前可只读预览 CAD 成果，3D 打印已有任务流转框架。另有两项下游输入引用测试和既有登录页图标检查待核对。[逐阶段进度、验证依据与待办](docs/PROJECT_STATUS.md)
+
+## 开发接入
+
+**[旧页面改动清单与四版对比](docs/HANDOFF_20261214_CHANGES.md)**　·　**[设计规范总目录](design-system/README.md)**　·　[新同事启动指南](START_HERE.md)　·　[工程与交付规则](AGENTS.md)
+
+已接入旧版本的同事请按页面核对差异。与 12 月 8 日相比，`src/` 和 `server/` 中修改了 50 个已有文件、增加了 60 个文件。请重点检查病例排序、任务标签、三维重建、CAD、双端审核和有限元成果接收。
+
+本次交付分支为 `codex/developer-handoff-20261214`，固定标签为 `dev-handoff-v3.8-20261214`。需要核对界面时，先读总目录中的六份核心规范，再按任务查阅专项规则和对应源码。
+
+> **上线必读**　CAD 模型树的「移除模型」（删除模型）和「载入模型」、三维重建影像序列的「载入影像」仅供本地测试。正式版本均不显示这三个入口。[查看正式版工具栏与验收要求](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)
+
+## 历史交付记录
+
+> **开发交付（2026-12-08）**：先读[本次开发交付](docs/HANDOFF_20261208_DEVELOPMENT.md)及[最新四项收尾验收](docs/final-four-20261208/REPORT.md)。分支 `codex/developer-handoff-20261208`，固定Tag `dev-handoff-v3.8-20261208`。本分支禁用自动部署，原机私有数据和登录不随Git上传。
 >
 > **完整启动**：Node.js 24、pnpm 11.25.0、Python 3.10+；运行 `pnpm install --frozen-lockfile`、`pnpm imaging:setup`，再执行 `CV_DEV_PORT=5260 CV_AUTH_PORT=5261 pnpm admin:dev`。`pnpm dev`只启动前端；全部安装、账号和能力边界见最新交付说明。
 

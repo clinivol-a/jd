@@ -186,7 +186,17 @@ def index(request, directory):
 
 if __name__=='__main__':
     mode=sys.argv[1]
-    if mode=='index':
+    if mode=='reconstruct':
+        request_path=Path(sys.argv[2]);directory=request_path.parent
+        lock=open(directory/'.surface.lock','a')
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        try:
+            from surface import generate_surface
+            result=generate_surface(json.loads(request_path.read_text()),directory)
+            atomic(directory/'result.json',{'ok':True,**result})
+        except Exception as error:
+            atomic(directory/'result.json',{'ok':False,'error':str(error) if isinstance(error,ValueError) else '重建计算失败，请调整参数或检查计算依赖。'});sys.exit(2)
+    elif mode=='index':
         request_path=Path(sys.argv[2]);directory=request_path.parent
         # The OS releases this lock after a crash; two service instances must not
         # unpack or write the same asset concurrently.

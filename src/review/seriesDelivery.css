@@ -1,0 +1,19 @@
+.series-delivery-group{padding:var(--cv-space-2) 0;border-top:1px solid var(--td-border-level-1-color)}
+.series-delivery-heading{gap:var(--cv-space-2);padding:0 var(--cv-space-3);border:0;background:transparent;text-align:left;font:inherit}
+.series-delivery-heading>span{font-weight:500}
+.series-delivery-heading>small{margin-left:auto;color:var(--td-text-color-secondary);font:var(--td-font-body-small);font-variant-numeric:tabular-nums}
+.series-delivery-row{display:flex;align-items:center;gap:var(--cv-space-2);min-height:34px;margin:var(--cv-space-1) var(--cv-space-2) var(--cv-space-1) var(--cv-space-6);padding:0 var(--cv-space-2);border-radius:var(--cv-radius-default);color:var(--td-text-color-primary)}
+.series-delivery-row>button{display:flex;align-items:center;flex:1;min-width:0;align-self:stretch;padding:var(--cv-space-1) 0;border:0;background:transparent;color:inherit;text-align:left;font:inherit}
+.series-delivery-row>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.series-delivery-row:hover{background:var(--td-bg-color-container-hover)}
+.series-delivery-row.series-delivery-selected{color:var(--td-text-color-brand);background:var(--td-brand-color-light)}
+.series-delivery-empty{margin:var(--cv-space-2) var(--cv-space-3) var(--cv-space-2) var(--cv-space-6);color:var(--td-text-color-secondary);font:var(--td-font-body-small)}
+.series-tree-search{padding:var(--cv-space-2) var(--cv-space-3)}
+.series-search-empty{padding:var(--cv-space-3);margin:0;color:var(--td-text-color-secondary)}
+.series-options .series-option{width:100%;min-height:42px;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:var(--cv-space-2);align-items:center;margin-bottom:3px;padding:0 var(--cv-space-2);border-radius:var(--cv-radius-default);color:var(--td-text-color-secondary)}
+.series-options .series-option>span:not(.series-index){width:auto;height:auto;display:block;border:0;border-radius:0;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.series-options .series-option.series-selected{color:var(--td-text-color-brand);background:var(--td-brand-color-light)}
+.series-delivery-row>.editable-tree-name{flex:1;align-self:stretch}
+.series-panel .tree-row-main{align-self:stretch;height:auto;padding-right:var(--cv-space-2)}
+.series-panel .editable-tree-name .t-input__wrap{min-width:0}
+.series-panel .tree-row-main.editable-tree-name{min-height:38px}
