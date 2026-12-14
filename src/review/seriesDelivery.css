@@ -1,4 +1,4 @@
-.series-delivery-group{padding:var(--cv-space-2) 0;border-top:1px solid var(--td-border-level-1-color)}
+.series-delivery-group{padding:var(--cv-space-2) 0}
 .series-delivery-heading{gap:var(--cv-space-2);padding:0 var(--cv-space-3);border:0;background:transparent;text-align:left;font:inherit}
 .series-delivery-heading>span{font-weight:500}
 .series-delivery-heading>small{margin-left:auto;color:var(--td-text-color-secondary);font:var(--td-font-body-small);font-variant-numeric:tabular-nums}
@@ -17,3 +17,10 @@
 .series-panel .tree-row-main{align-self:stretch;height:auto;padding-right:var(--cv-space-2)}
 .series-panel .editable-tree-name .t-input__wrap{min-width:0}
 .series-panel .tree-row-main.editable-tree-name{min-height:38px}
+.series-panel .series-delivery-heading{font:var(--td-font-body-medium)}
+.series-panel .series-options{padding-left:var(--cv-space-6);margin-left:var(--cv-space-6)}
+.series-panel .series-annotation{margin-left:36px}
+.series-panel .series-annotation>button{align-items:center;gap:var(--cv-space-2)}
+.series-panel .series-annotation small{white-space:nowrap;font:var(--td-font-body-small)}
+.series-panel .series-generation-error{color:var(--td-error-color)}
+.series-panel .tree-row-main>svg,.series-annotation svg{flex:none}

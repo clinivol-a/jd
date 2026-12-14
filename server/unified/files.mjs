@@ -34,8 +34,15 @@ export const publicFile=f=>({id:f.id,name:f.name,type:f.type,size:f.size,storage
 /** Caller owns the transaction and removes new bytes on rollback. */
 export function archiveGeneratedFile(service,actor,task,bytes,name,metadata={},created=[]){
  if(!bytes?.length||bytes.length>limit)fail('生成的STL为空或超过20MB，请减少模型复杂度。',413);
- stlModel(bytes);const sha256=createHash('sha256').update(bytes).digest('hex'),old=service.state.files?.find(f=>f.ownerId===actor.id&&f.taskId===task.id&&f.orderId===task.orderId&&f.sha256===sha256&&f.name===name);
- if(old){storedFile(service,old.id);return old}
+ stlModel(bytes);const sha256=createHash('sha256').update(bytes).digest('hex'),old=service.state.files?.find(f=>f.ownerId===actor.id&&f.taskId===task.id&&f.orderId===task.orderId&&f.sha256===sha256&&f.name===name&&f.reconstruction?.jobId===metadata.reconstruction?.jobId&&f.reconstructionCombined===metadata.reconstructionCombined);
+ if(old){
+  try{storedFile(service,old.id);return old}
+  catch(e){
+   // A damaged cached surface is never overwritten. Archive the recomputed
+   // bytes separately, leaving all historical references unchanged.
+   if(!metadata.reconstruction||![404,409].includes(e.status))throw e;
+  }
+ }
  const row={...metadata,id:randomUUID(),name:String(name).replace(/[\r\n\0]/g,'').slice(0,180),type:'model/stl',size:bytes.length,sha256,ownerId:actor.id,orderId:task.orderId,taskId:task.id,purpose:'result',uploadedAt:new Date(service.now()).toISOString()};
  if(service.directory){mkdirSync(join(service.directory,'files'),{recursive:true,mode:0o700});writeFileSync(join(service.directory,'files',row.id+'.bin'),bytes,{mode:0o600,flag:'wx'})}else{service.fileBytes??=new Map();service.fileBytes.set(row.id,bytes)}
  created.push(row.id);(service.state.files||=[]).push(row);return row;

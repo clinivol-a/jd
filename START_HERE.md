@@ -1,12 +1,14 @@
-# CliniVol A V3.8 开发入门 · 2026 年 12 月 14 日 R2
+# CliniVol A V3.8 开发入门 · 2026 年 12 月 14 日 R3
 
-本次开发基准为 `dev-handoff-v3.8-20261214-r2`。[对比 12 月 8 日版本](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r2)可查看完整变更。
+本次开发基准为 `dev-handoff-v3.8-20261214-r3`。[对比 12 月 8 日版本](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r3)可查看完整变更。
 
 **第一次接手**　先读[项目进度与交付边界](docs/PROJECT_STATUS.md)，了解从销售建单到医生审核 CAD 的完整流程，以及有限元分析和 3D 打印尚待设计的部分。
 
 **已有开发版本**　打开[旧页面改动清单](docs/HANDOFF_20261214_CHANGES.md)，按上次接入的版本对比，逐页核对改动、源码和回归场景。
 
 先打开 **[设计规范总目录](design-system/README.md)**。阅读规范不需要安装依赖、登录系统或访问原开发电脑。开发专业工作区时请同时核对[模型树与影像序列](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)、[CAD 交互](design-system/cad-interaction-model-tree-20261211.md)和[成果交接与审核](design-system/professional-handoff-20261211.md)。
+
+**复测 R3**　按[三维重建与 CAD 标注交接](docs/reconstruction-annotations-20261214.md)核对同一订单的工作模型、审核版本和只读上游标注。旧版成果可能只有 STL，缺少历史标注时不补造数据。
 
 ## 上线前核对
 
@@ -19,15 +21,17 @@
 
 ## 获取这次交付
 
+使用源码 ZIP 时，解压后直接阅读规范并进入下方启动步骤。Git 版本核对和规范索引检查需要仓库元数据。
+
 ```sh
-git clone --branch dev-handoff-v3.8-20261214-r2 https://github.com/clinivol-a/jd.git
+git clone --branch dev-handoff-v3.8-20261214-r3 https://github.com/clinivol-a/jd.git
 cd jd
 git rev-parse HEAD
-git rev-parse 'dev-handoff-v3.8-20261214-r2^{commit}'
+git rev-parse 'dev-handoff-v3.8-20261214-r3^{commit}'
 node scripts/check-design-docs.mjs
 ```
 
-两个提交号应相同。按标签克隆后处于分离头指针状态，开始修改前请创建自己的开发分支。已有工作副本可先执行 `git fetch origin --tags`，保存本地改动后从 `dev-handoff-v3.8-20261214-r2` 创建分支。
+两个提交号应相同。按标签克隆后处于分离头指针状态，开始修改前请创建自己的开发分支。已有工作副本可先执行 `git fetch origin --tags`，保存本地改动后从 `dev-handoff-v3.8-20261214-r3` 创建分支。
 
 ## 启动前端和本地服务
 
@@ -41,7 +45,7 @@ CV_DEV_PORT=5260 CV_AUTH_PORT=5261 pnpm admin:dev
 
 打开 [本地工作台](http://127.0.0.1:5260/)。`pnpm dev` 只启动前端。首次运行会在本机生成单独的运行数据。账号初始化和影像依赖见[安装与完整启动](docs/HANDOFF_20261208_DEVELOPMENT.md#安装与完整启动)。
 
-这次交付包括专业工作区源码、批量镂空、视角操作、模型树、跨专业成果交接和 CAD 审核交互。仓库不提供原机业务库、会话、原始影像、私人测试模型或录屏。历史验收报告中标注为本地的附件不随本次交付分发。
+这次交付包括专业工作区源码、工程标注与 CAD 联动、批量镂空、视角操作、模型树、跨专业成果交接和 CAD 审核交互。仓库不提供原机业务库、会话、原始影像、私人测试模型或录屏。历史验收报告中标注为本地的附件不随本次交付分发。
 
 现有的 `scripts/check-design-system.mjs` 会在登录页 `src/auth/AuthPages.tsx` 的图标适配检查处停止。该问题在上次交付时已存在，与上方的规范文档链接检查相互独立。
 

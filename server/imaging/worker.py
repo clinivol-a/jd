@@ -123,7 +123,7 @@ def index(request, directory):
         preview=np.asarray(preview.transpose(2,1,0),dtype='<f4'); preview.tofile(directory/(series_id+'.preview'))
         center,width=window if window and all(math.isfinite(n) for n in window) and window[1]>0 else ((minimum+maximum)/2,max(1,maximum-minimum))
         entry={k:v for k,v in metadata.items() if k!='key'}
-        entry.update({'id':series_id,'x':x,'y':y,'z':z,'slices':z,'spacing':np.linalg.norm(canonical_affine[:3,:3],axis=0).tolist(),'affine':canonical_affine.tolist(),'format':metadata['format'],'windowCenter':center,'windowWidth':max(1,width),'usable':z>=2,'byteLength':x*y*z*4,'previewShape':list(reversed(preview.shape)),'min':minimum,'max':maximum,'file':target.name})
+        entry.update({'id':series_id,'x':x,'y':y,'z':z,'slices':z,'spacing':np.linalg.norm(canonical_affine[:3,:3],axis=0).tolist(),'affine':canonical_affine.tolist(),'affineCoordinateSystem':'RAS','units':'mm','format':metadata['format'],'windowCenter':center,'windowWidth':max(1,width),'usable':z>=2,'byteLength':x*y*z*4,'previewShape':list(reversed(preview.shape)),'min':minimum,'max':maximum,'file':target.name})
         if z<2:entry['warnings']=['仅有单层影像，无法用于完整三维重建。']
         series.append(entry)
     for group_index,(key,records) in enumerate(groups.items()):
@@ -164,7 +164,7 @@ def index(request, directory):
         window=None
         try:window=(float(np.asarray(ds.WindowCenter).flat[0]),float(np.asarray(ds.WindowWidth).flat[0]))
         except Exception:pass
-        save_volume(mapped.transpose(2,1,0),affine,{'key':'|'.join(key),'studyId':key[1],'seriesUid':key[2],'patientKey':key[0],'attachmentIds':sorted({a for _,_,a in records}),'name':str(getattr(ds,'SeriesDescription','DICOM序列')),'modality':str(getattr(ds,'Modality','')),'format':'DICOM','instanceCount':len(records),'studyDate':str(getattr(ds,'StudyDate','')),'invert':ds.PhotometricInterpretation=='MONOCHROME1'},window)
+        save_volume(mapped.transpose(2,1,0),affine,{'key':'|'.join(key),'studyId':key[1],'seriesUid':key[2],'patientKey':key[0],'frameOfReferenceId':digest(key[3]) if key[3] else None,'attachmentIds':sorted({a for _,_,a in records}),'name':str(getattr(ds,'SeriesDescription','DICOM序列')),'modality':str(getattr(ds,'Modality','')),'format':'DICOM','instanceCount':len(records),'studyDate':str(getattr(ds,'StudyDate','')),'invert':ds.PhotometricInterpretation=='MONOCHROME1'},window)
         del mapped;raw_path.unlink()
     for path,attachment_id in nifti:
         progress(directory,'正在检查 NIfTI 体数据与空间信息…')
@@ -177,7 +177,11 @@ def index(request, directory):
             # Proxy slicing avoids get_fdata(), which materializes the complete volume.
             raw_path=directory/('nifti-'+attachment_id+'.f32');mapped=np.memmap(raw_path,dtype='<f4',mode='w+',shape=shape)
             for k in range(shape[2]):mapped[:,:,k]=np.asarray(image.dataobj[:,:,k],dtype=np.float32)
-            mapped.flush();save_volume(mapped,image.affine,{'key':'NIFTI|'+attachment_id,'studyId':'NIFTI-'+attachment_id,'seriesUid':'NIFTI-'+attachment_id,'attachmentIds':[attachment_id],'name':'NIfTI体数据','modality':'','format':'NIfTI','instanceCount':shape[2],'studyDate':''})
+            mapped.flush()
+            unit=image.header.get_xyzt_units()[0]
+            scale={'meter':1000.,'mm':1.,'micron':.001,'unknown':1.}[unit]
+            affine_mm=np.diag([scale,scale,scale,1.]) @ image.affine
+            save_volume(mapped,affine_mm,{'key':'NIFTI|'+attachment_id,'sourceSpatialUnit':unit,'studyId':'NIFTI-'+attachment_id,'seriesUid':'NIFTI-'+attachment_id,'attachmentIds':[attachment_id],'name':'NIfTI体数据','modality':'','format':'NIfTI','instanceCount':shape[2],'studyDate':''})
             del mapped;raw_path.unlink()
         except ImagingError as error:errors.append(str(error))
         except Exception:errors.append('NIfTI 文件损坏或数据类型无法读取。')

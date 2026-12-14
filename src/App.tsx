@@ -1,3 +1,7 @@
+import {useAutomaticReconstruction} from './reconstruction/AutomaticReconstruction'
+import {useEngineeringAnnotations} from './reconstruction/useEngineeringAnnotations'
+import {ReconstructionProperties} from './reconstruction/ReconstructionProperties'
+import {annotationLabels,type ReconstructionObject} from './reconstruction/engineeringAnnotations'
 import {conflictingProfessionalTabs,professionalOrderLabel,restoreProfessionalTabs} from './projects/professionalTabs'
 import {flushStoredCadProject} from './cad/flushStoredCadProject'
 import {clearCadTaskSession} from './cad/cadModelSession'
@@ -39,7 +43,7 @@ import ObjectStateIcon from './ObjectStateIcon'
 const SharedCadWorkspace=lazy(()=>import('./review/SharedCadWorkspace'))
 const CadWorkspace = lazy(() => import('./cad/CadWorkspace'))
 const engineerText = (value: string) => value.replace(/CAD\s+设计/g,'CAD设计').replace(/3D\s+打印/g,'3D打印').replace(/工作版本\s*V\d+/g, '当前成果').replace(/版本\s*V\d+/g, '成果').replace(/(^|\s)V\d+\b/g, '$1').replace(/\s{2,}/g, ' ').replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'$1')
-import { Button, Card, Dialog, Drawer, Dropdown, Input, Pagination, Select, Empty, Menu as TMenu, MessagePlugin, Popup, Switch, Table, Tag, Textarea, Tooltip } from 'tdesign-react'
+import { Alert, Button, Card, Dialog, Drawer, Dropdown, Input, Pagination, Select, Empty, Menu as TMenu, MessagePlugin, Popup, Switch, Table, Tag, Textarea, Tooltip } from 'tdesign-react'
 import type { PrimaryTableCol } from 'tdesign-react/es/table'
 import {
   AssignmentCheckedIcon, AssignmentErrorFilledIcon, AssignmentErrorIcon, ChatMessageIcon,
@@ -849,8 +853,8 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
   const [hiddenModels,setHiddenModels]=useState<string[]>([])
   const [activeObject, setActiveObject] = useState('mask-bone'); const [tool, setTool] = useState((toolsets[mode].find(definition=>definition.available!==false)?.label ?? '—')); const [toolAction, setToolAction] = useState((toolsets[mode].find(definition=>definition.available!==false)?.label ?? '—'))
   const [toolRevision, setToolRevision] = useState(0)
-  const [professionalTab, setProfessionalTab] = useState<ProfessionalTab>('mask')
-  const panels = useCadPanels(true, { storageKey: 'clinivol-reconstruction-panel-layout', left: 228, right: 308, labels: ['调整影像序列面板宽度','调整对象属性面板宽度'] })
+  const [professionalTab, setProfessionalTab] = useState<ProfessionalTab>(source.enabled?'model':'mask')
+  const panels = useCadPanels(true, { storageKey: 'clinivol-reconstruction-panel-layout', left: 228, right: 308, labels: ['调整影像与模型面板宽度','调整对象属性面板宽度'] })
   const leftOpen = panels.layout.leftOpen; const rightOpen = panels.layout.rightOpen
   const [loadNoticeVisible, setLoadNoticeVisible] = useState(true)
   const [returnAlertVisible, setReturnAlertVisible] = useState(task.status === '审核退回')
@@ -903,7 +907,7 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
     setCommentsOpen(true)
     setSelectedCommentId(nextCommentId)
     const focused = comments.find((comment) => comment.id === nextCommentId)
-    if (focused){if(focused.seriesId)onSeriesChange(focused.seriesId);setReviewFocusRequest(n=>n+1);if(focused.unread){if(inputTask.sharedBusiness){if(!sharedReview.busy)void sharedReview.read(focused.id).catch(()=>{})}else onUpdateComment(focused.id, { unread: false })}}
+    if (focused){if(focused.anchor)setResultSelected(true);if(focused.seriesId)onSeriesChange(focused.seriesId);setReviewFocusRequest(n=>n+1);if(focused.unread){if(inputTask.sharedBusiness){if(!sharedReview.busy)void sharedReview.read(focused.id).catch(()=>{})}else onUpdateComment(focused.id, { unread: false })}}
     onReviewFocusConsumed()
   }, [comments, onReviewFocusConsumed, onUpdateComment, reviewFocus])
   const [aiCommand,setAiCommand]=useState<string|null>(null)
@@ -923,6 +927,14 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
       void MessagePlugin.warning('当前成果待审核，暂不可修改')
       return
     }
+    if(source.enabled&&(label==='测量距离'||label==='测量角度')){
+      if(!controls.canEdit)return
+      panels.toggle('right',true)
+      setProfessionalTab('measure')
+      controls.start(label==='测量距离'?'distance':'angle')
+      return
+    }
+    controls.cancel()
     if(source.enabled&&isMutation){void MessagePlugin.info('当前未连接影像计算服务，未修改源影像或生成重建结果');return}
     setToolAction(label)
     const selectedDefinition = toolsets[mode].find((definition) => definition.label === label || definition.options?.includes(label))
@@ -936,7 +948,7 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
   const currentMode = workspaceModes.find((item) => item.key === mode) ?? workspaceModes[0]
   const visibleTools = toolsets[mode]
   const setPanelOpen = panels.toggle
-  const changeMode = onModeChange
+  const changeMode = (next:WorkspaceMode)=>{controls.cancel();onModeChange(next)}
   const selectedSeries = task.series.find((series) => series.id === activeSeriesId) ?? task.series[0]
   const selectedSource = source.items.find(item=>item.id===selectedSeries?.id)
   const selectedComment = comments.find((comment) => comment.id === selectedCommentId)
@@ -945,6 +957,7 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
   const reviewOpinionCount = comments.length
   const locateComment = (comment: ReviewComment) => {
     if(reviewPresentation){reviewPresentation.onSelect(comment);return}
+    if(comment.anchor)setResultSelected(true)
     setSelectedCommentId(comment.id);setReviewFocusRequest(n=>n+1)
     if(comment.seriesId)onSeriesChange(comment.seriesId)
     if (comment.unread) {if(task.sharedBusiness){if(!sharedReview.busy)void sharedReview.read(comment.id).catch(()=>{})}else onUpdateComment(comment.id, { unread: false })}
@@ -953,7 +966,34 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
   const exactMetadata=resultMetadata?.id===feedbackResult?.id&&resultMetadata?.version===feedbackResult?.version?resultMetadata:null
   const submittedResult=task.submissions?.find(result=>result.id===feedbackResult?.id&&result.version===feedbackResult?.version)
   const deliveryName=exactMetadata?.name||feedbackResult?.name||submittedResult?.name
-  const reconstructionDelivery=task.sharedBusiness&&!task.catalogDemo?{version:feedbackResult?.version,locked:!!(exactMetadata?.locked||feedbackResult?.locked||feedbackResult?.reviewStatus==='审核通过'||submittedResult?.reviewStatus==='审核通过'||task.review.some(review=>review.submissionId===feedbackResult?.id&&review.version===feedbackResult?.version&&review.status==='审核通过')),model:feedbackResult&&deliveryName?{id:feedbackResult.id,name:deliveryName}:undefined,selected:resultSelected,onSelect:()=>{setResultSelected(true);focusResult(n=>n+1)}}:undefined
+  const formal=!!feedbackResult&&(readOnly||resultSelected)
+  const generation=useAutomaticReconstruction(task.id,!readOnly&&selectedSource?.usable?selectedSource.volume:undefined)
+  const shownModel=formal?exactMetadata??undefined:generation.model
+  const controls=useEngineeringAnnotations(task.id,shownModel,!formal&&!readOnly&&!generation.busy,
+    saved=>{generation.update(saved);onDirty()},formal?feedbackResult!.id+':'+feedbackResult!.version:'work',
+    ()=>{setProfessionalTab('measure');if(!rightOpen)panels.toggle('right',true)})
+  const annotationBlock=controls.saving?'标注正在保存':controls.error?'请先处理标注保存失败':controls.draft?'请先完成或取消标注':''
+  const [workSelection,setWorkSelection]=useState<string>()
+  const selectSeries=(id:string)=>{
+    if(controls.saving||controls.error)return
+    controls.cancel();setWorkSelection(undefined);setResultSelected(readOnly);setSelectedCommentId(null);onSeriesChange(id)
+  }
+  const selectWork=(model:ReconstructionObject)=>{
+    if(controls.saving||controls.error)return
+    const r=model.reconstruction
+    if(r&&selectedSeries?.id!==r.assetId+':'+r.seriesId)onSeriesChange(r.assetId+':'+r.seriesId)
+    controls.select();setResultSelected(false);setSelectedCommentId(null);setProfessionalTab('model')
+    setWorkSelection(model.fileId)
+  }
+  const segmentation={
+    models:readOnly?exactMetadata?.models??(exactMetadata?.reconstruction?[exactMetadata]:[]):generation.models,
+    selectedId:!controls.selected&&!resultSelected?workSelection:undefined,
+    busy:generation.busy,error:generation.error,onSelect:selectWork,controls,
+  }
+  const reconstructionDelivery=task.sharedBusiness&&!task.catalogDemo?{version:feedbackResult?.version,locked:!!(exactMetadata?.locked||feedbackResult?.locked||feedbackResult?.reviewStatus==='审核通过'||submittedResult?.reviewStatus==='审核通过'||task.review.some(review=>review.submissionId===feedbackResult?.id&&review.version===feedbackResult?.version&&review.status==='审核通过')),model:feedbackResult&&deliveryName?{id:feedbackResult.id,name:deliveryName}:undefined,selected:resultSelected&&!controls.selected,onSelect:()=>{
+    if(controls.saving||controls.error)return
+    controls.select();setWorkSelection(undefined);setResultSelected(true);setProfessionalTab('model');focusResult(n=>n+1)
+  }}:undefined
   const spatialReview:SpatialReview={placing:false,marks:comments.flatMap((c,i)=>c.anchor&&c.resultId===feedbackResult?.id&&c.resultVersion===feedbackResult?.version?[{id:c.id,label:String.fromCharCode(65+i),status:c.status,anchor:c.anchor}]:[]),selectedId:selectedCommentId,focusRequest:reviewFocusRequest,onPick:()=>{},onSelect:id=>{const c=comments.find(c=>c.id===id);if(c){locateComment(c);setCommentsOpen(true)}}}
   useEffect(()=>{if(task.sharedBusiness&&sharedReview.loaded&&!sharedReview.canView){setCommentsOpen(false);setSelectedCommentId(null)}},[task.id,sharedReview.loaded,sharedReview.canView,task.sharedBusiness])
   const openCommentsPanel = (commentId?: string) => {
@@ -992,6 +1032,7 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
     onResetReview()
   }
   const requestReviewSubmit = () => {
+    if(annotationBlock){void MessagePlugin.warning(annotationBlock);return}
     if ((dirty || engineeringSaveState !== 'saved')&&!onSaveRef.current(false)) {setEngineeringSaveState('failed');void MessagePlugin.warning('工程保存失败，暂不可提交');return}
     if (comments.length > 0) {
       const pendingCount = comments.filter((comment) => comment.status === '待修改').length
@@ -1011,19 +1052,23 @@ export function Workspace({ reviewPresentation, onToggleReviewPanel, task:inputT
         {workspaceModes.map(({ key, label, icon: Icon }) => <button type="button" key={key} className={mode === key ? 'workspace-mode-button workspace-mode-button-active' : 'workspace-mode-button'} aria-pressed={mode === key} onClick={() => changeMode(key)}><Icon size={18} /><span>{label}</span></button>)}
       </div>
       <span className="toolbar-module-divider" aria-hidden="true" />
-      <div className="context-tools" aria-label={`${currentMode.label}工具`}>{visibleTools.map((definition) => { const mutationTool = mode === 'segment' || ['测量距离', '测量角度', '图像高级预处理'].includes(definition.label); return <ToolControl key={definition.label} definition={definition} activeTool={tool} disabled={definition.available===false || (definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId) || readOnly && mutationTool || !!reviewPresentation&&mode==='ai'} disabledReason={definition.available===false?definition.unavailableReason??'当前操作不可用':definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId?'当前任务没有可读取的 STL 文件':reviewPending?'当前成果待审核，暂不可修改':'当前成果已锁定，暂不可修改'} onChoose={chooseTool} /> })}</div>
+      <div className="context-tools" aria-label={`${currentMode.label}工具`}>{visibleTools.map((definition) => { const unavailable=source.enabled&&(mode==='segment'||definition.label==='蒙版阴影')?'当前工程没有可编辑的体素蒙版'
+        :source.enabled&&['测量距离','测量角度'].includes(definition.label)&&!controls.canEdit?'请先选择可编辑的分割结果':''
+        const mutationTool = mode === 'segment' || ['测量距离', '测量角度', '图像高级预处理'].includes(definition.label); return <ToolControl key={definition.label} definition={definition} activeTool={controls.draft?.type==='distance'?'测量距离':controls.draft?.type==='angle'?'测量角度':tool} disabled={!!unavailable||definition.available===false || (definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId) || readOnly && mutationTool || !!reviewPresentation&&mode==='ai'} disabledReason={unavailable|| (definition.available===false?definition.unavailableReason??'当前操作不可用':definition.label==='STL属性统计'&&task.approvedModel?.id!==cadAsset.modelId?'当前任务没有可读取的 STL 文件':reviewPending?'当前成果待审核，暂不可修改':'当前成果已锁定，暂不可修改')} onChoose={chooseTool} /> })}</div>
 
 
       <div className="workspace-task-actions">
         {toggleOpinions && <Button className={opinionsVisible ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} size="small" variant="text" theme="primary" aria-expanded={opinionsVisible} onClick={toggleOpinions}>
           <span className="review-opinion-icon"><ListDemandIcon size={16} />{unreadReviewCount > 0 && <i aria-label={`${unreadReviewCount} 条未读审核意见`} />}</span>审核意见 {reviewOpinionCount}
         </Button>}
-        {!reviewPresentation && <WorkspaceTaskActions saveState={engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty?'saving':engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : ''} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} />}
+        {!reviewPresentation && <WorkspaceTaskActions saveState={controls.saving?'saving':controls.error?'failed':engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? 'failed' : dirty?'saving':engineeringSaveState === 'saving' || reviewSyncState === 'syncing' ? 'saving' : 'saved'} savedAt={savedAt} readOnly={readOnly} disabled={!!annotationBlock || readOnly || dirty || engineeringSaveState !== 'saved' || reviewSyncState !== 'synced'} disabledReason={annotationBlock || (readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : engineeringSaveState === 'failed' || reviewSyncState === 'failed' ? '保存失败，暂不可提交' : '')} onSubmit={requestReviewSubmit} onSubmitSalesperson={onSubmitSalesperson} />}
       </div>
     </section>
-    <div className="workspace-banner-slot">{!reviewPresentation&&<>{task.status === '审核退回' && returnAlertVisible && <ReturnedReviewAlert onClose={() => setReturnAlertVisible(false)} />}{readOnly && <div className="locked-banner"><LockKeyhole size={17} /><span>{reviewPending ? '当前成果正在审核：影像浏览与视图操作可用，分割、模型及测量修改已锁定。' : '当前成果版本已锁定，仅可查看。'}</span></div>}</>}</div>
-    <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像序列" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像序列" onClick={() => setPanelOpen('left', true)}><ChevronRight size={15} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel source={source.enabled?{loading:source.loading,retry:source.retry,errors:source.items.filter(item=>item.error).length}:undefined} task={task} activeSeriesId={resultSelected?'':selectedSeries?.id ?? ''} delivery={reconstructionDelivery} onSeriesChange={id=>{setResultSelected(false);onSeriesChange(id)}} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} onShowLoadNotice={() => setLoadNoticeVisible(true)} onCollapse={() => setPanelOpen('left', false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div>{source.enabled?<SourceImagingViews editable={!readOnly} taskId={task.id} item={selectedSource} loading={source.loading} retry={source.retry} workingModel={!reviewPresentation&&!resultSelected&&(!commentsOpen||!selectedComment)&&!readOnly?task.workspaceModel:undefined} onResultMetadata={setResultMetadata} resultFocusRequest={resultFocusRequest} result={feedbackResult} review={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} tool={toolAction} toolRevision={toolRevision} onDirty={()=>{if(!readOnly)onDirty()}}/>:<ViewGrid result={task.sharedBusiness?feedbackResult:undefined} spatial={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} />}<div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}><ProfessionalPanel onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={setProfessionalTab} readOnly={readOnly} onDirty={onDirty} /></div>{!rightOpen && <Tooltip content="展开对象面板" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象面板" onClick={() => setPanelOpen('right', true)}><ChevronLeft size={15} /></button></Tooltip>}{reviewPresentation?reviewPresentation.panel:commentsOpen && <ReviewCommentsPanel collaboration={task.sharedBusiness?sharedReview.collaboration:undefined} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} textReviews={textReviews} comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={() => setCommentsOpen(false)} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
-    <footer className="workspace-status"><span>当前序列：{selectedSeries ? `${selectedSeries.modality} · ${selectedSeries.name}` : '无'}</span><span>{selectedSeries ? `层厚 ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>{source.enabled?'订单源影像':'视图联动：开启'}</span><span /><span>当前工具：{tool}</span></footer><Dialog visible={!!aiCommand} header={aiCommand??''} confirmBtn='确认范围' cancelBtn='取消' onClose={()=>setAiCommand(null)} onConfirm={()=>{void MessagePlugin.info('处理范围已确认；当前未连接影像计算服务，未生成重建结果');setAiCommand(null)}}><p>影像序列：{selectedSeries?.name??'无关联序列'}</p><Input aria-label="处理范围" value={aiRegion} onChange={setAiRegion} placeholder='处理范围'/><p>确认前可检查当前序列与处理范围。</p></Dialog><ReconstructionStatistics visible={statisticsOpen} onClose={()=>setStatisticsOpen(false)}/>
+    <div className="workspace-banner-slot">
+      {controls.error&&<Alert theme="error" message={controls.error} operation={<><Button variant="text" onClick={()=>void controls.retry()}>重试</Button><Button variant="text" onClick={()=>{controls.discard();generation.retry()}}>放弃更改</Button></>}/>}
+      {!reviewPresentation&&<>{task.status === '审核退回' && returnAlertVisible && <ReturnedReviewAlert onClose={() => setReturnAlertVisible(false)} />}{readOnly && <div className="locked-banner"><LockKeyhole size={17} /><span>{reviewPending ? '当前成果正在审核：影像浏览与视图操作可用，分割、模型及测量修改已锁定。' : '当前成果版本已锁定，仅可查看。'}</span></div>}</>}</div>
+    <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像与模型" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像与模型" onClick={() => setPanelOpen('left', true)}><ChevronRight size={15} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel segmentation={source.enabled?segmentation:undefined} source={source.enabled?{loading:source.loading,retry:source.retry,errors:source.items.filter(item=>item.error).length||(source.error?1:0)}:undefined} task={task} activeSeriesId={resultSelected||workSelection||controls.selected?'':selectedSeries?.id ?? ''} delivery={reconstructionDelivery} onSeriesChange={selectSeries} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} onShowLoadNotice={() => setLoadNoticeVisible(true)} onCollapse={() => setPanelOpen('left', false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div>{source.enabled?<SourceImagingViews editable={!readOnly} taskId={task.id} item={selectedSource} loading={source.loading} retry={source.retry} generation={readOnly?undefined:generation} engineering={controls.overlay} blocked={!!annotationBlock} onResultMetadata={setResultMetadata} resultFocusRequest={resultFocusRequest} result={formal?feedbackResult:undefined} review={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} tool={toolAction} toolRevision={toolRevision} onDirty={()=>{if(!readOnly)onDirty()}}/>:<ViewGrid result={task.sharedBusiness?feedbackResult:undefined} spatial={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} />}<div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}><ProfessionalPanel sourceContent={<ReconstructionProperties tab={professionalTab} model={shownModel} controls={controls} version={formal?feedbackResult?.version:undefined} onSelectModel={()=>shownModel&&selectWork(shownModel)}/>} onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={tab=>{controls.cancel();setProfessionalTab(tab)}} readOnly={readOnly} onDirty={onDirty} /></div>{!rightOpen && <Tooltip content="展开对象面板" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象面板" onClick={() => setPanelOpen('right', true)}><ChevronLeft size={15} /></button></Tooltip>}{reviewPresentation?reviewPresentation.panel:commentsOpen && <ReviewCommentsPanel collaboration={task.sharedBusiness?sharedReview.collaboration:undefined} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} textReviews={textReviews} comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={() => setCommentsOpen(false)} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
+    <footer className="workspace-status"><span>当前序列：{selectedSeries ? `${selectedSeries.modality} · ${selectedSeries.name}` : '无'}</span><span>{selectedSeries ? `层厚 ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>{source.enabled?'订单源影像':'视图联动：开启'}</span><span /><span>当前工具：{controls.draft?annotationLabels[controls.draft.type]:tool}</span></footer><Dialog visible={!!aiCommand} header={aiCommand??''} confirmBtn='确认范围' cancelBtn='取消' onClose={()=>setAiCommand(null)} onConfirm={()=>{void MessagePlugin.info('处理范围已确认；当前未连接影像计算服务，未生成重建结果');setAiCommand(null)}}><p>影像序列：{selectedSeries?.name??'无关联序列'}</p><Input aria-label="处理范围" value={aiRegion} onChange={setAiRegion} placeholder='处理范围'/><p>确认前可检查当前序列与处理范围。</p></Dialog><ReconstructionStatistics visible={statisticsOpen} onClose={()=>setStatisticsOpen(false)}/>
   </main>
 }
 
@@ -1035,7 +1080,7 @@ function ToolControl({ definition, activeTool, disabled, disabledReason, onChoos
   return <Dropdown trigger="click" placement="bottom-left" minColumnWidth={196} options={definition.options.map((option) => ({ content: <span className="toolbar-dropdown-option">{option}</span>, value: option }))} onClick={(item) => onChoose(String(item.value))}>{control}</Dropdown>
 }
 
-function ProfessionalPanel({ task, savedAt, activeObject, setActiveObject, tab, onTabChange, readOnly, onDirty, onViewVisibility }: { task: Task; savedAt?: string; activeObject: string; setActiveObject: (value: string) => void; tab: ProfessionalTab; onTabChange: (value: ProfessionalTab) => void; readOnly: boolean; onDirty: () => void; onViewVisibility:(id:string,hidden:boolean)=>void }) {
+function ProfessionalPanel({ sourceContent, task, savedAt, activeObject, setActiveObject, tab, onTabChange, readOnly, onDirty, onViewVisibility }: { sourceContent:React.ReactNode; task: Task; savedAt?: string; activeObject: string; setActiveObject: (value: string) => void; tab: ProfessionalTab; onTabChange: (value: ProfessionalTab) => void; readOnly: boolean; onDirty: () => void; onViewVisibility:(id:string,hidden:boolean)=>void }) {
   const actualSource=Boolean(task.sharedBusiness&&!task.catalogDemo)
   const storage=useWorkspaceStorage(),{user}=useAuth(),owner=user?.id||'',objectKey='clinivol-reconstruction-source:'+task.id+':objects';
   const initial=useRef((()=>{try{return JSON.parse(reconstructionDraft(storage,owner,objectKey)||storage.getItem(objectKey)||'null')}catch{return null}})());
@@ -1064,7 +1109,7 @@ function ProfessionalPanel({ task, savedAt, activeObject, setActiveObject, tab, 
     if (activeObject === deleteTarget.id) setActiveObject(remaining.find((object) => object.tab === deleteTarget.tab)?.id ?? remaining[0]?.id ?? '')
     setDeleteTarget(null); onDirty(); void MessagePlugin.success(`${deleteTarget.name} 已从当前工程移除`)
   }
-  return <aside className="professional-panel"><div className="professional-tabs" role="tablist" aria-label="专业对象面板">{([['mask', '蒙版'], ['model', '对象'], ['measure', '测量'], ['property', '属性']] as const).map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'professional-tab-active' : ''} onClick={() => selectTab(key)}>{label}</button>)}</div><div className="professional-content">{actualSource&&<div className="source-object-empty">{tab==='property'?`当前任务：${task.businessNo||task.orderNo} · ${task.taskType}`:tab==='mask'?'尚无蒙版':tab==='model'?'尚无重建对象':'尚无测量结果'}</div>}{!actualSource&&tab !== 'property' && <ObjectTabContent tab={tab} objects={objects.filter((object) => object.tab === tab)} activeObject={activeObject} expanded={expanded} hidden={hidden} locked={locked} opacity={opacity} readOnly={readOnly} onSelect={selectObject} onExpand={(id) => setExpanded((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id])} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} onLock={(id) => { setLocked((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onDirty() }} onOpacity={(id, value) => { setOpacity((items) => ({ ...items, [id]: value })); onDirty() }} onDelete={setDeleteTarget} />}{tab === 'property' && selectedObject && <PropertiesContent task={task} savedAt={savedAt} activeObject={selectedObject} hidden={hidden.includes(selectedObject.id)} readOnly={readOnly} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} />}</div><Dialog visible={Boolean(deleteTarget)} header="删除专业对象" theme="danger" confirmBtn="确认删除" cancelBtn="取消" onClose={() => setDeleteTarget(null)} onConfirm={confirmDelete}><div className="dialog-copy"><p>确认删除“{deleteTarget?.name}”吗？</p><span>该操作只影响当前工程中的对象，不会删除原始医学影像资料。</span></div></Dialog></aside>
+  return <aside className="professional-panel"><div className="professional-tabs" role="tablist" aria-label="专业对象面板">{([['mask', '蒙版'], ['model', '对象'], ['measure', '测量'], ['property', '属性']] as const).map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'professional-tab-active' : ''} onClick={() => selectTab(key)}>{label}</button>)}</div><div className="professional-content">{actualSource&&sourceContent}{!actualSource&&tab !== 'property' && <ObjectTabContent tab={tab} objects={objects.filter((object) => object.tab === tab)} activeObject={activeObject} expanded={expanded} hidden={hidden} locked={locked} opacity={opacity} readOnly={readOnly} onSelect={selectObject} onExpand={(id) => setExpanded((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id])} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} onLock={(id) => { setLocked((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onDirty() }} onOpacity={(id, value) => { setOpacity((items) => ({ ...items, [id]: value })); onDirty() }} onDelete={setDeleteTarget} />}{tab === 'property' && selectedObject && <PropertiesContent task={task} savedAt={savedAt} activeObject={selectedObject} hidden={hidden.includes(selectedObject.id)} readOnly={readOnly} onVisibility={(id) => { setHidden((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); onViewVisibility(id,!hidden.includes(id)); if(!readOnly)onDirty() }} />}</div><Dialog visible={Boolean(deleteTarget)} header="删除专业对象" theme="danger" confirmBtn="确认删除" cancelBtn="取消" onClose={() => setDeleteTarget(null)} onConfirm={confirmDelete}><div className="dialog-copy"><p>确认删除“{deleteTarget?.name}”吗？</p><span>该操作只影响当前工程中的对象，不会删除原始医学影像资料。</span></div></Dialog></aside>
 }
 
 function ObjectTabContent({ tab, objects, activeObject, expanded, hidden, locked, opacity, readOnly, onSelect, onExpand, onVisibility, onLock, onOpacity, onDelete }: { tab: Exclude<ProfessionalTab, 'property'>; objects: ProfessionalObject[]; activeObject: string; expanded: string[]; hidden: string[]; locked: string[]; opacity: Record<string, number>; readOnly: boolean; onSelect: (object: ProfessionalObject) => void; onExpand: (id: string) => void; onVisibility: (id: string) => void; onLock: (id: string) => void; onOpacity: (id: string, value: number) => void; onDelete: (object: ProfessionalObject) => void }) {

@@ -1,6 +1,8 @@
 import {simulationEnabled} from './simulation.mjs';
 import {storedFile,stlModel} from './files.mjs';
 import {doctorIdentity,doctorOrder,reviewResponsibility} from '../doctor/access.mjs';
+import {assertReconstructionSnapshot,formalArtifact} from './formalResults.mjs';
+import {taskDesignAllowed} from './designAccess.mjs';
 import {activateDownstreamTasks} from './taskActivation.mjs';
 import {cadPreview} from './cadResults.mjs';
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status})};
@@ -43,7 +45,7 @@ export function reviewerSnapshot(service,actor){
  const directory=service.directoryProvider(),artifacts=service.state.artifacts.filter(a=>a.reviewerId===actor.id).filter(a=>{try{requireReviewer(service,actor,a);return true}catch{return false}}),ids=new Set(artifacts.map(a=>a.orderId));
  return {artifacts:artifacts.map(a=>{const t=service.state.tasks.find(t=>t.id===a.taskId),o=service.state.orders.find(o=>o.id===a.orderId);return {...clone(a),revision:a.revision||1,stage:t.stage,taskStatus:t.status,businessNo:o.businessNo,orderName:o.name,patientName:o.patientName,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',orderDueDate:o.confirmedDeliveryDate,taskDueDate:t.plannedDate,requirements:o.designRequirements||o.clinicalRequirements||o.requirements||'',materials:clone(o.materials||[]),workNotes:t.workNotes||''};}),events:clone(service.state.events.filter(e=>ids.has(e.orderId)&&artifacts.some(a=>a.id===e.resultId&&a.version===e.resultVersion))),asOf:new Date(service.now()).toISOString()};
 }
-export function resultAccess(service,actor,id,version){
+function authorizedResult(service,actor,id,version){
  service.reload();const a=service.state.artifacts.find(a=>a.id===id&&a.version===version),t=service.state.tasks.find(t=>t.id===a?.taskId);if(!a||!t)fail('成果不存在。',404);
  if(actor.role==='doctor'){
   doctorOrder(service,actor,a.orderId);
@@ -52,13 +54,29 @@ export function resultAccess(service,actor,id,version){
  }
  else if(actor.permissions?.includes('professional:review'))requireReviewer(service,actor,a);
  else if(actor.role==='designer'){
-  service.actor(actor,'designer','projects:own');const owns=service.state.tasks.some(own=>own.projectId===t.projectId&&own.assignee===actor.id&&(own.id===t.id||own.upstreamId===t.id&&a.locked));if(!owns)fail('无成果查看权限。',403);
+  service.actor(actor,'designer','projects:own');const owns=service.state.tasks.some(own=>own.projectId===t.projectId&&own.orderId===t.orderId&&own.assignee===actor.id&&
+   (own.status==='已完成'||taskDesignAllowed(service,actor,own))&&
+   (own.id===t.id||own.upstreamId===t.id&&t.status==='已完成'&&formalArtifact(service.state,t)===a&&
+    (!own.inputArtifact||own.inputArtifact.id===a.id&&own.inputArtifact.version===a.version)));if(!owns)fail('无成果查看权限。',403);
  }else{const o=service.order(actor,a.orderId);if(actor.role==='sales'&&(!a.locked||a.reviewStatus!=='审核通过'))fail('该成果尚未审核通过。',403);if(actor.role!=='sales'&&!actor.permissions?.includes('assets:read'))fail('无成果查看权限。',403);if(!o)fail('无成果查看权限。',403);}
+ return {a,t};
+}
+export function resultAccess(service,actor,id,version){
+ const {a,t}=authorizedResult(service,actor,id,version);
  if(!a.fileId)fail('该历史提交尚无可读取的成果文件。',404);
- const stored=storedFile(service,a.fileId);if(stored.row.taskId!==t.id||stored.row.sha256!==a.fileHash)fail('成果文件关联校验失败。',409);
+ assertReconstructionSnapshot(a);
+ const stored=storedFile(service,a.fileId);if(stored.row.taskId!==t.id||stored.row.orderId!==t.orderId||t.orderId!==a.orderId||t.projectId!==a.projectId||stored.row.sha256!==a.fileHash)fail('成果文件关联校验失败。',409);
  return {...stored,artifact:clone(a)};
 }
-export function resultPreview(service,actor,id,version){const r=resultAccess(service,actor,id,version);return {artifact:r.artifact,file:{...r.file,sha256:r.row.sha256},...(r.type==='model/stl'?{model:stlModel(r.bytes)}:{}),...(r.artifact.cad?{cad:cadPreview(service,r.artifact)}:{})};}
+export function resultPreview(service,actor,id,version){
+ const r=resultAccess(service,actor,id,version);
+ // A CAD preview alone never grants upstream annotation access to a downstream assignee.
+ const canReadUpstream=ref=>{
+  if(actor.role!=='doctor'&&actor.role!=='designer'&&!actor.permissions?.includes('professional:review'))return false;
+  try{authorizedResult(service,actor,ref.id,ref.version);return true}
+  catch(error){if(error.status===403||error.status===404)return false;throw error}
+ };
+ return {artifact:r.artifact,file:{...r.file,sha256:r.row.sha256},...(r.type==='model/stl'?{model:stlModel(r.bytes)}:{}),...(r.artifact.cad?{cad:cadPreview(service,r.artifact,canReadUpstream)}:{})};}
 export function reviewResult(service,actor,input,authentication){
  const {id,resultVersion,version,result,reason=''}=input;
  return service.transaction(()=>{
@@ -72,7 +90,7 @@ export function reviewResult(service,actor,input,authentication){
   service.version({version:a.revision||1},version);
   if(a.locked||a.reviewStatus!=='待审核'||t.status!=='待审核'||t.review.at(-1)?.submissionId!==a.id)fail('成果已更新，请刷新后审核。',409);
   if(a.simulated&&!simulationEnabled(service))fail('模拟成果仅供联调环境审核。',403);
-  if(result==='approved'){if(!a.fileId)fail('请先补充可核验的成果文件。',422);const file=storedFile(service,a.fileId);if(t.stage===0&&file.row.type!=='model/stl')fail('三维重建成果不是可用于下游设计的STL模型，请退回设计师重新提交。',422);if(file.row.taskId!==t.id||file.row.sha256!==a.fileHash)fail('成果文件校验失败。',409);if(a.cad)cadPreview(service,a);if(a.cad&&(service.state.reviewComments||[]).some(c=>c.taskId===t.id&&c.anchor&&['待修改','审核退回','已修改 · 待复核'].includes(c.status)))fail('请先复核并确认当前任务尚未完成的空间意见。',409);}
+  if(result==='approved'){assertReconstructionSnapshot(a);if(!a.fileId)fail('请先补充可核验的成果文件。',422);const file=storedFile(service,a.fileId);if(t.stage===0&&file.row.type!=='model/stl')fail('三维重建成果不是可用于下游设计的STL模型，请退回设计师重新提交。',422);if(file.row.taskId!==t.id||file.row.orderId!==t.orderId||t.orderId!==a.orderId||t.projectId!==a.projectId||file.row.sha256!==a.fileHash)fail('成果文件校验失败。',409);if(a.cad)cadPreview(service,a);if(a.cad&&(service.state.reviewComments||[]).some(c=>c.taskId===t.id&&c.anchor&&['待修改','审核退回','已修改 · 待复核'].includes(c.status)))fail('请先复核并确认当前任务尚未完成的空间意见。',409);}
   const responsibility=reviewResponsibility(service,actor,a,input,authentication);
   const at=new Date(service.now()).toISOString(),before=clone(a);
   a.reviewResponsibility=clone(responsibility);

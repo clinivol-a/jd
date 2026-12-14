@@ -1,3 +1,5 @@
+import type {ReconstructionObject} from '../reconstruction/engineeringAnnotations'
+import type {ReconstructionStatus} from '../reconstruction/AutomaticReconstruction'
 import {useEffect,useRef,useState} from 'react';
 import ResultSubmissionDialog from './ResultSubmissionDialog';
 import {Alert,Dialog,MessagePlugin} from 'tdesign-react';
@@ -11,21 +13,41 @@ export function SharedSubmissionDialog(props:SubmissionProps){
  return props.operation?<SavedResultSubmission operation={props.operation} onClose={props.onClose} onSaved={props.onSaved}/>:<FileSubmissionDialog {...props}/>;
 }
 function ReconstructionSubmissionDialog({task,onClose,onSaved}:SubmissionProps){
- const flight=useRef(false),request=useRef<{id:string;version?:number;artifact:{id:string;version:string;fileId?:string;simulate?:boolean}}>();
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[loading,setLoading]=useState(true),[model,setModel]=useState<{fileId:string;name:string}|null>(null),[selected,setSelected]=useState<string[]>([]),[attempt,setAttempt]=useState(0);
- useEffect(()=>{let active=true;setLoading(true);setError('');setModel(null);setSelected([]);
-  if(task.simulationSubmission){setModel({fileId:'demo',name:'演示重建成果'});setSelected(['demo']);setLoading(false);return()=>{active=false}}
-  void unifiedRequest<{model?:{fileId:string;name:string};job?:{status:string}}>('reconstruction-status?'+new URLSearchParams({taskId:task.id})).then(status=>{if(!active)return;if(status.job?.status==='processing')throw Error('模型正在生成，请完成后重新读取。');if(!status.model)throw Error('尚未生成有效的重建模型。');setModel(status.model);setSelected([status.model.fileId])}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});
-  return()=>{active=false};
- },[task.id,task.simulationSubmission,attempt]);
+ const flight=useRef(false),request=useRef<{id:string;version?:number;artifact:{id:string;version:string;fileId?:string;simulate?:boolean}}>()
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[loading,setLoading]=useState(true)
+ const [models,setModels]=useState<ReconstructionObject[]>([]),[selected,setSelected]=useState<string[]>([]),[attempt,setAttempt]=useState(0)
+ useEffect(()=>{
+  let active=true
+  setLoading(true);setError('');setModels([]);setSelected([])
+  if(task.simulationSubmission){setModels([{fileId:'demo',name:'演示重建成果'}]);setSelected(['demo']);setLoading(false);return()=>{active=false}}
+  void unifiedRequest<ReconstructionStatus>('reconstruction-status?'+new URLSearchParams({taskId:task.id})).then(status=>{
+    if(!active)return
+    if(status.job?.status==='processing')throw Error('模型正在生成，请完成后重新读取。')
+    const items=status.models??(status.model?[status.model]:[])
+    if(!items.length)throw Error(status.job?.error||'尚未生成有效的重建模型。')
+    setModels(items)
+    setSelected(items.length===1?[items[0].fileId]:[])
+  }).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)})
+  return()=>{active=false}
+ },[task.id,task.simulationSubmission,attempt])
+ const chosen=models.filter(m=>selected.includes(m.fileId))
+ const annotations=chosen.flatMap(m=>m.annotations?.filter(a=>a.deliver)||[])
  const submit=async()=>{
-  if(flight.current||!model||!selected.includes(model.fileId))return;
-  flight.current=true;setBusy(true);setError('');
-  try{request.current??={id:task.id,version:task.version,artifact:{id:crypto.randomUUID(),version:'server',...(task.simulationSubmission?{simulate:true}:{fileId:model.fileId})}};await unifiedRequest(task.taskType==='三维重建'?'reconstruction-submit':'task',task.taskType==='三维重建'?request.current:{...request.current,action:'submit'})}catch(e){setError((e as Error).message);flight.current=false;setBusy(false);return;}
+  if(flight.current||!chosen.length)return
+  flight.current=true;setBusy(true);setError('')
+  try{
+    const references=chosen.map(m=>({fileId:m.fileId,annotationRevision:m.annotationRevision??0}))
+    request.current??={id:task.id,version:task.version,artifact:{id:crypto.randomUUID(),version:'server',
+      ...(task.simulationSubmission?{simulate:true}:{...references[0],models:references})}}
+    await unifiedRequest(task.taskType==='三维重建'?'reconstruction-submit':'task',task.taskType==='三维重建'?request.current:{...request.current,action:'submit'})
+  }catch(e){setError((e as Error).message);flight.current=false;setBusy(false);return}
   try{await onSaved({id:task.id,version:request.current.version});void MessagePlugin.success('已提交审核')}catch{void MessagePlugin.warning('审核已提交，页面状态同步失败，请刷新查看。')}
-  onClose();
- };
- return <ResultSubmissionDialog items={model?[{id:model.fileId,name:model.name}]:[]} selected={selected} onSelection={ids=>{setSelected(ids);setError('');request.current=undefined}} loading={loading} busy={busy} error={error} onRetry={()=>{request.current=undefined;setAttempt(n=>n+1)}} onConfirm={()=>void submit()} onClose={onClose}/>;
+  onClose()
+ }
+ return <ResultSubmissionDialog items={models.map(m=>({id:m.fileId,name:m.name,detail:models.length>1&&m.reconstruction
+   ?[m.reconstruction.seriesName,m.reconstruction.triangles.toLocaleString()+' 面'].filter(Boolean).join(' · '):undefined}))}
+   annotations={task.simulationSubmission?undefined:annotations} selected={selected} onSelection={ids=>{setSelected(ids);setError('');request.current=undefined}}
+   loading={loading} busy={busy} error={error} onRetry={()=>{request.current=undefined;setAttempt(n=>n+1)}} onConfirm={()=>void submit()} onClose={onClose}/>
 }
 function FileSubmissionDialog({task,onClose,onSaved,beforeSubmit}:SubmissionProps){
  const lock=useRef(false);

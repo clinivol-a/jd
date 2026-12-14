@@ -1,24 +1,102 @@
-import{useEffect,useRef,useState}from'react';
-import{Alert,Button,Dialog,InputNumber,Select}from'tdesign-react';
-import{unifiedRequest}from'../business/unifiedClient';
-import{SavedReconstructionModel,type WorkingReconstructionModel}from'./SavedReconstructionModel';
-import type{SourceVolume}from'./sourceImaging.mjs';
-type Status={model?:WorkingReconstructionModel;job?:{id:string;status:string;error?:string;reconstruction?:{method:string;threshold:number}}};
-export default function AutomaticReconstruction({taskId,volume,initial}:{taskId:string;volume:SourceVolume;initial?:WorkingReconstructionModel}){
- const[status,setStatus]=useState<Status>({model:initial}),[error,setError]=useState(''),[parameters,setParameters]=useState(false),[method,setMethod]=useState('auto'),[threshold,setThreshold]=useState<number|undefined>(),[starting,setStarting]=useState(false);
- const mounted=useRef(false),flight=useRef(false),key=JSON.stringify(volume.remote);
- const generate=async(values:{method:string;threshold?:number},explicit=false)=>{
-  if(flight.current)return;flight.current=true;setStarting(true);setError('');
-  try{const result=await unifiedRequest<Status>('reconstruction-generate',{taskId,assetId:volume.remote!.assetId,seriesId:volume.remote!.seriesId,...values});if(mounted.current){setStatus(s=>({...s,...result}));if(explicit)setParameters(false)}}catch(e){if(mounted.current)setError((e as Error).message)}finally{flight.current=false;if(mounted.current)setStarting(false)}
- };
- useEffect(()=>{mounted.current=true;let active=true,loading=false;
-  const refresh=async()=>{if(loading)return;loading=true;try{const result=await unifiedRequest<Status>('reconstruction-status?'+new URLSearchParams({taskId}));if(!active)return;setStatus(result);setError('');if(!result.model&&!result.job)void generate({method:'auto'})}catch(e){if(active)setError((e as Error).message)}finally{loading=false}};
-  void refresh();const timer=setInterval(()=>void refresh(),1500);return()=>{active=false;mounted.current=false;clearInterval(timer)};
- },[taskId,key]);
- const busy=starting||status.job?.status==='processing',file=status.model||initial,modelType=status.job?.reconstruction?.method;
- return <><div className="reconstruction-model-container" data-auto-reconstruction={status.job?.status||'initial'}>{file?<SavedReconstructionModel taskId={taskId} file={file}/>:<div className="source-view-empty" role="status"><p>{busy?'正在生成三维模型…':status.job?.error||error||'正在读取重建任务…'}</p>{!busy&&(error||status.job?.error)&&<Button variant="outline" onClick={()=>void generate({method})}>重新生成</Button>}</div>}</div>
-  <div className="reconstruction-generation-status"><span role="status">{busy?'正在生成…':modelType==='bone'?'骨组织基础模型':file?'三维重建模型':''}</span><Button tag="button" size="small" variant="text" disabled={busy} onClick={()=>setParameters(true)}>重建参数</Button></div>
-  {file&&(error||status.job?.error)&&<div className="reconstruction-generation-error"><Alert theme="error" message={error||status.job?.error}/></div>}
-  <Dialog visible={parameters} header="基础重建参数" width={480} confirmBtn={{content:'重新生成',loading:busy,disabled:busy}} cancelBtn={{content:'取消',disabled:busy}} onClose={()=>{if(!busy)setParameters(false)}} onConfirm={()=>void generate({method,...(threshold===undefined?{}:{threshold})},true)}><div className="reconstruction-generation-fields"><label><span>模型类型</span><Select value={method} options={[{value:'auto',label:'自动选择'},{value:'bone',label:'骨组织'},{value:'outer',label:'组织外形'}]} onChange={v=>setMethod(String(v))}/></label><label><span>分割阈值 / {volume.modality==='CT'?'HU':'灰度'}</span><InputNumber aria-label="重建阈值" value={threshold??''} placeholder="自动" min={-10000} max={10000} onChange={v=>setThreshold(typeof v==='number'?v:undefined)}/></label>{error&&<Alert theme="error" message={error}/>}</div></Dialog>
- </>;
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {Alert, Button, Dialog, InputNumber, Select} from 'tdesign-react'
+import {unifiedRequest} from '../business/unifiedClient'
+import {SavedReconstructionModel} from './SavedReconstructionModel'
+import {objectLabel, type AnnotationView, type ReconstructionObject} from './engineeringAnnotations'
+import type {SourceVolume} from './sourceImaging.mjs'
+
+export type ReconstructionStatus = {
+  waitingForSeries?:boolean
+  model?: ReconstructionObject
+  models?: ReconstructionObject[]
+  job?: {id:string; seriesId?:string; status:string; error?:string}
+}
+type Parameters = {method:string; threshold?:number}
+
+// The tree, viewport and properties all consume this same task/asset/series state.
+export function useAutomaticReconstruction(taskId:string, volume?:SourceVolume) {
+  const assetId=volume?.remote?.assetId, seriesId=volume?.remote?.seriesId
+  const key=JSON.stringify([taskId,assetId,seriesId])
+  const [state,setState]=useState<ReconstructionStatus & {key:string; loading?:boolean; error?:string}>({key:''})
+  const [retry,setRetry]=useState(0)
+  const request=useRef(0)
+  const generate=useCallback(async (parameters?:Parameters) => {
+    if(!assetId || !seriesId) return
+    const revision=++request.current
+    const current=()=>revision===request.current
+    const query=new URLSearchParams({taskId,seriesId})
+    setState(prev=>({...(prev.key===key?prev:{key}),loading:true,error:''}))
+    try {
+      let next=parameters ? undefined : await unifiedRequest<ReconstructionStatus>('reconstruction-status?'+query)
+      if(!current()) return
+      while(next?.waitingForSeries) {
+        setState({key,...next,loading:true})
+        await new Promise(resolve=>setTimeout(resolve,1250))
+        if(!current()) return
+        next=await unifiedRequest<ReconstructionStatus>('reconstruction-status?'+query)
+        if(!current()) return
+      }
+      if((!next?.model && !next?.job) || parameters) {
+        next=await unifiedRequest<ReconstructionStatus>('reconstruction-generate',{taskId,assetId,seriesId,...(parameters??{method:'auto'})})
+      }
+      if(!current()||!next) return
+      while(next.job?.status==='processing') {
+        const processing=next
+        setState(prev=>({...prev,...processing,key,loading:false}))
+        await new Promise(resolve=>setTimeout(resolve,1250))
+        if(!current()) return
+        next=await unifiedRequest<ReconstructionStatus>('reconstruction-status?'+query)
+        if(!current()) return
+      }
+      if(next.model?.reconstruction && (next.model.reconstruction.assetId!==assetId || next.model.reconstruction.seriesId!==seriesId))
+        throw Error('重建模型与当前影像不匹配，请重新读取。')
+      setState({key,...next})
+    } catch(e) {
+      if(current()) setState(prev=>({...prev,key,loading:false,job:undefined,error:(e as Error).message}))
+    }
+  },[key,assetId,seriesId,taskId])
+  useEffect(()=>{
+    void generate()
+    return ()=>{request.current++}
+  },[generate,retry])
+  const current=state.key===key && assetId ? state : undefined
+  const model=current?.model
+  const update=(saved:ReconstructionObject)=>setState(prev=>prev.key===key&&prev.model?.fileId===saved.fileId
+    ? {...prev,model:saved,models:prev.models?.map(m=>m.fileId===saved.fileId?saved:m)} : prev)
+  return {model,models:current?.models || (model?[model]:[]),update,generate,
+    retry:()=>setRetry(n=>n+1),busy:!!assetId&&(!current||!!current.loading||current.job?.status==='processing'),
+    error:current?.error||current?.job?.error,failed:current?.job?.status==='failed',job:current?.job}
+}
+export type Generation=ReturnType<typeof useAutomaticReconstruction>
+
+export default function AutomaticReconstruction({taskId,volume,generation,engineering,blocked}:{
+  taskId:string; volume:SourceVolume; generation:Generation; engineering?:AnnotationView; blocked?:boolean
+}){
+  const {model,busy,job,error,failed,generate,retry}=generation
+  const [parameters,setParameters]=useState(false),[method,setMethod]=useState('auto'),[threshold,setThreshold]=useState<number>()
+  const open=()=>{
+    setMethod(model?.reconstruction?.method||'auto')
+    setThreshold(model?.reconstruction?.threshold)
+    setParameters(true)
+  }
+  return <>
+    <div className="reconstruction-model-container" data-auto-reconstruction={job?.status||'initial'}>
+      {model?<SavedReconstructionModel key={model.fileId} taskId={taskId} file={model} engineering={engineering}/>
+        :<div className="source-view-empty" role="status"><p>{busy?'正在生成基础模型…':'尚无分割结果'}</p></div>}
+    </div>
+    {error&&<div className="reconstruction-generation-error"><Alert theme="error" message={error} operation={<Button variant="text" onClick={()=>failed?void generate({method:'auto'}):retry()}>重试</Button>}/></div>}
+    <div className="reconstruction-generation-status">
+      <span role="status">{busy?'正在生成…':model?objectLabel(model):''}</span>
+      <Button tag="button" size="small" variant="text" disabled={busy||blocked} onClick={open}>重建参数</Button>
+    </div>
+    <Dialog visible={parameters} header="基础重建参数" width={480}
+      confirmBtn={{content:'重新生成',loading:busy,disabled:busy||blocked}} cancelBtn={{content:'取消',disabled:busy}}
+      onClose={()=>{if(!busy)setParameters(false)}} onConfirm={()=>{setParameters(false);void generate({method,threshold})}}>
+      <div className="reconstruction-generation-fields">
+        {!!model?.annotations?.length&&<Alert theme="info" message="新模型不会沿用旧模型的标注。已提交的版本不受影响。"/>}
+        <label><span>模型类型</span><Select value={method} options={[{value:'auto',label:'自动选择'},{value:'bone',label:'骨组织'},{value:'outer',label:'组织外形'}]} onChange={v=>{setMethod(String(v));setThreshold(undefined)}}/></label>
+        <label><span>分割阈值 / {volume.modality==='CT'?'HU':'灰度'}</span><InputNumber aria-label="重建阈值" value={threshold??''} placeholder="自动" min={-10000} max={10000} onChange={v=>setThreshold(typeof v==='number'?v:undefined)}/></label>
+      </div>
+    </Dialog>
+  </>
 }

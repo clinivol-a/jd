@@ -61,19 +61,58 @@ test('cookie sessions carry a new uploaded order through reassignment, full allo
  for(let stage=0;stage<4;stage++){
   const designer=engineers[stage<2?0:stage-1],tid=tasks()[stage].id;
   assert.equal((await designer(path+'task',{id:tid,action:'start',version:tasks()[stage].version})).status,200);
-  const submit=async()=>{const f=await designer(path+'result-upload',{taskId:tid,file:{name:'成果-'+stage+'.stl',content:stl.toString('base64')}});assert.equal(f.status,200,JSON.stringify(f.body));const s=await designer(path+'task',{id:tid,action:'submit',version:tasks()[stage].version,artifact:{id:crypto.randomUUID(),version:'server',...(stage===1?cadFixture(admin.shared,auth.accounts.find(a=>a.id==='LEADER-E-CAD'),tasks()[stage]):{fileId:f.body.id})}});assert.equal(s.status,200,JSON.stringify(s.body));return admin.shared.state.artifacts.filter(a=>a.taskId===tid).at(-1);};
+  const submit=async(threshold=300)=>{
+   const f=await designer(path+'result-upload',{taskId:tid,file:{name:'成果-'+stage+'.stl',content:stl.toString('base64')}});
+   assert.equal(f.status,200,JSON.stringify(f.body));
+   const payload=fields=>({id:tid,action:'submit',version:tasks()[stage].version,artifact:{id:crypto.randomUUID(),version:'server',...fields}});
+   let fields={fileId:f.body.id};
+   if(stage===0){
+    // A task with indexed source images must reject a standalone STL, even from its assignee.
+    const before=tasks()[stage].version;
+    const rejected=await designer(path+'task',payload(fields));
+    assert.equal(rejected.status,threshold===300?422:409,JSON.stringify(rejected.body));
+    assert.equal(tasks()[stage].version,before);
+    assert(!admin.shared.state.artifacts.some(a=>a.fileId===f.body.id));
+    const index=admin.shared.imaging.view(id),seriesId=index.defaultSeriesId;
+    const generation=await designer(path+'reconstruction-generate',{taskId:tid,assetId:index.id,seriesId,method:'auto',threshold});
+    assert.equal(generation.status,200,JSON.stringify(generation.body));
+    const until=Date.now()+20000;
+    let status;
+    do {
+     await new Promise(r=>setTimeout(r,100));
+     status=await designer(path+'reconstruction-status?'+new URLSearchParams({taskId:tid,seriesId}));
+     assert.equal(status.status,200,JSON.stringify(status.body));
+    } while(status.body.job?.status==='processing'&&Date.now()<until);
+    const {job,model}=status.body;
+    assert.equal(job.id,generation.body.job.id);
+    assert.equal(job.status,'completed',job.error);
+    assert.equal(model.fileId,job.fileId);
+    assert.equal(model.reconstruction.assetId,index.id);
+    assert.equal(model.reconstruction.seriesId,seriesId);
+    assert.equal(model.reconstruction.threshold,threshold);
+    assert(model.reconstruction.triangles>0);
+    fields={fileId:model.fileId,annotationRevision:model.annotationRevision};
+   }else if(stage===1){
+    fields=cadFixture(admin.shared,auth.accounts.find(a=>a.id==='LEADER-E-CAD'),tasks()[stage]);
+   }
+   const s=await designer(path+(stage===0?'reconstruction-submit':'task'),payload(fields));
+   assert.equal(s.status,200,JSON.stringify(s.body));
+   const submitted=admin.shared.state.artifacts.filter(a=>a.taskId===tid).at(-1);
+   if(stage===0)assert.equal(submitted.fileId,fields.fileId);
+   return submitted;
+  };
   let artifact=await submit();
   assert.equal(artifact.reviewerId,reviewerId,'qualified order doctor is assigned automatically');
   assert.equal((await management(path+'review-result',{id:artifact.id,resultVersion:artifact.version,version:artifact.revision,result:'approved'})).status,403);
   assert.equal((await sales(path+'result-file?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).status,403);
   assert((await reviewer(path+'reviewer')).body.artifacts.some(a=>a.id===artifact.id&&a.orderId===id&&a.businessNo===businessNo));
-  assert.equal((await reviewer(path+'result-preview?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).body.model.positions.length,stage===1?36:9);
+  assert.equal((await reviewer(path+'result-preview?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).body.model.positions.length,stage===0?artifact.reconstruction.triangles*9:stage===1?36:9);
   if(stage===0){
    const returned=await reviewer(path+'review-result',{id:artifact.id,resultVersion:artifact.version,version:artifact.revision,result:'returned',reason:'请修改边界并重新提交。'});assert.equal(returned.status,200,JSON.stringify(returned.body));
    const old=structuredClone(admin.shared.state.artifacts.find(a=>a.id===artifact.id));
    assert.equal(tasks()[0].status,'审核退回');assert.equal((await engineers[0](path+'task',{id:tasks()[1].id,action:'start',version:tasks()[1].version})).status,409);
    assert.equal((await sales(path+'sales')).body.orders.find(o=>o.id===id).stages[0].status,'审核退回');
-   artifact=await submit();assert.equal(artifact.version,'V02');assert.deepEqual(admin.shared.state.artifacts.find(a=>a.id===old.id),old);
+   artifact=await submit(350);assert.notEqual(artifact.fileHash,old.fileHash);assert.equal(artifact.version,'V02');assert.deepEqual(admin.shared.state.artifacts.find(a=>a.id===old.id),old);
   }
   const approvedPayload={id:artifact.id,resultVersion:artifact.version,version:artifact.revision,result:'approved',reason:'已核对本次提交成果。'};
   const approved=await reviewer(path+'review-result',approvedPayload);assert.equal(approved.status,200,JSON.stringify(approved.body));const after=structuredClone(admin.shared.state);assert.equal((await reviewer(path+'review-result',approvedPayload)).status,200);assert.deepEqual(admin.shared.state,after);

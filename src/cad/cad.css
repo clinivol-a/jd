@@ -418,3 +418,8 @@ html[data-theme="dark"] .cad-editor .cad-tool.cad-tool-active:not(:disabled):hov
   border-radius:50%; border:1px solid white; background:var(--td-brand-color);
 }
 .cad-hollow-pointer img { position:absolute; left:12px; top:12px; max-width:none; max-height:none; }
+
+/* Read-only annotations share the reference tree's 24px level step. */
+.cad-annotations-group { width:100%; border:0; gap:var(--cv-space-2); color:inherit; background:transparent; }
+.cad-annotation-row { margin-top:var(--cv-space-1); padding-left:calc(2 * var(--td-comp-margin-xxl)); }
+.cad-annotation-row .cad-tree-select { padding-left:0; }

@@ -1,5 +1,5 @@
 import {reviewCollaboration,reviewCommentCommand} from '../unified/reviewCollaboration.mjs';
-import {reconstructionModel,submitReconstruction} from '../unified/reconstruction.mjs';
+import {reconstructionModel,submitReconstruction,saveReconstructionAnnotations} from '../unified/reconstruction.mjs';
 import {generateReconstruction,reconstructionStatus} from '../unified/reconstructionJobs.mjs';
 import {taskInputPreview} from '../unified/taskInput.mjs';
 import {imagingHttp} from '../imaging/http.mjs';
@@ -46,7 +46,8 @@ export function adminHandler(auth,admin,{origin}) {
     else if(req.method==='GET'&&['order-file','task-file','result-file'].includes(action)){const fileActor=isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor;const r=action==='order-file'?orderFile(admin.shared,fileActor,url.searchParams.get('id')):action==='task-file'?sourceAttachment(admin.shared,fileActor,url.searchParams.get('orderId'),url.searchParams.get('fileId')):resultAccess(admin.shared,fileActor,url.searchParams.get('resultId'),url.searchParams.get('version'));res.setHeader('Content-Type',r.type);res.setHeader('Content-Disposition','inline');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox");res.end(Buffer.from(r.bytes));return;}
     else if(req.method==='GET'&&action==='result-preview')result=resultPreview(admin.shared,isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor,url.searchParams.get('resultId'),url.searchParams.get('version'));
     else if(req.method==='GET'&&action==='reconstruction-model')result=reconstructionModel(admin.shared,actor,url.searchParams.get('taskId'),url.searchParams.get('fileId'));
-    else if(req.method==='GET'&&action==='reconstruction-status')result=reconstructionStatus(admin.shared,actor,url.searchParams.get('taskId'));
+    else if(req.method==='GET'&&action==='reconstruction-status')result=reconstructionStatus(admin.shared,actor,url.searchParams.get('taskId'),url.searchParams.get('seriesId'));
+    else if(req.method==='POST'&&action==='reconstruction-annotations')result=saveReconstructionAnnotations(admin.shared,actor,body);
     else if(req.method==='POST'&&action==='reconstruction-generate')result=generateReconstruction(admin.shared,actor,body);
     else if(req.method==='GET'&&action==='task-input-preview')result=taskInputPreview(admin.shared,actor,url.searchParams.get('taskId'));
     else if(req.method==='POST'&&action==='reconstruction-submit')result=submitReconstruction(admin.shared,actor,body);

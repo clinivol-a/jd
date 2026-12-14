@@ -25,8 +25,10 @@
 .source-volume-caption { position:absolute; left:12px; right:12px; bottom:8px; color:var(--td-text-color-secondary); font-size:12px; line-height:20px; text-align:center; pointer-events:none; }
 
 .reconstruction-generation-status { position:absolute; bottom:4px; left:12px; right:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--td-text-color-secondary); background:var(--td-bg-color-container); font-size:var(--cv-font-size-body-medium); }
-.reconstruction-generation-error { position:absolute; bottom:40px; left:12px; right:12px; }
+.reconstruction-generation-error { position:absolute; top:36px; left:12px; right:12px; }
 .reconstruction-generation-fields { display:grid; gap:24px; }
 .reconstruction-generation-fields label { display:grid; gap:8px; }
 
 .reconstruction-model-container { position:absolute; inset:0; }
+
+.source-imaging-views .reconstruction-model-container .professional-result-view{bottom:36px}

@@ -46,7 +46,9 @@ def generate_surface(request, directory):
     else:
         raise ValueError('模型复杂度超过当前预览上限，请调整阈值。')
     xyz = (vertices[:, ::-1].astype(np.float64) - 1) * step
-    affine = np.asarray(series['affine'], dtype=np.float64)
+    # The volume is traversed in L/P/S voxel order, but its NiBabel affine
+    # maps those indices into RAS world space. Convert the origin as well.
+    affine = np.diag([-1., -1., 1., 1.]) @ np.asarray(series['affine'], dtype=np.float64)
     xyz = xyz @ affine[:3, :3].T + affine[:3, 3]
     triangles = xyz[faces]
     signed_volume = np.einsum('ij,ij->i', triangles[:, 0], np.cross(triangles[:, 1], triangles[:, 2])).sum() / 6
@@ -68,5 +70,5 @@ def generate_surface(request, directory):
     os.replace(temp, target)
     return {'algorithm': 'threshold-largest-component-marching-cubes-v1', 'method': kind, 'threshold': level,
             'samplingStep': step, 'triangles': len(records), 'units': 'mm', 'coordinateSystem': 'LPS',
-            'affine': series['affine'], 'sourceShape': [series['x'], series['y'], series['z']],
+            'affine': affine.tolist(), 'sourceShape': [series['x'], series['y'], series['z']],
             'bounds': [triangles.min(axis=(0, 1)).tolist(), triangles.max(axis=(0, 1)).tolist()]}

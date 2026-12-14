@@ -122,6 +122,7 @@ export type CadSceneOptions = {
   selectionOutline?:boolean; model?:PreviewModel; onReviewMarkers?:(pins:{id:string;label:string;x:number;y:number;selected:boolean}[])=>void;
   onLoad: (metrics: CadMetrics) => void; onError: (message: string) => void
   onContext: (id: string | null, x: number, y: number) => void; onView: (state: CadViewState) => void;
+  onAnnotationClick?: (x:number, y:number) => boolean
   onSelect: (id: string | null) => void; onSketchPoint: (point: [number, number]) => void; onCamera: (camera: CadCamera) => void
 }
 export class CadScene {
@@ -148,6 +149,7 @@ export class CadScene {
   private views: CadCamera[] = []
   private gestureStart?: CadCamera
   private lastViewTick = 0
+  private annotationViewPending = false
   private edges = false
   private shading: CadShading = 'shaded'
   private highQuality = false
@@ -194,7 +196,7 @@ export class CadScene {
     window.addEventListener('blur',this.hideHollowCursor)
     this.renderer.domElement.addEventListener('contextmenu', this.preventContext)
     this.resizeObserver = new ResizeObserver(() => this.resize()); this.resizeObserver.observe(host); this.resize()
-    const animate = () => { if (this.disposed) return; this.advanceView(); this.controls.update(); if(this.hoverDirty)this.refreshHollowCursor(); this.renderer.render(this.scene, this.camera); this.frame = requestAnimationFrame(animate) }; animate()
+    const animate = () => { if (this.disposed) return; this.advanceView(); this.controls.update(); if(this.annotationViewPending)this.cameraChanged(); if(this.hoverDirty)this.refreshHollowCursor(); this.renderer.render(this.scene, this.camera); this.frame = requestAnimationFrame(animate) }; animate()
     const actual=options.model;
     let input:Promise<THREE.BufferGeometry>;
     if(actual){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(actual.positions,3));geometry.setIndex(actual.indices);geometry.computeBoundingSphere();this.modelCenter.copy(geometry.boundingSphere!.center);geometry.translate(-this.modelCenter.x,-this.modelCenter.y,-this.modelCenter.z);geometry.computeVertexNormals();input=Promise.resolve(geometry)}else input=options.demoAsset?loadJaw():Promise.reject(Error('任务未关联真实上游模型。'));
@@ -276,7 +278,12 @@ export class CadScene {
   private preventContext = (event: Event) => event.preventDefault()
   private cameraChanged = () => {
     if(this.hoverPoint)this.hoverDirty=true
-    if (performance.now() - this.lastViewTick < 32) return
+    if (performance.now() - this.lastViewTick < 32) {
+      // Flush the last projected overlay after orbit damping settles between ticks.
+      this.annotationViewPending = !!this.options.onAnnotationClick
+      return
+    }
+    this.annotationViewPending = false
     this.lastViewTick = performance.now()
     this.options.onCamera(this.pose())
     const flip = new THREE.Matrix4().makeScale(1, -1, 1)
@@ -352,6 +359,7 @@ export class CadScene {
       if (point) this.options.onSketchPoint(this.sketchPlane === 'XZ' ? [point.x, point.z] : this.sketchPlane === 'YZ' ? [point.y, point.z] : [point.x, point.y])
       return
     }
+    if (this.options.onAnnotationClick?.(event.clientX-bounds.left, event.clientY-bounds.top)) return
     this.options.onSelect(this.pick(event.clientX, event.clientY) ?? null)
   }
   private resize() {
@@ -518,15 +526,45 @@ export class CadScene {
     })
     return box
   }
-  fit(id?: string, remember = true) {
+  // The original STL is in LPS mm. The import above translates vertices by
+  // -modelCenter once. Apply exactly that translation and the reference mesh
+  // transform, without applying the image affine again or reusing face indices.
+  private referenceWorld() {
+    this.jaw!.updateWorldMatrix(true,false)
+    return this.jaw!.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(
+      -this.modelCenter.x, -this.modelCenter.y, -this.modelCenter.z))
+  }
+  referenceProjection() {
+    if (!this.jaw) return
+    this.camera.updateMatrixWorld(true)
+    const matrix = this.camera.projectionMatrix.clone().multiply(this.camera.matrixWorldInverse).multiply(this.referenceWorld())
+    const width = this.host.clientWidth, height = this.host.clientHeight
+    return (point:Vec3):[number,number] | null => {
+      const p = new THREE.Vector3(...point).applyMatrix4(matrix)
+      return p.z >= -1 && p.z <= 1 ? [(p.x+1)*width/2,(1-p.y)*height/2] : null
+    }
+  }
+  focusReferenceAnnotation(points:Vec3[]) {
+    if (!this.jaw || !points.length) return
     this.transition = undefined
-    const box = this.objectBox(id); if (box.isEmpty()) return false
+    stopOrbitInertia(this.controls)
+    const world = this.referenceWorld()
+    const box = new THREE.Box3().setFromPoints(points.map(p => new THREE.Vector3(...p).applyMatrix4(world)))
+    // Keep enough surrounding anatomy visible even when focusing a single point.
+    this.fitBox(box, true, Math.max(10, this.jaw.geometry.boundingSphere?.radius || 0))
+  }
+  fit(id?: string, remember = true) {
+    return this.fitBox(this.objectBox(id), remember)
+  }
+  private fitBox(box: THREE.Box3, remember: boolean, minHeight = 10) {
+    this.transition = undefined
+    if (box.isEmpty()) return false
     if (remember) this.remember()
     const center = box.getCenter(new THREE.Vector3())
     const inverse = this.camera.quaternion.clone().invert(); const projected = new THREE.Box3()
     for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) projected.expandByPoint(new THREE.Vector3(x,y,z).sub(center).applyQuaternion(inverse))
     const size = projected.getSize(new THREE.Vector3())
-    const height = Math.max(10, size.y, size.x / Math.max(.3, this.host.clientWidth / this.host.clientHeight)) * 1.25
+    const height = Math.max(minHeight, size.y, size.x / Math.max(.3, this.host.clientWidth / this.host.clientHeight)) * 1.25
     const direction = this.camera.position.clone().sub(this.controls.target).normalize()
     this.controls.target.copy(center); this.camera.zoom = 1
     if (this.camera instanceof THREE.PerspectiveCamera) this.camera.position.copy(center).addScaledVector(direction, height / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) + size.z / 2)

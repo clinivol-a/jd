@@ -654,3 +654,15 @@ CT附件仍属于Order.materials，category=imaging，DICOM MIME为application/d
 | `ProjectName.createdAt/updatedAt/createdBy/updatedBy` | 服务端真实时间和操作账号ID；完整变更保存在同目录审计。 |
 | `Order.projectNameId/projectNameSnapshot/projectNamePolicy` | 新单使用目录ID及冻结名称快照，policy=1；历史无目录名称继续原样。手动重新选择才建立新的目录引用。 |
 | 任务剩余时间 | 仅设计师任务视角的只读派生值，不持久化。deadline日期按Asia/Shanghai当日23:59:59.999；已完成“-”，待审核“等待审核”，无效日期“-”，其余含退回按原deadline计算。>3天成功色，1–3天警告色，<24小时及逾期错误色；分钟刷新、恢复焦点刷新。 |
+
+## 三维重建与 CAD 工程标注（2026-12-14）
+
+| 名称 | 数据和约束 |
+| --- | --- |
+| 分割结果 | 任务在某个影像资产及序列下当前有效的工作模型。以文件 ID 关联几何、方法、阈值、空间信息及标注。名称只用于显示。 |
+| 工程标注 | 服务端按工作文件保存 `annotationRevision` 和 `annotations`。每项有独立 ID、类型、名称、坐标、来源、创建及修改人和时间。坐标使用 LPS 毫米，距离单位 mm，角度单位 °。`deliver` 控制是否随所选模型提交。 |
+| 提交成果与最终成果 | 同一成果记录的不同审核阶段。提交时固定 `models`、关联标注和 STL，绑定成果 ID、版本、文件 ID 与 SHA-256。审核通过后锁定。退回后另交新版本，保留原记录。 |
+| 上游标注 | 参考模型获批版本里的已交付工程标注。组合模型另记录 `sourceFileId`、`sourceFileHash`。CAD 只保存显隐偏好。 |
+| 空间审核意见 | 继续使用审核问题、定位信息及讨论记录。工程标注不计入审核意见数量，不进入问题复核状态。 |
+
+交互见[工程标注与正式版本交接](../../design-system/professional-handoff-20261211.md#工程标注与正式版本交接)。
