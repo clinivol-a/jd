@@ -10,24 +10,39 @@ type Props={tab:string;model?:ReconstructionObject;controls:EngineeringControls;
 const commands: [AnnotationKind,string][]=[['point','标注点'],['distance','测量距离'],['angle','测量角度'],['line','辅助线'],['boundary','区域边界']]
 export function ReconstructionProperties({tab,model,controls,version,onSelectModel}:Props) {
   const {annotations,selected,draft,canEdit,writable}=controls
-  if(tab==='mask')return <div className="source-object-empty">尚无蒙版</div>
+  if(tab==='mask'&&!model?.reconstruction?.mask)return <div className="source-object-empty">尚无蒙版</div>
   if(!model)return <div className="source-object-empty">{tab==='measure'?'尚无测量结果':'尚无重建对象'}</div>
   const source=model.reconstruction
   const combined=model.models&&model.models.length>1?model.models:undefined
+  const modelName=model.objectName||source?.objectName||model.name.replace(/\.stl$/i,'')||objectLabel(model)
+  const method=source?.method==='outer'?'组织外形':source?.method==='assist'?'点选辅助分割':
+    source?.method==='ai'?'高斯混合聚类':source?.method==='fill'?'智能填充':source?.method==='maskFilter'?'过滤蒙版':'阈值分割'
+  if(tab==='mask'&&source?.mask)return <div className="reconstruction-properties">
+    <dl className="reconstruction-values">
+      <dt>当前蒙版</dt><dd>{modelName}</dd>
+      <dt>分割方法</dt><dd>{method}</dd>
+      <dt>网格尺寸</dt><dd>{source.mask.shape.join(' × ')}</dd>
+      <dt>采样步长</dt><dd>{source.samplingStep} 体素</dd>
+      <dt>蒙版体素</dt><dd>{source.mask.voxels.toLocaleString()}</dd>
+    </dl>
+  </div>
   const info=<dl className="reconstruction-values">
-    <dt>模型</dt><dd>{objectLabel(model)}</dd>
-    {version&&<><dt>成果版本</dt><dd>{version}</dd></>}
+    <dt>模型</dt><dd title={model.name}>
+      {tab==='model'&&!version
+        ? <button type="button" className="reconstruction-current-object" onClick={onSelectModel}>{modelName}</button>
+        : modelName}
+    </dd>
     {source&&<>
-      {combined?<><dt>来源模型</dt><dd>{combined.map(m=><div key={m.fileId}>{m.reconstruction?.seriesName||m.name} · 阈值 {m.reconstruction?.threshold}</div>)}</dd></>:<>
-      <dt>分割方法</dt><dd>{source.method==='outer'?'组织外形':'阈值分割'}</dd>
-      <dt>阈值</dt><dd>{source.threshold}</dd>
+      {combined?<><dt>来源模型</dt><dd>{combined.map(m=><div key={m.fileId}>{m.reconstruction?.seriesName||m.name} · {m.reconstruction?.threshold!=null?'阈值 '+m.reconstruction.threshold:objectLabel(m)}</div>)}</dd></>:<>
+      <dt>分割方法</dt><dd>{method}</dd>
+      {source.threshold!=null&&<><dt>阈值</dt><dd>{source.threshold}</dd></>}
       </>}
       <dt>三角面</dt><dd>{(combined?.reduce((n,m)=>n+(m.reconstruction?.triangles||0),0)??source.triangles)?.toLocaleString()}</dd>
       {source.coordinateSystem&&<><dt>坐标系</dt><dd>{source.coordinateSystem} · {source.units}</dd></>}
     </>}
   </dl>
   return <div className="reconstruction-properties">
-    {tab==='model'&&<>{version?<strong>{model.name}</strong>:<button type="button" className="reconstruction-current-object" onClick={onSelectModel}>{model.name}</button>}{info}</>}
+    {tab==='model'&&info}
     {tab==='property'&&(selected?<dl className="reconstruction-values">
       <dt>名称</dt><dd>{selected.name}</dd>
       <dt>类型</dt><dd>{annotationLabels[selected.type]}</dd>

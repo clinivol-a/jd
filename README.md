@@ -1,26 +1,27 @@
-# CliniVol A V3.8 开发交付 · 2026 年 12 月 14 日 R3
+# CliniVol A V3.8 开发交付 · 2026 年 12 月 16 日
 
-**开发请使用 `dev-handoff-v3.8-20261214-r3`。** [查看从 12 月 8 日至本版的完整差异](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r3)，或按[角色和页面](docs/HANDOFF_20261214_CHANGES.md)核对已有实现。本版新增[三维重建工程标注随审核版本交给 CAD](docs/reconstruction-annotations-20261214.md)。
+**交付标签 `dev-handoff-v3.8-20261216`**　分支 `codex/developer-handoff-20261216`。开发请从标签建立自己的分支。[对比上次交付 12 月 14 日 R3](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261214-r3...dev-handoff-v3.8-20261216) · [按角色和页面查看改动](docs/HANDOFF_20261216_CHANGES.md)
 
 ## 当前进度
 
-**本地主流程已跑通到医生审核通过 CAD 设计成果。** 销售建单 → 组长受理并分配 → 三维重建 → 医生审核 → CAD 设计与提交 → 医生复核并锁定成果 → 有限元接收预览。
+**本地业务流程已联调至医生复核通过并锁定有限元成果。** 销售建单 → 组长受理分配 → 三维重建与医生审核 → CAD 设计与医生审核 → 有限元计算、生成报告 → 医生退回 → 设计师修改、重算并重提 → 医生复核通过。
 
-**待设计的专业界面**　有限元分析、3D 打印。有限元目前可只读预览 CAD 成果，3D 打印已有任务流转框架。本版修复了下游输入提前写入的问题，既有登录页图标检查仍待处理。[逐阶段进度、验证依据与待办](docs/PROJECT_STATUS.md)
+- [有限元分析](docs/fea-20261214.md)支持单实体线性静力计算、云图查询和报告定位。3D 打印任务可接收原始获批 CAD 几何及匹配的有限元资料。打印专业界面、切片和制造执行待设计。
+- 三维重建工具栏按文件、重建、视图、图像、分割组织，更新专业图标、影像处理与蒙版操作。三个专业界面同步调整审核意见浮窗与定位行为。
+- 当前为原型验证。运行环境、工程输入限制和测试覆盖范围见[项目进度](docs/PROJECT_STATUS.md)。
 
 ## 开发接入
 
-**[旧页面改动与版本对比](docs/HANDOFF_20261214_CHANGES.md)**　·　**[设计规范总目录](design-system/README.md)**　·　[新同事启动指南](START_HERE.md)　·　[工程与交付规则](AGENTS.md)
+[新同事启动指南](START_HERE.md) · [设计规范总目录](design-system/README.md) · [成果交接与审核](design-system/professional-handoff-20261211.md) · [工程约定](AGENTS.md)
 
-已接入旧版本的同事请按页面核对差异。与 12 月 8 日相比，`src/` 和 `server/` 中修改了 51 个已有文件、增加了 67 个文件。请重点检查病例排序、任务切换、模型树、标注显隐、批量镂空、双端审核和下游接收。
+使用 Node.js 24、pnpm 11.25.0 和 Python 3.12。完整启动前分别执行 `pnpm imaging:setup` 和 `pnpm fea:setup`。原机账号、业务库、影像和私有模型不随 Git 分发。
 
-本次交付分支为 `codex/developer-handoff-20261214`。核对界面时，先读总目录中的六份核心规范，再按任务查阅专项规则和对应源码。
-
-> **上线必读**　CAD 模型树的「移除模型」（删除模型）和「载入模型」、三维重建影像序列的「载入影像」仅供本地测试。正式版本均不显示这三个入口。[查看正式版工具栏与验收要求](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)
-
-请在 macOS 或 Linux 使用 Node.js 24、pnpm 11.25.0 和 Python 3.11+。安装、角色初始化和启动步骤见 [START_HERE.md](START_HERE.md)。
+**上线前**，确认 CAD 与有限元模型树的「移除模型」「载入模型」、三维重建影像序列的「载入影像」均隐藏。[测试入口与验收要求](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)
 
 ## 历史交付记录
+
+- [2026-12-14 R3](docs/HANDOFF_20261214_CHANGES.md) 使用 `dev-handoff-v3.8-20261214-r3`，完成三维重建工程标注向 CAD 交接、CAD 审核锁定和有限元接收预览。
+
 
 > **开发交付（2026-12-08）**：先读[本次开发交付](docs/HANDOFF_20261208_DEVELOPMENT.md)及[最新四项收尾验收](docs/final-four-20261208/REPORT.md)。分支 `codex/developer-handoff-20261208`，固定Tag `dev-handoff-v3.8-20261208`。本分支禁用自动部署，原机私有数据和登录不随Git上传。
 >

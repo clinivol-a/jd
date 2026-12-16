@@ -2,7 +2,8 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {Alert,Button,InputNumber,Radio,Select,Slider} from 'tdesign-react';
 import {unifiedRequest} from '../business/unifiedClient';
 import type {ImagingIndex,ImagingSeriesIndex} from '../imaging/model';
-import {SliceCanvas,type SourceViewState} from '../reconstruction/SourceImagingViews';
+import {SliceCanvas} from '../reconstruction/SourceImagingViews';
+import type {SliceState as SourceViewState} from '../reconstruction/sourceView';
 import type {CSSProperties,ReactNode} from 'react';
 import type {SourceVolume} from '../reconstruction/sourceImaging.mjs';
 

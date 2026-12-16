@@ -69,14 +69,20 @@ export function useAutomaticReconstruction(taskId:string, volume?:SourceVolume) 
 }
 export type Generation=ReturnType<typeof useAutomaticReconstruction>
 
-export default function AutomaticReconstruction({taskId,volume,generation,engineering,blocked}:{
-  taskId:string; volume:SourceVolume; generation:Generation; engineering?:AnnotationView; blocked?:boolean
+export default function AutomaticReconstruction({taskId,volume,generation,engineering,blocked,onParameterDraft}:{
+  taskId:string; volume:SourceVolume; generation:Generation; engineering?:AnnotationView; blocked?:boolean; onParameterDraft?:(open:boolean)=>void
 }){
   const {model,busy,job,error,failed,generate,retry}=generation
   const [parameters,setParameters]=useState(false),[method,setMethod]=useState('auto'),[threshold,setThreshold]=useState<number>()
+  useEffect(()=>{
+    if(!parameters)return
+    onParameterDraft?.(true)
+    return ()=>onParameterDraft?.(false)
+  },[parameters,onParameterDraft])
   const open=()=>{
-    setMethod(model?.reconstruction?.method||'auto')
-    setThreshold(model?.reconstruction?.threshold)
+    const method=model?.reconstruction?.method,threshold=model?.reconstruction?.threshold
+    setMethod(method&&['auto','bone','outer'].includes(method)?method:'auto')
+    setThreshold(typeof threshold==='number'&&Number.isFinite(threshold)?threshold:undefined)
     setParameters(true)
   }
   return <>

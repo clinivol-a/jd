@@ -1,51 +1,45 @@
-# CliniVol A V3.8 开发入门 · 2026 年 12 月 14 日 R3
+# CliniVol A V3.8 开发入门 · 2026 年 12 月 16 日
 
-本次开发基准为 `dev-handoff-v3.8-20261214-r3`。[对比 12 月 8 日版本](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261208...dev-handoff-v3.8-20261214-r3)可查看完整变更。
+**本次交付**　`codex/developer-handoff-20261216` 的固定标签为 `dev-handoff-v3.8-20261216`。第一次接手请先查[项目进度与交付边界](docs/PROJECT_STATUS.md)、[设计规范总目录](design-system/README.md)和[本次变更与验收清单](docs/HANDOFF_20261216_CHANGES.md)。已有 R3 代码可直接[查看差异](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261214-r3...dev-handoff-v3.8-20261216)。
 
-**第一次接手**　先读[项目进度与交付边界](docs/PROJECT_STATUS.md)，了解从销售建单到医生审核 CAD 的完整流程，以及有限元分析和 3D 打印尚待设计的部分。
+## 获取并核对源码
 
-**已有开发版本**　打开[旧页面改动清单](docs/HANDOFF_20261214_CHANGES.md)，按上次接入的版本对比，逐页核对改动、源码和回归场景。
+```sh
+git clone --branch dev-handoff-v3.8-20261216 https://github.com/clinivol-a/jd.git
+cd jd
+git rev-parse HEAD
+git rev-parse 'dev-handoff-v3.8-20261216^{commit}'
+```
 
-先打开 **[设计规范总目录](design-system/README.md)**。阅读规范不需要安装依赖、登录系统或访问原开发电脑。开发专业工作区时请同时核对[模型树与影像序列](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)、[CAD 交互](design-system/cad-interaction-model-tree-20261211.md)和[成果交接与审核](design-system/professional-handoff-20261211.md)。
+两个提交号应相同。按标签克隆后处于分离头指针状态，修改前先创建自己的分支。已有仓库可先执行 `git fetch origin --tags`，保存本地工作后用 `git switch -c my-dev-1216 dev-handoff-v3.8-20261216` 建立开发分支。
 
-**复测 R3**　按[三维重建与 CAD 标注交接](docs/reconstruction-annotations-20261214.md)核对同一订单的工作模型、审核版本和只读上游标注。旧版成果可能只有 STL，缺少历史标注时不补造数据。
+## 启动前端和本地服务
 
-## 上线前核对
+建议使用 Node.js 24、pnpm 11.25.0 和 Python 3.12。影像与有限元依赖安装在不同虚拟环境。升级 R3 工作副本也请补装有限元环境。系统依赖和中文报告字体见[有限元运行说明](docs/fea-20261214.md)。
+
+```sh
+pnpm install --frozen-lockfile
+CV_IMAGING_BASE_PYTHON=python3.12 pnpm imaging:setup
+CV_FEA_BASE_PYTHON=python3.12 pnpm fea:setup
+node scripts/check-design-docs.mjs
+CV_DEV_PORT=5278 CV_AUTH_PORT=5279 pnpm admin:dev
+```
+
+打开[本地工作台](http://127.0.0.1:5278/)。`pnpm dev` 仅启动前端。首次运行使用本机新建的运行数据，账号初始化见[安装与完整启动](docs/HANDOFF_20261208_DEVELOPMENT.md#安装与完整启动)，端口和 Python 版本沿用上方配置。请勿提交本地凭据、会话、业务库或影像。规范链接检查依赖 Git 索引。
+
+## 首次联调与上线核对
+
+先用同一隔离订单核对[三维重建标注与 CAD](docs/reconstruction-annotations-20261214.md)、[双端审核](design-system/professional-handoff-20261211.md)和[有限元工作区](design-system/fea-workspace-20261214.md)。正式计算需要获批、封闭、拓扑合格的 CAD 实体。没有上游任务的独立工程不能代替正式送审。
 
 | 工具栏 | 仅供本地测试，正式版不显示 | 正式版从左到右 |
 | --- | --- | --- |
 | CAD · 模型树 | 移除模型（删除模型）、载入模型 | 搜索、收起 |
 | 三维重建 · 影像序列 | 载入影像 | 搜索、收起 |
+| 有限元分析 · 模型树 | 移除模型、载入模型 | 搜索、收起 |
 
-验收时使用生产构建，检查两个工具栏。各角色均不显示上述三个测试入口。详见[正式版验收要求](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)。
+验收时使用生产构建，确认各角色均不显示上述测试入口。有限元开发环境支持[独立载入 STL](design-system/fea-workspace-20261214.md#本地载入模型)。详见[正式版验收要求](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)。
 
-## 获取这次交付
-
-使用源码 ZIP 时，解压后直接阅读规范并进入下方启动步骤。Git 版本核对和规范索引检查需要仓库元数据。
-
-```sh
-git clone --branch dev-handoff-v3.8-20261214-r3 https://github.com/clinivol-a/jd.git
-cd jd
-git rev-parse HEAD
-git rev-parse 'dev-handoff-v3.8-20261214-r3^{commit}'
-node scripts/check-design-docs.mjs
-```
-
-两个提交号应相同。按标签克隆后处于分离头指针状态，开始修改前请创建自己的开发分支。已有工作副本可先执行 `git fetch origin --tags`，保存本地改动后从 `dev-handoff-v3.8-20261214-r3` 创建分支。
-
-## 启动前端和本地服务
-
-使用 Node.js 24、pnpm 11.25.0 和 Python 3.11 或更高版本。推荐 macOS 或 Linux。新增的影像依赖 `scikit-image==0.26.0` 需要 Python 3.11 起，旧版文档中的 3.10 已不适用。进入仓库根目录后执行以下命令。
-
-```sh
-pnpm install --frozen-lockfile
-pnpm imaging:setup
-CV_DEV_PORT=5260 CV_AUTH_PORT=5261 pnpm admin:dev
-```
-
-打开 [本地工作台](http://127.0.0.1:5260/)。`pnpm dev` 只启动前端。首次运行会在本机生成单独的运行数据。账号初始化和影像依赖见[安装与完整启动](docs/HANDOFF_20261208_DEVELOPMENT.md#安装与完整启动)。
-
-这次交付包括专业工作区源码、工程标注与 CAD 联动、批量镂空、视角操作、模型树、跨专业成果交接和 CAD 审核交互。仓库不提供原机业务库、会话、原始影像、私人测试模型或录屏。历史验收报告中标注为本地的附件不随本次交付分发。
+三维重建「文件」菜单的新建影像工程与影像序列标题栏的本地测试入口分别验收。正式环境须关闭本地试算和模拟提交。打印专业操作待设计。
 
 现有的 `scripts/check-design-system.mjs` 会在登录页 `src/auth/AuthPages.tsx` 的图标适配检查处停止。该问题在上次交付时已存在，与上方的规范文档链接检查相互独立。
 

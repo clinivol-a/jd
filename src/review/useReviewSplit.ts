@@ -9,14 +9,21 @@ export function useReviewSplit(enabled:boolean,layoutKey:string){
   const panel=panelRef.current;if(!panel)return {max:280,current:224};
   const size=(selector:string)=>{const el=panel.querySelector(selector);if(!el)return 0;const style=getComputedStyle(el);return el.getBoundingClientRect().height+(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0)};
   const fixed=size('.review-panel-header')+size('.t-alert')+size('.shared-text-review-opinions')+size('.review-spatial-heading')+size('.review-action-dock')+handleSize;
-  const discussion=size('.review-thread>header')+size('.review-composer')+88;
-  return {max:Math.max(minimum,Math.floor(panel.clientHeight-fixed-discussion)),current:listRef.current?.getBoundingClientRect().height||minimum};
+  const controls=size('.review-thread>header')+size('.review-composer');
+  const available=panel.clientHeight-fixed;
+  // Preserve three ordinary issue rows where practical, and keep the composer usable.
+  const messages=Math.max(26,Math.min(88,available-controls-3*minimum));
+  const thread=panel.querySelector('.review-thread');
+  const minThread=thread?parseFloat(getComputedStyle(thread).minHeight)||0:0;
+  const discussion=Math.max(minThread,controls+messages);
+  return {max:Math.max(minimum,Math.floor(available-discussion)),current:listRef.current?.getBoundingClientRect().height||minimum};
  };
  const clamp=(value:number,max:number)=>Math.round(Math.max(minimum,Math.min(max,value)));
  useLayoutEffect(()=>{
   if(!enabled||!panelRef.current)return;
-  const update=()=>{const next=limits();setRange(old=>old.max===next.max&&old.current===next.current?old:next);setHeight(current=>current===null?(next.current>next.max?next.max:null):clamp(current,next.max))};
+  const update=()=>{const next=limits();setRange(old=>old.max===next.max&&old.current===next.current?old:next);setHeight(current=>current===null?null:clamp(current,next.max))};
   const observer=new ResizeObserver(update);observer.observe(panelRef.current);
+  if(listRef.current)observer.observe(listRef.current);
   for(const selector of ['.review-panel-header','.shared-text-review-opinions','.review-spatial-heading','.review-thread>header','.review-composer','.review-action-dock']){const el=panelRef.current.querySelector(selector);if(el)observer.observe(el)}
   update();return()=>observer.disconnect();
  },[enabled,layoutKey]);
@@ -30,6 +37,8 @@ export function useReviewSplit(enabled:boolean,layoutKey:string){
   const next=limits(),value=height??next.current,keys:Record<string,number>={ArrowUp:value-16,ArrowDown:value+16,Home:minimum,End:next.max};
   if(event.key in keys){event.preventDefault();setHeight(clamp(keys[event.key],next.max))}
  };
- const listStyle:CSSProperties|undefined=enabled&&height!==null?{height,flex:`0 0 ${height}px`,maxHeight:'none'}:undefined;
+ const listStyle:CSSProperties|undefined=!enabled?undefined:height===null
+  ? {flexShrink:0,maxHeight:Math.min(280,range.max)}
+  : {height,flex:`0 0 ${height}px`,maxHeight:'none'};
  return {panelRef,listRef,listStyle,resizing,resizerProps:{role:'separator' as const,'aria-label':'调整意见列表和讨论区域高度','aria-orientation':'horizontal' as const,'aria-valuemin':minimum,'aria-valuemax':range.max,'aria-valuenow':Math.round(height??range.current),tabIndex:0,onPointerDown,onPointerMove,onPointerUp:stop,onPointerCancel:stop,onLostPointerCapture:stop,onKeyDown}};
 }

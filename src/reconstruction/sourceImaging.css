@@ -1,8 +1,5 @@
 .source-imaging-views { display:flex; flex-direction:column; min-width:0; min-height:0; }
 .source-imaging-views .view-grid { flex:1; min-height:0; }
-/* Placement covers each viewport, including image margins and OrbitControls canvases. */
-.review-placing .source-imaging-views .medical-view { cursor:crosshair; }
-.review-placing .source-imaging-views .medical-view canvas { cursor:crosshair !important; }
 .source-imaging-views .view-info { bottom:50px; }
 .source-canvas-area { position:absolute; inset:36px 12px 44px; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; container-type:size; }
 .source-slice-canvas { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; image-rendering:auto; }
@@ -32,3 +29,8 @@
 .reconstruction-model-container { position:absolute; inset:0; }
 
 .source-imaging-views .reconstruction-model-container .professional-result-view{bottom:36px}
+.source-filter-fields { display:grid; gap:16px; }
+.source-filter-fields > div { display:grid; gap:8px; }
+.source-filter-fields > span { color:var(--td-text-color-secondary); }
+.source-filter-actions { display:flex; align-items:center; gap:8px; }
+.source-filter-actions > :first-child { margin-right:auto; }

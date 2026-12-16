@@ -1,7 +1,8 @@
+import {assertFeaSnapshot} from './feaArchive.mjs';
 import {simulationEnabled} from './simulation.mjs';
 import {storedFile,stlModel} from './files.mjs';
 import {doctorIdentity,doctorOrder,reviewResponsibility} from '../doctor/access.mjs';
-import {assertReconstructionSnapshot,formalArtifact} from './formalResults.mjs';
+import {assertReconstructionSnapshot,formalArtifact,taskArtifact} from './formalResults.mjs';
 import {taskDesignAllowed} from './designAccess.mjs';
 import {activateDownstreamTasks} from './taskActivation.mjs';
 import {cadPreview} from './cadResults.mjs';
@@ -45,14 +46,28 @@ export function reviewerSnapshot(service,actor){
  const directory=service.directoryProvider(),artifacts=service.state.artifacts.filter(a=>a.reviewerId===actor.id).filter(a=>{try{requireReviewer(service,actor,a);return true}catch{return false}}),ids=new Set(artifacts.map(a=>a.orderId));
  return {artifacts:artifacts.map(a=>{const t=service.state.tasks.find(t=>t.id===a.taskId),o=service.state.orders.find(o=>o.id===a.orderId);return {...clone(a),revision:a.revision||1,stage:t.stage,taskStatus:t.status,businessNo:o.businessNo,orderName:o.name,patientName:o.patientName,hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',orderDueDate:o.confirmedDeliveryDate,taskDueDate:t.plannedDate,requirements:o.designRequirements||o.clinicalRequirements||o.requirements||'',materials:clone(o.materials||[]),workNotes:t.workNotes||''};}),events:clone(service.state.events.filter(e=>ids.has(e.orderId)&&artifacts.some(a=>a.id===e.resultId&&a.version===e.resultVersion))),asOf:new Date(service.now()).toISOString()};
 }
+// A reassigned reviewer may read a returned FEA snapshot only while reviewing
+// a later submission of this exact task. Decisions still require the original
+// artifact's own assignment and pending status.
+export function pendingFeaRevision(state,t,a){
+ if(!a.fea||t.stage!==2||t.status!=='待审核'||a.reviewStatus!=='审核退回'||a.locked||
+   a.taskId!==t.id||a.orderId!==t.orderId||a.projectId!==t.projectId)return;
+ const ref=t.review.at(-1);
+ const latest=ref&&taskArtifact(state,t,{id:ref.submissionId,version:ref.version});
+ if(!latest?.fea||latest.locked||latest.reviewStatus!=='待审核'||latest.reviewerIssue||
+   latest.reviewerId!==t.reviewerId||latest.id===a.id||latest.version===a.version)return;
+ if(state.events.some(e=>e.type==='review-return'&&e.orderId===t.orderId&&e.taskId===t.id&&e.resultId===a.id&&e.resultVersion===a.version))return latest;
+}
 function authorizedResult(service,actor,id,version){
  service.reload();const a=service.state.artifacts.find(a=>a.id===id&&a.version===version),t=service.state.tasks.find(t=>t.id===a?.taskId);if(!a||!t)fail('成果不存在。',404);
+ const pending=pendingFeaRevision(service.state,t,a);
+ const grant=pending?.reviewerId===actor.id?pending:a;
  if(actor.role==='doctor'){
   doctorOrder(service,actor,a.orderId);
   const ownHistory=service.state.events.some(e=>e.actorId===actor.id&&e.resultId===a.id&&e.resultVersion===a.version&&['review-pass','review-return'].includes(e.type));
-  if(!(a.locked&&a.reviewStatus==='审核通过')&&!ownHistory)requireReviewer(service,actor,a);
+  if(!(a.locked&&a.reviewStatus==='审核通过')&&!ownHistory)requireReviewer(service,actor,grant);
  }
- else if(actor.permissions?.includes('professional:review'))requireReviewer(service,actor,a);
+ else if(actor.permissions?.includes('professional:review'))requireReviewer(service,actor,grant);
  else if(actor.role==='designer'){
   service.actor(actor,'designer','projects:own');const owns=service.state.tasks.some(own=>own.projectId===t.projectId&&own.orderId===t.orderId&&own.assignee===actor.id&&
    (own.status==='已完成'||taskDesignAllowed(service,actor,own))&&
@@ -90,13 +105,17 @@ export function reviewResult(service,actor,input,authentication){
   service.version({version:a.revision||1},version);
   if(a.locked||a.reviewStatus!=='待审核'||t.status!=='待审核'||t.review.at(-1)?.submissionId!==a.id)fail('成果已更新，请刷新后审核。',409);
   if(a.simulated&&!simulationEnabled(service))fail('模拟成果仅供联调环境审核。',403);
-  if(result==='approved'){assertReconstructionSnapshot(a);if(!a.fileId)fail('请先补充可核验的成果文件。',422);const file=storedFile(service,a.fileId);if(t.stage===0&&file.row.type!=='model/stl')fail('三维重建成果不是可用于下游设计的STL模型，请退回设计师重新提交。',422);if(file.row.taskId!==t.id||file.row.orderId!==t.orderId||t.orderId!==a.orderId||t.projectId!==a.projectId||file.row.sha256!==a.fileHash)fail('成果文件校验失败。',409);if(a.cad)cadPreview(service,a);if(a.cad&&(service.state.reviewComments||[]).some(c=>c.taskId===t.id&&c.anchor&&['待修改','审核退回','已修改 · 待复核'].includes(c.status)))fail('请先复核并确认当前任务尚未完成的空间意见。',409);}
+  if(result==='approved'){assertReconstructionSnapshot(a);if(!a.fileId)fail('请先补充可核验的成果文件。',422);const file=storedFile(service,a.fileId);if(t.stage===0&&file.row.type!=='model/stl')fail('三维重建成果不是可用于下游设计的STL模型，请退回设计师重新提交。',422);if(file.row.taskId!==t.id||file.row.orderId!==t.orderId||t.orderId!==a.orderId||t.projectId!==a.projectId||file.row.sha256!==a.fileHash)fail('成果文件校验失败。',409);if(a.cad)cadPreview(service,a);if(a.fea)assertFeaSnapshot(service,a);if((a.cad||a.fea)&&(service.state.reviewComments||[]).some(c=>c.taskId===t.id&&c.anchor&&['待修改','审核退回','已修改 · 待复核'].includes(c.status)))fail('请先复核并确认当前任务尚未完成的空间意见。',409);}
   const responsibility=reviewResponsibility(service,actor,a,input,authentication);
   const at=new Date(service.now()).toISOString(),before=clone(a);
   a.reviewResponsibility=clone(responsibility);
   a.reviewStatus=result==='approved'?'审核通过':'审核退回';a.reviewedAt=at;a.reviewerId=actor.id;a.reviewerName=actor.name;a.revision=(a.revision||1)+1;
   if(result==='approved'){a.locked=true;a.lockedAt=at;a.lockedBy=actor.id;a.lockOrigin='professional-review';t.approvedModel={id:a.id,name:a.name||'专业成果',version:a.version,format:a.format,approvedAt:at,approvedBy:actor.id,...(a.simulated?{simulated:true,submissionKind:'simulation'}:{}),approver:{id:actor.id,name:actor.name,role:actor.role==='doctor'?'医生':'专业审核人'}};}
   t.status=result==='approved'?'已完成':'审核退回';t.version++;t.updatedAt=at;t.review.push({time:at,actor:actor.name,status:a.reviewStatus,note:note||(result==='approved'?'审核通过':''),version:a.version,submissionId:a.id,reviewerIdentity:{id:actor.id,name:actor.name,role:actor.role==='doctor'?'医生':'专业审核人',...responsibility}});
+  if(result==='returned'&&a.fea){
+    const p=service.state.feaProjects?.find(p=>p.taskId===t.id);
+    if(p){p.revision++;p.updatedAt=at}
+  }
   if(result==='approved')activateDownstreamTasks(service.state,t,at);
   o.status=service.state.tasks.filter(row=>row.orderId===o.id).every(row=>row.status==='已完成')?'已完成':'处理中';o.version++;o.updated=at;
   const event=service.event(actor,o,result==='approved'?'专业成果审核通过':'专业成果审核退回',type,{taskId:t.id,resultId:a.id,resultVersion:a.version,submissionId:a.id,version:a.version,reason:note,...responsibility,before,after:clone(a)});

@@ -94,3 +94,9 @@ ViewCube是由真实相机状态驱动的视图几何，不属于24px工具Icon�
 
 
 **2026-12-11 CAD 交互与模型树最终补充：** 执行[鼠标、浮动面板与订单 Tab 规范](cad-interaction-model-tree-20261211.md)。右键旋转/中键平移；视图移入 B 区七项；工具面板标题可拖动；专业 Tab 同时仅一个订单；移除独立建模历史 UI；透气孔与固定带槽分组区分。本条覆盖前文同项冲突，未涉及的专业功能与业务约束保持。
+
+## 三维重建专业工具栏（2026-12-16）
+
+- 顶部按文件、重建、视图、图像、分割排列。分割用三块彼此留白的区域表达组织分区，去掉外框。[分类实图](../docs/reconstruction-mask-icons-20261216/segmentation-category.png) · [分割图标](../docs/reconstruction-mask-icons-20261216/segmentation-symbol.png)
+- 新建、过滤、编辑、3D 擦除、分离、拆分、阴影和体积统计共用蒙版轮廓，分别叠加操作符号，轮廓与笔画之间留白。AI 辅助分割和 AI 分割保留星形标志，用选点工具与分区区分。应用筛选器采用应用格与漏斗，四角信息显隐采用眼睛和四角短线。
+- 按工具栏实际 20 px 尺寸核对笔画，并检查浅色、深色、悬停、选中、禁用及窄屏「更多」状态。[图标对照](../docs/reconstruction-mask-icons-20261216/mask-icons.png) · [专业图标实现](../src/design-system/MedicalToolIcon.tsx)

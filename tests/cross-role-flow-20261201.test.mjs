@@ -1,3 +1,4 @@
+import {axialConfig} from './helpers/feaFixture.mjs';
 import{cadFixture}from'./helpers/cadDeliveryFixture.mjs';
 import{createHash}from'node:crypto';
 import {spawnSync} from 'node:child_process';
@@ -94,6 +95,39 @@ test('cookie sessions carry a new uploaded order through reassignment, full allo
     fields={fileId:model.fileId,annotationRevision:model.annotationRevision};
    }else if(stage===1){
     fields=cadFixture(admin.shared,auth.accounts.find(a=>a.id==='LEADER-E-CAD'),tasks()[stage]);
+   }else if(stage===2){
+    // Reuse the exact approved tetrahedron, not the standalone STL uploaded above.
+    assert.equal((await designer(path+'task',payload(fields))).status,422);
+    const config=axialConfig();
+    config.supports[0].faces=[0];
+    config.loads[0].faces=[3];
+    const q='?'+new URLSearchParams({taskId:tid});
+    let revision=0;
+    for(const action of ['check','mesh','solve','report']){
+     if(action==='mesh'){
+      const saved=await designer(path+'fea-save',{taskId:tid,revision,config});
+      assert.equal(saved.status,200,JSON.stringify(saved.body));
+      revision=saved.body.revision;
+     }
+     const start=await designer(path+'fea-run',{taskId:tid,revision,action});
+     assert.equal(start.status,200,JSON.stringify(start.body));
+     const until=Date.now()+125000;
+     let job;
+     do{
+      await new Promise(resolve=>setTimeout(resolve,50));
+      const status=await designer(path+'fea-status'+q);
+      assert.equal(status.status,200);
+      job=status.body.job;
+     }while(['preparing','running'].includes(job.status)&&Date.now()<until);
+     assert.equal(job.id,start.body.job.id);
+     assert.equal(job.status,'completed',job.error);
+     const current=await designer(path+'fea-project'+q);
+     assert.equal(current.status,200);
+     revision=current.body.revision;
+    }
+    const submitted=await designer(path+'fea-submit',{...payload({}),revision});
+    assert.equal(submitted.status,200,JSON.stringify(submitted.body));
+    return admin.shared.state.artifacts.filter(a=>a.taskId===tid).at(-1);
    }
    const s=await designer(path+(stage===0?'reconstruction-submit':'task'),payload(fields));
    assert.equal(s.status,200,JSON.stringify(s.body));
@@ -106,7 +140,17 @@ test('cookie sessions carry a new uploaded order through reassignment, full allo
   assert.equal((await management(path+'review-result',{id:artifact.id,resultVersion:artifact.version,version:artifact.revision,result:'approved'})).status,403);
   assert.equal((await sales(path+'result-file?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).status,403);
   assert((await reviewer(path+'reviewer')).body.artifacts.some(a=>a.id===artifact.id&&a.orderId===id&&a.businessNo===businessNo));
-  assert.equal((await reviewer(path+'result-preview?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).body.model.positions.length,stage===0?artifact.reconstruction.triangles*9:stage===1?36:9);
+  const preview=(await reviewer(path+'result-preview?'+new URLSearchParams({resultId:artifact.id,version:artifact.version}))).body;
+  if(stage===2){
+   assert.equal(preview.file.type,'application/pdf');
+   assert.equal(preview.artifact.isFea,true);
+   const q=new URLSearchParams({taskId:tid,resultId:artifact.id,version:artifact.version});
+   const analysis=(await reviewer(path+'fea-project?'+q)).body;
+   assert(analysis.solution.maxStress>0);
+   assert.equal(analysis.objects[0].model.positions.length,36);
+   assert.equal((await reviewer(path+'fea-file?kind=report&'+q)).body.subarray(0,5).toString(),'%PDF-');
+   assert.equal((await reviewer(path+'fea-file?kind=data&'+q)).body.solution.maxStress,analysis.solution.maxStress);
+  }else assert.equal(preview.model.positions.length,stage===0?artifact.reconstruction.triangles*9:stage===1?36:9);
   if(stage===0){
    const returned=await reviewer(path+'review-result',{id:artifact.id,resultVersion:artifact.version,version:artifact.revision,result:'returned',reason:'请修改边界并重新提交。'});assert.equal(returned.status,200,JSON.stringify(returned.body));
    const old=structuredClone(admin.shared.state.artifacts.find(a=>a.id===artifact.id));

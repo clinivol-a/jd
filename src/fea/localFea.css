@@ -1,0 +1,55 @@
+.fea-import-host {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.fea-import-host > .fea-editor,
+.fea-import-host > .fea-loading {
+  flex: 1;
+  min-height: 0;
+}
+.fea-import-alert {
+  flex: none;
+  margin: 16px;
+}
+.fea-import-busy {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  background: color-mix(in srgb, var(--td-bg-color-container) 84%, transparent);
+  cursor: progress;
+}
+.cad-editor.fea-local-empty {
+  grid-template-rows: minmax(0, 1fr) 32px;
+}
+.fea-local-empty .cad-status-right {
+  grid-column: 3;
+}
+.fea-local-body {
+  display: flex;
+  min-height: 0;
+}
+.fea-local-body .cad-tree-panel {
+  width: 224px;
+  border-right: 1px solid var(--td-border-level-1-color);
+}
+.fea-local-body .fea-tree-empty {
+  margin: 18px;
+}
+.fea-local-picker {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: var(--td-font-body-small);
+  color: var(--td-text-color-secondary);
+}

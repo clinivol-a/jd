@@ -20,7 +20,7 @@ import {cadLocalStorage,readCadLocalModel} from './cadLocalModel'
 import type {CadLocalModel} from './cadLocalModel'
 import {emptyCadMeasure} from './CadMeasurements'
 import type {CadMeasureState} from './CadMeasurements'
-import type {ReviewPresentation} from '../review/types';
+import type {ReviewPresentation,SpatialReview} from '../review/types';
 import {readCadReference,readCadReview,cadSceneIssue,type CadReviewData,type CadAnnotation} from './cadLoading'
 import {annotationAt, AnnotationOverlay} from './AnnotationOverlay'
 import {annotationDisplay, annotationInfo, CadUpstreamAnnotations, type AnnotationVisibility} from './CadUpstreamAnnotations'
@@ -36,7 +36,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Alert, Button, Dialog, Dropdown, Empty, Input, MessagePlugin, Select, Slider, Tooltip } from 'tdesign-react'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, DeleteIcon, FolderIcon, ListDemandIcon, SearchIcon, ViewListIcon } from '../design-system/tdesign'
-import WorkspaceTaskActions from '../WorkspaceTaskActions'
+import { historicalResultLabel } from '../review/submissionDisplay'
+import WorkspaceTaskActions, { HistoricalResultTag } from '../WorkspaceTaskActions'
 import ObjectStateIcon from '../ObjectStateIcon'
 import { useCadPanels } from './useCadPanels'
 import { useCadHistory } from './useCadHistory'
@@ -50,7 +51,7 @@ import { CadScene } from './CadScene'
 import CadCommandParameters from './CadCommandParameters'
 import { closedSketches, initialCommandParams, isExtendedCommand, prepareCadCommand } from './cadCommands'
 import { transformCadObject } from './cadTransforms'
-import { cadAsset, newCadId, readCadProject, saveCadProject, cadProjectContent } from './cadProject'
+import { cadAsset, initialCadProject, newCadId, readCadProject, saveCadProject, cadProjectContent } from './cadProject'
 import CadIcon from './CadIcon'
 import CadToolbarTools from './CadToolbarTools'
 import type { CadMetrics, CadObject, CadPreview, CadSketch, CadProject, CadFeature } from './cadProject'
@@ -70,8 +71,14 @@ import './cad.css'
 
 type CadTask = CadTaskContext & { version?:number;cadDelivery?:CadDelivery; surgery?:string; simulationSubmission?:boolean;sharedBusiness?: boolean; upstreamApproved?: boolean; catalogDemo?: boolean; dataOrigin?: 'demo'|'production'; id: string; title: string; patient: string; orderNo: string; status: string; approvedModel?: { id: string; name: string; version: string; format?: string } }
 type ReviewSummary = { id: string; title: string; unread: boolean; position: { x: number; y: number } }
-type ReviewBridge = { selectedId: string | null; onSelect: (id: string) => void; onClose: () => void; onSubmit: () => void; syncState: 'synced' | 'syncing' | 'failed'; syncedAt: string; onQueueSync: () => void }
-type Props = { submissionRequest?:number;reviewPresentation?:ReviewPresentation;onToggleReviewPanel?:()=>void;reviewOpinionCount?:number;reviewAvailable?:boolean; task: CadTask; onBack: () => void; onSubmit: () => void; onSubmitSalesperson: () => void; comments: ReviewSummary[]; reviewFocus: { taskId: string; commentId?: string } | null; onReviewFocusConsumed: () => void; renderReviewPanel: (bridge: ReviewBridge) => ReactNode }
+type ReviewBridge = { editing:boolean; selectedId: string | null; onSelect: (id: string) => void; onClose: () => void; onSubmit: () => void; syncState: 'synced' | 'syncing' | 'failed'; syncedAt: string; onQueueSync: () => void }
+type DesignerFeedback = {
+  snapshot?: {id:string;data:CadReviewData}
+  spatial?: SpatialReview
+  close:()=>void
+  leave:()=>void
+}
+type Props = { feedback?:DesignerFeedback; submissionRequest?:number;reviewPresentation?:ReviewPresentation;onToggleReviewPanel?:()=>void;reviewOpinionCount?:number;reviewAvailable?:boolean; task: CadTask; onBack: () => void; onSubmit: () => void; onSubmitSalesperson: () => void; comments: ReviewSummary[]; reviewFocus: { taskId: string; commentId?: string } | null; onReviewFocusConsumed: () => void; renderReviewPanel: (bridge: ReviewBridge) => ReactNode }
 const featureTools = new Set(['拉伸', '孔', '圆角', '移动', '旋转对象', '缩放对象', '镜像'])
 function Field({ label, children }: { label: string; children: ReactNode }) { return <div className="cad-field" role="group" aria-label={label}><span>{label}</span><div>{children}</div></div> }
 function PropertyGroup({title,children,action}:{title:string;children:ReactNode;action?:ReactNode}) {
@@ -96,10 +103,17 @@ export default function CadWorkspace(props:Props){
  const key=JSON.stringify([user?.id,props.task.id,localModel?.hash || [input?.id,input?.version,input?.fileHash]])
  return <CadWorkspaceInner key={key} {...props} localModel={localModel} onLocalModelChange={setLocalModel}/>
 }
-function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,reviewPresentation,onToggleReviewPanel,reviewOpinionCount,reviewAvailable=false, task, onSubmit, onSubmitSalesperson, comments, reviewFocus, onReviewFocusConsumed, renderReviewPanel }: Props & {localModel:CadLocalModel|null;onLocalModelChange:(model:CadLocalModel|null)=>void}) {
+function CadWorkspaceInner({ feedback,localModel,onLocalModelChange,submissionRequest,reviewPresentation,onToggleReviewPanel,reviewOpinionCount,reviewAvailable=false, task, onSubmit, onSubmitSalesperson, comments, reviewFocus, onReviewFocusConsumed, renderReviewPanel }: Props & {localModel:CadLocalModel|null;onLocalModelChange:(model:CadLocalModel|null)=>void}) {
   const {user}=useAuth()
+  const doctorReview=!!reviewPresentation&&user?.role==='doctor'
   const [reviewData,setReviewData]=useState<CadReviewData|null>(null)
-  const [delivery,setDelivery]=useState<CadDelivery|undefined>(task.cadDelivery)
+  const [workingDelivery,setDelivery]=useState<CadDelivery|undefined>(task.cadDelivery)
+  const located=localModel?undefined:feedback?.snapshot
+  const delivery:CadDelivery|undefined=located?{
+    id:located.id,version:located.data.version,reviewStatus:located.data.reviewStatus,
+    locked:located.data.locked,objects:located.data.objects,
+  }:workingDelivery
+  const spatial=reviewPresentation?.spatial||(!localModel?feedback?.spatial:undefined)
   const [submissionProject,setSubmissionProject]=useState<CadProject|null>(null)
   const [justSubmitted,setJustSubmitted]=useState(false)
   useEffect(()=>{if(task.cadDelivery)setDelivery(task.cadDelivery)},[task.cadDelivery])
@@ -136,7 +150,20 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   const [transition,setTransition]=useState<(()=>void)|null>(null)
   const surfaceRef=useRef(surface);surfaceRef.current=surface
 
-  const reviewProject=()=>reviewData?{...structuredClone(reviewData.project),camera:undefined,version:reviewData.version,selectedId:reviewData.submittedIds[0]||null,objects:reviewData.project.objects.map(o=>({...o,locked:true,visible:reviewData.submittedIds.includes(o.id)}))}:({schema:1 as const,taskId:task.id,upstreamModelId:reviewPresentation!.result.id,upstreamVersion:reviewPresentation!.result.version,version:reviewPresentation!.result.version,savedAt:null,selectedId:'jaw',objects:[{id:'jaw',name:reviewPresentation!.result.name||'CAD设计',kind:'reference' as const,visible:true,locked:true,color:'#dfd1b7',opacity:1,material:'STL',position:[0,0,0] as [number,number,number],fillet:0,holes:[]}],sketches:[],features:[]});
+  const reviewProject=(data=reviewData):CadProject=>{
+    if(data){
+      const snapshot=structuredClone(data.project)
+      // Older submissions may store only the upstream reference ID and name.
+      const reference=doctorReview?initialCadProject(task.id,snapshot.upstreamModelId,snapshot.upstreamVersion).objects[0]:undefined
+      snapshot.objects=snapshot.objects.map(o=>({
+        ...(reference&&o.kind==='reference'?reference:{}),...o,locked:true,visible:data.submittedIds.includes(o.id),
+      }))
+      return {...snapshot,camera:undefined,version:data.version,selectedId:data.submittedIds[0]||null}
+    }
+    return ({schema:1 as const,taskId:task.id,upstreamModelId:reviewPresentation!.result.id,upstreamVersion:reviewPresentation!.result.version,version:reviewPresentation!.result.version,savedAt:null,selectedId:'jaw',objects:[{id:'jaw',name:reviewPresentation!.result.name||'CAD设计',kind:'reference' as const,visible:true,locked:true,color:'#dfd1b7',opacity:1,material:'STL',position:[0,0,0] as [number,number,number],fillet:0,holes:[]}],sketches:[],features:[]});
+  }
+  // Only the renderer sees the submitted geometry. History and autosave always use the draft.
+  const locatedProject=useMemo(()=>located?reviewProject(located.data):undefined,[located])
   const history = useCadHistory(() => reviewPresentation?reviewProject():(()=>{const saved=readCadProject(task.id, sourceId, sourceVersion,storage);if(!storage.getItem('clinivol-cad-project-'+task.id))saved.objects[0].name=localModel?.name||task.approvedModel?.name||saved.objects[0].name;return saved})())
   const project = history.project; const setProject = history.commit
   const [selectedId, setSelectedId] = useState<string | null>(()=>{const saved=!reviewPresentation&&cadSessionView(user!.id,task.id,sourceId);return saved?saved.selectedId:project.selectedId})
@@ -182,7 +209,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'failed' | 'unchanged'>(project.savedAt?'saved':'unchanged')
   const [savedAt, setSavedAt] = useState(project.savedAt)
   const panels = useCadPanels(Boolean(selectedId))
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  const [collapsed, setCollapsed] = useState<string[]>(doctorReview?['参考模型']:[])
   const [search, setSearch] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [commentsOpen, setCommentsOpen] = useState(false)
@@ -196,7 +223,13 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   const [commandParams, setCommandParams] = useState(initialCommandParams)
   const preparedCommand = useMemo(() => isExtendedCommand(activeTool) ? prepareCadCommand(project, activeTool!, commandParams, true) : { project }, [project,activeTool,commandParams])
   const displayBase = geometryPreview || (preparedCommand.error ? project : preparedCommand.project)
-  const displayProject = useMemo(() => ({ ...displayBase, objects: displayBase.objects.map((object) => ({ ...(['旋转对象', '缩放对象', '镜像'].includes(activeTool ?? '') && object.id === params.targetId && object.kind !== 'reference' && !object.locked ? transformCadObject(object, activeTool!, params.axis, params.angle, params.factor) : object), ...viewPrefs.objects[object.id] })) }), [displayBase, viewPrefs.objects, activeTool, params.targetId, params.axis, params.angle, params.factor])
+  // Keep "show all" and isolation within the submitted objects and their reference.
+  const displayObjects = useMemo(() => {
+    if(!doctorReview||!reviewData)return displayBase.objects
+    const submitted=new Set(reviewData.submittedIds)
+    return displayBase.objects.filter(o=>o.kind==='reference'||submitted.has(o.id))
+  },[displayBase.objects,doctorReview,reviewData])
+  const displayProject = useMemo(() => ({ ...displayBase, objects: displayObjects.map((object) => ({ ...(['旋转对象', '缩放对象', '镜像'].includes(activeTool ?? '') && object.id === params.targetId && object.kind !== 'reference' && !object.locked ? transformCadObject(object, activeTool!, params.axis, params.angle, params.factor) : object), ...viewPrefs.objects[object.id] })) }), [displayBase, displayObjects, viewPrefs.objects, activeTool, params.targetId, params.axis, params.angle, params.factor])
   const [sectionOffset, setSectionOffset] = useState(0)
   const [sectionAxis, setSectionAxis] = useState<'X' | 'Y' | 'Z'>('X')
   const [sectionDirection, setSectionDirection] = useState(1)
@@ -217,7 +250,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   const [reviewPins,setReviewPins]=useState<{id:string;label:string;x:number;y:number;selected:boolean}[]>([]);
   const readOnly = justSubmitted||!!reviewPresentation||!!storageIssue||!!sourceError||!localModel&&(task.status === '待审核' || task.status === '已完成')
   const medicalTool=activeTool?.startsWith('medical:')?medicalToolById.get(activeTool.slice(8)):undefined
-  const selected = displayProject.objects.find((object) => object.id === selectedId)
+  const selected = (locatedProject||displayProject).objects.find((object) => object.id === selectedId)
   const patternLibrary=useMemo(()=>medicalPatterns(project.objects),[project.objects])
   const toolContext=medicalToolContext(loadState==='ready',readOnly,selected,surface)
   const editable = !readOnly && loadState==='ready' && selected && !selected.locked && selected.kind !== 'reference'
@@ -280,7 +313,16 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     const load=async()=>{
       let model:PreviewModel|undefined=localModel?.model
       let annotations:CadAnnotation[]=[], name:string|undefined
-      if(!localModel&&reviewPresentation){const loaded=await readCadReview(reviewPresentation.result,controller.signal);model=loaded.model;if(active){if(loaded.cad){const c=loaded.cad;setReviewData(c);const snapshot={...structuredClone(c.project),camera:undefined,selectedId:c.submittedIds[0]||null,objects:c.project.objects.map(o=>({...o,locked:true,visible:c.submittedIds.includes(o.id)}))};projectRef.current=snapshot;history.reset(snapshot);setSelectedId(snapshot.selectedId);setTreeSelection(snapshot.selectedId?{objectId:snapshot.selectedId,kind:'delivery',version:c.version}:null);setCollapsed(groups=>groups.filter(g=>!['提交成果','最终成果'].includes(g)));setViewPrefs({objects:{},planes:false});setDelivery({id:reviewPresentation.result.id,version:c.version,reviewStatus:c.reviewStatus,locked:c.locked,objects:c.objects})}else{const snapshot=reviewProject();projectRef.current=snapshot;history.reset(snapshot)}}}
+      if(!localModel&&reviewPresentation){const loaded=await readCadReview(reviewPresentation.result,controller.signal);model=loaded.model;if(active){if(loaded.cad){const c=loaded.cad;setReviewData(c);if(doctorReview)name=c.reference.name;const snapshot=reviewProject(c);projectRef.current=snapshot;history.reset(snapshot);setSelectedId(snapshot.selectedId);setTreeSelection(snapshot.selectedId?{objectId:snapshot.selectedId,kind:'delivery',version:c.version}:null);setCollapsed(groups=>groups.filter(g=>!['提交成果','最终成果'].includes(g)));setViewPrefs({objects:{},planes:false});setDelivery({id:reviewPresentation.result.id,version:c.version,reviewStatus:c.reviewStatus,locked:c.locked,objects:c.objects})}else{
+        const snapshot=reviewProject();projectRef.current=snapshot;history.reset(snapshot)
+        if(doctorReview){
+          const result=reviewPresentation.result
+          setReviewData(null)
+          setDelivery({id:result.id,version:result.version,locked:!!result.locked,reviewStatus:result.reviewStatus||task.status,objects:[{objectId:'jaw',name:snapshot.objects[0].name}]})
+          setSelectedId('jaw')
+          setTreeSelection({objectId:'jaw',kind:'delivery',version:result.version})
+        }
+      }}}
       else if(!localModel&&task.cadDelivery&&(task.status==='已完成'||!storage.getItem('clinivol-cad-project-'+task.id))){
         const loaded=await readCadReview(task.cadDelivery,controller.signal,source.reference);model=loaded.model;
         annotations=loaded.annotations;name=loaded.cad?.reference.name
@@ -315,8 +357,23 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   useEffect(()=>{sceneRef.current?.measurements?.activate(measureMode)},[measureMode,loadState]);
   useEffect(()=>{sceneRef.current?.setGrid(grid)},[grid,loadState]);
   useEffect(()=>{sceneRef.current?.setGeometryPick(picking?(point,normal)=>setPicked(previous=>({key:picking,normal,points:['axis','direction','plane'].includes(picking)?[normal]:['path','boundary'].includes(picking)?[...(previous?.key===picking?previous.points:[]),point]:[point]})):null,editingParameters||medicalTool?.target==='design'?selectedId||undefined:'jaw')},[picking,loadState,selectedId,activeTool,editingParameters]);
-  useEffect(()=>{if(reviewPresentation)sceneRef.current?.setReview(reviewPresentation.spatial)},[reviewPresentation?.spatial]);
-  useEffect(()=>{const selected=reviewPresentation?.spatial.marks.find(m=>m.id===reviewPresentation.spatial.selectedId);if(selected){const objectId=selected.anchor.kind==='model'?selected.anchor.objectId:undefined;if(objectId)setViewPrefs(p=>({...p,objects:{...p.objects,[objectId]:{...p.objects[objectId],visible:true}}}));sceneRef.current?.focusReview(selected.anchor)}},[reviewPresentation?.spatial.selectedId,reviewPresentation?.spatial.focusRequest,loadState]);
+  useEffect(()=>{sceneRef.current?.setReview(spatial)},[spatial,loadState])
+  useEffect(()=>{
+    const mark=spatial?.marks.find(m=>m.id===spatial.selectedId)
+    if(!mark||loadState!=='ready')return
+    const objectId=mark.anchor.kind==='model'?mark.anchor.objectId:undefined
+    if(located){
+      const id=objectId||located.data.submittedIds[0]
+      if(id){
+        setSelectedId(id)
+        setTreeSelection({objectId:id,kind:'delivery',version:located.data.version})
+        setTreeInfo(null)
+        setSearch('')
+        setCollapsed(groups=>groups.filter(g=>g!=='提交成果'&&g!=='最终成果'))
+      }
+    }else if(objectId)setViewPrefs(p=>({...p,objects:{...p.objects,[objectId]:{...p.objects[objectId],visible:true}}}))
+    sceneRef.current?.focusReview(mark.anchor)
+  },[spatial?.selectedId,spatial?.focusRequest,loadState,located])
 
   const preview = useMemo<CadPreview | undefined>(() => {
     const sketch = project.sketches.find((item) => item.id === params.sketchId && item.primitives.some((primitive) => ['矩形', '圆'].includes(primitive.kind)))
@@ -326,9 +383,10 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   const highlightedObject=geometryPreview?.selectedId || (treeInfo?.annotationId && !activeTool ? null : selectedId)
   useEffect(() => {
     const draft = sketchDraft ? { ...sketchDraft, primitives: [...sketchDraft.primitives, ...(pendingPoints.length ? [{ kind: sketchTool, points: pendingPoints }] : [])] } : undefined
-    sceneRef.current?.update(reviewPresentation?{...displayProject,sketches:[]}:displayProject, highlightedObject, preview, draft,geometryPreview?.selectedId||undefined)
+    if(locatedProject)sceneRef.current?.update({...locatedProject,sketches:[]},selectedId)
+    else sceneRef.current?.update(reviewPresentation?{...displayProject,sketches:[]}:displayProject, highlightedObject, preview, draft,geometryPreview?.selectedId||undefined)
     setMetrics(selectedId ? sceneRef.current?.metrics(selectedId) ?? null : null)
-  }, [displayProject, selectedId, highlightedObject, preview, sketchDraft, pendingPoints, sketchTool, loadState])
+  }, [locatedProject, displayProject, selectedId, highlightedObject, preview, sketchDraft, pendingPoints, sketchTool, loadState])
   useEffect(() => { sceneRef.current?.setSketchPlane(sketchDraft?.plane ?? null) }, [sketchDraft?.plane])
   useEffect(() => { sceneRef.current?.setSection(activeTool === '截面', sectionOffset, sectionAxis, sectionDirection) }, [activeTool, sectionOffset, sectionAxis, sectionDirection, loadState])
   useEffect(() => {
@@ -349,7 +407,8 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   }
   const selectObject = (id: string | null,nodeKind:'object'|'delivery'=reviewPresentation&&delivery?.objects.some(o=>o.objectId===id)?'delivery':'object') => {
     // Empty viewport clicks are selection gestures, never destructive tool transitions.
-    if(id===null&&activeTool)return
+    if(id===null&&(activeTool||located))return
+    if(nodeKind==='object')feedback?.leave()
     if(id!==selectedId&&medicalTool&&!inspectionTools.has(medicalTool.id)&&!(id==='jaw'&&['source','region'].includes(medicalTool.target))){setTransition(()=>()=>{if(medicalTool.target==='design'){invalidateGeometry();setEditingParameters(null);setPicking(null);setPicked(null)}else{sceneRef.current?.surface?.clear();cancelTool()}setSelectedId(project.objects.some(o=>o.id===id)?id:null);setTreeInfo(null);panels.autoInspect(!!id)});return}
     if(id!==selectedId&&medicalTool&&inspectionTools.has(medicalTool.id))invalidateGeometry();
     setSelectedId(id);setTreeSelection(id?{objectId:id,kind:nodeKind,version:nodeKind==='delivery'?delivery?.version:undefined}:null); setTreeInfo(null); if (isExtendedCommand(activeTool)) setCommandParams((current)=>({...current,targetId:id??''}));if(activeTool&&featureTools.has(activeTool))setParams(current=>({...current,targetId:id||''}))
@@ -359,8 +418,9 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   useEffect(()=>{const previous=cadSessionView(user!.id,task.id,sourceId);setCadSessionView(user!.id,task.id,sourceId,{...previous,selectedId})},[selectedId,task.id,sourceId,user?.id])
   useEffect(()=>{sceneRef.current?.setNavigationOverride(windowZoom)},[windowZoom,loadState])
   selectHandlerRef.current = selectObject
-  const projection=visibleAnnotations.length ? sceneRef.current?.referenceProjection() : undefined
+  const projection=!located&&visibleAnnotations.length ? sceneRef.current?.referenceProjection() : undefined
   const selectAnnotation=(annotation:CadAnnotation)=>{
+    feedback?.leave()
     // Viewing a reference never changes an active design tool's target or draft.
     if(!activeTool)setSelectedId('jaw')
     setTreeInfo(annotationInfo(annotation))
@@ -377,6 +437,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     return true
   }
   const changeObject = (id: string, changes: Partial<CadObject>) => {
+    feedback?.leave()
     const object = project.objects.find((item) => item.id === id)
     if (!object) return
     if(changes.name!==undefined){
@@ -420,6 +481,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     setParams((value) => ({ ...value, targetId: target, sketchId: project.sketches.find((sketch) => sketch.primitives.some((primitive) => ['矩形', '圆'].includes(primitive.kind)))?.id ?? '', x: selected?.position[0] ?? 0, y: selected?.position[1] ?? 0, z: selected?.position[2] ?? 0 }))
   }
   const chooseTool=(tool:string)=>{
+    feedback?.leave()
     const next=tool.startsWith('medical:')?tool.slice(8):'',current=medicalTool?.id
     const replaceRegion=unsavedCadSelection(project,surface,sourceId,sourceVersion)&&(current&&['brush','lasso'].includes(next)&&surface.points.length||next==='contour'&&surface.faces.length&&!surface.points.length)
     const pendingParameters=!!medicalTool&&!['brush','lasso','contour'].includes(medicalTool.id)&&!inspectionTools.has(medicalTool.id)&&tool!==activeTool
@@ -530,7 +592,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     if (activeTool) { void MessagePlugin.warning('请先完成或取消当前操作'); return }
     if(storageIssue||sourceError){void MessagePlugin.warning(storageIssue||sourceError);return}
     if (!persist(true)) { void MessagePlugin.error('工程保存失败，请重试后再提交'); return }
-    if(task.sharedBusiness){setSubmissionProject(structuredClone(projectRef.current));return}
+    if(task.sharedBusiness){feedback?.leave();setCommentsOpen(false);setSubmissionProject(structuredClone(projectRef.current));return}
     onSubmit()
   }
   const submissionRequestSeen=useRef(0)
@@ -544,7 +606,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     if(action==='ruler'){setRuler(v=>!v);return}
     if(action==='coordinate-ruler'){setCoordinateRuler(v=>!v);return}
     if(action==='upstream-annotations'){toggleAnnotation();return}
-    if(action==='show-all'){setViewPrefs(v=>({...v,objects:Object.fromEntries(displayProject.objects.map(o=>[o.id,{...v.objects[o.id],visible:true}]))}));return}
+    if(action==='show-all'){feedback?.leave();setViewPrefs(v=>({...v,objects:Object.fromEntries(displayProject.objects.map(o=>[o.id,{...v.objects[o.id],visible:true}]))}));return}
     if (action === 'fit') { if (!scene.fit()) void MessagePlugin.info('当前没有可见模型') }
     else if (action === 'previous') scene.previousView()
     else if (action === 'projection') scene.setProjection(view.projection === 'orthographic' ? 'perspective' : 'orthographic')
@@ -585,12 +647,14 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     setTransition(()=>apply)
   }
   const openRegion=(region:NonNullable<typeof project.regions>[number])=>{
+    feedback?.leave()
     if(readOnly||loadState!=='ready')return
     if(region.sourceId!==sourceId||region.sourceVersion!==sourceVersion){void MessagePlugin.warning('该选区属于不同的上游成果版本。');return}
     const apply=()=>{cancelTool();setSelectedId('jaw');setTreeInfo(regionInfo(project,region));sceneRef.current?.surface?.restore({...region,error:''});setActiveTool('medical:brush');panels.toggle('right',true)}
     if(activeTool&&!['medical:brush','medical:lasso','medical:contour'].includes(activeTool)||unsavedCadSelection(project,surface,sourceId,sourceVersion))setTransition(()=>apply);else apply()
   }
   const inspectTree = (kind: 'sketch' | 'feature', id: string) => {
+    feedback?.leave()
     if (activeTool) return
     const sketch = project.sketches.find((item) => item.id === id)
     const feature = project.features.find((item) => item.id === id)
@@ -599,6 +663,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     panels.toggle('right', true)
   }
   const openContext = (target: CadMenuTarget) => {
+    feedback?.leave()
     if (activeTool || loadState !== 'ready') return
     if (target.kind === 'object') { setSelectedId(target.id); setTreeInfo(null) }
     setContext(target)
@@ -612,7 +677,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   ] : context.kind === 'plane' ? [{ id: 'inspect', label: '查看属性' }, { id: 'planes', label: (viewPrefs.planeVisibility?.[context.id!] ?? viewPrefs.planes) ? '隐藏参考平面' : '显示参考平面' }] : context.kind !== 'object' ? [{ id: 'inspect', label: '查看属性' }] : [
     { id: 'inspect', label: '查看属性' }, ...(contextEditable&&contextObject?.medical?.patch?[{id:'edit-generation',label:'编辑生成参数'}]:[]), { id: 'visibility', label: contextObject?.visible ? '隐藏' : '显示' }, { id: 'isolate', label: '隔离显示' },
     { id: 'transparent', label: '使之透明' }, { id: 'fitSelected', label: '缩放至选中', disabled: !contextObject?.visible }, { id: 'restoreDisplay', label: '恢复显示状态' },
-    ...(contextObject?.kind === 'reference' ? [] : [{ id: 'appearance', label: '修改外观', disabled: !contextEditable }, { id: 'rename', label: '重命名', disabled: !contextEditable }, { id: 'delete', label: '删除', disabled: !contextEditable, danger: true }, ...(contextEditable ? [{ id: 'move', label: '移动' }, ...(contextObject.kind === 'plate' ? [{ id: 'hole', label: '孔' }, { id: 'fillet', label: '圆角' }] : [])] : [])]),
+    ...(doctorReview || contextObject?.kind === 'reference' ? [] : [{ id: 'appearance', label: '修改外观', disabled: !contextEditable }, { id: 'rename', label: '重命名', disabled: !contextEditable }, { id: 'delete', label: '删除', disabled: !contextEditable, danger: true }, ...(contextEditable ? [{ id: 'move', label: '移动' }, ...(contextObject.kind === 'plate' ? [{ id: 'hole', label: '孔' }, { id: 'fillet', label: '圆角' }] : [])] : [])]),
   ]
   const deleteObject = (id: string | null) => {
     const object = project.objects.find((item) => item.id === id)
@@ -652,6 +717,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     if(measureMode&&mod&&['z','y'].includes(event.key.toLowerCase())){event.preventDefault();if(event.key.toLowerCase()==='y'||event.shiftKey)sceneRef.current?.measurements?.redo();else sceneRef.current?.measurements?.undo();return}
     if(medicalTool&&['brush','lasso','contour'].includes(medicalTool.id)){if(mod&&event.key.toLowerCase()==='z'){event.preventDefault();if(event.shiftKey)sceneRef.current?.surface?.redo();else sceneRef.current?.surface?.undo();return}if(mod&&event.key.toLowerCase()==='y'){event.preventDefault();sceneRef.current?.surface?.redo();return}if(event.key==='Delete'&&medicalTool.id==='contour'){event.preventDefault();sceneRef.current?.surface?.removePoint();return}}
     if (event.key === 'Escape') { if (windowZoom) { setWindowZoom(false); return } if (context) { event.preventDefault(); closeContext() } else cancelTool(); return }
+    if(located&&(event.key==='Delete'||(mod&&['z','y'].includes(event.key.toLowerCase())))){event.preventDefault();return}
     if (mod && ['z', 'y'].includes(event.key.toLowerCase())) {
       event.preventDefault(); if (readOnly) return
       if (modelCommand) { cancelTool(); return }
@@ -684,14 +750,15 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   }
   const treeRows=(objects:CadObject[])=>objects.filter(object=>{
     if(object.id.startsWith('preview-'))return false
+    if(doctorReview)return matches(objectName(object))
     return matches(objectName(object))||project.features.some(feature=>feature.objectId===object.id&&matches(featureName(feature)))||objectFeatureGroups(project,object.id).some(group=>matches(groupName(object.id,group.name)))||object.kind==='reference'&&project.regions?.some(region=>region.sourceId===sourceId&&region.sourceVersion===sourceVersion&&matches(region.name))
   }).map(object=>{
-    const regions=object.kind==='reference'?(project.regions||[]).filter(r=>r.sourceId===sourceId&&r.sourceVersion===sourceVersion&&matches(r.name)):[],groups=objectFeatureGroups(project,object.id),hasChildren=regions.length>0||groups.length>0,expanded=expandedObjects.includes(object.id)||!!search,current=!treeInfo?.annotationId&&selectedId===object.id&&treeSelection?.kind==='object'&&!(treeInfo?.ownerId===object.id&&(treeInfo.regionId||treeInfo.featureId))
+    const regions=object.kind==='reference'?(project.regions||[]).filter(r=>r.sourceId===sourceId&&r.sourceVersion===sourceVersion&&matches(r.name)):[],groups=objectFeatureGroups(project,object.id),hasChildren=!doctorReview&&(regions.length>0||groups.length>0),expanded=expandedObjects.includes(object.id)||!!search,current=!treeInfo?.annotationId&&selectedId===object.id&&treeSelection?.kind==='object'&&!(treeInfo?.ownerId===object.id&&(treeInfo.regionId||treeInfo.featureId))
     return <div className="cad-tree-object" key={object.id}>
     <div data-node-kind="object" data-object-id={object.id} className={`cad-tree-row ${current?'cad-tree-selected':''}`} onDoubleClick={()=>loadState==='ready'&&sceneRef.current?.fit(object.id)} onContextMenu={event=>{event.preventDefault();openContext({id:object.id,kind:'object',source:'tree',x:event.clientX,y:event.clientY})}}>
       {hasChildren?<button className="cad-tree-expand" aria-label={'展开'+objectName(object)+'的特征'} aria-expanded={expanded} onClick={()=>toggleObject(object.id)}>{expanded?<ChevronDownIcon size={16}/>:<ChevronRightIcon size={16}/>}</button>:<span className="cad-tree-expand-slot" aria-hidden="true"/>}
-      <EditableTreeName className="cad-tree-select" name={objectName(object)} prefix={object.kind==='datum'?<CadIcon name="参考几何" size={16}/>:undefined} aria-current={current} onSelect={()=>selectObject(object.id,'object')} onRename={name=>changeObject(object.id,{name})} inputLabel="模型名称"/>
-      <span className="cad-tree-actions"><Tooltip overlayClassName="cad-passive-tooltip" content={object.visible?'隐藏对象':'显示对象'}><button className={!object.visible?'cad-persistent':''} aria-label={`${object.visible?'隐藏':'显示'}${object.name}`} disabled={loadState!=='ready'} onClick={()=>changeObject(object.id,{visible:!object.visible})}><ObjectStateIcon kind="visibility" active={object.visible}/></button></Tooltip><Tooltip overlayClassName="cad-passive-tooltip" content={object.kind==='reference'?'参考模型只读':object.locked?'解锁对象':'锁定对象'}><button className={object.locked?'cad-persistent':''} aria-label={`${object.locked?'解锁':'锁定'}${object.name}`} onClick={()=>changeObject(object.id,{locked:!object.locked})} disabled={readOnly||object.kind==='reference'||loadState!=='ready'}><ObjectStateIcon kind="lock" active={object.locked}/></button></Tooltip></span>
+      <EditableTreeName className="cad-tree-select" name={objectName(object)} prefix={object.kind==='datum'?<CadIcon name="参考几何" size={16}/>:undefined} aria-current={current} onSelect={()=>{if(doctorReview&&!object.visible)changeObject(object.id,{visible:true});selectObject(object.id,'object')}} onRename={doctorReview?undefined:name=>changeObject(object.id,{name})} inputLabel="模型名称"/>
+      <span className="cad-tree-actions"><Tooltip overlayClassName="cad-passive-tooltip" content={object.visible?'隐藏对象':'显示对象'}><button className={!object.visible?'cad-persistent':''} aria-label={`${object.visible?'隐藏':'显示'}${object.name}`} disabled={loadState!=='ready'} onClick={()=>changeObject(object.id,{visible:!object.visible})}><ObjectStateIcon kind="visibility" active={object.visible}/></button></Tooltip>{!doctorReview&&<Tooltip overlayClassName="cad-passive-tooltip" content={object.kind==='reference'?'参考模型只读':object.locked?'解锁对象':'锁定对象'}><button className={object.locked?'cad-persistent':''} aria-label={`${object.locked?'解锁':'锁定'}${object.name}`} onClick={()=>changeObject(object.id,{locked:!object.locked})} disabled={readOnly||object.kind==='reference'||loadState!=='ready'}><ObjectStateIcon kind="lock" active={object.locked}/></button></Tooltip>}</span>
     </div>
     {object.kind==='reference'&&loadState!=='ready'&&<p className="cad-tree-source-state" data-model-state={loadState}>{loadState==='loading'?'加载中':loadIssue?.title||'未就绪'}</p>}
     {hasChildren&&expanded&&<div className="cad-tree-object-features">
@@ -708,8 +775,10 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   </>
   const designObjects=displayProject.objects.filter(object=>object.kind!=='reference')
   const showPlanes=!!sketchDraft||activeTool==='草图'||viewPrefs.planes||Object.values(viewPrefs.planeVisibility||{}).some(Boolean)||project.sketches.length>0
-  const deliveryGroup=delivery?.locked?'最终成果':'提交成果'
-  const treeGroups=['参考模型','设计模型',deliveryGroup]
+  const deliveryGroup=!doctorReview&&delivery?.locked?'最终成果':'提交成果'
+  const treeGroups=doctorReview
+    ? [deliveryGroup,...(reviewData&&displayObjects.some(o=>o.kind==='reference')?['参考模型']:[])]
+    : ['参考模型','设计模型',deliveryGroup]
 
   const metricRows = metrics ? <dl className="cad-values">{metrics.volume!==null&&<div><dt>体积</dt><dd>{metrics.volume.toLocaleString('zh-CN',{maximumFractionDigits:1})} mm³</dd></div>}<div><dt>表面积</dt><dd>{metrics.area.toLocaleString('zh-CN', { maximumFractionDigits: 1 })} mm²</dd></div><div><dt>包围盒尺寸</dt><dd>{metrics.bounds.map((value) => value.toFixed(1)).join(' × ')} mm</dd></div><div><dt>三角面</dt><dd>{metrics.triangles.toLocaleString('zh-CN')}</dd></div><div><dt>网格状态</dt><dd>{metrics.volume===null?'开放或非流形网格':'封闭网格'}</dd></div></dl> : selected?.construction ? <dl className="cad-values"><div><dt>几何类型</dt><dd>{selected.construction.type}</dd></div></dl> : <p className="cad-muted">请选择可见的模型对象</p>
   const commandAlert = measureMode ? <CadToolAlert message={measurement.error} theme="warning" />
@@ -729,31 +798,33 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
   const objectProperties = liveTreeInfo ? <PropertyGroup title={liveTreeInfo.title} action={detailAction}><dl className="cad-values cad-property-values">{liveTreeInfo.fields.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></PropertyGroup> : selected ? <>
     <PropertyGroup title="基本信息">
       <Field label="名称"><Input value={editable?selected.name:objectName(selected)} disabled={!editable} onChange={value=>changeObject(selected.id,{name:String(value)})}/></Field>
-      <Field label="类型"><span>{selected.kind==='reference'?(reviewPresentation?'设计模型 · 只读':'参考网格'):selected.kind==='datum'?'参考几何':selected.kind==='curve'?'空间曲线':'设计实体'}</span></Field>
-      {selected.kind==='reference'&&<Field label="来源"><span>{localModel?'手动载入 STL':reviewPresentation?'审核成果':legacyDemo?'演示参考网格':`上游审核成果 · ${sourceVersion}`}</span></Field>}
-      <Field label="可见性"><Select value={selected.visible?'show':'hide'} options={[{label:'显示',value:'show'},{label:'隐藏',value:'hide'}]} onChange={value=>changeObject(selected.id,{visible:value==='show'})}/></Field>
+      <Field label="类型"><span>{selected.kind==='reference'?(reviewPresentation&&!(doctorReview&&reviewData)?'设计模型':'参考网格'):selected.kind==='datum'?'参考几何':selected.kind==='curve'?'空间曲线':'设计实体'}</span></Field>
+      {selected.kind==='reference'&&<Field label="来源"><span>{localModel?'手动载入 STL':reviewPresentation&&!(doctorReview&&reviewData)?'审核成果':legacyDemo?'演示参考网格':`上游审核成果 · ${sourceVersion}`}</span></Field>}
+      <Field label="可见性"><Select disabled={!!located} value={selected.visible?'show':'hide'} options={[{label:'显示',value:'show'},{label:'隐藏',value:'hide'}]} onChange={value=>changeObject(selected.id,{visible:value==='show'})}/></Field>
       <Field label="颜色"><span className="cad-color-input"><input aria-label="对象颜色" type="color" value={selected.color} disabled={selected.kind!=='reference'&&!editable} onChange={event=>changeObject(selected.id,{color:event.target.value})}/><span>{selected.color.toUpperCase()}</span></span></Field>
       <Field label="透明度"><Slider disabled={selected.kind!=='reference'&&!editable} value={Math.round((1-selected.opacity)*100)} min={0} max={95} onChange={value=>changeObject(selected.id,{opacity:1-Number(value)/100})}/></Field>
     </PropertyGroup>
-    {selected.medical?.patch&&<PropertyGroup title="生成参数" action={<Button tag="button" className="cad-property-edit" variant="text" theme="primary" disabled={!editable||!!activeTool} onClick={()=>editObjectParameters(selected)}>{activeTool?'正在编辑':'编辑生成参数'}</Button>}><dl className="cad-values"><div><dt>厚度</dt><dd>{selected.medical.thickness} mm</dd></div><div><dt>法向偏移</dt><dd>{selected.medical.offset||0} mm</dd></div></dl></PropertyGroup>}
+    {selected.medical?.patch&&<PropertyGroup title="生成参数" action={!doctorReview&&<Button tag="button" className="cad-property-edit" variant="text" theme="primary" disabled={!editable||!!activeTool} onClick={()=>editObjectParameters(selected)}>{activeTool?'正在编辑':'编辑生成参数'}</Button>}><dl className="cad-values"><div><dt>厚度</dt><dd>{selected.medical.thickness} mm</dd></div><div><dt>法向偏移</dt><dd>{selected.medical.offset||0} mm</dd></div></dl></PropertyGroup>}
     <PropertyGroup title="几何信息">{metricRows}{selected.kind==='reference'&&!reviewPresentation&&(localModel||legacyDemo||task.approvedModel?.format==='STL')&&<p className="cad-tool-hint">STL 无单位元数据；当前按 mm 解释。</p>}</PropertyGroup>
     {selected.kind!=='reference'&&selected.material&&!['未指定','钛合金（示例）','树脂（示例）','原始 STL 网格'].includes(selected.material)&&<PropertyGroup title="材料信息"><Field label="材料"><span>{selected.material}</span></Field></PropertyGroup>}
   </> : !activeTool&&!toolStatus?<div className="cad-inspector-empty"><Empty title={<></>} description="选择对象以查看属性"/></div>:null
 
   const toolActions = activeTool && <>{(featureTools.has(activeTool) || isExtendedCommand(activeTool)) ? <><Button variant="outline" onClick={cancelTool}>取消</Button><Button tag="button" theme={activeTool==='删除零件'?'danger':'primary'} disabled={readOnly || Boolean(preparedCommand.error) || (activeTool === '拉伸' && !params.sketchId)} onClick={confirmFeature}>确认{activeTool}</Button></> : activeTool === '草图' && sketchDraft ? <><Button variant="outline" onClick={cancelTool}>取消</Button><Button theme="primary" onClick={finishSketch}>完成草图</Button></> : <Button block variant="outline" onClick={cancelTool}>{['测量','截面','分析','两点距离','三点角度'].includes(activeTool||'') ? '关闭' : '取消操作'}</Button>}</>
   const selectedReview = comments.find((comment) => comment.id === selectedComment)
-  const opinionCount = reviewOpinionCount ?? reviewPresentation?.comments.length ?? comments.length
+  const opinionCount = reviewOpinionCount ?? reviewPresentation?.opinionCount ?? reviewPresentation?.comments.length ?? comments.length
   const opinionsVisible = reviewPresentation ? Boolean(reviewPresentation.panel) : commentsOpen
+  const closeOpinions=()=>{setCommentsOpen(false);feedback?.close()}
   const toggleOpinions = reviewPresentation ? onToggleReviewPanel
-    : !localModel && (reviewAvailable || opinionCount > 0) ? () => setCommentsOpen(value => !value) : undefined
+    : !localModel && (reviewAvailable || opinionCount > 0) ? (commentsOpen ? closeOpinions : () => setCommentsOpen(true)) : undefined
   return <div ref={rootRef} className="cad-editor" data-task-id={task.id}>
-    <div className="cad-toolbar" aria-label="CAD 专业工具栏">
-      <div className="cad-tool-scheme"><span>工具方案</span><Select aria-label="工具方案" placeholder="选择工具方案" value={medicalMenu(schemeId)?schemeId:undefined} options={medicalProjectMenus.map(p=>({label:p.name,value:p.id}))} onChange={id=>changeScheme(String(id))}/></div>
-      <CadToolbarTools upstreamAnnotations={annotations.length?annotationView.enabled:undefined} onStatus={setToolStatus} onStatusLeave={()=>setToolStatus(null)} projectNameId={schemeId} toolContext={toolContext} activeTool={activeTool} sketchMode={Boolean(sketchDraft)} sketchTool={sketchTool} canUndo={measureMode?measurement.canUndo:!readOnly&&(selecting?!!surface.canUndo:history.canUndo&&!modelCommand)} canRedo={measureMode?measurement.canRedo:!readOnly&&(selecting?!!surface.canRedo:history.canRedo&&!modelCommand)} onUndo={()=>{if(measureMode)sceneRef.current?.measurements?.undo();else if(selecting)sceneRef.current?.surface?.undo();else history.undo()}} onRedo={()=>{if(measureMode)sceneRef.current?.measurements?.redo();else if(selecting)sceneRef.current?.surface?.redo();else history.redo()}} onViewAction={viewAction} view={view} windowActive={windowZoom} ruler={ruler} coordinateRuler={coordinateRuler} grid={grid} onChoose={chooseTool} onSketchChoose={(tool) => { setSketchTool(tool); setPendingPoints([]) }} />
+    <div className="cad-toolbar" data-doctor-review={doctorReview} aria-label="CAD 专业工具栏">
+      {!doctorReview&&<div className="cad-tool-scheme"><span>工具方案</span><Select aria-label="工具方案" placeholder="选择工具方案" value={medicalMenu(schemeId)?schemeId:undefined} options={medicalProjectMenus.map(p=>({label:p.name,value:p.id}))} onChange={id=>changeScheme(String(id))}/></div>}
+      <CadToolbarTools doctorReview={doctorReview} upstreamAnnotations={annotations.length?annotationView.enabled:undefined} onStatus={setToolStatus} onStatusLeave={()=>setToolStatus(null)} projectNameId={schemeId} toolContext={toolContext} activeTool={activeTool} sketchMode={Boolean(sketchDraft)} sketchTool={sketchTool} canUndo={measureMode?measurement.canUndo:!located&&!readOnly&&(selecting?!!surface.canUndo:history.canUndo&&!modelCommand)} canRedo={measureMode?measurement.canRedo:!located&&!readOnly&&(selecting?!!surface.canRedo:history.canRedo&&!modelCommand)} onUndo={()=>{if(measureMode)sceneRef.current?.measurements?.undo();else if(selecting)sceneRef.current?.surface?.undo();else history.undo()}} onRedo={()=>{if(measureMode)sceneRef.current?.measurements?.redo();else if(selecting)sceneRef.current?.surface?.redo();else history.redo()}} onViewAction={viewAction} view={view} windowActive={windowZoom} ruler={ruler} coordinateRuler={coordinateRuler} grid={grid} onChoose={chooseTool} onSketchChoose={(tool) => { setSketchTool(tool); setPendingPoints([]) }} />
       {/* Opening a command is UI state: keep the review button mounted and its business availability stable. requestSubmit guards unfinished commands. */}
       <div className="cad-task-actions">
+        {!reviewPresentation&&located&&<HistoricalResultTag label={historicalResultLabel(delivery,workingDelivery)} />}
         {toggleOpinions && <Button className={opinionsVisible ? 'review-opinion-trigger review-opinion-trigger-active' : 'review-opinion-trigger'} variant="text" theme="primary" aria-expanded={opinionsVisible} onClick={toggleOpinions}>
-          <ListDemandIcon size={18} />审核意见 {opinionCount}{comments.some(comment => comment.unread) && <i className="cad-unread" />}
+          <ListDemandIcon size={18} />审核意见{doctorReview&&!opinionCount?'':' '+opinionCount}{comments.some(comment => comment.unread) && <i className="cad-unread" />}
         </Button>}
         {!reviewPresentation&&<WorkspaceTaskActions submitButtonTag="button" saveState={saveState} savedAt={savedAt ?? undefined} readOnly={readOnly} disabled={!!localModel || readOnly || !!activeTool || !task.simulationSubmission&&loadState !== 'ready' || (saveState === 'saving'||saveState === 'failed')} disabledReason={localModel?'手动载入的模型不能提交审核':readOnly ? task.status==='待审核'?'成果已提交审核，暂不可修改':'当前成果已锁定' : activeTool?'请先完成或取消当前操作':saveState === 'failed' ? '工程保存失败，请重试' : ''} onSubmit={requestSubmit} onSubmitSalesperson={onSubmitSalesperson} />}
       </div>
@@ -761,8 +832,8 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
     {saveState==='failed'&&<div className="cad-save-notice" role="alert"><Alert theme="error" title="保存失败" message={<>{saveError}<Button tag="button" variant="text" onClick={()=>persist()}>重试保存</Button></>}/></div>}
     <div ref={panels.bodyRef} className={`cad-body ${panels.resizing ? 'cad-body-resizing' : ''}`} style={{ '--cad-left-width': `${panels.leftWidth}px`, '--cad-right-width': `${panels.rightWidth}px` } as CSSProperties}>
       <aside className="cad-tree-panel" hidden={!panels.layout.leftOpen}><header className="cad-panel-header"><h2>模型树</h2>{!reviewPresentation&&localTestToolsEnabled&&<><Tooltip overlayClassName="cad-passive-tooltip" content="移除模型"><span><ProfessionalPanelAction type="button" aria-label="移除模型" disabled={!localModel||importing} onClick={()=>switchLocalModel(null)}><DeleteIcon size={20}/></ProfessionalPanelAction></span></Tooltip><input hidden ref={importRef} type="file" accept=".stl" aria-label="载入STL模型" onChange={e=>{const file=e.target.files?.[0];if(file)void importModel(file)}}/><Tooltip overlayClassName="cad-passive-tooltip" content={'载入模型'}><ProfessionalPanelAction type="button" aria-label="载入模型" disabled={importing} onClick={()=>importRef.current?.click()}><CadIcon name="载入模型" size={20}/></ProfessionalPanelAction></Tooltip></>}<Tooltip overlayClassName="cad-passive-tooltip" content="搜索"><ProfessionalPanelAction aria-label="搜索模型树" aria-expanded={searchOpen} onClick={toggleSearch}><SearchIcon size={20} /></ProfessionalPanelAction></Tooltip><Tooltip overlayClassName="cad-passive-tooltip" content="收起"><ProfessionalPanelAction aria-label="收起模型树" onClick={() => panels.toggle('left', false)}><ViewListIcon size={20} /></ProfessionalPanelAction></Tooltip></header>{searchOpen && <div className="cad-tree-search"><Input autofocus value={search} onChange={value=>setSearch(String(value))} placeholder="搜索模型与特征" clearable ref={input=>input?.inputElement.setAttribute('aria-label','搜索模型与特征')} onKeydown={(_,context)=>{if(context.e.key==='Escape')toggleSearch()}}/></div>}<div className="cad-tree-scroll">
-        {treeGroups.map(group=><section className="cad-tree-group" key={group}><button className="cad-tree-group-title" onClick={()=>toggleGroup(group)} aria-expanded={!collapsed.includes(group)}><span className="cad-tree-node-icon">{collapsed.includes(group)?<ChevronRightIcon size={16}/>:<ChevronDownIcon size={16}/>}</span>{group===deliveryGroup?<FolderIcon size={20}/>:<CadIcon name={group} size={20}/>}<span>{group}</span>{group===deliveryGroup&&delivery&&<small className="cad-delivery-version">{delivery.version}</small>}</button>{!collapsed.includes(group)&&<div className="cad-tree-children">
-          {group==='参考模型'?referenceRows:group==='设计模型'?<>{treeRows(designObjects)}{showPlanes&&(['XY','XZ','YZ'] as const).filter(plane=>matches(planeName(plane))).map(plane=><EditableTreeName className="cad-tree-history" key={plane} name={planeName(plane)} prefix={<CadIcon name="参考几何" size={16}/>} onSelect={()=>{setTreeInfo({title:planeName(plane),fields:[['类型','默认参考几何'],['平面',plane]]});panels.toggle('right',true)}} onRename={name=>layerNames.rename('plane:'+plane,name)} inputLabel="参考平面名称"/>)}{project.sketches.filter(sketch=>matches(sketchName(sketch))).map(sketch=><EditableTreeName className="cad-tree-history" key={sketch.id} name={sketchName(sketch)} prefix={<CadIcon name="草图" size={16}/>} onSelect={()=>inspectTree('sketch',sketch.id)} onRename={name=>renameSketch(sketch,name)} inputLabel="草图名称"/>)}</>:delivery?<>{delivery.objects.filter(object=>matches(deliveryName(object))).map(object=>{const current=!treeInfo?.annotationId&&treeSelection?.kind==='delivery'&&treeSelection.objectId===object.objectId&&treeSelection.version===delivery.version;return <div className={'cad-tree-row'+(current?' cad-tree-selected':'')} data-node-kind="delivery" data-object-id={object.objectId} data-result-id={delivery.id} data-result-version={delivery.version} key={object.objectId}><span className="cad-tree-expand-slot" aria-hidden="true"/><EditableTreeName className="cad-tree-select" name={deliveryName(object)} aria-current={current} onSelect={()=>{selectObject(object.objectId,'delivery');changeObject(object.objectId,{visible:true})}} onRename={name=>layerNames.rename('result:'+delivery.id+':'+delivery.version+':'+object.objectId,name)} inputLabel="成果名称"/>{delivery.locked&&<span className="cad-tree-actions"><ObjectStateIcon kind="lock" active/></span>}</div>})}</>:<p className="cad-delivery-empty">尚未生成提交成果</p>}
+        {treeGroups.map(group=><section className="cad-tree-group" key={group}><button className="cad-tree-group-title" onClick={()=>toggleGroup(group)} aria-expanded={!collapsed.includes(group)}><span className="cad-tree-node-icon">{collapsed.includes(group)?<ChevronRightIcon size={16}/>:<ChevronDownIcon size={16}/>}</span>{group===deliveryGroup?<FolderIcon size={20}/>:<CadIcon name={group} size={20}/>}<span>{group}</span></button>{!collapsed.includes(group)&&<div className="cad-tree-children">
+          {group==='参考模型'?referenceRows:group==='设计模型'?<>{treeRows(designObjects)}{showPlanes&&(['XY','XZ','YZ'] as const).filter(plane=>matches(planeName(plane))).map(plane=><EditableTreeName className="cad-tree-history" key={plane} name={planeName(plane)} prefix={<CadIcon name="参考几何" size={16}/>} onSelect={()=>{feedback?.leave();setTreeInfo({title:planeName(plane),fields:[['类型','默认参考几何'],['平面',plane]]});panels.toggle('right',true)}} onRename={name=>layerNames.rename('plane:'+plane,name)} inputLabel="参考平面名称"/>)}{project.sketches.filter(sketch=>matches(sketchName(sketch))).map(sketch=><EditableTreeName className="cad-tree-history" key={sketch.id} name={sketchName(sketch)} prefix={<CadIcon name="草图" size={16}/>} onSelect={()=>inspectTree('sketch',sketch.id)} onRename={name=>renameSketch(sketch,name)} inputLabel="草图名称"/>)}</>:delivery?<>{delivery.objects.filter(object=>matches(deliveryName(object))).map(object=>{const current=!treeInfo?.annotationId&&treeSelection?.kind==='delivery'&&treeSelection.objectId===object.objectId&&treeSelection.version===delivery.version;return <div className={'cad-tree-row'+(current?' cad-tree-selected':'')} data-node-kind="delivery" data-object-id={object.objectId} data-result-id={delivery.id} data-result-version={delivery.version} key={object.objectId}><span className="cad-tree-expand-slot" aria-hidden="true"/><EditableTreeName className="cad-tree-select" name={deliveryName(object)} aria-current={current} onSelect={()=>{selectObject(object.objectId,'delivery');if(!located)changeObject(object.objectId,{visible:true})}} onRename={doctorReview?undefined:name=>layerNames.rename('result:'+delivery.id+':'+delivery.version+':'+object.objectId,name)} inputLabel="成果名称"/>{delivery.locked&&<span className="cad-tree-actions"><ObjectStateIcon kind="lock" active/></span>}</div>})}</>:<p className="cad-delivery-empty">尚未生成提交成果</p>}
 
         </div>}</section>)}
       </div></aside>
@@ -773,10 +844,10 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
 
         <CadViewControls disabled={loadState!=='ready'} view={view} taskId={task.id} namedRequest={namedRequest} adapter={{direction:normal=>viewAction('direction:'+normal.join(',')),turn:(direction,degrees)=>viewAction(`turn:${direction}:${degrees}`),beginDrag:()=>sceneRef.current?.beginCubeDrag(),drag:(dx,dy)=>sceneRef.current?.dragCube(dx,dy),endDrag:()=>sceneRef.current?.endCubeDrag()}} onCapture={() => sceneRef.current?.captureView()} onRestore={(camera) => sceneRef.current?.recallView(camera)} />
         {windowZoom && <CadWindowZoom onCancel={() => setWindowZoom(false)} onComplete={(rect) => { sceneRef.current?.zoomWindow(rect); setWindowZoom(false) }} />}
-        {loadState === 'loading' && <div className="cad-load-overlay"><div className="cad-loading-spinner" /><strong>{localModel?'正在载入模型':reviewPresentation?'正在加载审核快照':'正在加载上游审核成果'}</strong>{!reviewPresentation&&<span>{localModel?localModel.name:(task.businessNo||task.orderNo)+' · '+sourceVersion}</span>}</div>}
+        {loadState === 'loading' && <div className="cad-load-overlay"><div className="cad-loading-spinner" /><strong>{localModel?'正在载入模型':reviewPresentation?'正在加载审核快照':'正在加载上游审核成果'}</strong>{!reviewPresentation&&<span>{localModel?localModel.name:(task.businessNo||task.orderNo)}</span>}</div>}
         {(loadState === 'error'||loadState==='not-ready') && <div className="cad-load-overlay" role="status" data-load-code={loadIssue?.code}><strong>{loadIssue?.title||'模型读取失败'}</strong><span>{loadIssue?.detail}</span>{loadIssue?.retryable&&<Button theme="primary" onClick={() => setLoadAttempt(value=>value+1)}>重试加载</Button>}</div>}
         {!reviewPresentation&&selectedReview && commentsOpen && <button className="cad-review-marker" style={{ left: `${selectedReview.position.x}%`, top: `${selectedReview.position.y}%` }} title={selectedReview.title} onClick={() => setSelectedComment(selectedReview.id)}>{String.fromCharCode(65 + comments.indexOf(selectedReview))}</button>}
-        {reviewPresentation&&reviewPins.map(pin=><button key={pin.id} className={'review-marker'+(pin.selected?' is-selected':'')} style={{left:pin.x,top:pin.y}} aria-label={'定位建议 '+pin.label} onClick={()=>reviewPresentation.spatial.onSelect(pin.id)}>{pin.label}</button>)}
+        {spatial&&reviewPins.map(pin=><button key={pin.id} className={'review-marker'+(pin.selected?' is-selected':'')} style={{left:pin.x,top:pin.y}} aria-label={'定位建议 '+pin.label} onClick={()=>spatial.onSelect(pin.id)}>{pin.label}</button>)}
         {coordinateRuler&&coordinates&&<CadCoordinateRulers value={coordinates}/>}
         {ruler&&scale&&<div className="cad-scale" data-millimeters={scale.millimeters} data-pixels-per-mm={scale.pixelsPerMillimeter} title={scale.perspective?'观察目标深度处的参考比例；精确距离请使用测量工具':'当前正交视图比例'} style={{width:scale.pixels}}><span>{scale.label}</span></div>}
         {!panels.layout.leftOpen && <Tooltip overlayClassName="cad-passive-tooltip" content="展开模型树"><button className="cad-inspector-handle cad-tree-handle" aria-label="展开模型树" onClick={() => panels.toggle('left', true)}><ChevronRightIcon size={16} /></button></Tooltip>}
@@ -784,7 +855,7 @@ function CadWorkspaceInner({ localModel,onLocalModelChange,submissionRequest,rev
       </section>
       <div className="panel-resizer cad-panel-resizer cad-resizer-right" hidden={!panels.layout.rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div>
       <aside className="cad-inspector" hidden={!panels.layout.rightOpen}><header className="cad-panel-header"><h2>属性</h2><Tooltip overlayClassName="cad-passive-tooltip" content="收起属性面板"><ProfessionalPanelAction aria-label="收起属性面板" onClick={() => panels.toggle('right', false)}><ViewListIcon size={20} /></ProfessionalPanelAction></Tooltip></header><div className="cad-inspector-scroll">{toolStatus&&!activeTool&&<section className="cad-tool-status" id="cad-tool-status" aria-label="工具状态"><h3>{toolStatus.name}</h3><p>{toolStatus.detail}</p></section>}{objectProperties}</div></aside>
-      {reviewPresentation?reviewPresentation.panel:!localModel&&commentsOpen && renderReviewPanel({ selectedId: selectedComment, onSelect: setSelectedComment, onClose: () => setCommentsOpen(false), onSubmit: requestSubmit, syncState: saveState === 'saved'||saveState==='unchanged' ? 'synced' : saveState === 'saving' ? 'syncing' : 'failed', syncedAt: formatSavedTime(savedAt), onQueueSync: persist })}
+      {reviewPresentation?reviewPresentation.panel:!localModel&&commentsOpen && renderReviewPanel({ editing:!!(modelCommand||sketchDraft||geometryBusy), selectedId: selectedComment, onSelect: setSelectedComment, onClose: closeOpinions, onSubmit: requestSubmit, syncState: saveState === 'saved'||saveState==='unchanged' ? 'synced' : saveState === 'saving' ? 'syncing' : 'failed', syncedAt: formatSavedTime(savedAt), onQueueSync: persist })}
     </div>
     {context && <CadContextMenu target={context} actions={contextActions} bounds={(context.source === 'viewport' ? viewportRef.current! : panels.bodyRef.current!).getBoundingClientRect()} onRun={runContext} onClose={closeContext} />}
     <Dialog visible={!!leaveDecision} header="离开当前任务" confirmBtn="放弃并切换" cancelBtn="继续编辑" onClose={()=>{leaveDecision?.(false);setLeaveDecision(null)}} onConfirm={()=>{if(!persist())return;captureSession();cancelTool();sceneRef.current?.surface?.clear();leaveDecision?.(true);setLeaveDecision(null)}}>当前操作尚未完成，切换后将丢弃未确认的修改。</Dialog>

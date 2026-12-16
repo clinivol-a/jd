@@ -18,7 +18,14 @@ for i in range(count):
     d.SOPClassUID=CTImageStorage;d.SOPInstanceUID=meta.MediaStorageSOPInstanceUID;d.PatientID='SYNTHETIC-PIPELINE';d.PatientName='SYNTHETIC^PIPELINE';d.StudyInstanceUID='2.25.188400000001';d.SeriesInstanceUID='2.25.188400000002';d.FrameOfReferenceUID='2.25.188400000003';d.Modality='CT';d.SeriesDescription='Synthetic CT pipeline';d.StudyDate='20261202';d.SeriesNumber=1;d.InstanceNumber=i+1
     d.ImageOrientationPatient=[1,0,0,0,1,0];d.ImagePositionPatient=[0,0,i*1.25];d.PixelSpacing=[.75,.75];d.SliceThickness=1.25
     d.Rows=rows;d.Columns=rows;d.SamplesPerPixel=1;d.PhotometricInterpretation='MONOCHROME2';d.BitsAllocated=16;d.BitsStored=16;d.HighBit=15;d.PixelRepresentation=1;d.RescaleSlope=1;d.RescaleIntercept=0;d.WindowCenter=100;d.WindowWidth=1600
-    d.PixelData=rng.integers(-1000,1800,(rows,rows),dtype='<i2').tobytes()
+    if '--toolbar' in sys.argv:
+        # A non-clinical solid with a closed central void on every axial slice.
+        region=np.full((rows,rows),-1000,dtype='<i2')
+        region[8:-8,8:-8]=1200
+        region[28:36,28:36]=-1000
+        d.PixelData=region.tobytes()
+    else:
+        d.PixelData=rng.integers(-1000,1800,(rows,rows),dtype='<i2').tobytes()
     path=out/f'reversed-{count-i:04d}.dcm';d.save_as(path,enforce_file_format=True);paths.append(path)
 with zipfile.ZipFile(out/'complete-series.zip','w',compression=zipfile.ZIP_STORED) as z:
     for path in paths:z.write(path,'study/series/'+path.name)

@@ -1,0 +1,21 @@
+{
+  "standard": {
+    "sourceFaces": 50000,
+    "nodes": 5000,
+    "tets": 25000,
+    "inputBytes": 20971520,
+    "outputBytes": 20971520,
+    "timeoutMs": 120000,
+    "memoryMiB": 1536
+  },
+  "local": {
+    "sourceFaces": 1000000,
+    "sourceBytes": 104857600,
+    "nodes": 500000,
+    "tets": 2000000,
+    "inputBytes": 268435456,
+    "outputBytes": 268435456,
+    "timeoutMs": 600000,
+    "memoryMiB": 4096
+  }
+}

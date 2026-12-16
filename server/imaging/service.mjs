@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
+import {visibleIndex} from './workingSeries.mjs'
 import {indexedPlane} from './planes.mjs';
 import {atomicJson,json,fail,assertUploadScope} from './storage.mjs';
 import {fixtureBytes} from '../../src/sales/orderFixtures.mjs';
@@ -65,7 +66,7 @@ export class ImagingService{
   else this.service.order(actor,orderId);
   return order;
  }
- snapshot(actor,orderId){this.scope(actor,orderId);const view=this.view(orderId);const safe={...view,series:(view.series||[]).map(({file,...s})=>s)};
+ snapshot(actor,orderId,taskId){this.scope(actor,orderId,{taskId});const view=visibleIndex(this.service,actor,taskId,this.view(orderId));const safe={...view,series:(view.series||[]).map(({file,...s})=>s)};
   if(view.status==='processing'){try{safe.stage=json(join(this.orderDirectory(orderId),view.id,'progress.json')).stage;}catch{}}
   this.audit('imaging-metadata-read',orderId,{actorId:actor.id,assetId:view.id});return safe;
  }
@@ -75,7 +76,7 @@ export class ImagingService{
   return()=>{const next=this.planeWaiters?.shift();if(next)next.resolve();else this.planeJobs--;};
  }
  async streamPlane(actor,params,response,request){
-  const orderId=params.get('orderId'),taskId=params.get('taskId');this.scope(actor,orderId,{taskId});const view=this.view(orderId),series=view.series?.find(s=>s.id===params.get('seriesId'));
+  const orderId=params.get('orderId'),taskId=params.get('taskId');this.scope(actor,orderId,{taskId});const view=visibleIndex(this.service,actor,taskId,this.view(orderId)),series=view.series?.find(s=>s.id===params.get('seriesId'));
   if(view.id!==params.get('assetId')||!['completed','failed'].includes(view.status)||!series)fail('影像引用已更新或尚未就绪，请重新加载当前序列。',409);
   const axis=Number(params.get('axis')),index=Number(params.get('index'));if(!Number.isInteger(axis)||axis<0||axis>2||!Number.isInteger(index)||index<0||index>=[series.z,series.y,series.x][axis])fail('切片位置无效。');
   const release=await this.acquirePlane();if(response.destroyed){release();return;}if(this.closed){release();fail('影像读取服务正在重启，请重试。',503);}
@@ -86,7 +87,7 @@ export class ImagingService{
   finally{release();}
  }
  async streamVolumePreview(actor,params,response){
-  const orderId=params.get('orderId');this.scope(actor,orderId,{taskId:params.get('taskId')});const view=this.view(orderId),series=view.series?.find(s=>s.id===params.get('seriesId'));
+  const orderId=params.get('orderId');const taskId=params.get('taskId');this.scope(actor,orderId,{taskId});const view=visibleIndex(this.service,actor,taskId,this.view(orderId)),series=view.series?.find(s=>s.id===params.get('seriesId'));
   if(view.id!==params.get('assetId')||!series||!['completed','failed'].includes(view.status))fail('影像引用已更新或尚未就绪。',409);
   const path=join(this.orderDirectory(orderId),view.id,series.id+'.preview');response.setHeader('Content-Type','application/octet-stream');response.setHeader('Content-Length',statSync(path).size);this.audit('imaging-volume-preview-read',orderId,{actorId:actor.id,assetId:view.id,seriesId:series.id});
   const {pipeline}=await import('node:stream/promises');await pipeline(createReadStream(path),response);

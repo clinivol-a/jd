@@ -1,3 +1,4 @@
+import {workingIndex} from '../imaging/workingSeries.mjs'
 import {statSync} from 'node:fs';
 import {join} from 'node:path';
 import {assertTaskDesignAccess} from './designAccess.mjs';
@@ -48,7 +49,7 @@ export function verifyReconstructionSource(service,task,saved,index=service.imag
   if(task.imagingAssetId||order?.imagingAssetId||index?.attachments?.length)fail('无法核验重建模型的影像来源，请重新生成。');
   return;
  }
- const series=index?.series?.find(s=>s.id===r.seriesId);
+ const series=index?.series?.find(s=>s.id===r.seriesId)??workingIndex(service,task,index)?.series?.find(s=>s.id===r.seriesId);
  if(!r.jobId||!series?.usable||!index.usable||index.status!=='completed'||index.orderId!==task.orderId||index.id!==r.assetId||
     [task.imagingAssetId,order?.imagingAssetId].some(id=>id&&id!==r.assetId)||
     !r.sourceAttachments?.length||r.sourceAttachments.length!==index.attachments?.length||

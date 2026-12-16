@@ -14,7 +14,7 @@ export function DoctorStagePanel({order,artifacts,onView,onReview,onHistory}:{or
  return <Card bordered={false} className="project-stages-card doctor-stages-card"><div className="section-heading"><h2>设计阶段及审核情况</h2><Button className="view-all-button" theme="primary" variant="text" onClick={onHistory}><span>查看审核记录</span><ChevronRightIcon size={16}/></Button></div><div className="project-stages doctor-stage-grid">{(order.stageSummaries||[]).map(s=>{
   const current=doctorStageResult(artifacts,order,s,s.currentResult),formal=doctorStageResult(artifacts,order,s,s.formalResult);
   const review=current?.canReview&&current.reviewStatus==='待审核'?current:undefined;
-  const view=current||formal;
+  const view=s.stage<3&&s.reviewStatus==='审核通过'?formal||current:current||formal;
   return <section key={s.taskId||s.stage} className="project-stage doctor-stage-card" data-design-stage={doctorStages[s.stage].replaceAll(' ','')} aria-label={doctorStages[s.stage]+'阶段'} data-task-id={s.taskId||''} data-stage={s.stage}>
    <div className="project-stage-title"><h3>{String(s.stage+1).padStart(2,'0')} {doctorStages[s.stage].replaceAll(' ','')}</h3><span className="doctor-stage-task">{s.reviewStatus?doctorReviewTag(s.reviewStatus):taskTag(s.taskStatus)}</span></div>
    <p>负责人：{s.assigneeName||current?.submitter||formal?.submitter||'—'}</p><p>{s.taskStatus==='已完成'?'审核通过，任务已完成':s.reviewStatus==='待审核'?'成果已提交，等待审核':s.reviewStatus==='审核退回'?'审核退回，需根据意见修改':s.taskStatus==='进行中'?'任务正在处理中':'任务尚未开始'}</p><div className="project-stage-actions">{review?<Button theme="primary" onClick={()=>onReview(review)}>审核成果</Button>:view?<Button theme="primary" onClick={()=>onView(view)}>查看成果</Button>:null}</div>

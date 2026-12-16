@@ -38,7 +38,7 @@ export function annotationInfo(item: CadAnnotation) {
   else item.points.forEach((point,i) => {
     fields.push([item.type === 'point' ? '位置' : '点 '+(i+1), point.map(n=>n.toFixed(2)).join(', ')])
   })
-  return { title:'上游标注 · 只读', annotationId:item.id, fields }
+  return { title:'上游标注', annotationId:item.id, fields }
 }
 
 type Props = {

@@ -43,17 +43,18 @@ export default function IntegrationRoot(){const [session,setSession]=useState<Se
   mounted.current=true;void refresh();const interval=setInterval(()=>void refresh(),30000),reconnect=()=>void refresh();
   let historyNavigationPending=false
   const hash=(event:Event)=>{
-   const cad=document.querySelector<HTMLElement>('.app .cad-editor'),next=location.hash
+   const cad=document.querySelector<HTMLElement>('.app .cad-editor:not(.fea-editor)'),next=location.hash
+   const fea=document.querySelector<HTMLElement>('.app .fea-editor:not(.professional-review-workspace *)')
    // The doctor's read-only CAD review uses DoctorWorkspace's own hashchange listener.
    const doctorNavigation=sessionRef.current.user?.role==='doctor'&&next.startsWith('#doctor/')
-   if(cad&&!doctorNavigation&&/^#(?:admin|leader|reviewer|sales|doctor|auth|scan)(?:\/|$)/.test(next)){
+   if((cad||fea)&&!doctorNavigation&&/^#(?:admin|leader|reviewer|sales|doctor|auth|scan)(?:\/|$)/.test(next)){
     event.stopImmediatePropagation()
-    const previous='#cad/'+encodeURIComponent(cad.dataset.taskId!)
+    const previous=import.meta.env.DEV&&fea?.dataset.taskId==='fea-local'?'#fea-local':(fea?'#workspace/':'#cad/')+encodeURIComponent((fea||cad)!.dataset.taskId!)
     history.replaceState(null,'',previous)
     if(historyNavigationPending)return
     historyNavigationPending=true
     const checks:(boolean|Promise<boolean>)[]=[]
-    window.dispatchEvent(new CustomEvent('clinivol-cad-before-leave',{detail:{checks}}))
+    window.dispatchEvent(new CustomEvent(fea?'clinivol-fea-before-leave':'clinivol-cad-before-leave',{detail:{checks}}))
     void Promise.all(checks).then(result=>{if(result.every(Boolean)){history.replaceState(null,'',next);setRoute(next)}}).finally(()=>{historyNavigationPending=false})
     return
    }

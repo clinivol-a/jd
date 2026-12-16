@@ -1,5 +1,6 @@
 import * as Catalog from 'tdesign-icons-react'
 import { adaptIcon } from './CliniVolIcon'
+export const AddIcon = adaptIcon(Catalog.AddIcon)
 export const AssignmentCheckedIcon = adaptIcon(Catalog.AssignmentCheckedIcon)
 export const AssignmentErrorFilledIcon = adaptIcon(Catalog.AssignmentErrorFilledIcon)
 export const AssignmentErrorIcon = adaptIcon(Catalog.AssignmentErrorIcon)

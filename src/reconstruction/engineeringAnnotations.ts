@@ -38,7 +38,10 @@ export type AnnotationView = {
 export type ReconstructionSource = {
   objectName?: string
   method: string
-  threshold: number
+  threshold: number | null
+  samplingStep?: number
+  previousFileId?: string
+  mask?: {shape:number[]; voxels:number; bytes:number; sha256:string}
   assetId: string
   seriesId: string
   seriesName?: string

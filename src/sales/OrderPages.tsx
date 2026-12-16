@@ -1,5 +1,4 @@
 import {orderTimeFields} from '../business/orderTimes.mjs';
-import {SalesDoctorAssistance} from '../doctor/SalesDoctorAssistance';
 import {saveFile} from './files';
 import {SharedResultPreview,type ResultRef} from '../business/SharedResultPreview';
 import {deliveryEventTitle} from '../deliveryTerminology.mjs';
@@ -698,7 +697,6 @@ export function OrderDetail({
       <Card bordered={false} className="project-stages-card">
         <div className="section-heading">
           <h2>设计阶段</h2>
-          {order.source==='isolated-shared'&&order.stages.some(s=>s.status==='待审核')&&<SalesDoctorAssistance orderId={order.id} businessNo={orderNumber(order)} materials={order.materials}/>}
         </div>
         <div className="project-stages">
           {stages.map((name, index) => {

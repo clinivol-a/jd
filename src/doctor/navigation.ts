@@ -1,6 +1,7 @@
 import {doctorHistory} from './model';
-import type {DoctorArtifact,DoctorData,DoctorEvent} from './model';
+import type {DoctorArtifact,DoctorData,DoctorEvent,DoctorResultRef} from './model';
 export const doctorReviewRoute=(a:Pick<DoctorArtifact,'id'|'version'>,event?:Pick<DoctorEvent,'id'>)=>'review/'+encodeURIComponent(a.id)+'/'+encodeURIComponent(a.version)+(event?'/'+encodeURIComponent(event.id):'');
+export const doctorViewRoute=(a:DoctorResultRef)=>'view/'+encodeURIComponent(a.id)+'/'+encodeURIComponent(a.version);
 export const doctorCaseRoute=(id:string,history=false,eventId?:string)=>'case/'+encodeURIComponent(id)+(history?'/history'+(eventId?'/'+encodeURIComponent(eventId):''):'');
 export const doctorRoutePart=(part='')=>{try{return decodeURIComponent(part)}catch{return ''}};
 /** A live review follows the task's current pending submission; explicit history keeps its exact version. */

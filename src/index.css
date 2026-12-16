@@ -357,7 +357,6 @@ button.global-tab { justify-content: center; gap: 7px; }
 .workspace-mode-button { min-width: 62px; height: 37px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; color: var(--td-text-color-secondary); background: transparent; border: 0; border-radius: var(--cv-radius-default); font-size: var(--type-body-size); line-height: var(--type-body-line-height); font-weight: 400; white-space: nowrap; }
 .workspace-mode-button:hover:not(.workspace-mode-button-active) { color: var(--td-text-color-primary); background: var(--td-bg-color-container-hover); }
 .workspace-mode-button-active, .workspace-mode-button-active:hover { color: var(--cv-text-color-brand); background: var(--cv-brand-color-light); }
-.workspace-mode-button svg { width: 18px; height: 18px; flex: 0 0 18px; }
 .toolbar-module-divider { width: 1px; height: 25px; flex: 0 0 1px; align-self: center; margin: 0 3px; background: var(--td-border-level-1-color); }
 .context-tools { min-width: 0; display: flex; flex: 0 1 auto; align-items: stretch; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .context-tools::-webkit-scrollbar { display: none; }
@@ -405,7 +404,7 @@ button.global-tab { justify-content: center; gap: 7px; }
 .series-panel, .professional-panel { min-width: 0; min-height: 0; overflow: auto; background: #fff; }
 .professional-panel-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--td-border-level-1-color); font-size: var(--type-body-size); line-height: var(--type-body-line-height); font-weight: 500; }
 .professional-panel-head div { display: flex; gap:4px; }
-.patient-info-trigger { margin-right:7px; }
+.patient-info-trigger { margin-right:0; }
 .series-load-state { min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--td-text-color-brand); background: var(--brand-1); border-bottom: 1px solid var(--brand-2); font-size: var(--type-secondary-size); line-height: var(--type-secondary-line-height); }
 .series-load-state > span { min-width: 0; flex: 1; }
 .series-load-close { width: 28px; height: 28px; display: grid; flex: 0 0 28px; place-items: center; color: var(--td-text-color-brand); background: transparent; border: 0; border-radius: var(--cv-radius-default); }
@@ -415,7 +414,7 @@ button.global-tab { justify-content: center; gap: 7px; }
 .disabled-tool-wrap { display: inline-flex; }
 .series-tree { padding: 8px 0; }
 .tree-row { width: 100%; min-height: 38px; display: flex; align-items: center; color: var(--td-text-color-primary); background: #fff; font-size: var(--type-body-size); line-height: var(--type-body-line-height); }
-.tree-row:hover { background: var(--td-bg-color-container-hover); }
+.tree-row.series-delivery-heading:hover, .tree-row:has(> .tree-row-main:hover) { background: var(--td-bg-color-container-hover); }
 .tree-row-main { min-width: 0; height: 100%; display: flex; flex: 1 1 auto; align-items: center; gap: 6px; padding: 0; color: inherit; background: transparent; border: 0; text-align: left; }
 .tree-row-main span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .patient-info-trigger:hover { color: var(--td-text-color-primary); background: var(--td-bg-color-container-hover); }
@@ -427,9 +426,8 @@ button.global-tab { justify-content: center; gap: 7px; }
 .patient-info-popover dl div { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; align-items: start; }
 .patient-info-popover dt { color: var(--td-text-color-secondary); font-size: var(--type-secondary-size); line-height: var(--type-secondary-line-height); }
 .patient-info-popover dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--td-text-color-primary); font-size: var(--type-body-size); line-height: var(--type-body-line-height); }
-.series-options { padding: 2px 9px 7px 47px; }
-.series-options >.series-option { width: 100%; min-height: 42px; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 3px; padding: 0 8px; color: var(--td-text-color-secondary); background: transparent; border: 0; border-radius: var(--cv-radius-default); text-align: left; font-size: var(--type-body-size); line-height: var(--type-body-line-height); }
-.series-options >.series-option > .series-index { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid #bdc8cd; border-radius: var(--cv-radius-default); font-size: var(--type-toolbar-size); line-height: 18px; }
+.series-options { padding: 2px 0 7px; }
+.series-options >.series-option { width: 100%; min-height: 42px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 3px; padding: 0 8px; color: var(--td-text-color-secondary); background: transparent; border: 0; border-radius: var(--cv-radius-default); text-align: left; font-size: var(--type-body-size); line-height: var(--type-body-line-height); }
 .series-options >.series-option > small { font-size: var(--type-secondary-size); line-height: var(--type-secondary-line-height); }
 .series-options >.series-option > small { color: #90999e; }
 .series-options >.series-option:hover:not(.series-selected) { background: var(--td-bg-color-container-hover); }
@@ -846,9 +844,7 @@ html[data-theme="dark"] .view-3.view-3-dark .viewport-selection { color: #d9e4e7
 .unified-workspace-body > [hidden] { display: none; }
 .workspace-resizing { cursor: col-resize; user-select: none; }
 .workspace-resizing .view-grid { pointer-events: none; }
-.context-tool-symbol { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 18px; }
-.context-tool-symbol > svg:first-child { width: 18px; height: 18px; }
-.context-tool-symbol > .tool-chevron { width: 11px; height: 11px; }
+.context-tool-symbol { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: var(--cv-icon-size-medium); }
 .dashboard-page { --dashboard-data-row-height: 64px; --dashboard-table-head-height: 44px; --dashboard-section-head-height: 64px; }
 .recent-card .section-heading, .attention-card .section-heading { height: var(--dashboard-section-head-height); min-height: var(--dashboard-section-head-height); box-sizing: border-box; }
 .recent-table-head, .dashboard-notice-head { height: var(--dashboard-table-head-height); min-height: var(--dashboard-table-head-height); }

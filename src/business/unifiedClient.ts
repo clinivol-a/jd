@@ -1,14 +1,16 @@
 import {publishBusinessChange} from './businessSync';
 import type { SalesData, Order, Doctor, Hospital } from '../sales/model';
 import type { Task, FlowEvent } from '../App';
-export async function unifiedRequest<T>(action: string, body?: unknown): Promise<T> {
-    const response = await fetch(`/api/admin/business/${action}`, { credentials: 'same-origin', method: body === undefined ? 'GET' : 'POST', headers: body === undefined ? {} : { 'Content-Type': 'application/json', 'X-CliniVol-Request': '1' }, body: body === undefined ? undefined : JSON.stringify(body) });
+export async function unifiedRequest<T>(action: string, body?: unknown, options?: { signal?: AbortSignal }): Promise<T> {
+    const response = await fetch(`/api/admin/business/${action}`, { signal: options?.signal, credentials: 'same-origin', method: body === undefined ? 'GET' : 'POST', headers: body === undefined ? {} : { 'Content-Type': 'application/json', 'X-CliniVol-Request': '1' }, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!response.headers.get('content-type')?.includes('application/json'))
         throw new Error('业务服务未连接，请使用当前本地集成服务。');
     const result = await response.json();
     if (!response.ok)
         throw new Error(result.error || '业务记录保存失败，请重试。');
-    if(body!==undefined)publishBusinessChange();
+    const workspace=action.startsWith('reconstruction-')?body as {taskId?:string;mode?:string}|undefined:undefined;
+    const privateEdit=action==='reconstruction-derive'||workspace?.taskId?.startsWith('CVP-')||action==='reconstruction-mask'&&['read','preview'].includes(workspace?.mode||'');
+    if(body!==undefined&&!privateEdit&&!(import.meta.env?.DEV&&action.startsWith('fea-local-')))publishBusinessChange();
     return result;
 }
 export type SharedSales = {

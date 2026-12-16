@@ -1,0 +1,11 @@
+.cv-series-editor {grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr)}
+.cv-series-editor[data-series-tool=crop] canvas {cursor:crosshair;touch-action:none}
+.cv-image-crop {position:absolute;pointer-events:none;box-sizing:border-box;border:2px solid #38d7a9;box-shadow:0 0 0 100vmax #0009}
+.cv-image-heading,.cv-image-stride,.cv-image-output {width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cv-image-range {display:grid;grid-template-columns:44px 1fr auto 1fr;align-items:center;gap:8px;width:100%}
+.cv-image-range .t-input-number {min-width:0;width:100%}
+.cv-image-stride .t-input-number {width:152px}
+.cv-image-output {flex-wrap:wrap;border-top:1px solid var(--td-component-stroke);padding-top:16px;margin-top:4px}
+.cv-image-output p {width:100%}
+.cv-series-editor .mask-workbench-slices {font-variant-numeric:tabular-nums;gap:16px}
+@media(max-width:720px){.cv-series-editor{grid-template-columns:minmax(0,1fr)}}

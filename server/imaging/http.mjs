@@ -5,7 +5,7 @@ import {fail,assertUploadScope} from './storage.mjs';
 async function body(req){let raw='';for await(const bytes of req){raw+=bytes;if(Buffer.byteLength(raw)>20000)fail('请求内容过大。',413);}try{return JSON.parse(raw||'{}');}catch{fail('请求格式不正确。');}}
 export async function imagingHttp(service,actor,action,req,res,url){
  const uploads=service.uploads,imaging=service.imaging;
- if(!uploads||!imaging)return false;
+ if(!imaging||!uploads&&!['imaging','imaging-plane','imaging-volume-preview'].includes(action))return false;
  let result;
  if(action==='uploads/init'&&req.method==='POST')result=await uploads.initialize(actor,await body(req));
  else if(/^uploads\/[A-Za-z0-9_-]+\/chunks\/\d+$/.test(action)&&req.method==='PUT'){const [,id,,index]=action.split('/');result=await uploads.chunk(actor,id,Number(index),req);}
@@ -15,7 +15,7 @@ export async function imagingHttp(service,actor,action,req,res,url){
   const data=await body(req);assertUploadScope(service,actor,data.orderId);
   service.transaction(()=>{const file=service.state.files?.find(f=>f.id===data.fileId&&f.orderId===data.orderId&&f.ownerId===actor.id);if(!file)fail('文件不存在。',404);file.superseded=true;file.linked=true;});imaging.schedule(data.orderId);imaging.audit('attachment-discarded',data.orderId,{actorId:actor.id,fileId:data.fileId});result={ok:true};
  }
- else if(action==='imaging'&&req.method==='GET')result=imaging.snapshot(actor,url.searchParams.get('orderId'));
+ else if(action==='imaging'&&req.method==='GET')result=imaging.snapshot(actor,url.searchParams.get('orderId'),url.searchParams.get('taskId'));
  else if(action==='imaging-plane'&&req.method==='GET'){await imaging.streamPlane(actor,url.searchParams,res,req);return true;}
  else if(action==='imaging-volume-preview'&&req.method==='GET'){await imaging.streamVolumePreview(actor,url.searchParams,res);return true;}
  else if(['order-file','task-file'].includes(action)&&req.method==='GET'){

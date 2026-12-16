@@ -1,5 +1,10 @@
+import {localFea} from '../unified/feaLocal.mjs';
+import {feaProject,feaFile,feaStatus,feaCase,feaSave,feaRun,feaCancel} from '../unified/fea.mjs';
 import {reviewCollaboration,reviewCommentCommand} from '../unified/reviewCollaboration.mjs';
 import {reconstructionModel,submitReconstruction,saveReconstructionAnnotations} from '../unified/reconstruction.mjs';
+import {deriveImages} from '../unified/deriveImages.mjs';
+import {reconstructionProjectCommand,reconstructionService} from '../unified/reconstructionProjects.mjs';
+import {reconstructionMask} from '../unified/reconstructionMasks.mjs';
 import {generateReconstruction,reconstructionStatus} from '../unified/reconstructionJobs.mjs';
 import {taskInputPreview} from '../unified/taskInput.mjs';
 import {imagingHttp} from '../imaging/http.mjs';
@@ -28,9 +33,16 @@ export function adminHandler(auth,admin,{origin}) {
    if(url.pathname.startsWith('/api/admin/business/')){
     const action=url.pathname.slice('/api/admin/business/'.length);let body={};
     const fileActor=isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor;
-    if(await imagingHttp(admin.shared,fileActor,action,req,res,url))return;
-    if(req.method==='POST'){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(['doctor-upload','order-upload','result-upload','cad-submit'].includes(action)?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
+    if(action.startsWith('reconstruction-project-')){
+      res.end(JSON.stringify(await reconstructionProjectCommand(admin.shared,actor,action,req)));return;
+    }
+    const imagingSource=req.method==='GET'&&['imaging','imaging-plane','imaging-volume-preview'].includes(action)
+      ?reconstructionService(admin.shared,actor,url.searchParams.get('orderId')):admin.shared;
+    if(await imagingHttp(imagingSource,imagingSource===admin.shared?fileActor:actor,action,req,res,url))return;
+    if(req.method==='POST'&&(action==='fea-save'||action==='fea-case'||action.startsWith('fea-local-')))req.setEncoding?.('utf8');
+    if(req.method==='POST'){let raw='',size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);raw+=chunk;if(size>(action==='fea-local-import'?134:action==='fea-local-save'?32:['doctor-upload','order-upload','result-upload','cad-submit'].includes(action)?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
     let result;
+    const workspace=()=>reconstructionService(admin.shared,actor,req.method==='GET'?url.searchParams.get('taskId'):body.taskId);
     const authentication={authenticationEventId:auth.audit.filter(e=>e.accountId===actor.id&&e.deviceId===auth.device(token).id&&['login','scan-confirmed'].includes(e.type)).at(-1)?.id||null,sessionReference:createHash('sha256').update(token).digest('hex')};
     if(req.method==='GET'&&action==='leader')result=leaderSnapshot(admin,actor);
     else if(req.method==='POST'&&action==='leader-command')result=leaderCommand(admin,actor,body);
@@ -45,11 +57,33 @@ export function adminHandler(auth,admin,{origin}) {
     else if(req.method==='POST'&&['order-upload','result-upload'].includes(action))result=uploadBusinessFile(admin.shared,actor,body);
     else if(req.method==='GET'&&['order-file','task-file','result-file'].includes(action)){const fileActor=isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor;const r=action==='order-file'?orderFile(admin.shared,fileActor,url.searchParams.get('id')):action==='task-file'?sourceAttachment(admin.shared,fileActor,url.searchParams.get('orderId'),url.searchParams.get('fileId')):resultAccess(admin.shared,fileActor,url.searchParams.get('resultId'),url.searchParams.get('version'));res.setHeader('Content-Type',r.type);res.setHeader('Content-Disposition','inline');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox");res.end(Buffer.from(r.bytes));return;}
     else if(req.method==='GET'&&action==='result-preview')result=resultPreview(admin.shared,isBusinessLeader(actor)&&!isAdministrator(actor)?leaderActor(admin,actor):actor,url.searchParams.get('resultId'),url.searchParams.get('version'));
-    else if(req.method==='GET'&&action==='reconstruction-model')result=reconstructionModel(admin.shared,actor,url.searchParams.get('taskId'),url.searchParams.get('fileId'));
-    else if(req.method==='GET'&&action==='reconstruction-status')result=reconstructionStatus(admin.shared,actor,url.searchParams.get('taskId'),url.searchParams.get('seriesId'));
-    else if(req.method==='POST'&&action==='reconstruction-annotations')result=saveReconstructionAnnotations(admin.shared,actor,body);
-    else if(req.method==='POST'&&action==='reconstruction-generate')result=generateReconstruction(admin.shared,actor,body);
+    else if(req.method==='GET'&&action==='reconstruction-model')result=reconstructionModel(workspace(),actor,url.searchParams.get('taskId'),url.searchParams.get('fileId'));
+    else if(req.method==='GET'&&action==='reconstruction-status')result=reconstructionStatus(workspace(),actor,url.searchParams.get('taskId'),url.searchParams.get('seriesId'));
+    else if(req.method==='POST'&&action==='reconstruction-annotations')result=saveReconstructionAnnotations(workspace(),actor,body);
+    else if(req.method==='POST'&&action==='reconstruction-derive')result=await deriveImages(workspace(),actor,body);
+    else if(req.method==='POST'&&action==='reconstruction-mask')result=await reconstructionMask(workspace(),actor,body);
+    else if(req.method==='POST'&&action==='reconstruction-generate')result=generateReconstruction(workspace(),actor,body);
     else if(req.method==='GET'&&action==='task-input-preview')result=taskInputPreview(admin.shared,actor,url.searchParams.get('taskId'));
+    else if(action.startsWith('fea-local-')&&action!=='fea-local-file'){
+      const project=localFea(admin.shared,actor,req.method,action,req.method==='GET'?Object.fromEntries(url.searchParams):body);
+      // The workspace requests geometry once, on open or refresh.
+      result=action==='fea-local-import'?{taskId:project.taskId}:project;
+    }
+    else if(req.method==='GET'&&action==='fea-project')result=feaProject(admin.shared,actor,Object.fromEntries(url.searchParams));
+    else if(req.method==='GET'&&action==='fea-status')result=feaStatus(admin.shared,actor,Object.fromEntries(url.searchParams));
+    else if(req.method==='GET'&&(action==='fea-file'||action==='fea-local-file')){
+      const query=Object.fromEntries(url.searchParams);
+      const file=action==='fea-local-file'?localFea(admin.shared,actor,req.method,action,query):feaFile(admin.shared,actor,query);
+      res.setHeader('Content-Type',file.type);
+      res.setHeader('X-Content-Type-Options','nosniff');
+      res.setHeader('Content-Disposition',(file.type==='application/pdf'?'inline':'attachment')+"; filename*=UTF-8''"+encodeURIComponent(file.file.name));
+      res.end(file.bytes);return;
+    }
+    else if(req.method==='POST'&&action==='fea-case')result=feaCase(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='fea-save')result=feaSave(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='fea-run')result=feaRun(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='fea-cancel')result=feaCancel(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='fea-submit')result=admin.shared.taskCommand(actor,{...body,action:'submit'},{requireFile:true,feaRevision:body.revision??null});
     else if(req.method==='POST'&&action==='reconstruction-submit')result=submitReconstruction(admin.shared,actor,body);
     else if(req.method==='GET'&&action==='review-collaboration')result=reviewCollaboration(admin.shared,actor,{resultId:url.searchParams.get('resultId'),version:url.searchParams.get('version')});
     else if(req.method==='POST'&&action==='review-comment')result=reviewCommentCommand(admin.shared,actor,body);

@@ -128,7 +128,7 @@ export function canEnter(task:Task,tasks:Task[]) {
   if(!owns(task))return false
   return taskUpstreamReady(task,tasks)
 }
-export function taskAction(task:Task){return task.status==='已完成'?'查看成果':task.status==='待审核'?'查看提交成果':task.status==='审核退回'?'查看意见并修改':'继续设计'}
+export function taskAction(task:Task){return task.status==='已完成'?'查看成果':task.status==='待审核'?'查看提交成果':task.status==='审核退回'?'查看意见并修改':task.sharedBusiness&&task.taskType==='有限元分析'?(task.workOpenedAt?'继续分析':'开始分析'):'继续设计'}
 export function projectEvents(project:Project,events:FlowEvent[]) {
  const stored=events.filter(e=>e.orderNo===project.id)
  const mock=project.dataOrigin==='demo'&&project.tasks.some(t=>t.catalogDemo)?demoFlowEvents(project):[]

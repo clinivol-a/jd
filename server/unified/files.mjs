@@ -44,6 +44,19 @@ export function archiveGeneratedFile(service,actor,task,bytes,name,metadata={},c
   }
  }
  const row={...metadata,id:randomUUID(),name:String(name).replace(/[\r\n\0]/g,'').slice(0,180),type:'model/stl',size:bytes.length,sha256,ownerId:actor.id,orderId:task.orderId,taskId:task.id,purpose:'result',uploadedAt:new Date(service.now()).toISOString()};
+ return writeGeneratedFile(service,row,bytes,created);
+}
+
+export function archiveAnalysisFile(service,actor,task,kind,bytes,created){
+ const name={mesh:'有限元网格.json',data:'静力分析结果.json',report:'静力分析报告.pdf'}[kind];
+ if(!name||!bytes.length||bytes.length>limit)fail('分析文件为空或超过20MB，请调整网格尺寸。',413);
+ const row={id:randomUUID(),name,type:kind==='report'?'application/pdf':'application/json',size:bytes.length,
+   sha256:createHash('sha256').update(bytes).digest('hex'),ownerId:actor.id,orderId:task.orderId,taskId:task.id,
+   purpose:'analysis',kind,uploadedAt:new Date(service.now()).toISOString()};
+ writeGeneratedFile(service,row,bytes,created);
+ return {fileId:row.id,fileHash:row.sha256};
+}
+function writeGeneratedFile(service,row,bytes,created){
  if(service.directory){mkdirSync(join(service.directory,'files'),{recursive:true,mode:0o700});writeFileSync(join(service.directory,'files',row.id+'.bin'),bytes,{mode:0o600,flag:'wx'})}else{service.fileBytes??=new Map();service.fileBytes.set(row.id,bytes)}
  created.push(row.id);(service.state.files||=[]).push(row);return row;
 }
@@ -76,11 +89,11 @@ export function sourceAttachment(service,actor,orderId,fileId){
  if(file.storage==='demo-fixture'){const kind=/\.(dcm|dicom)$/i.test(file.name)?3:file.type==='application/pdf'?1:file.type?.startsWith('image/')?2:0;return {file,bytes:fixtureBytes(kind),type:file.type};}
  fail('原文件内容尚未归档，无法读取。',404);
 }
-export function stlModel(bytes){
+export function stlModel(bytes,maxFaces=400000){
  const positions=[],indices=[];
  const append=(x,y,z)=>{if(![x,y,z].every(Number.isFinite)||Math.max(Math.abs(x),Math.abs(y),Math.abs(z))>1e9)fail('STL坐标无效。',422);indices.push(indices.length);positions.push(x,y,z);};
- if(bytes.length>=84&&84+bytes.readUInt32LE(80)*50===bytes.length){const count=bytes.readUInt32LE(80);if(count>400000)fail('模型面数超过预览上限。',413);for(let i=0;i<count;i++)for(let v=0;v<3;v++){const at=84+i*50+12+v*12;append(bytes.readFloatLE(at),bytes.readFloatLE(at+4),bytes.readFloatLE(at+8));}}
- else{const text=bytes.toString('utf8');if(!/^\s*solid\b/.test(text))fail('STL文件内容无效。',422);const pattern=/\bvertex\s+([-+\deE.]+)\s+([-+\deE.]+)\s+([-+\deE.]+)/g;for(const match of text.matchAll(pattern)){if(indices.length>=1200000)fail('模型面数超过预览上限。',413);append(Number(match[1]),Number(match[2]),Number(match[3]));}}
+ if(bytes.length>=84&&84+bytes.readUInt32LE(80)*50===bytes.length){const count=bytes.readUInt32LE(80);if(count>maxFaces)fail('模型面数超过预览上限。',413);for(let i=0;i<count;i++)for(let v=0;v<3;v++){const at=84+i*50+12+v*12;append(bytes.readFloatLE(at),bytes.readFloatLE(at+4),bytes.readFloatLE(at+8));}}
+ else{const text=bytes.toString('utf8');if(!/^\s*solid\b/.test(text))fail('STL文件内容无效。',422);const pattern=/\bvertex\s+([-+\deE.]+)\s+([-+\deE.]+)\s+([-+\deE.]+)/g;for(const match of text.matchAll(pattern)){if(indices.length>=maxFaces*3)fail('模型面数超过预览上限。',413);append(Number(match[1]),Number(match[2]),Number(match[3]));}}
  if(!indices.length||indices.length%3)fail('STL文件未包含有效三角面。',422);
  return {positions,indices,kind:'stl',variant:0,resultKey:createHash('sha256').update(bytes).digest('hex')};
 }

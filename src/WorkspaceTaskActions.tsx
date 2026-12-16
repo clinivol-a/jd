@@ -1,8 +1,12 @@
 import { formatSavedTime } from './dateTime'
 import {useEffect,useState} from 'react'
-import { Button, Tooltip } from 'tdesign-react'
+import { Button, Tag, Tooltip } from 'tdesign-react'
 import { CheckIcon, SendIcon, TimeIcon } from './design-system/tdesign'
 import './workspaceTaskActions.css'
+
+export function HistoricalResultTag({ label }: { label?: string }) {
+  return label ? <Tag size="small" variant="outline">{label}</Tag> : null
+}
 
 type Props = {
   saveState: 'saving' | 'saved' | 'failed' | 'unsaved' | 'unchanged'; savedAt?: string; disabled: boolean; disabledReason?: string

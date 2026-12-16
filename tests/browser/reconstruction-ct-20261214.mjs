@@ -58,7 +58,7 @@ function inspectSource(bytes) {
   }
 }
 
-async function connect(api, auth, admin, outbox, contexts) {
+async function connect(api, auth, admin, outbox, contexts, includePrint) {
   const sessions = new Map()
   const roles = {
     sales: 'DEMO-R3-sales-east', admin: 'super-admin', engineer: 'LEADER-E-CAD',
@@ -113,7 +113,7 @@ async function connect(api, auth, admin, outbox, contexts) {
   await call('admin', '/api/admin/command', {
     action: 'doctor-review-grant', id: roles.doctor, version: person.version,
     accountVersion: auth.accounts.find(a => a.id === roles.doctor).authorizationVersion || 1,
-    enabled: true, reviewStages: [0, 1], reason: '隔离测试核验重建和 CAD 成果版本及交接'
+    enabled: true, reviewStages: includePrint ? [0, 1, 2] : [0, 1], reason: '隔离测试核验重建和 CAD 成果版本及交接'
   })
   // Use Vite only for front-end assets. API requests never fall back to the default backend.
   async function browserClient(browser, role, options = {}) {
@@ -140,7 +140,7 @@ async function connect(api, auth, admin, outbox, contexts) {
   return { roles, doctor, call, browserClient, login }
 }
 
-async function createOrder({ roles, doctor, call }, shared, file, source, separateCad) {
+async function createOrder({ roles, doctor, call }, shared, file, source, separateCad, includePrint) {
   const orderId = 'SO-' + randomUUID().slice(0, 8)
   const upload = await call('sales', 'uploads/init', {
     ownerId: roles.sales, orderId, name: basename(file), size: source.size, sha256: source.sha256, category: 'imaging'
@@ -157,7 +157,7 @@ async function createOrder({ roles, doctor, call }, shared, file, source, separa
     doctorId: doctor.id, department: doctor.department, quantity: 1, patientName: '影像验收样本',
     patientSex: '女', patientIdentityRef: 'qa-' + randomUUID(),
     requirements: '核对重建模型、空间标注与下游工程的版本一致性。', requestedDueDate: due(12),
-    plannedStages: ['三维重建', 'CAD设计', '有限元分析'], materials: [receipt]
+    plannedStages: ['三维重建', 'CAD设计', '有限元分析', ...(includePrint ? ['3D打印'] : [])], materials: [receipt]
   } })
   assert.equal(submitted.id, orderId)
   const index = await poll(() => call('sales', query('imaging', { orderId })), r => ['completed', 'failed'].includes(r.status))
@@ -181,7 +181,7 @@ async function createOrder({ roles, doctor, call }, shared, file, source, separa
   await call('leader', 'leader-command', {
     action: 'assign-order', id: orderId, version: order.version,
     assignments: tasks().map(t => ({
-      id: t.id, version: t.version, assignee: t.stage === 2 ? roles.fea : t.stage === 1 && separateCad ? roles.cad : roles.engineer, plannedDate: due(2 + 3 * t.stage)
+      id: t.id, version: t.version, assignee: t.stage === 3 ? roles.other : t.stage === 2 ? roles.fea : t.stage === 1 && separateCad ? roles.cad : roles.engineer, plannedDate: due(2 + (includePrint ? 2 : 3) * t.stage)
     }))
   })
   const start = stage => {
@@ -199,13 +199,13 @@ async function createOrder({ roles, doctor, call }, shared, file, source, separa
   return { orderId, businessNo: order.businessNo, recon, cad, fea, input, series, tasks, results, start, review, status }
 }
 
-export async function withCtOrder(callback, { separateCad = false } = {}) {
+export async function withCtOrder(callback, { separateCad = false, includePrint = false } = {}) {
   assert(!process.env.VERCEL && process.env.NODE_ENV !== 'production', '仅允许本地隔离验收')
   const file = process.env.CLINIVOL_QA_CT_ZIP
   assert(file, '请用 CLINIVOL_QA_CT_ZIP 指定获准在本机测试的 CT ZIP')
   const { source, reference } = inspectSource(readFileSync(file))
   const manager = createArtifactManager()
-  return manager.withRun('reconstruction-ct-20261214', async run => {
+  return manager.withRun(includePrint ? 'fea-ct-20261214' : 'reconstruction-ct-20261214', async run => {
     const lease = manager.acquireRuntimeLease(run.directory)
     const contexts = [], outbox = new Map()
     let server, admin
@@ -221,12 +221,12 @@ export async function withCtOrder(callback, { separateCad = false } = {}) {
       server.listen(0, '127.0.0.1')
       await once(server, 'listening')
       const api = 'http://127.0.0.1:' + server.address().port
-      const client = await connect(api, auth, admin, outbox, contexts)
+      const client = await connect(api, auth, admin, outbox, contexts, includePrint)
       if (separateCad) {
         client.roles.cad = 'DEMO-R3-engineer'
         await client.login('cad')
       }
-      const anotherOrder = () => createOrder(client, admin.shared, file, source, separateCad)
+      const anotherOrder = () => createOrder(client, admin.shared, file, source, separateCad, includePrint)
       const order = await anotherOrder()
       return await callback({ ...client, ...order, anotherOrder, api, origin, run, source }, reference)
     } finally {
@@ -240,7 +240,7 @@ export async function withCtOrder(callback, { separateCad = false } = {}) {
   }, { allowLargeFixture: true, maxBytes: 800 * 1024 ** 2 })
 }
 
-async function generate(x, threshold) {
+export async function generate(x, threshold) {
   const { job } = await x.call('engineer', 'reconstruction-generate', { ...x.input, method: 'auto', threshold })
   const final = await poll(x.status, r => r.job?.id === job.id && r.job.status !== 'processing')
   if (threshold === 10000) {
@@ -308,7 +308,7 @@ async function annotate(x, model, reference) {
   return { saved, maxGridErrorMm }
 }
 
-async function submit(x, m, expected = 200) {
+export async function submit(x, m, expected = 200) {
   const action = {
     id: x.recon.id, version: x.tasks()[0].version,
     artifact: { id: randomUUID(), version: 'server', fileId: m.fileId, annotationRevision: m.annotationRevision }
@@ -334,7 +334,7 @@ async function submit(x, m, expected = 200) {
   return result
 }
 
-async function checkFormal(call, role, result) {
+export async function checkFormal(call, role, result) {
   const { model, artifact, file } = await call(role, resultQuery('result-preview', result))
   const stl = await call(role, resultQuery('result-file', result))
   assert.equal(sha(stl), result.fileHash)
@@ -359,7 +359,7 @@ async function checkFormal(call, role, result) {
 }
 
 // Exercise the same shell operation used by CAD on a deterministic patch of the approved scan.
-async function checkCadFea(x, approved, model) {
+export async function checkCadFea(x, approved, model, pickFaces) {
   const { call, tasks, results, review } = x
   await x.start(1)
   const cad = tasks()[1]
@@ -371,7 +371,7 @@ async function checkCadFea(x, approved, model) {
   const source = geometry.weldMesh({
     positions: model.positions.map((n, i) => n - center[i % 3]), indices: model.indices
   })
-  const faces = Array.from({ length: 100 }, (_, i) => 1000 + i)
+  const faces = pickFaces ? pickFaces(source) : Array.from({ length: 100 }, (_, i) => 1000 + i)
   const shell = geometry.executeMedicalGeometry({
     tool: 'fit-body', values: { thickness: 2, offset: 0 }, source, faces, regionPoints: []
   }, kernel)

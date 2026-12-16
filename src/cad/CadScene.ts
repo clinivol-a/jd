@@ -612,7 +612,13 @@ export class CadScene {
     const openSurface = object?.construction?.type==='填充' && !object.thickness
     return { bounds: bounds.toArray() as [number, number, number], area, volume: openSurface||!closed ? null : volume, triangles }
   }
-  setReview(review:SpatialReview){this.review=review;this.controls.enabled=!review.placing;this.updateReviewMarkers()}
+  setReview(review?:SpatialReview){
+    if(!review&&!this.review)return
+    this.review=review
+    this.controls.enabled=!review?.placing
+    if(review)this.updateReviewMarkers()
+    else this.options.onReviewMarkers?.([])
+  }
   focusReview(anchor:ReviewAnchor){if(anchor.kind!=='model')return;this.recallView({position:anchor.camera,target:anchor.target,zoom:anchor.cameraView?.zoom||1,projection:anchor.cameraView?.projection||'perspective',frustumHeight:anchor.cameraView?.frustumHeight,up:anchor.cameraView?.up||[0,0,1]});this.updateReviewMarkers()}
   private updateReviewMarkers(){if(!this.review||!this.options.onReviewMarkers)return;const width=this.host.clientWidth,height=this.host.clientHeight;this.options.onReviewMarkers(this.review.marks.flatMap(mark=>{if(mark.anchor.kind!=='model'||!mark.anchor.point)return [];const p=new THREE.Vector3(...mark.anchor.point).sub(this.modelCenter).project(this.camera);return p.z>=-1&&p.z<=1&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1?[{id:mark.id,label:mark.label,x:(p.x+1)*width/2,y:(1-p.y)*height/2,selected:mark.id===this.review?.selectedId}]:[]}))}
   getCoordinateRulers() {

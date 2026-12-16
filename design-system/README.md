@@ -1,6 +1,6 @@
 # 科立沃 A 方案设计与交互规范
 
-CliniVol A V3.8 · 2026 年 12 月 14 日 R3 · [项目进度](../docs/PROJECT_STATUS.md) · [新同事启动指南](../START_HERE.md) · [旧页面改动与版本对比](../docs/HANDOFF_20261214_CHANGES.md)
+CliniVol A V3.8 · 2026 年 12 月 16 日 · [项目进度](../docs/PROJECT_STATUS.md) · [新同事启动指南](../START_HERE.md) · [旧页面改动与版本对比](../docs/HANDOFF_20261216_CHANGES.md)
 
 ## 开始改界面前先读这六份
 
@@ -22,17 +22,19 @@ CliniVol A V3.8 · 2026 年 12 月 14 日 R3 · [项目进度](../docs/PROJECT_S
 | 主题与组件 | [Figma 变量映射](figma-variable-mapping.md) · [Token 数据](tokens.json) | [运行时变量](../src/design-system/tokens.css) · [通用组件样式](../src/design-system/components.css) · [TDesign 入口](../src/design-system/tdesign.tsx) |
 | 图标与阶段卡 | [阶段卡尺寸](stage-card-dimensions.md) · [阶段卡配色](stage-card-colors.md) | [图标组件](../src/design-system/CliniVolIcon.tsx) · [阶段卡样式](../src/design-system/stageCards.css) |
 | 影像与模型、CAD 上游标注 | [工程标注与审核交接](professional-handoff-20261211.md#工程标注与正式版本交接) · [接口与验收](../docs/reconstruction-annotations-20261214.md) | [三维重建树](../src/review/SeriesPanel.tsx) · [只读标注](../src/cad/CadUpstreamAnnotations.tsx) |
+| 三维重建工具栏 | [五类工具与图标](icons.md#三维重建专业工具栏2026-12-16) · [本次功能与验收](../docs/HANDOFF_20261216_CHANGES.md) | [工具](../src/reconstruction/ReconstructionTools.tsx) · [图标](../src/design-system/MedicalToolIcon.tsx) |
 | 通用树操作 | [搜索、收起、重命名与本地测试入口](../docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md) | [测试入口开关](../src/professional/localTestTools.ts) · [图层名称](../src/professional/EditableTreeName.tsx) |
 | CAD 工具与视口 | [工作区基础](cad-round6.md) · [标尺与图标细节](cad-r6-six-ui.md) · [连续加工与参数面板](cad-workflow-20261211.md) | [专业工具清单](../src/cad/medicalCatalog.ts) · [工作区](../src/cad/CadWorkspace.tsx) |
 | 鼠标、工作区标签、批量镂空、ViewCube | [最新交互与模型树规则](cad-interaction-model-tree-20261211.md) | [批量镂空](../src/cad/HollowBatchPanel.tsx) · [视角控件](../src/professional/ViewCube.tsx) |
+| 有限元分析 | [专业工具、模型树与审批](fea-workspace-20261214.md) · [验收与运行边界](../docs/fea-20261214.md) | [分析工作区](../src/fea/FeaWorkspace.tsx) · [任务接口](../server/unified/fea.mjs) · [计算进程](../server/fea/worker.py) |
 | 成果交接与审核 | [三维重建、CAD、有限元及双端审核](professional-handoff-20261211.md) · [跨角色流程](../docs/CROSS_ROLE_WORKFLOW_20261201.md) | [专业审核](../src/review/ProfessionalReviewWorkspace.tsx) · [审核意见](../src/review/ReviewCommentsPanel.tsx) |
 | 回归验收 | [验证记录](validation.md) · [验收清单](../docs/ACCEPTANCE_CHECKLIST.md) | [浏览器验证条件](../tests/browser/README.md) |
 
 ## 容易误用的旧规则
 
 - CAD 的 B 区现为七项。视图入口已移入工具栏，旧图中的左侧四按钮和独立建模历史入口已移除。
-- **正式版不显示本地测试入口。** CAD 模型树的「移除模型」（删除模型）、「载入模型」和三维重建影像序列的「载入影像」仅供本地测试。正式版两处标题栏均只保留「搜索」「收起」。[上线验收要求](../docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)
-- 医生审核三维重建、CAD 成果时，从各自的专业工具栏打开「审核意见」独立浮窗。设计师端 CAD 也沿用这个交互。浮窗不改变原有分栏。医生点「添加建议」后，中央画布显示十字光标。
+- **正式版不显示本地测试入口。** CAD 模型树的「移除模型」（删除模型）、「载入模型」、三维重建影像序列的「载入影像」和[有限元模型树的「移除模型」「载入模型」](fea-workspace-20261214.md#本地载入模型)仅供本地测试。正式版三处标题栏均只保留「搜索」「收起」。[上线验收要求](../docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)
+- 三维重建、CAD、有限元的医生端和设计师端都从工具栏打开右侧「审核意见」浮窗。开关浮窗不挤压视图。医生点「添加建议」后，中央视图显示十字光标。设计师关窗后保留最后定位的图层。
 
 ## 页面参考
 

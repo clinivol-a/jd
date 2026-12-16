@@ -9,7 +9,7 @@ const index = 'design-system/README.md'
 const progress = 'docs/PROJECT_STATUS.md'
 const guides = readdirSync('design-system').filter(name => /\.(md|json)$/.test(name)).map(name => 'design-system/' + name)
 const core = ['AGENTS.md', 'design-system/tokens.md', 'design-system/icons.md', 'design-system/component-rules.md', 'design-system/ui-ux-consistency.md', 'docs/product/field-dictionary.md']
-const files = new Set(['README.md', 'START_HERE.md', index, progress, 'DESIGN.md', 'PRODUCT.md', 'docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md', 'docs/HANDOFF_20261214_CHANGES.md', ...core, ...guides])
+const files = new Set(['README.md', 'START_HERE.md', index, progress, 'DESIGN.md', 'PRODUCT.md', 'docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md', 'docs/HANDOFF_20261214_CHANGES.md', 'docs/HANDOFF_20261216_CHANGES.md', 'docs/fea-20261214.md', ...core, ...guides])
 const missing = new Set()
 const indexed = new Set()
 let checked = 0
