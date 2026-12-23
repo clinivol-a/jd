@@ -49,9 +49,20 @@ export function useOrderImaging(order:LeaderOrder){
     if(checked)chosen.add(id);else chosen.delete(id);
     setDraft({assetId:index.id,ids:available.filter(s=>chosen.has(s.id)).map(s=>s.id)});
   };
-  const warning=editing&&!error&&!loading&&!available.length?'暂无可用于三维重建的影像，请退回销售补充医学影像。':'';
-  const reason=!required?'':error||(loading?'医学影像尚未解析完成，暂不能审核受理。':warning||(!ids.length?'请至少选择一组用于三维重建的医学影像。':''));
-  return {index,error,retry:()=>setAttempt(v=>v+1),loading,warning,reason,required,editing,ids,change};
+  const [retrying,setRetrying]=useState(false);
+  const [retryError,setRetryError]=useState('');
+  const reparse=async()=>{
+    if(!editing||retrying||index?.status!=='failed')return;
+    setRetrying(true);setRetryError('');
+    try{
+      const next=await leaderRequest<ImagingIndex>('imaging-retry',{orderId:order.id,assetId:index.id});
+      setData(next);setDraft(undefined);setAttempt(v=>v+1);
+    }catch(e){setRetryError((e as Error).message);setAttempt(v=>v+1)}
+    finally{setRetrying(false)}
+  };
+  const warning=editing&&!error&&!loading&&index?.status==='completed'&&!index.issues?.length&&!available.length?'暂无可用于三维重建的影像，请退回销售补充医学影像。':'';
+  const reason=!required?'':error||(loading?'医学影像尚未解析完成，暂不能审核受理。':warning||(index?.status==='failed'?'影像解析失败，请检查原始文件并重新解析。':'')||(!ids.length?'请至少选择一组用于三维重建的医学影像。':''));
+  return {index,error,reparse,retrying,retryError,retry:()=>setAttempt(v=>v+1),loading,warning,reason,required,editing,ids,change};
 }
 
 export function OrderImaging({order,review,disabled}:{order:LeaderOrder;review:ReturnType<typeof useOrderImaging>;disabled:boolean}){
@@ -65,6 +76,8 @@ export function OrderImaging({order,review,disabled}:{order:LeaderOrder;review:R
   return <Card bordered={false} className="project-info-card leader-attachments leader-imaging">
     <div className="section-heading"><h2>医学影像</h2></div>
     <div className="leader-imaging-summary">
+      {order.id.startsWith('DEMO-R3-BUSINESS-')&&<span>这是预置样例。查看销售新提交的订单，请按销售端的订单编号查找。</span>}
+      {!!sources.length&&<span style={{overflowWrap:'anywhere'}}>原始文件　{sources.slice(0,2).map(f=>f.name).join('、')}{sources.length>2?' 等 '+sources.length+' 个文件':''}</span>}
       {error?<Alert theme="warning" message={error} operation={<Button variant="text" onClick={review.retry}>重试</Button>}/>:
         loading?<span role="status">{index?.stage||'正在读取医学影像…'}</span>:
         <span>共 {sources.length} 个原始文件，解析出 {rows.length} 组影像序列{index?.instanceCount?'（'+index.instanceCount+' 张）':''}
@@ -75,6 +88,8 @@ export function OrderImaging({order,review,disabled}:{order:LeaderOrder;review:R
       {index?.issues?.slice(0,5).map((item,i)=><Alert key={i} theme="warning"
         message={[item.name,names(item.attachmentIds),item.message].filter(Boolean).join(' · ')}/>)}
       {(index?.issues?.length||0)>5&&<span>共 {index?.issues?.length} 项异常，详见原始文件。</span>}
+      {editing&&index?.status==='failed'&&<><Button size="small" variant="outline" loading={review.retrying} disabled={disabled} onClick={()=>void review.reparse()}>重新解析</Button>
+        {review.retryError&&<span role="alert">{review.retryError}</span>}</>}
       {warning&&<Alert theme="warning" message={warning}/>}
     </div>
     {!!rows.length&&<AdminTable<ImagingSeriesIndex> rows={rows} paginate={false} fixedLeadingColumns={2} columns={[

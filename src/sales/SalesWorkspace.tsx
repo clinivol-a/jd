@@ -1316,12 +1316,12 @@ export default function SalesWorkspace() {
             const legacySubmitted=!!previous&&previous.source!=='isolated-shared'&&previous.status!=='草稿';
             next.events=data.events; // Original history is retained; new activity comes from the server.
             const archivedOrder=await archiveOrderFiles(account.id,next.orders.find(item=>item.id===o.id)!);
-            await unifiedRequest<Order>(submit?'submit':'save',{order:archivedOrder,version:previous?.version,legacy:legacySubmitted});
+            const savedOrder=await unifiedRequest<Order>(submit?'submit':'save',{order:archivedOrder,version:previous?.version,legacy:legacySubmitted});
             next=mergeSharedSales(next,await unifiedRequest<SharedSales>('sales'));
             storage.setItem("sales-v1", JSON.stringify(next));
             setData(next);
             void MessagePlugin.success(
-              submit ? "订单已提交，等待审核" : "草稿已保存",
+              submit ? `订单 ${savedOrder.businessNo||""} 已提交，等待审核` : "草稿已保存",
             );
             if (submit) {
               resetOrders();

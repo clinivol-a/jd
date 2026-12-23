@@ -22,6 +22,10 @@ if(process.env.CV_HANDOFF_DEMO==='1'){
  const {prepareHandoff}=await import('./localDemo.mjs');
  await prepareHandoff(admin);
 }
+const {prepareCatalogImages}=await import('../leader/catalogImages.mjs');
+try{await prepareCatalogImages(admin)}catch(error){
+ console.warn('演示影像准备失败，请检查影像依赖和本机存储后重启。',error.code||error.name)
+}
 const devConsoleKey=random();writeFileSync(join(directory,'dev-console-key'),devConsoleKey,{mode:0o600});
 const server=createAuthServer(auth,{origin,devConsoleKey,devConsoleOrigins:[origin,`http://localhost:${devPort}`],adminHandler:adminHandler(auth,admin,{origin})});
 server.listen(authPort,'127.0.0.1',()=>console.log(`Local auth/admin: 127.0.0.1:${authPort}.`));

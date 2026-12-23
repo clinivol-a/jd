@@ -36,7 +36,7 @@ export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:
     return ()=>{live=false}
   },[attempt])
   return <aside className="cv-demo-card" aria-label="本机演示账号">
-    <header><strong>本机演示 · R3.1</strong>
+    <header><strong>本机演示 · R3.2</strong>
       <span role="status">{error?'本机服务连接失败':ready===undefined?'正在检查影像环境…':ready?'影像环境就绪':'影像环境未就绪'}</span>
     </header>
     {(error||ready===false)&&<div className="cv-demo-alert" role="alert">

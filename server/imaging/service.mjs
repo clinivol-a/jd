@@ -40,10 +40,13 @@ export class ImagingService{
   return current?.id===id?current:{id,orderId,status:files.length?'queued':'missing',stage:files.length?'等待后台解析…':'尚无已归档医学影像。',attachments:files.map(({path,...f})=>f),series:[],usable:false};
  }
  retry(actor,{orderId,assetId}){
-  assertUploadScope(this.service,actor,orderId);
-  this.scope(actor,orderId);
+  const leader=actor.role==='leader';
+  if(!leader)assertUploadScope(this.service,actor,orderId);
+  const order=this.scope(actor,orderId);
+  if(leader&&(!actor.permissions?.includes('orders:review')||order.status!=='待审核'||order.imagingSelection||order.imagingAssetId||order.projectId))
+   fail('仅可重新解析本人负责且尚未受理的订单。',403);
   const files=this.sources(orderId),id=this.fingerprint(orderId,files);
-  if(!files.length||id!==assetId||files.some(f=>f.ownerId!==actor.id))fail('上传内容已变化或无权重新解析，请刷新订单。',409);
+  if(!files.length||id!==assetId||(!leader&&files.some(f=>f.ownerId!==actor.id)))fail('上传内容已变化或无权重新解析，请刷新订单。',409);
   const parent=this.orderDirectory(orderId),directory=join(parent,id),manifest=join(directory,'manifest.json');
   if(!existsSync(manifest)||json(manifest).status!=='failed')fail('仅解析失败的影像可重新解析。',409);
   // The worker also caches result.json. Never invalidate a successful index or the uploaded files.

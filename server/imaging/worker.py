@@ -63,6 +63,16 @@ def extract_zip(source, destination, budget=MAX_BYTES, file_limit=MAX_FILES):
     except (zipfile.BadZipFile, RuntimeError, EOFError, OSError): raise ImagingError('ZIP 损坏或无法完整解压。')
     return files
 
+def link_or_copy(path, target):
+    # Not all Windows shares, removable disks or mounted volumes support hardlinks.
+    try:
+        os.link(path, target)
+    except FileExistsError:
+        raise
+    except OSError:
+        with open(path, 'rb') as src, open(target, 'xb') as dst:
+            shutil.copyfileobj(src, dst, length=1024*1024)
+
 def file_digest(path):
     checksum=hashlib.sha256()
     with open(path,'rb') as stream:
@@ -94,18 +104,20 @@ def index(request, directory):
     def issue(ids, error, name=''):
         issues.append({'attachmentIds':sorted(set(ids)), 'message':str(error), 'name':name})
     expanded = directory / 'expanded'; expanded.mkdir(exist_ok=True)
-    for attachment in request['attachments']:
+    for source_index, attachment in enumerate(request['attachments']):
+        # IDs may contain colons. Only use short generated components on disk.
+        stem = 'a' + str(source_index)
         try:
             path = Path(attachment['path']); require(path.is_file() and path.stat().st_size == attachment['size'], '原始文件未完整保存。')
             require(file_digest(path)==attachment.get('sha256'), '原始文件完整性校验失败，请重新上传。')
             if attachment['name'].lower().endswith('.zip'):
                 progress(directory, '正在安全解压 DICOM ZIP…')
-                unpacked = expanded / attachment['id']; unpacked.mkdir(exist_ok=True)
+                unpacked = expanded / stem; unpacked.mkdir(exist_ok=True)
                 extracted=extract_zip(path,unpacked,MAX_BYTES-expanded_bytes,MAX_FILES-len(sources))
                 expanded_bytes+=sum(p.stat().st_size for p,_ in extracted)
                 sources.extend((p,name,attachment['id']) for p,name in extracted)
             elif attachment['name'].lower().endswith(('.nii', '.nii.gz')):
-                name = attachment['name'].lower(); target = expanded / (attachment['id'] + '.nii')
+                name = attachment['name'].lower(); target = expanded / (stem + '.nii')
                 if name.endswith('.gz'):
                     progress(directory, '正在读取 NIfTI 压缩影像…')
                     try:
@@ -114,15 +126,15 @@ def index(request, directory):
                             while block := raw.read(1024 * 1024):
                                 length+=len(block); require(length+expanded_bytes <= MAX_BYTES, '影像解压后总大小超过8 GB。'); out.write(block)
                     except (OSError, EOFError): raise ImagingError('NIfTI 压缩文件损坏。')
-                else: os.link(path, target)
+                else: link_or_copy(path, target)
                 require(expanded_bytes+target.stat().st_size<=MAX_BYTES,'影像解压后总大小超过8 GB。')
                 expanded_bytes+=target.stat().st_size
                 nifti.append((target, attachment['id']))
             else: sources.append((path, attachment['name'], attachment['id']))
         except (ImagingError, OSError, NotImplementedError) as error:
             issue([attachment['id']], error if isinstance(error, ImagingError) else '原始文件损坏、缺失或压缩格式不支持。')
-            shutil.rmtree(expanded/attachment['id'],ignore_errors=True)
-            (expanded/(attachment['id']+'.nii')).unlink(missing_ok=True)
+            shutil.rmtree(expanded/stem,ignore_errors=True)
+            (expanded/(stem+'.nii')).unlink(missing_ok=True)
     require(len(sources) <= MAX_FILES, '影像文件总数超过12000个。')
     progress(directory, '正在识别检查、序列和影像实例…')
     patients=set(); groups={}
@@ -189,10 +201,13 @@ def index(request, directory):
         for i,(p,d,a) in enumerate(records):
             require(hasattr(d,'ImageOrientationPatient') and hasattr(d,'ImagePositionPatient') and hasattr(d,'PixelSpacing'), 'DICOM 缺少必要的方向、位置或像素间距信息。')
             require(int(d.Rows)==rows and int(d.Columns)==columns and np.allclose(d.ImageOrientationPatient,ds.ImageOrientationPatient,atol=.001) and np.allclose(d.PixelSpacing,ds.PixelSpacing,atol=.001), '影像序列包含不一致的空间参数。')
-            link=group_dir/(str(i)+'.dcm');os.link(p,link);by_path[str(link)]=(p,d,a)
+            link=group_dir/(str(i)+'.dcm');link_or_copy(p,link);by_path[link.name]=(p,d,a)
         ordered=sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(group_dir),key[2])
         require(len(ordered)==len(records), '影像序列无法正确建立或排序。')
-        records=[by_path[p] for p in ordered]
+        # GDCM can return forward slashes on Windows. Match generated names within this group only.
+        names=[Path(p).name for p in ordered]
+        require(set(names)==set(by_path),'影像序列文件与排序结果不一致。')
+        records=[by_path[name] for name in names]
         orientation=np.asarray(ds.ImageOrientationPatient,dtype=float);normal=np.cross(orientation[:3],orientation[3:]);positions=np.asarray([d.ImagePositionPatient for _,d,_ in records],dtype=float)
         frames=[int(getattr(d,'NumberOfFrames',1)) for _,d,_ in records];total_frames=sum(frames)
         require(total_frames*rows*columns*4<=MAX_BYTES, '影像序列体素数量超过当前解析上限。')
@@ -239,7 +254,7 @@ def index(request, directory):
             require(np.prod(shape)*np.dtype(image.get_data_dtype()).itemsize+image.dataobj.offset<=path.stat().st_size,'NIfTI 体素数据不完整。')
             require(np.prod(shape)*4<=MAX_BYTES,'NIfTI 体数据超过当前解析上限。')
             # Proxy slicing avoids get_fdata(), which materializes the complete volume.
-            raw_path=directory/('nifti-'+attachment_id+'.f32');mapped=np.memmap(raw_path,dtype='<f4',mode='w+',shape=shape)
+            raw_path=directory/('nifti-'+path.stem+'.f32');mapped=np.memmap(raw_path,dtype='<f4',mode='w+',shape=shape)
             for k in range(shape[2]):mapped[:,:,k]=np.asarray(image.dataobj[:,:,k],dtype=np.float32)
             mapped.flush()
             unit=image.header.get_xyzt_units()[0]
@@ -249,7 +264,7 @@ def index(request, directory):
             del mapped;raw_path.unlink()
         except ImagingError as error:issue([attachment_id],error)
         except Exception:issue([attachment_id],'NIfTI 文件损坏或数据类型无法读取。')
-        finally:(directory/('nifti-'+attachment_id+'.f32')).unlink(missing_ok=True)
+        finally:(directory/('nifti-'+path.stem+'.f32')).unlink(missing_ok=True)
     errors=list(dict.fromkeys(i['message'] for i in issues))
     if not series and not errors:errors.append('未识别到有效 DICOM 或 NIfTI 影像。')
     series.sort(key=lambda s:(not s['usable'],s['modality']!='CT',-s['z'],s['spacing'][2],s.get('seriesNumber',0),s['name'],s['id']))
@@ -276,7 +291,12 @@ if __name__=='__main__':
             result=index(json.loads(request_path.read_text(encoding='utf-8')),directory)
             atomic(directory/'result.json',{'ok':bool(result.get('series')),**result})
         except ImagingError as error:atomic(directory/'result.json',{'ok':False,'error':str(error)});sys.exit(2)
-        except Exception:atomic(directory/'result.json',{'ok':False,'error':'影像解析任务异常，请重新上传或联系管理员。'});sys.exit(3)
+        except OSError as exc:
+            # Do not include local paths, DICOM tags or raw exception text in responses.
+            message = {28:'影像工作目录空间不足，请释放空间后重新解析。',13:'无法读写影像工作目录，请检查权限或文件占用后重新解析。',36:'影像工作路径过长，请将工程移至较短的本地路径后重新解析。'}.get(exc.errno,'无法读写影像工作目录，请检查本地路径、权限和剩余空间后重新解析。')
+            atomic(directory/'result.json',{'ok':False,'error':message})
+            sys.exit(3)
+        except Exception:atomic(directory/'result.json',{'ok':False,'error':'影像解析任务异常，请检查影像服务后重新解析。'});sys.exit(3)
         finally:shutil.rmtree(directory/'expanded',ignore_errors=True)
     elif mode=='validate':
         path=Path(sys.argv[2]);extension=sys.argv[3]
