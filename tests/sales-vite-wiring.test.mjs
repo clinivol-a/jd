@@ -6,6 +6,11 @@ import {loadConfigFromFile} from 'vite';
 import {seedSales,transition} from '../src/sales/model.ts';
 import {orderErrors} from '../src/sales/orderRules.mjs';
 
+test('first upload on a clean checkout cannot trigger late optimization of the hash worker',async()=>{
+ const loaded=await loadConfigFromFile({command:'serve',mode:'development'},resolve('vite.config.ts'));
+ assert.ok(loaded.config.optimizeDeps?.include?.includes('@noble/hashes/sha2.js'));
+});
+
 // Exercise the plugin created by the REAL Vite configuration, not a separately wired factory.
 test('actual Vite sales validator resolves auth origin and keeps session/owner/field checks',async()=>{
  const upstream=[];

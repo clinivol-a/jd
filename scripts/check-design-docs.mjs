@@ -10,6 +10,7 @@ const progress = 'docs/PROJECT_STATUS.md'
 const guides = readdirSync('design-system').filter(name => /\.(md|json)$/.test(name)).map(name => 'design-system/' + name)
 const core = ['AGENTS.md', 'design-system/tokens.md', 'design-system/icons.md', 'design-system/component-rules.md', 'design-system/ui-ux-consistency.md', 'docs/product/field-dictionary.md']
 const releaseGuides = [
+  'docs/HANDOFF_20261223_R2_CHANGES.md',
   'docs/HANDOFF_20261223_CHANGES.md',
   'docs/RECONSTRUCTION_LOCAL_MODELS.md',
   'docs/reconstruction-foot-ai.md',

@@ -1,5 +1,5 @@
 """Private, restartable imaging indexing. No patient data is emitted to application logs."""
-import os, sys, json, hashlib, zipfile, gzip, shutil, stat, time, math, fcntl
+import os, sys, json, hashlib, zipfile, gzip, shutil, stat, time, math
 from pathlib import Path, PurePosixPath
 import numpy as np
 import pydicom
@@ -13,9 +13,29 @@ MAX_FILES = 12_000
 class ImagingError(Exception): pass
 def require(ok, message):
     if not ok: raise ImagingError(message)
+def acquire_lock(path):
+    # Each worker handles one job. Keep the handle until the process exits
+    # so the OS releases the lock even when a job is cancelled.
+    handle = open(path, 'a+b')
+    if os.name == 'nt':
+        import errno, msvcrt
+        handle.seek(0)
+        while True:
+            try:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError as error:
+                if error.errno not in (errno.EACCES, errno.EAGAIN):
+                    raise
+                time.sleep(0.1)
+    else:
+        import fcntl
+        fcntl.flock(handle, fcntl.LOCK_EX)
+    return handle
+
 def atomic(path, value):
     temp = path.with_suffix('.tmp')
-    with open(temp, 'w') as stream: json.dump(value, stream, ensure_ascii=False)
+    with open(temp, 'w', encoding='utf-8') as stream: json.dump(value, stream, ensure_ascii=False)
     os.replace(temp, path)
 def progress(directory, stage): atomic(directory / 'progress.json', {'stage':stage, 'updatedAt':time.time()})
 def digest(value): return hashlib.sha256(value.encode()).hexdigest()
@@ -239,11 +259,10 @@ if __name__=='__main__':
     mode=sys.argv[1]
     if mode=='reconstruct':
         request_path=Path(sys.argv[2]);directory=request_path.parent
-        lock=open(directory/'.surface.lock','a')
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        lock=acquire_lock(directory/'.surface.lock')
         try:
             from surface import generate_surface
-            result=generate_surface(json.loads(request_path.read_text()),directory)
+            result=generate_surface(json.loads(request_path.read_text(encoding='utf-8')),directory)
             atomic(directory/'result.json',{'ok':True,**result})
         except Exception as error:
             atomic(directory/'result.json',{'ok':False,'error':str(error) if isinstance(error,ValueError) else '重建计算失败，请调整参数或检查计算依赖。'});sys.exit(2)
@@ -251,11 +270,10 @@ if __name__=='__main__':
         request_path=Path(sys.argv[2]);directory=request_path.parent
         # The OS releases this lock after a crash; two service instances must not
         # unpack or write the same asset concurrently.
-        lock=open(directory/'.index.lock','a')
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        lock=acquire_lock(directory/'.index.lock')
         if (directory/'result.json').exists():sys.exit(0)
         try:
-            result=index(json.loads(request_path.read_text()),directory)
+            result=index(json.loads(request_path.read_text(encoding='utf-8')),directory)
             atomic(directory/'result.json',{'ok':bool(result.get('series')),**result})
         except ImagingError as error:atomic(directory/'result.json',{'ok':False,'error':str(error)});sys.exit(2)
         except Exception:atomic(directory/'result.json',{'ok':False,'error':'影像解析任务异常，请重新上传或联系管理员。'});sys.exit(3)
@@ -281,7 +299,7 @@ if __name__=='__main__':
         except Exception:
             print(json.dumps({'ok':False,'error':'文件内容损坏、加密或超过当前安全校验范围，请重新选择。'},ensure_ascii=False));sys.exit(2)
     elif mode=='plane':
-        directory=Path(sys.argv[2]);manifest=json.loads((directory/'manifest.json').read_text());series=next(s for s in manifest['series'] if s['id']==sys.argv[3]);axis,index_value=int(sys.argv[4]),int(sys.argv[5]);x,y,z=series['x'],series['y'],series['z'];require(0<=axis<=2 and 0<=index_value<[z,y,x][axis],'切片位置无效。')
+        directory=Path(sys.argv[2]);manifest=json.loads((directory/'manifest.json').read_text(encoding='utf-8'));series=next(s for s in manifest['series'] if s['id']==sys.argv[3]);axis,index_value=int(sys.argv[4]),int(sys.argv[5]);x,y,z=series['x'],series['y'],series['z'];require(0<=axis<=2 and 0<=index_value<[z,y,x][axis],'切片位置无效。')
         volume=np.memmap(directory/series['file'],dtype='<f4',mode='r',shape=(z,y,x))
         plane=volume[index_value,:,:] if axis==0 else volume[::-1,index_value,:] if axis==1 else volume[::-1,:,index_value]
         sys.stdout.buffer.write(np.asarray(plane,dtype='<f4').tobytes())

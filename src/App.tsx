@@ -18,7 +18,8 @@ import {notificationCategory} from './notifications/notificationModel.mjs';
 import {SharedResultContent,SharedResultPreview,type ResultRef} from './business/SharedResultPreview'
 import {useSourceImaging} from './reconstruction/useSourceImaging'
 import {useEngineeringFiles} from './reconstruction/useEngineeringFiles'
-import type {LocalProject} from './reconstruction/projectFiles'
+import {openDemoProject,type LocalProject} from './reconstruction/projectFiles'
+import {isDemoReconstruction} from './reconstruction/demoTasks.mjs'
 import {useViewportRecorder} from './reconstruction/useViewportRecorder'
 import ImageSeriesDialog, {type ImageSeriesTool} from './reconstruction/ImageSeriesDialog'
 import MaskSegmentationDialog from './reconstruction/MaskSegmentationDialog'
@@ -66,7 +67,7 @@ const SharedFeaWorkspace=lazy(()=>import('./fea/SharedFeaWorkspace'))
 const SharedCadWorkspace=lazy(()=>import('./review/SharedCadWorkspace'))
 const CadWorkspace = lazy(() => import('./cad/CadWorkspace'))
 const engineerText = (value: string) => value.replace(/CAD\s+设计/g,'CAD设计').replace(/3D\s+打印/g,'3D打印').replace(/工作版本\s*V\d+/g, '当前成果').replace(/版本\s*V\d+/g, '成果').replace(/(^|\s)V\d+\b/g, '$1').replace(/\s{2,}/g, ' ').replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'$1')
-import { Alert, Button, Card, Dialog, Drawer, Input, Pagination, Select, Empty, Menu as TMenu, MessagePlugin, Popup, Switch, Table, Tag, Textarea, Tooltip } from 'tdesign-react'
+import { Alert, Button, Card, Dialog, Drawer, Input, Pagination, Select, Empty, Loading, Menu as TMenu, MessagePlugin, Popup, Switch, Table, Tag, Textarea, Tooltip } from 'tdesign-react'
 import type { PrimaryTableCol } from 'tdesign-react/es/table'
 import {
   AssignmentCheckedIcon, AssignmentErrorFilledIcon, AssignmentErrorIcon, ChatMessageIcon,
@@ -596,6 +597,13 @@ function App() {
         setNotificationsOpen(false)
         return true
       }
+      if (isDemoReconstruction(task)) {
+        activateTab()
+        show('workspace')
+        setNotificationsOpen(false)
+        setReviewFocus(null)
+        return true
+      }
       if (task && !activeSeries[taskId]) setActiveSeries((value) => ({ ...value, [taskId]: task.series[0]?.id ?? '' }))
       activateTab(); show('workspace'); setNotificationsOpen(false)
       setReviewFocus(options?.openComments ? { taskId, commentId: options.commentId } : null)
@@ -727,7 +735,7 @@ function App() {
       :screen.kind==='workspace'&&currentTask?.sharedBusiness&&currentTask.taskType==='有限元分析'&&(!['待审核','已完成'].includes(currentTask.status)||currentTask.submissions?.at(-1)?.isFea)?<Suspense fallback={<div className="panel-empty">正在加载分析工程…</div>}><SharedFeaWorkspace reviewFocus={reviewFocus?.taskId===currentTask.id?reviewFocus:undefined} onReviewFocusConsumed={()=>setReviewFocus(null)} key={currentTask.id} task={currentTask} onSubmitted={()=>void refreshShared()}/></Suspense>
       :(screen.kind==='workspace'||screen.kind==='cad-workspace')&&currentTask?.sharedBusiness&&!['三维重建','CAD 设计'].includes(currentTask.taskType)&&!currentTask.series.length?<SharedTaskWorkspace task={currentTask} onBack={()=>openProject(currentTask.orderNo,{projectId:currentTask.orderNo,taskId:currentTask.id})} onSubmit={()=>beginReviewSubmission(currentTask.id)}/>:screen.kind === 'workspace' && currentTask ? <Workspace onExit={()=>closeTab(currentTask.id)} key={currentTask.id} task={currentTask} dirty={Boolean(dirty[currentTask.id])} savedAt={savedAt[currentTask.id]} mode={workspaceMode[currentTask.id] ?? 'view'} activeSeriesId={activeSeries[currentTask.id] ?? currentTask.series[0]?.id ?? ''} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} reviewFocus={reviewFocus?.taskId === currentTask.id ? reviewFocus : null} reviewResetEnabled={reviewResetEnabled} onReviewFocusConsumed={() => setReviewFocus(null)} onUpdateComment={updateReviewComment} onResetReview={() => resetReviewDemo(currentTask.id)} onSeriesChange={(seriesId) => setActiveSeries((value) => ({ ...value, [currentTask.id]: seriesId }))} onModeChange={(mode) => setWorkspaceMode((value) => ({ ...value, [currentTask.id]: mode }))} onDirty={() => setDirty((value) => ({ ...value, [currentTask.id]: true }))} onSave={(announce = true) => saveTask(currentTask.id, announce)} onSubmit={() => beginReviewSubmission(currentTask.id)} onSubmitSalesperson={() => { setSubmitTarget('salesperson'); setSubmitTask(currentTask.id) }} /> : screen.kind === 'cad-workspace' && currentTask && canRestoreWorkspace(currentTask, tasks) ? <Suspense fallback={<div className="panel-empty">正在打开 CAD 工作区…</div>}>{currentTask.sharedBusiness?<SharedCadWorkspace key={currentTask.id} task={currentTask} onBack={()=>openProject(currentTask.orderNo,{projectId:currentTask.orderNo,taskId:currentTask.id})} onSubmit={()=>beginReviewSubmission(currentTask.id)}/>:<CadWorkspace reviewAvailable={currentTask.sharedBusiness&&currentTask.review.some(r=>r.status==='审核退回'&&!!r.note)} reviewFocus={reviewFocus?.taskId === currentTask.id ? reviewFocus : null} onReviewFocusConsumed={() => setReviewFocus(null)} key={currentTask.id} task={currentTask} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} onBack={() => openProject(currentTask.orderNo,{projectId:currentTask.orderNo,taskId:currentTask.id})} onSubmit={() => beginReviewSubmission(currentTask.id)} onSubmitSalesperson={() => { setSubmitTarget('salesperson'); setSubmitTask(currentTask.id) }} renderReviewPanel={(bridge) => <ReviewCommentsPanel textReviews={currentTask.sharedBusiness?currentTask.review.filter(r=>r.status==='审核退回'&&!!r.note):[]} comments={reviewComments.filter((comment) => comment.taskId === currentTask.id)} selectedCommentId={bridge.selectedId} readOnly={currentTask.status === '待审核' || currentTask.status === '已完成'} syncState={bridge.syncState} syncedAt={bridge.syncedAt} resetEnabled={false} onSelect={(comment) => { bridge.onSelect(comment.id); if (comment.unread) updateReviewComment(comment.id, { unread: false }) }} onClose={bridge.onClose} onUpdate={updateReviewComment} onQueueSync={bridge.onQueueSync} onReset={() => {}} onSubmit={bridge.onSubmit} />} />}</Suspense> :
         <PlatformShell screen={screen} goPlatform={goPlatform} collapsed={navCollapsed} onCollapsedChange={setNavCollapsed}>
-          {screen.kind === 'home' && <ProjectDashboard projects={projects} tasks={tasks} events={flowEvents} notices={notices} userName={userProfile.name} homeFilter={homeFilter} onHomeFilter={setHomeFilter} onProject={openProject} onNotice={openNotice} onDismiss={dismissNotice} onStat={openStat} onAllRecent={()=>runWithGuard(()=>setScreen({kind:'recent-projects'}))} onAllNotices={()=>runWithGuard(()=>setScreen({kind:'notices'}))} onAll={()=>{setProjectFilters({...defaultFilters(),period:homeFilter.period,range:homeFilter.range});goPlatform('tasks')}} />}
+          {screen.kind === 'home' && <ProjectDashboard onOpen={openWorkspace} projects={projects} tasks={tasks} events={flowEvents} notices={notices} userName={userProfile.name} homeFilter={homeFilter} onHomeFilter={setHomeFilter} onProject={openProject} onNotice={openNotice} onDismiss={dismissNotice} onStat={openStat} onAllRecent={()=>runWithGuard(()=>setScreen({kind:'recent-projects'}))} onAllNotices={()=>runWithGuard(()=>setScreen({kind:'notices'}))} onAll={()=>{setProjectFilters({...defaultFilters(),period:homeFilter.period,range:homeFilter.range});goPlatform('tasks')}} />}
           {screen.kind === 'tasks' && <ProjectList projects={projects} tasks={tasks} events={flowEvents} filters={projectFilters} onFilters={setProjectFilters} onProject={openProject} onOpen={(id,options)=>openWorkspace(id,{...options,designAction:true})} />}
           {screen.kind==='project'&&<ProjectDetail project={projects.find(p=>p.id===screen.projectId)} tasks={tasks} events={flowEvents} target={screen} navigationKey={projectNavigationKey} backLabel={projectReturnScreen.current.kind==='recent-projects'?'返回最近项目':projectReturnScreen.current.kind==='notices'?'返回重要通知':undefined} onBack={()=>setScreen(projectReturnScreen.current)} onOpen={(id,options)=>openWorkspace(id,{...options,designAction:true})}/>}
           {screen.kind === 'recent-projects' && <RecentProjectList projects={projects} events={flowEvents} onProject={openProject} onBack={()=>goPlatform('home')}/>}
@@ -926,16 +934,45 @@ type ReconstructionProps = { task: Task; onExit?:()=>void; dirty: boolean; saved
 
 export function Workspace(props:ReconstructionProps) {
   const [project,open]=useState<LocalProject>()
+  if(!props.reviewPresentation && isDemoReconstruction(props.task))
+    return <DemoReconstruction key={props.task.id} parent={props}/>
   if(!project||props.reviewPresentation||['待审核','已完成'].includes(props.task.status))
     return <ReconstructionEditor key={props.task.id} {...props} parentId={props.task.id} onOpen={open}/>
   return <LocalReconstruction key={project.id} parent={props} project={project} onOpen={open}/>
+}
+
+// A demo opens an editable local copy even when its example stage is locked.
+// The original task is only used for navigation and never submitted or started.
+function DemoReconstruction({parent}:{parent:ReconstructionProps}) {
+  const [project,open]=useState<LocalProject>()
+  const [error,setError]=useState('')
+  const [attempt,retry]=useState(0)
+  const id=parent.task.id
+  useEffect(()=>{
+    let active=true
+    setError('')
+    openDemoProject(id).then(result=>{
+      if(active)open(result)
+    }).catch(reason=>{
+      if(active)setError(reason instanceof Error ? reason.message : '演示工程加载失败')
+    })
+    return ()=>{active=false}
+  },[id,attempt])
+  if(project)return <LocalReconstruction key={project.id} parent={parent} project={project} onOpen={open}/>
+  return <div className="panel-empty">
+    {error ? <>
+      <strong role="alert">无法打开三维重建演示</strong>
+      <span>{error}</span>
+      <Button theme="primary" variant="outline" onClick={()=>retry(n=>n+1)}>重试</Button>
+    </> : <Loading text="正在加载合成 CT 和演示模型…" />}
+  </div>
 }
 
 function LocalReconstruction({parent,project,onOpen}:{parent:ReconstructionProps;project:LocalProject;onOpen:(value:LocalProject)=>void}){
   const [mode,onModeChange]=useState<WorkspaceMode>(project.view.mode??'view')
   const [series,onSeriesChange]=useState(project.view.activeSeries??'')
   const task=useMemo<Task>(()=>({...parent.task,id:project.id,orderId:project.id,status:'进行中',
-    patient:project.anonymous?'匿名患者':parent.task.patient,patientName:project.anonymous?'匿名患者':parent.task.patientName,materials:project.materials,series:[],sharedBusiness:true,catalogDemo:false,imaging:undefined,
+    patient:project.demo?'合成体模':project.anonymous?'匿名患者':parent.task.patient,patientName:project.demo?'合成体模':project.anonymous?'匿名患者':parent.task.patientName,materials:project.materials,series:[],sharedBusiness:true,catalogDemo:false,imaging:undefined,
     workspaceModel:undefined,approvedModel:undefined,savedResultFileId:undefined,submissions:[],review:[],
   }),[parent.task,project])
   return <ReconstructionEditor {...parent} task={task} project={project} parentId={parent.task.id} onOpen={onOpen}
@@ -1086,7 +1123,7 @@ function ReconstructionEditor({project,parentId,onOpen,onExit,reviewPresentation
   const [parameterDraft,setParameterDraft]=useState(false)
   const recorder=useViewportRecorder(workspace)
   const volumeReady=!!selectedSource?.volume&&!source.loading&&!selectedSource.error
-  const bench=useBench({taskId:task.id,generation,volume:selectedSource?.volume,controls,formal,result:exactMetadata??undefined,inspect:()=>panels.inspect(),dirty:()=>onDirty()})
+  const bench=useBench({taskId:task.id,demo:project?.demo,generation,volume:selectedSource?.volume,controls,formal,result:exactMetadata??undefined,inspect:()=>panels.inspect(),dirty:()=>onDirty()})
   const files=useEngineeringFiles({
     id:task.id,parentId,local:project,source:source.enabled,ready:volumeReady,readOnly,
     patient:inputTask.patient,view:{mode,activeSeries:selectedSeries?.id,viewport},dirty:parentDirty,savedAt,
@@ -1332,7 +1369,7 @@ function ReconstructionEditor({project,parentId,onOpen,onExit,reviewPresentation
     <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像序列" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像序列" onClick={() => setPanelOpen('left', true)}><ChevronRightIcon size={16} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel localName={project?.name} doctorReview={doctorReview} segmentation={source.enabled?segmentation:undefined} source={source.enabled?{open:readOnly?undefined:()=>files.show('open'),loading:source.loading,retry:source.retry,errors:source.items.filter(item=>item.error).length||(source.error?1:0)}:undefined} task={task} activeSeriesId={source.enabled?selectedSeries?.id??'':locatedResult?.slice?selectedSeries?.id??'':resultSelected||workSelection||controls.selected?'':selectedSeries?.id ?? ''} delivery={reconstructionDelivery} onSeriesChange={selectSeries} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} onShowLoadNotice={() => setLoadNoticeVisible(true)} onCollapse={() => setPanelOpen('left', false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div>{source.enabled?<SourceImagingViews command={viewCommand} onViewChange={setViewport} onProcessing={setImageBusy} onDerived={imageEditBlock?undefined:entry=>{selectSeries(source.addSeries(entry),true);onDirty()}} onFilterPreview={setFilterPreview} onParameterDraft={setParameterDraft} modelSelected={!!(formal&&resultSelected||shownModel&&(bench.tab==='对象'||workSelection===shownModel.fileId))} editable={!readOnly} taskId={task.id} item={selectedSource} loading={source.loading} retry={source.retry} generation={readOnly?undefined:generation} engineering={{...controls.overlay,annotations:controls.overlay.annotations.filter(a=>!bench.hidden.includes(a.id)),onModel:pickModel}} blocked={!!annotationBlock} onResultMetadata={setResultMetadata} resultFocusRequest={resultFocusRequest} result={formal?feedbackResult:undefined} review={reviewPresentation?.spatial||(task.sharedBusiness&&formal&&commentsOpen?spatialReview:undefined)} tool={toolAction} dragTool={tool} toolRevision={toolRevision} onDirty={()=>{if(!readOnly)onDirty()}}/>:<ViewGrid result={task.sharedBusiness?feedbackResult:undefined} spatial={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} />}<div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}>{source.enabled?<BenchPanel b={bench} collapse={()=>setPanelOpen('right',false)}
  back={formal&&!readOnly?()=>{setResultSelected(false);setLocatedResult(undefined)}:undefined}
  history={!formal&&feedbackResult?()=>setResultSelected(true):undefined}/>:(<ProfessionalPanel onCollapse={()=>setPanelOpen('right',false)} doctorReview={doctorReview} sourceContent={<ReconstructionProperties tab={professionalTab} series={!workSelection&&!resultSelected?selectedSeries:undefined} model={shownModel} controls={controls} version={formal?feedbackResult?.version:undefined} onSelectModel={()=>shownModel&&selectWork(shownModel)}/>} onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={tab=>{controls.cancel();setProfessionalTab(tab)}} readOnly={readOnly} onDirty={onDirty} />)}</div>{!rightOpen && <Tooltip content="展开对象管理" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象管理" onClick={() => setPanelOpen('right', true)}><ChevronLeftIcon size={16} /></button></Tooltip>}{reviewPresentation?reviewPresentation.panel:commentsOpen && <ReviewCommentsPanel requireSelection={!!task.sharedBusiness} collaboration={task.sharedBusiness?sharedReview.collaboration:undefined} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} textReviews={textReviews} comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={closeCommentsPanel} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
-    <footer className="workspace-status"><span>当前序列：{selectedSeries ? seriesLabel(selectedSeries) : '无'}</span><span>{selectedSeries ? `${selectedSource?.derived?'层间距':'层厚'} ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>{project?'本机工程 · '+project.name:selectedSource?.derived?'派生影像':source.enabled?'订单源影像':'视图联动：开启'}</span><span /><span>当前工具：{controls.draft?annotationLabels[controls.draft.type]:tool}</span></footer>{files.dialog}{recorder.ui}
+    <footer className="workspace-status"><span>当前序列：{selectedSeries ? seriesLabel(selectedSeries) : '无'}</span><span>{selectedSeries ? `${selectedSource?.derived?'层间距':'层厚'} ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>{project?.demo?'演示工程 · 合成 CT':project?'本机工程 · '+project.name:selectedSource?.derived?'派生影像':source.enabled?'订单源影像':'视图联动：开启'}</span><span /><span>当前工具：{controls.draft?annotationLabels[controls.draft.type]:tool}</span></footer>{files.dialog}{recorder.ui}
     {imageTool&&selectedSource?.volume&&!readOnly&&!formal&&<ImageSeriesDialog key={task.id+selectedSource.id+imageTool}
       tool={imageTool} volume={selectedSource.volume} viewport={viewport} onBusy={setImageBusy}
       onClose={()=>setImageTool(undefined)} onApply={(entry)=>{

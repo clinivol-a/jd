@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
+import {clientId} from '../utils/clientId.mjs'
 import {unifiedRequest} from '../business/unifiedClient'
 import type {Vec3} from '../review/types'
 import {annotationLabels, type AnnotationKind, type AnnotationView, type EngineeringAnnotation, type ReconstructionObject} from './engineeringAnnotations'
@@ -58,7 +59,7 @@ export function useEngineeringAnnotations(taskId:string, model:ReconstructionObj
   }
   const finish=({type,points}:Draft)=>{
     if(points.length<annotationPointCounts[type])return
-    const id=crypto.randomUUID()
+    const id=clientId()
     let name=annotationLabels[type],n=1
     while(annotations.some(a=>a.name===name))name=annotationLabels[type]+' '+(++n)
     void persist([...annotations,{id,type,points,name,deliver:true}],id)

@@ -27,9 +27,9 @@ export const stale=(row:Row,masks:Row[])=>{
  const r=row.reconstruction
  return !!r?.sourceMaskId&&!masks.some(m=>m.reconstruction?.maskId===r.sourceMaskId&&m.reconstruction?.maskVersion===r.sourceMaskVersion)
 }
-type Args={taskId:string;volume?:SourceVolume;generation:Generation;controls:EngineeringControls;formal:boolean;result?:Row;inspect:()=>void;dirty:()=>void}
+type Args={taskId:string;demo?:boolean;volume?:SourceVolume;generation:Generation;controls:EngineeringControls;formal:boolean;result?:Row;inspect:()=>void;dirty:()=>void}
 type Selection={tab:Tab;ids:string[];expanded?:string}
-export function useBench({taskId,volume,generation:g,controls,formal,result,inspect,dirty}:Args){
+export function useBench({taskId,demo,volume,generation:g,controls,formal,result,inspect,dirty}:Args){
  const importInput=useRef<HTMLInputElement>(null)
  const remote=volume?.remote,key=taskId+':'+remote?.seriesId+':'+(formal?result?.fileId:'work')
  const storage=useWorkspaceStorage()
@@ -43,7 +43,8 @@ export function useBench({taskId,volume,generation:g,controls,formal,result,insp
    const v=JSON.parse(storage.getItem(storageKey)||'null')
    if(v&&['蒙版','对象','测量'].includes(v.tab)&&Array.isArray(v.ids))return v
   }catch{/* Missing or incompatible selection has no effect on engineering data. */}
-  return {tab:formal?'对象':'蒙版',ids:[]}
+  const initial=demo&&remote&&g.masks.find(row=>row.reconstruction?.seriesId===remote.seriesId)
+  return {tab:formal?'对象':'蒙版',ids:initial?[initial.fileId]:[]}
  }
  const selection=states[key]??saved()
  useEffect(()=>{

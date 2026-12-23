@@ -1265,6 +1265,7 @@ export default function SalesWorkspace() {
   else if (section === "order-new" || section === "order-import")
     content = section === "order-new" && detail && !data.doctors.some(d=>d.id===detail) && (!sharedReady || !data.orders.some(o=>o.id===detail&&canReadOrder(data,o)&&["草稿","审核退回"].includes(o.status))) ? <Card bordered={false}><p role="status">{sharedReady?"当前订单不可编辑，请返回订单详情查看最新状态。":"正在载入订单…"}</p></Card> : (
       <OrderCreation
+        localDemo={import.meta.env.DEV && auth.session.capabilities.mode==="local" && !!auth.session.capabilities.demoUnlock}
         mode={section==="order-import" ? (detail==="pacs"?"pacs":"report") : "manual"}
         key={section+detail || "new"}
         data={data}
@@ -2185,4 +2186,4 @@ function BusinessApprovals({
   );
 }
 
-function OrderCreation(props:React.ComponentProps<typeof OrderEditor>&{mode:"manual"|"report"|"pacs"}){return props.mode==="manual"?<OrderEditor {...props}/>:<OrderImport mode={props.mode} data={props.data} save={props.save} cancel={props.cancel}/>;}
+function OrderCreation(props:React.ComponentProps<typeof OrderEditor>&{mode:"manual"|"report"|"pacs"}){return props.mode==="manual"?<OrderEditor {...props}/>:<OrderImport mode={props.mode} localDemo={props.localDemo} data={props.data} save={props.save} cancel={props.cancel}/>;}

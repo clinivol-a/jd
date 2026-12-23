@@ -52,10 +52,16 @@ export function useEngineeringFiles(props:Props) {
   const [preprocess,setPreprocess]=useState(false)
   const [redact,setRedact]=useState({enabled:false,dates:true,facility:true})
   const [recent,setRecent]=useState<RecentProject[]>(()=>{
+    let history:RecentProject[]=[]
     try{
       const rows=JSON.parse(storage.getItem(recentKey)||'[]')
-      return Array.isArray(rows)?rows.filter(row=>typeof row?.id==='string'&&typeof row.name==='string'):[]
-    }catch{return []}
+      if(Array.isArray(rows))history=rows.filter(row=>typeof row?.id==='string'&&typeof row.name==='string')
+    }catch{/* Ignore invalid browser history. */}
+    // Direct demo entry bypasses the file picker. Include it in the list that
+    // is persisted when another project opens, so the demo can be resumed.
+    if(!local?.demo)return history
+    const current={id:local.id,name:local.name,activeSeries:local.view.activeSeries,search:local.search,openedAt:new Date().toISOString()}
+    return [current,...history.filter(row=>row.id!==local.id)]
   })
   const [selected,setSelected]=useState('')
   const [upload,setUpload]=useState(0)

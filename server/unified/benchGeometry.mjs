@@ -2,11 +2,11 @@ import Module from 'manifold-3d'
 import {stlModel} from './files.mjs'
 import {execFile} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-const python=process.env.CV_IMAGING_PYTHON||fileURLToPath(new URL('../../.local/imaging-python/bin/python3',import.meta.url))
+import {imagingPython} from '../imaging/python.mjs'
 const wrapper=fileURLToPath(new URL('../imaging/mesh_wrap.py',import.meta.url))
 function wrap(bytes,{detail,gap,protect,auto}){
  return new Promise((resolve,reject)=>{
-  const child=execFile(python,[wrapper,detail,gap,Number(protect),...(auto?['auto']:[])],{encoding:'buffer',timeout:30000,maxBuffer:16*1024*1024},
+  const child=execFile(imagingPython(),[wrapper,detail,gap,Number(protect),...(auto?['auto']:[])],{encoding:'buffer',timeout:30000,maxBuffer:16*1024*1024},
    (error,out,err)=>{
     if(!error)return resolve(out)
     const msg=err?.toString().trim()

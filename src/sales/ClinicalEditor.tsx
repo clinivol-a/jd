@@ -1,3 +1,4 @@
+import {clientId} from '../utils/clientId.mjs';
 import {useEffect,useRef,useState} from 'react';
 import {Button,Dialog,MessagePlugin,Textarea,Upload} from 'tdesign-react';
 import type {UploadFile} from 'tdesign-react';
@@ -7,8 +8,8 @@ import type {ClinicalBlock,ClinicalContent} from './clinicalContent.mjs';
 import {clinicalContentError} from './clinicalContent.mjs';
 import type {Attachment} from './model';
 import {getFile,saveClinicalMedia} from './files';
-const paragraph=():ClinicalBlock=>({id:crypto.randomUUID(),type:'paragraph',text:'',bold:false});
-export function initialClinicalContent(text:string):ClinicalContent {return {version:1,blocks:[{id:crypto.randomUUID(),type:'paragraph',text,bold:false}]};}
+const paragraph=():ClinicalBlock=>({id:clientId(),type:'paragraph',text:'',bold:false});
+export function initialClinicalContent(text:string):ClinicalContent {return {version:1,blocks:[{id:clientId(),type:'paragraph',text,bold:false}]};}
 function Media({owner,file,preview=false}:{owner:string;file:Attachment;preview?:boolean}) {
  const [url,setUrl]=useState(''),[error,setError]=useState('');
  useEffect(()=>{let active=true,objectUrl='';setUrl('');setError('');
@@ -42,7 +43,7 @@ export function ClinicalEditor({owner,value,onChange,onBusyChange,error}:{owner:
   try{
    const raw=(Array.isArray(file)?file[0]:file).raw;if(!raw)throw Error('无法读取所选文件。');
    const saved=await saveClinicalMedia(owner,raw);
-   const b:ClinicalBlock={id:crypto.randomUUID(),type:saved.type==='video/mp4'?'video':'image',file:saved};
+   const b:ClinicalBlock={id:clientId(),type:saved.type==='video/mp4'?'video':'image',file:saved};
    const blocks=[...latest.current.blocks],index=blocks.findIndex(x=>x.id===active);blocks.splice(index<0?blocks.length:index+1,0,b);
    onChange({version:1,blocks});
    return {status:'success' as const,response:{files:[saved]}};

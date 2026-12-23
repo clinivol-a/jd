@@ -10,7 +10,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
-import { fixtureBytes } from '../../src/sales/orderFixtures.mjs';
+import { syntheticVolume } from './syntheticVolume.mjs';
 import { orderErrors } from '../../src/sales/orderRules.mjs';
 import { BusinessService } from './service.mjs';
 export function businessDesignPlugin({ authOrigin = 'http://127.0.0.1:5211', getSession, service, lan = true } = {}) {
@@ -105,15 +105,31 @@ export function businessDesignPlugin({ authOrigin = 'http://127.0.0.1:5211', get
                     }
                     if (a === 'patient')
                         return send(200, await service.patient(user, body));
-                    if (a === 'start')
-                        return send(200, await service.start(user, body));
+                    if (['start', 'imaging', 'example-imaging'].includes(a)) {
+                        // Use the signed-in seller's live order directory. The old fixed
+                        // H-A/H-B list both rejected valid sites and ignored revocation.
+                        const hospitalId = a === 'start' ? body.hospital : a === 'example-imaging'
+                            ? u.searchParams.get('hospital') : service.ownImport(user, u.searchParams.get('id')).original.hospitalId;
+                        const response = await fetch(authOrigin + '/api/admin/business/directory', {
+                            headers: { cookie: req.headers.cookie || '' }
+                        });
+                        if (!response.ok) return send(response.status, { error: '无法核对下单权限，请重新登录或联系管理员。' });
+                        const { hospitals, orderDoctors } = await response.json();
+                        const hospital = hospitals.find(h => h.id === hospitalId && h.status === '已启用');
+                        if (!hospital || !orderDoctors.some(d => d.hospitalId === hospital.id && hospital.departments.includes(d.department)))
+                            return send(403, { error: '当前医院没有可下单的授权医生，请重新选择医院。' });
+                        if (a === 'start') return send(200, await service.start(user, body));
+                        if (a === 'example-imaging') return binary(syntheticVolume(), 'application/octet-stream');
+                    }
                     if (a === 'update')
                         return send(200, await service.update(user, body));
                     if (a === 'imaging') {
                         const i = service.ownImport(user, u.searchParams.get('id'));
                         if (!i.matched)
                             throw Error('请先核对影像。');
-                        return binary(fixtureBytes(0), 'application/octet-stream');
+                        const series = u.searchParams.get('series') || i.selectedSeries[0];
+                        if (!i.selectedSeries.includes(series)) return send(403, { error: '该序列未获授权。' });
+                        return binary(syntheticVolume(series), 'application/octet-stream');
                     }
                     if (a === 'validate-order') {
                         service.validateReceipt(user, body.order || {});

@@ -18,7 +18,7 @@ def generate_surface(request, directory):
             # Signal completed processing steps only. No estimated time or voxel data.
             print(f'step {stage}', flush=True)
     source = Path(request['sourceDirectory'])
-    index = json.loads((source / 'manifest.json').read_text())
+    index = json.loads((source / 'manifest.json').read_text(encoding='utf-8'))
     series = request.get('sourceSeries') or next(s for s in index['series'] if s['id'] == request['seriesId'])
     if not series['usable'] or min(series[k] for k in ['x', 'y', 'z']) < 2:
         raise ValueError('当前序列不是有效三维数据。')

@@ -1,3 +1,4 @@
+import {clientId} from '../utils/clientId.mjs';
 import {uploadOrderFile,type UploadProgress} from '../imaging/upload';
 /** Isolated prototype attachments, genuinely persisted as Blobs in IndexedDB. No medical cloud upload. */
 import { fixtureBytes } from "./orderFixtures.mjs";
@@ -29,7 +30,7 @@ export async function saveClinicalMedia(owner:string, file:File):Promise<Attachm
   return persistFile(owner,file);
 }
 async function persistFile(owner:string, file:File):Promise<Attachment> {
-  const id = crypto.randomUUID(),
+  const id = clientId(),
     db = await database();
   try {
     await new Promise<void>((ok, no) => {

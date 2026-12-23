@@ -9,6 +9,7 @@ export type LocalProject = {
   materials:NonNullable<Task['materials']>
   view:ProjectView
   search?:string
+  demo?:boolean
   anonymous?:boolean
   preprocess?:boolean
   savedAt?:string
@@ -72,6 +73,10 @@ export async function openLocalProject(parentTaskId:string,file:File):Promise<Lo
   let document:unknown
   try{document=JSON.parse(await file.text())}catch{throw Error('工程文件无法解析，请检查文件完整性。')}
   return request('open',{parentTaskId,document})
+}
+
+export function openDemoProject(parentTaskId:string):Promise<LocalProject> {
+  return request('demo',{parentTaskId})
 }
 
 export function resumeLocalProject(parentTaskId:string,id:string):Promise<LocalProject> {

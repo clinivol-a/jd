@@ -144,20 +144,45 @@ function addAuditScenarios(service){
 }
 
 
+// These sales examples start with no orders. Add a private test doctor only
+// when the existing assignments cannot supply one. Never grant hospital access.
+function additionalOrderDoctors(service){
+ if(service.shared.state.catalogMode==='linked-only'||process.env.VERCEL)return [];
+ const {doctors,events,hospitals,salesScopes}=service.institutions.state;
+ const rows=[];
+ for(const [key,name,phone] of [
+  ['central','顾云舒','19900007883'],['west','林若川','19900007884'],
+  ['digital','章雨桐','19900007885'],['manager','吕景明','19900007886'],
+  ['director','宋南星','19900007887'],
+ ]){
+  const owner=accountId('sales-'+key),id='DEMO-R3-DOCTOR-'+key;
+  const account=service.authService.accounts.find(a=>a.id===owner&&a.source===demoSource);
+  if(account?.role!=='sales'||account.status!=='approved'||!account.permissions?.includes('sales:landing')||
+     !service.state.people.some(p=>p.id===owner&&p.source===demoSource&&p.status==='已启用'&&p.positionId==='sales'))continue;
+  if(doctors.some(d=>d.id===id||d.phone===phone)||events.some(e=>e.objectId===id)||
+     service.authService.accounts.some(a=>a.phone===phone)||service.shared.state.doctorBindings?.some(b=>b.doctorId===id))continue;
+  if(doctors.some(d=>service.institutions.canSelectDoctor(account,d,hospitals.find(h=>h.id===d.hospitalId),d.department)))continue;
+  const hospitalId=['H-A','H-B'].find(hid=>salesScopes[owner]?.includes(hid)&&
+    hospitals.some(h=>h.id===hid&&h.status==='已启用'&&h.departmentRecords.some(d=>d.status==='已启用')));
+  if(hospitalId)rows.push([key,name,hospitalId,phone]);
+ }
+ return rows;
+}
+
 function supplementTeamBusiness(service){
  const auth=service.authService;
  const directory=service.shared.directoryProvider();
- const specs=[['east','郭予衡','H-A','颌骨修复数字模型'],['south','梁知序','H-B','术前骨性结构模型']].filter(([, ,id])=>directory.hospitals.some(h=>h.id===id));
+ const specs=[['east','郭予衡','H-A','19900007881','颌骨修复数字模型'],['south','梁知序','H-B','19900007882','术前骨性结构模型']].filter(([, ,id])=>directory.hospitals.some(h=>h.id===id));
  if(!specs.length)return;
  service.institutions.transaction(()=>{
-  for(const [key,name,hospitalId] of specs){
+  for(const [key,name,hospitalId,phone] of [...specs,...additionalOrderDoctors(service)]){
    const id='DEMO-R3-DOCTOR-'+key,owner=accountId('sales-'+key);
    const account=auth.accounts.find(a=>a.id===owner&&a.source===demoSource);
    const hospital=service.institutions.state.hospitals.find(h=>h.id===hospitalId&&h.status==='已启用');
    if(!account||!hospital||service.institutions.state.doctors.some(d=>d.id===id))continue;
    const department=hospital.departmentRecords.find(d=>d.status==='已启用');
    if(!department)continue;
-   service.institutions.state.doctors.push({id,name,hospitalId,departmentId:department.id,department:department.name,title:'主治医师',phone:key==='east'?'19900007881':'19900007882',status:'审核通过',source:'销售建档',fixtureSource:demoSource,salesId:owner,createdBy:owner,submittedBy:account.name,materials:[],version:1});
+   service.institutions.state.doctors.push({id,name,hospitalId,departmentId:department.id,department:department.name,title:'主治医师',phone,status:'审核通过',source:'销售建档',fixtureSource:demoSource,salesId:owner,createdBy:owner,submittedBy:account.name,materials:[],version:1});
    for(const [event,title,actorId,actorName,hour] of [
     ['created','医生档案已创建',owner,account.name,7],
     ['submitted','医生档案已提交审核',owner,account.name,8],
@@ -166,7 +191,7 @@ function supplementTeamBusiness(service){
   }
  });
  service.shared.transaction(()=>{
-  for(const [key,,hospitalId,name] of specs){
+  for(const [key,,hospitalId,,name] of specs){
    const id='DEMO-R3-BUSINESS-'+key,owner=accountId('sales-'+key),doctorId='DEMO-R3-DOCTOR-'+key;
    if(service.shared.state.orders.some(o=>o.id===id))continue;
    const doctor=service.institutions.state.doctors.find(d=>d.id===doctorId&&d.fixtureSource===demoSource);

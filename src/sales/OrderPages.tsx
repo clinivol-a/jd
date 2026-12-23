@@ -1,6 +1,7 @@
 import {printStageProgress} from '../business/printProgress'
 import {orderTimeFields} from '../business/orderTimes.mjs';
 import {saveFile} from './files';
+import {orderDirectory} from './business/orderDirectory';
 import {SharedResultPreview,type ResultRef} from '../business/SharedResultPreview';
 import {deliveryEventTitle} from '../deliveryTerminology.mjs';
 import {OrderSteps} from './OrderSteps';
@@ -15,6 +16,7 @@ import {orderNumber} from './orderNumber.mjs';
 import {PageBack} from '../PageBack';
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Alert,
   Button,
   Card,
   DatePicker,
@@ -100,12 +102,13 @@ function Field({
   );
 }
 function mergeImportedOrder(current:Order, incoming:Order, previous:Set<string>):Order {
-  return {...current,...(current.hospitalId!==incoming.hospitalId?{department:"",doctorId:"",caseId:""}:{}),id:incoming.id,patientName:incoming.patientName,patientSex:incoming.patientSex,patientIdentityRef:incoming.patientIdentityRef,insuranceConsent:incoming.insuranceConsent,hospitalId:incoming.hospitalId,importSource:incoming.importSource,importReceipt:incoming.importReceipt,materials:[...current.materials.filter(f=>!previous.has(f.id)),...incoming.materials]};
+  return {...current,...(current.hospitalId!==incoming.hospitalId||!current.doctorId?{department:incoming.department,doctorId:incoming.doctorId,caseId:""}:{}),id:incoming.id,patientName:incoming.patientName,patientSex:incoming.patientSex,patientIdentityRef:incoming.patientIdentityRef,insuranceConsent:incoming.insuranceConsent,hospitalId:incoming.hospitalId,importSource:incoming.importSource,importReceipt:incoming.importReceipt,materials:[...current.materials.filter(f=>!previous.has(f.id)),...incoming.materials]};
 }
 export function OrderEditor({
   data,
   initial,
   prefill,
+  localDemo = false,
   entry,
   doctorId,
   caseId,
@@ -115,6 +118,7 @@ export function OrderEditor({
   data: SalesData;
   initial?: Order;
   prefill?: Order;
+  localDemo?: boolean;
   entry?: {title:string;label:string;content:ReactNode|((saveDraft:(incoming:Order)=>Promise<void>)=>ReactNode);ready:boolean;unlocked:boolean;busy:boolean;onOpen?:()=>void;onIdentityChange:(fields:Record<string,string>)=>void};
   doctorId?: string;
   caseId?: string;
@@ -125,6 +129,7 @@ export function OrderEditor({
   ) => Promise<boolean>;
   cancel: () => void;
 }) {
+  const {hospitals, doctors, unavailable} = orderDirectory(data);
   const [o, setOrder] = useState<Order>(() => {
     let manualPrefill:Partial<Order>={};try{manualPrefill=JSON.parse(sessionStorage.getItem('v31-manual:'+data.ownerId)||'{}')}catch{}
     const c = data.cases.find((x) => x.id === caseId);
@@ -199,6 +204,30 @@ export function OrderEditor({
   const imagingFiles = useMemo(() => o.materials.filter(isImaging), [o.materials]);
   const otherFiles = useMemo(() => o.materials.filter((f) => !isImaging(f)), [o.materials]);
   const uploading = Object.values(busy).some(Boolean);
+  const fillExample = () => {
+    const doctor = doctors.find(d => d.hospitalId === (o.hospitalId || hospitals[0].id)
+      && (!o.department || d.department === o.department) && (!o.doctorId || d.id === o.doctorId));
+    if (!doctor) return;
+    update({ hospitalId: doctor.hospitalId, department: doctor.department, doctorId: doctor.id, patientSex: '女' });
+    setPatientName('合成样本甲');
+    setIdentity('110101199001010015');
+    setErrors({});
+  };
+  const addExampleImaging = async () => {
+    setBusy(v => ({...v, sample: true}));
+    try {
+      const response = await fetch('/api/business-v31/example-imaging?hospital=' + encodeURIComponent(o.hospitalId));
+      if (!response.ok) throw Error('无法获取合成 CT，请核对医院授权后重试。');
+      const file = new File([await response.blob()], '合成CT.nii', { type:'application/octet-stream' });
+      const attachment = await saveFile(data.ownerId, file, {id:o.id,category:'imaging'});
+      setOrder(previous => ({...previous, materials:[...previous.materials, attachment]}));
+      setErrors(({materials, ...rest}) => rest);
+    } catch (e) {
+      setErrors(v => ({ ...v, materials: (e as Error).message }));
+    } finally {
+      setBusy(v => ({...v, sample: false}));
+    }
+  };
   const validate = (page: number) => {
     const all = orderErrors(o, patientName);
     if(!o.projectNameId&&!(initial&&!initial.projectNamePolicy&&!initial.projectNameId&&o.name===initial.name&&o.name))all.name='请选择项目名称。';
@@ -264,6 +293,8 @@ export function OrderEditor({
       <Card bordered={false} className="project-info-card">
         <h2>{entry?.title||(initial ? "编辑订单" : "新建订单")}</h2>
         <div className={"sales-order-content"+(entry?" sales-order-content-import":"")}>
+        {unavailable && <Alert theme="warning" message={unavailable + (localDemo ? ' 本机演示可切换到销售账号江映舟。' : '')}/>}
+        {!unavailable && <>
         <OrderSteps current={entry?(showEntry?0:step+1):step} entryLabel={entry?.label} entryReady={entry?.unlocked} busy={entry?.busy||uploading||saving} onChange={index=>{if(entry){if(index===0){entry.onOpen?.();setShowEntry(true);}else if(entry.unlocked){setShowEntry(false);setStep(index-1)}}else setStep(index)}}/>
         {showEntry&&entry?(typeof entry.content==='function'?entry.content(async incoming=>{
           const merged=mergeImportedOrder(o,incoming,importedFiles.current);
@@ -277,13 +308,16 @@ export function OrderEditor({
         >
           {step === 0 && (
             <>
+              {localDemo && !entry && !initial && !caseId &&
+                <Alert className="sales-demo-hint" theme="info" message="本机演示请使用合成资料，勿输入真实患者信息。"
+                  operation={<Button variant="text" theme="primary" disabled={!!(patientName || identity || o.patientIdentityRef)} onClick={fillExample}>填入示例资料</Button>}/>}
               <Field label="医院" required error={errors.hospitalId}>
                 <Select
                   aria-label="医院"
                   value={o.hospitalId}
                   placeholder="选择医院"
                   filterable
-                  options={data.hospitals.filter(h=>h.status!=="已停用").map((h) => ({
+                  options={hospitals.map((h) => ({
                     value: h.id,
                     label: h.name,
                   }))}
@@ -303,7 +337,7 @@ export function OrderEditor({
                   value={o.department}
                   placeholder="选择科室"
                   options={(
-                    data.hospitals.find((h) => h.id === o.hospitalId)
+                    hospitals.find((h) => h.id === o.hospitalId)
                       ?.departments || []
                   ).map((value) => ({ value, label: value }))}
                   onChange={(v) => {
@@ -316,14 +350,8 @@ export function OrderEditor({
                   aria-label="医生"
                   value={o.doctorId}
                   placeholder="选择医生"
-                  options={(data.orderDoctors||data.doctors)
-                    .filter(
-                      (d) =>
-                        (d.orderSelectable || d.owner === data.ownerId) &&
-                        d.status === "审核通过" &&
-                        d.hospitalId === o.hospitalId &&
-                        d.department === o.department,
-                    )
+                  options={doctors
+                    .filter(d => d.hospitalId === o.hospitalId && d.department === o.department)
                     .map((d) => ({ value: d.id, label: d.name }))}
                   onChange={(v) => changeDoctor(String(v))}
                 />
@@ -392,6 +420,8 @@ export function OrderEditor({
           )}
           {step === 2 && (
             <>
+              {localDemo && !entry && !initial && !imagingFiles.length &&
+                <Button disabled={uploading || !o.hospitalId} loading={busy.sample} className="sales-demo-hint" variant="outline" onClick={addExampleImaging}>载入合成 CT</Button>}
               <Field label="医学影像" required error={errors.materials}>
                 <SalesAttachments
                   owner={data.ownerId}
@@ -514,7 +544,7 @@ export function OrderEditor({
               </Button>
             )}
           </div>
-        </Form></>}</div>
+        </Form></>}</>}</div>
       </Card>
     </div>
   );

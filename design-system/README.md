@@ -1,6 +1,6 @@
 # 科立沃 A 方案设计与交互规范
 
-CliniVol A V3.8 · 2026 年 12 月 23 日 · [项目进度](../docs/PROJECT_STATUS.md) · [新同事启动指南](../START_HERE.md) · [旧页面改动与版本对比](../docs/HANDOFF_20261223_CHANGES.md)
+CliniVol A V3.8 · 2026 年 12 月 23 日 · [项目进度](../docs/PROJECT_STATUS.md) · [新同事启动指南](../START_HERE.md) · [R2 销售建单与演示重建](../docs/HANDOFF_20261223_R2_CHANGES.md) · [首版页面改动](../docs/HANDOFF_20261223_CHANGES.md)
 
 ## 开始改界面前先读这六份
 

@@ -1,19 +1,19 @@
-# CliniVol A V3.8 开发入门 · 2026 年 12 月 23 日
+# CliniVol A V3.8 开发入门 · 2026 年 12 月 23 日 R2
 
-本次交付分支为 `codex/developer-handoff-20261223`。请先看[项目进度与交付边界](docs/PROJECT_STATUS.md)、[设计规范总目录](design-system/README.md)和[本次变更与复测清单](docs/HANDOFF_20261223_CHANGES.md)。
+本次交付分支为 `codex/developer-handoff-20261223`。请先看[项目进度与交付边界](docs/PROJECT_STATUS.md)、[设计规范总目录](design-system/README.md)和[本次变更与复测清单](docs/HANDOFF_20261223_R2_CHANGES.md)。
 
 使用开发 ZIP 时，直接进入解压目录，从「启动前端和本地服务」开始。完整提交历史及历次已入库附件以 Git 的固定标签为准。
 
 ## 获取并核对源码
 
 ```sh
-git clone --branch dev-handoff-v3.8-20261223 https://github.com/clinivol-a/jd.git
+git clone --branch dev-handoff-v3.8-20261223-r2 https://github.com/clinivol-a/jd.git
 cd jd
 git rev-parse HEAD
-git rev-parse 'dev-handoff-v3.8-20261223^{commit}'
+git rev-parse 'dev-handoff-v3.8-20261223-r2^{commit}'
 ```
 
-两个提交号应相同。按标签克隆后处于分离头指针状态，修改前先创建自己的分支。已有仓库可先执行 `git fetch origin --tags`，保存本地工作后用 `git switch -c my-dev-1223 dev-handoff-v3.8-20261223` 建立开发分支。
+两个提交号应相同。按标签克隆后处于分离头指针状态，修改前先创建自己的分支。已有仓库可先执行 `git fetch origin --tags`，保存本地工作后用 `git switch -c my-dev-1223-r2 dev-handoff-v3.8-20261223-r2` 建立开发分支。
 
 ## 启动前端和本地服务
 
@@ -28,6 +28,17 @@ CV_DEV_PORT=5278 CV_AUTH_PORT=5279 pnpm admin:dev
 ```
 
 打开[本地工作台](http://127.0.0.1:5278/)。`pnpm dev` 仅启动前端。首次运行使用本机新建的运行数据，账号初始化见[安装与完整启动](docs/HANDOFF_20261208_DEVELOPMENT.md#安装与完整启动)，端口和 Python 版本沿用上方配置。请勿提交本地凭据、会话、业务库或影像。在 Git 工作副本中另运行 `node scripts/check-design-docs.mjs` 核对文档链接。
+
+### 先验收销售建单和演示重建
+
+仅验收这两项时，安装前端和影像依赖即可。启动命令使用 macOS / Linux shell 语法。已启动首版服务的同事更新代码后请重启前后端。首次安装会在本机生成以下凭据，禁止复制到群聊、Git 或打包目录。
+
+| 角色 | 本机登录资料 | 操作 |
+| --- | --- | --- |
+| 销售 · 程叙白 | `.local/auth/review-r3-credentials.json` 的 `DEMO-R3-sales-central` | 订单管理 → 新建订单。手动选择「填入示例资料」并在上传步骤选「载入合成 CT」。报告选择「载入示例图片 → 开始识别」。PACS 留空查询、选择检查后导入。三条路径都需补全服务需求，等待影像解析后提交 |
+| 设计师 · 陈屿 | `.local/auth/test-credentials.json` 中 `13800000001` 对应的本机密码 | 工作台 → 我的项目 → CV261102-0301 → 体验重建。如已打开其他订单，选择「保存并切换」。加载合成 CT 后选「分割 → 新建蒙版」或「重建 → Mesh 编辑」 |
+
+找不到示例时，在「我的项目」清空原有筛选，日期包含 2026-09-01 至 2026-11-02。仅关联任务模式不会展示预置项目。报告识别和 PACS 返回合成样本，勿上传患者资料。演示重建仅保存在本机。真实订单仍要经组长受理和分配，详情见 [R2 验收步骤](docs/HANDOFF_20261223_R2_CHANGES.md)。
 
 本地预训练模型按需安装。基础影像环境就绪后执行 `pnpm run imaging:organs` 或 `pnpm run imaging:feet`，重启服务，按[分割模型说明](docs/RECONSTRUCTION_LOCAL_MODELS.md)核对设备、权重和输入限制。
 

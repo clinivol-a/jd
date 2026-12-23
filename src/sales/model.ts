@@ -1,3 +1,4 @@
+import {clientId} from '../utils/clientId.mjs';
 import {clinicalContentError,clinicalText,designDemand} from "./clinicalContent.mjs";
 import { doctorDraftDeleteError } from "./doctorFixtures.mjs";
 import { orderFixtures, syntheticPatients, stageTeams } from "./orderFixtures.mjs";
@@ -203,7 +204,7 @@ export const orderStatuses: OrderStatus[] = [
   "已完成",
   "已取消",
 ];
-export const id = () => crypto.randomUUID();
+export const id = () => clientId();
 export function localMonth(value: string | Date) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())

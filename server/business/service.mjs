@@ -51,8 +51,6 @@ export class BusinessService {
             fail('无效导入方式。');
         if (body.mode === 'report' && (!Array.isArray(body.photos) || body.photos.length !== 2 || body.photos.some(f => !/^image\/(png|jpeg|webp)$/.test(f.type) || !Number.isFinite(f.size) || f.size > 20 * 1024 * 1024 || !/^data:image\/(png|jpeg|webp);base64,/.test(f.content || '') || f.content.length > 28 * 1024 * 1024)))
             fail('请上传两张有效的报告/患者资料照片。');
-        if (body.hospital && !['H-A', 'H-B', 'H-C', 'demo-hospital', 'h1', 'unconnected'].includes(body.hospital))
-            fail('医院未获得当前隔离连接授权。', 403);
         if (body.mode === 'pacs' && body.hospital === 'unconnected')
             fail('该医院尚未建立授权连接。', 503);
         if (body.fail)

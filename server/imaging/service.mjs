@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {mkdirSync,existsSync,readdirSync,appendFileSync,writeFileSync,readFileSync,openSync,closeSync,unlinkSync,createReadStream,statSync} from 'node:fs';
-import {join,resolve,dirname} from 'node:path';
+import {join} from 'node:path';
+import {imagingPython} from './python.mjs';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {Readable} from 'node:stream';
@@ -13,7 +14,7 @@ import {isImaging} from '../../src/sales/orderRules.mjs';
 import {doctorOrder} from '../doctor/access.mjs';
 const worker=fileURLToPath(new URL('./worker.py',import.meta.url));
 export class ImagingService{
- constructor(service){this.service=service;this.directory=join(service.directory,'imaging');mkdirSync(this.directory,{recursive:true,mode:0o700});this.timers=new Map();this.queue=new Set();this.running=false;this.closed=false;this.planeJobs=0;this.python=process.env.CV_IMAGING_PYTHON||resolve(dirname(worker),'../../.local/imaging-python/bin/python3');
+ constructor(service){this.service=service;this.directory=join(service.directory,'imaging');mkdirSync(this.directory,{recursive:true,mode:0o700});this.timers=new Map();this.queue=new Set();this.running=false;this.closed=false;this.planeJobs=0;this.python=imagingPython();
   for(const id of readdirSync(this.directory)){try{const current=json(join(this.directory,id,'current.json'));if(['queued','processing'].includes(current.status))this.schedule(current.orderId);}catch{}}
  }
  orderDirectory(orderId){return join(this.directory,createHash('sha256').update(orderId).digest('hex'));}

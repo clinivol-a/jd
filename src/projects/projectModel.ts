@@ -211,7 +211,7 @@ export function displayPerson(value:string) {
  return !name||['刘工','张工','某工程师'].includes(name)?'—':name
 }
 
-// Presentation-only catalog: no engineering assets, no writes to task/audit stores.
+// Catalog stages stay read-only. Reconstruction demos use separate local projects.
 export function withDemoProjects(existing:Project[]):Project[] {
  if(existing.some(p=>p.dataOrigin==='production')||existing.length>0&&existing.every(p=>p.tasks.every(t=>t.sharedBusiness)))return existing
  const names=['颌面联合修复规划','颅颌面重建项目','下颌骨精准修复','眶颧复合体修复','颅骨缺损修复','上颌骨重建规划','颌骨联合设计','下颌角修复规划']

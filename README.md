@@ -1,10 +1,14 @@
-# CliniVol A V3.8 · 2026 年 12 月 23 日开发交付
+# CliniVol A V3.8 · 2026 年 12 月 23 日开发交付 R2
 
-固定标签 `dev-handoff-v3.8-20261223` · 分支 `codex/developer-handoff-20261223`。请从标签新建开发分支。
+固定标签 `dev-handoff-v3.8-20261223-r2` · 分支 `codex/developer-handoff-20261223`。请从标签新建开发分支。
 
-[本次变更与复测](docs/HANDOFF_20261223_CHANGES.md) · [与 12 月 16 日交付版对比](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261216...dev-handoff-v3.8-20261223) · [启动指南](START_HERE.md)
+[R2 变更与复测](docs/HANDOFF_20261223_R2_CHANGES.md) · [与 12 月 23 日首版对比](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261223...dev-handoff-v3.8-20261223-r2) · [首版变更](docs/HANDOFF_20261223_CHANGES.md) · [启动指南](START_HERE.md)
 
 ## 当前进度
+
+**本轮复测入口**　先按[启动指南](START_HERE.md)启动本地集成服务。销售用程叙白登录，从「订单管理 → 新建订单」选择手动、报告或 PACS，使用合成资料提交后可回查业务编号。设计师用陈屿登录，从「我的项目 → 体验重建」打开预置 CT、蒙版和模型。演示工程按账号和项目独立保存，不进入订单审核。OCR 和 PACS 为本地模拟。
+
+下游阶段沿用上版验证范围。
 
 **本地已验证打印方案审核及执行软件流程，设备动作使用隔离测试回执。** 销售建单 → 组长确认影像、按阶段分配 → 设计师开始三维重建与医生审核 → CAD 设计与医生审核 → 有限元计算、生成报告 → 医生退回 → 设计师修改、重算并重提 → 医生复核通过 → 3D 打印准备、真实切片、自动报告与审核 → 获授权人员创建打印任务 → 核对设备与文件 → 按回执显示进度并归档。
 
