@@ -21,6 +21,7 @@ const entry=`
   ['pulmonary_vessels','肺血管','肺血管',[1.5]],['bone','骨骼','骨骼',[3]],
   ['pulmonary-veins','肺静脉','肺血管',[1.5]],['5-53','肺静脉','血管',[3,1.5]],['2-5','肝脏','腹部器官',[3,1.5]],
  ].map(([id,label,target,resolutions])=>({value:'total:'+id,label,target,resolutions}))
+ models.push({value:'fennec:foot',label:'足骨',target:'骨骼',resolutions:[1.5]})
  models.push({value:'onnx:rig',label:'本地测试网络',target:'器官',resolutions:[3]})
  window.calls=[]
  window.aborted=0
@@ -66,6 +67,17 @@ try{
   const el=d.locator('label').filter({hasText:field}).locator('.t-select').first()
   await el.click()
   await p.locator('.t-select-option:visible').filter({hasText:label}).last().click()
+  await p.locator('.t-select-option:visible').first().waitFor({state:'hidden'})
+ }
+ const service=d.locator('.mask-service-row')
+ async function checkService(name){
+  await service.getByText(name,{exact:true}).waitFor()
+  await service.getByText('已连接',{exact:true}).waitFor()
+  assert(await service.locator('button.t-button--variant-text').getByText('刷新服务').isVisible())
+  assert(await service.evaluate(row=>{
+   const title=row.previousElementSibling.getBoundingClientRect(),status=row.querySelector('output').getBoundingClientRect()
+   return title.bottom<status.top&&Math.abs(title.left-status.left)<1&&row.scrollWidth<=row.clientWidth+1
+  }))
  }
  const open=async name=>{
   await p.evaluate(name=>window.show(name),name)
@@ -119,6 +131,10 @@ try{
   assert.equal(await p.evaluate(()=>window.aborted),1)
   await p.evaluate(()=>window.slow=false)
   await open('assist')
+  await checkService('高斯分类器')
+  await button('刷新服务').click()
+  await p.waitForFunction(()=>calls.filter(c=>c.mode==='models').length===2)
+  await checkService('高斯分类器')
   await d.getByText('计算预览',{exact:true}).waitFor()
   assert.equal(await button('推理').count(),0)
   const keySelect=async(name,option,key)=>{
@@ -134,6 +150,7 @@ try{
   await keySelect('标记类型','前景 0','Space')
   await close()
   await open('ai')
+  await checkService('TotalSegmentator')
   assert.equal(await d.getByPlaceholder('请输入名称').inputValue(),'肝脏蒙版')
   await button('推理').click()
   await d.getByText('已推理 · CPU').waitFor()
@@ -145,7 +162,10 @@ try{
    await d.getByText('已推理 · CPU').waitFor()
    assert.equal(await p.evaluate(()=>calls.at(-1).modelId),id)
   }
+  await select('分割目标','足骨')
+  await checkService('FennecSeg')
   await select('分割方式','支气管')
+  await checkService('TotalSegmentator')
   await d.getByText('精细（专用模型）').waitFor()
   await layout()
   await select('分割方式',/^预训练 · 器官$/)
@@ -154,16 +174,19 @@ try{
   await d.getByText('已推理 · CPU').waitFor()
   assert.equal(await p.evaluate(()=>calls.at(-1).modelId),'total:pancreas')
   await select('分割方式','本地模型')
+  await checkService('本地测试网络')
   assert(await d.locator('.t-dialog__footer .t-button--theme-primary.t-is-disabled').count())
   await button('推理').click()
   await d.getByText('已推理 · CPU').waitFor()
   assert.equal(await p.evaluate(()=>calls.at(-1).modelId),'onnx:rig')
   await button('训练').click()
   await d.getByText(/已训练 ·/).waitFor()
+  await checkService('逻辑回归模型')
   await button('推理').click()
   await d.getByText('已推理 · CPU').waitFor()
   assert.equal(await p.evaluate(()=>calls.at(-1).modelId),'mask')
   await select('分割方式','灰度聚类')
+  await checkService('高斯混合模型')
   await button('计算预览').click()
   await button('应用蒙版').click()
   await d.waitFor({state:'hidden'})
@@ -188,7 +211,12 @@ try{
   await p.evaluate(()=>window.offline=true)
   await button('刷新服务').click()
   await d.getByText('模型服务未启动').waitFor()
+  await service.getByText('连接失败',{exact:true}).waitFor()
+  assert.equal(await service.getByText('已连接').count(),0)
   assert.equal(await button('推理').count(),0)
+  await p.evaluate(()=>{window.offline=false;window.empty=false})
+  await button('刷新服务').click()
+  await checkService('TotalSegmentator')
   await close()
   assert.deepEqual(errors,[])
   console.log('Anatomical target selection, resolution restrictions, retry, abort, fallback and training passed')

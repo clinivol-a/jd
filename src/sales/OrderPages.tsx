@@ -108,7 +108,6 @@ export function OrderEditor({
   data,
   initial,
   prefill,
-  localDemo = false,
   entry,
   doctorId,
   caseId,
@@ -118,7 +117,6 @@ export function OrderEditor({
   data: SalesData;
   initial?: Order;
   prefill?: Order;
-  localDemo?: boolean;
   entry?: {title:string;label:string;content:ReactNode|((saveDraft:(incoming:Order)=>Promise<void>)=>ReactNode);ready:boolean;unlocked:boolean;busy:boolean;onOpen?:()=>void;onIdentityChange:(fields:Record<string,string>)=>void};
   doctorId?: string;
   caseId?: string;
@@ -204,30 +202,6 @@ export function OrderEditor({
   const imagingFiles = useMemo(() => o.materials.filter(isImaging), [o.materials]);
   const otherFiles = useMemo(() => o.materials.filter((f) => !isImaging(f)), [o.materials]);
   const uploading = Object.values(busy).some(Boolean);
-  const fillExample = () => {
-    const doctor = doctors.find(d => d.hospitalId === (o.hospitalId || hospitals[0].id)
-      && (!o.department || d.department === o.department) && (!o.doctorId || d.id === o.doctorId));
-    if (!doctor) return;
-    update({ hospitalId: doctor.hospitalId, department: doctor.department, doctorId: doctor.id, patientSex: '女' });
-    setPatientName('合成样本甲');
-    setIdentity('110101199001010015');
-    setErrors({});
-  };
-  const addExampleImaging = async () => {
-    setBusy(v => ({...v, sample: true}));
-    try {
-      const response = await fetch('/api/business-v31/example-imaging?hospital=' + encodeURIComponent(o.hospitalId));
-      if (!response.ok) throw Error('无法获取合成 CT，请核对医院授权后重试。');
-      const file = new File([await response.blob()], '合成CT.nii', { type:'application/octet-stream' });
-      const attachment = await saveFile(data.ownerId, file, {id:o.id,category:'imaging'});
-      setOrder(previous => ({...previous, materials:[...previous.materials, attachment]}));
-      setErrors(({materials, ...rest}) => rest);
-    } catch (e) {
-      setErrors(v => ({ ...v, materials: (e as Error).message }));
-    } finally {
-      setBusy(v => ({...v, sample: false}));
-    }
-  };
   const validate = (page: number) => {
     const all = orderErrors(o, patientName);
     if(!o.projectNameId&&!(initial&&!initial.projectNamePolicy&&!initial.projectNameId&&o.name===initial.name&&o.name))all.name='请选择项目名称。';
@@ -293,7 +267,7 @@ export function OrderEditor({
       <Card bordered={false} className="project-info-card">
         <h2>{entry?.title||(initial ? "编辑订单" : "新建订单")}</h2>
         <div className={"sales-order-content"+(entry?" sales-order-content-import":"")}>
-        {unavailable && <Alert theme="warning" message={unavailable + (localDemo ? ' 本机演示可切换到销售账号江映舟。' : '')}/>}
+        {unavailable && <Alert theme="warning" message={unavailable}/>}
         {!unavailable && <>
         <OrderSteps current={entry?(showEntry?0:step+1):step} entryLabel={entry?.label} entryReady={entry?.unlocked} busy={entry?.busy||uploading||saving} onChange={index=>{if(entry){if(index===0){entry.onOpen?.();setShowEntry(true);}else if(entry.unlocked){setShowEntry(false);setStep(index-1)}}else setStep(index)}}/>
         {showEntry&&entry?(typeof entry.content==='function'?entry.content(async incoming=>{
@@ -308,9 +282,6 @@ export function OrderEditor({
         >
           {step === 0 && (
             <>
-              {localDemo && !entry && !initial && !caseId &&
-                <Alert className="sales-demo-hint" theme="info" message="本机演示请使用合成资料，勿输入真实患者信息。"
-                  operation={<Button variant="text" theme="primary" disabled={!!(patientName || identity || o.patientIdentityRef)} onClick={fillExample}>填入示例资料</Button>}/>}
               <Field label="医院" required error={errors.hospitalId}>
                 <Select
                   aria-label="医院"
@@ -420,8 +391,6 @@ export function OrderEditor({
           )}
           {step === 2 && (
             <>
-              {localDemo && !entry && !initial && !imagingFiles.length &&
-                <Button disabled={uploading || !o.hospitalId} loading={busy.sample} className="sales-demo-hint" variant="outline" onClick={addExampleImaging}>载入合成 CT</Button>}
               <Field label="医学影像" required error={errors.materials}>
                 <SalesAttachments
                   owner={data.ownerId}

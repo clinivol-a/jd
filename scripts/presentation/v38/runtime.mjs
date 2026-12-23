@@ -82,8 +82,8 @@ export default async function handler(req,res){
  if(!admitted&&!publicPath)return output(res,json(403,{error:'请使用完整的汇报邀请链接。'}));
  if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin)return output(res,json(403,{error:'请求来源不允许。'}));
  try{
-  let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>4200000)return output(res,json(413,{error:'本次演示请使用小于3MB的资料。'}))}
+  let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>4200000)return output(res,json(413,{error:'资料过大，请选择小于 3 MB 的文件。'}))}
   const body=raw?JSON.parse(raw):undefined;
   const result=await cloud.transaction('all-v38',state=>dispatch(state,{url:req.url,method:req.method,headers:req.headers,body},origin));output(res,result);
- }catch(e){console.error('Preview request failed',u.pathname,e.name,e.message);output(res,json(503,{error:'演示服务暂时繁忙，请重试。'}))}
+ }catch(e){console.error('Preview request failed',u.pathname,e.name,e.message);output(res,json(503,{error:'服务暂时繁忙，请稍后重试。'}))}
 }

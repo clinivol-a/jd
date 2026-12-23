@@ -78,8 +78,8 @@ export function ExportDialog({b}:{b:Bench}) {
   return <Dialog visible header={b.dialog} width={batch?672:480} className="bench-dialog bench-export"
     closeOnOverlayClick={false} onClose={()=>{if(!b.busy)b.close()}} onConfirm={save}
     cancelBtn={{content:'取消',variant:'outline',disabled:!!b.busy}} confirmBtn={{content:'开始导出',disabled,loading:!!b.busy}}>
+    <DialogHint>{measure?'将所选测量结果导出为 CSV 或 JSON 文件。':'按模型当前坐标导出，导入时请选择毫米（mm）。'}</DialogHint>
     {b.error&&<Alert theme="error" message={b.error}/>}
-    {!measure&&<DialogHint>按模型当前坐标导出，导入时请选择毫米（mm）。</DialogHint>}
     <div className="bench-form">
       {batch?<Transfer title={['可选模型','待导出模型']} data={b.models.map(m=>({value:m.fileId,label:nameOf(m)}))}
         value={chosen} disabled={!!b.busy} onChange={v=>choose(v.map(String))} search={b.models.length>8}

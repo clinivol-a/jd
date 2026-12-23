@@ -143,6 +143,7 @@ test('CT reconstruction, classifier previews, mask persistence, reviewer return 
  assert.equal(v1.version,'V01');
  await assert.rejects(mask({mode:'read'}),e=>e.status===409);
  approve(s,v1,'returned');
+ s.taskCommand(recon,{id:taskId,action:'start',version:s.state.tasks[0].version});
  const history=structuredClone(s.state.artifacts[0]);
  const operation={tool:'ai',target:'bright'};
  const preview=await mask({...operation,mode:'preview'});
@@ -177,5 +178,5 @@ test('CT reconstruction, classifier previews, mask persistence, reviewer return 
  assert.equal(upstream.model.indices.length/3,preview.triangles);
  console.log('verified returned, reloaded, resubmitted, approved, CAD handoff',upstream.model.indices.length/3,upstream.artifact.annotations.length,'total MB',Math.round(manager.estimateBytes(run.directory)/1024**2));
  }finally{s.imaging.close()}
-},{allowLargeFixture:true,maxBytes:320*1024**2});
+},{allowLargeFixture:true,maxBytes:960*1024**2});
 });

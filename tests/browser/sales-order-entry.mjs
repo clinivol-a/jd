@@ -3,6 +3,7 @@
 import { withCtOrder } from './reconstruction-ct-20261214.mjs'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
+import { syntheticVolume } from '../../server/business/syntheticVolume.mjs'
 import { BusinessService } from '../../server/business/service.mjs'
 import { businessDesignPlugin } from '../../server/business/plugin.mjs'
 import { salesDemoPlugin } from '../../server/sales-demo.mjs'
@@ -48,6 +49,10 @@ await withCtOrder(async x => {
         if(role==='noScope' && r.status()===403 && path==='/api/business-v31/start')return
         if(r.status()>=400 && path.startsWith('/api/'))errors.push(r.status()+' '+path)
       })
+      const checkOrderUI=async()=>{
+        await p.locator('.sales-order-content').waitFor()
+        assert.doesNotMatch(await p.locator('body').innerText(),/本机演示|销售测试控制台|填入示例资料|载入示例图片|载入合成 CT/)
+      }
       const button=(name,exact=true)=>p.getByRole('button',{name,exact}).first()
       const select=async (placeholder,text)=>{
         await p.getByPlaceholder(placeholder,{exact:true}).click()
@@ -68,20 +73,27 @@ await withCtOrder(async x => {
       for(const mode of modes){
         await button('新建订单').click()
         await button(mode,false).click()
+        await checkOrderUI()
         if(mode==='手动录入'){
-          await button('填入示例资料').click()
+          const doctor=directory.orderDoctors[0]
+          const hospital=directory.hospitals.find(h=>h.id===doctor.hospitalId)
+          await select('选择医院',hospital.name)
+          await select('选择科室',doctor.department)
+          await select('选择医生',doctor.name)
+          assert.equal(await p.getByPlaceholder('填写患者姓名').inputValue(),'')
+          await p.locator('.sales-order-form .t-select').last().click()
+          await p.locator('.t-select-option:visible').filter({hasText:'女'}).last().click()
+          await p.getByPlaceholder('填写18位居民身份证号码').fill('110101199001010015')
           await p.getByPlaceholder('填写患者姓名').fill('手动建单样本')
         }else if(mode==='报告识别导入'){
-          if(role==='south'){
-            const files=await p.evaluate(()=>['资料','报告'].map((text,i)=>{
-              const canvas=document.createElement('canvas')
-              canvas.getContext('2d').fillText(text,15,30)
-              return canvas.toDataURL(i?'image/webp':'image/png').split(',')[1]
-            }))
-            await p.locator('input[type=file]').first().setInputFiles(files.map((f,i)=>({
-              name:i?'test.webp':'test.png',mimeType:i?'image/webp':'image/png',buffer:Buffer.from(f,'base64')
-            })))
-          }else await button('载入示例图片').click()
+          const files=await p.evaluate(()=>['资料','报告'].map((text,i)=>{
+            const canvas=document.createElement('canvas')
+            canvas.getContext('2d').fillText(text,15,30)
+            return canvas.toDataURL(i?'image/webp':'image/png').split(',')[1]
+          }))
+          await p.locator('input[type=file]').first().setInputFiles(files.map((f,i)=>({
+            name:i?'test.webp':'test.png',mimeType:i?'image/webp':'image/png',buffer:Buffer.from(f,'base64')
+          })))
           await button('开始识别').click()
           await button('下一步').click()
         }else{
@@ -102,9 +114,13 @@ await withCtOrder(async x => {
         await p.locator('.t-select-option:visible').filter({hasText:String(new Date().getFullYear()+1)}).last().click()
         await panel.locator('td:not(.t-is-disabled)').getByText('28',{exact:true}).last().click()
         await button('下一步').click()
+        await p.locator('.sales-order-upload').first().waitFor()
+        await checkOrderUI()
         if(mode==='手动录入'){
-          await button('载入合成 CT').click()
-          await p.getByText('合成CT.nii',{exact:true}).first().waitFor()
+          const chooser=p.waitForEvent('filechooser')
+          await button('选择文件').click()
+          await (await chooser).setFiles({name:'scan.nii',mimeType:'application/octet-stream',buffer:Buffer.from(syntheticVolume())})
+          await p.getByText('scan.nii',{exact:true}).first().waitFor()
         }
         const count=mode==='PACS导入'?2:1
         await p.getByText(new RegExp('已解析 '+count+' 组影像序列，共 '+(count===1?48:72)+' 张')).waitFor({timeout:30000})

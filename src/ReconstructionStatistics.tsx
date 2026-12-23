@@ -1,3 +1,4 @@
+import {DialogHint} from './reconstruction/DialogHint'
 import { useEffect, useState } from 'react'
 import { Dialog } from 'tdesign-react'
 import { cadAsset } from './cad/cadProject'
@@ -28,6 +29,7 @@ export default function ReconstructionStatistics({visible,onClose}:{visible:bool
     return()=>abort.abort()
   },[visible])
   return <Dialog visible={visible} header="STL属性统计" footer={false} width={460} onClose={onClose}>
+    <DialogHint>查看 STL 文件大小、三角面数量和模型尺寸。</DialogHint>
     {error?<p role="alert">{error}</p>:result?<dl className="property-statistics"><div><dt>文件</dt><dd>{cadAsset.filename}</dd></div><div><dt>三角面</dt><dd>{result.triangles.toLocaleString('zh-CN')}</dd></div><div><dt>包围盒（模型单位）</dt><dd>{result.dimensions}</dd></div><div><dt>文件大小</dt><dd>{(result.size/1024/1024).toFixed(2)} MB</dd></div></dl>:<p role="status">正在读取 STL 属性…</p>}
   </Dialog>
 }

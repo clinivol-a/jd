@@ -137,6 +137,7 @@ export function ViewStatistics({b,mask,close}:{b:Bench;mask:boolean;close:()=>vo
       <Button variant="outline" theme="default" onClick={close}>取消</Button>
       <Button theme="primary" disabled={!rows.length||b.g.busy} onClick={csv}>导出 CSV</Button>
     </div>}>
+    <DialogHint>{mask?'查看各蒙版的体积、体素数和灰度分布，可复制或导出统计结果。':'查看各模型的网格数量、尺寸、表面积和体积。'}</DialogHint>
     {b.g.error&&<Alert theme="error" message={b.g.error}/>}
     <Table className="app-table" rowKey="id" data={rows} columns={columns} tableLayout="fixed" size="small" maxHeight="52dvh" hover bordered={false}/>
   </Dialog>

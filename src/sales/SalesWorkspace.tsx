@@ -1,3 +1,4 @@
+import { qaTools } from '../qaTools'
 import {orderTimeFields,requestedDisplay} from '../business/orderTimes.mjs';
 import {NotificationCenter} from '../notifications/NotificationCenter';
 import {notificationCategory,notificationTone} from '../notifications/notificationModel.mjs';
@@ -333,6 +334,7 @@ export default function SalesWorkspace() {
   useEffect(()=>{const timer=setTimeout(()=>setItemKeyword(itemSearch.trim()),250);return ()=>clearTimeout(timer);},[itemSearch]);
   const [deleteOrderId, setDeleteOrderId] = useState("");
   const [deleteDoctorId,setDeleteDoctorId]=useState("");
+  const enableSalesQA = import.meta.env.DEV && qaTools;
   const [scenarioConfirm, setScenarioConfirm] = useState(false);
   useEffect(()=>{const open=()=>setModal("专属码");window.addEventListener('clinivol-sales-open-invite',open);return()=>window.removeEventListener('clinivol-sales-open-invite',open)},[]);
   const [modal, setModal] = useState(""),
@@ -1265,7 +1267,6 @@ export default function SalesWorkspace() {
   else if (section === "order-new" || section === "order-import")
     content = section === "order-new" && detail && !data.doctors.some(d=>d.id===detail) && (!sharedReady || !data.orders.some(o=>o.id===detail&&canReadOrder(data,o)&&["草稿","审核退回"].includes(o.status))) ? <Card bordered={false}><p role="status">{sharedReady?"当前订单不可编辑，请返回订单详情查看最新状态。":"正在载入订单…"}</p></Card> : (
       <OrderCreation
-        localDemo={import.meta.env.DEV && auth.session.capabilities.mode==="local" && !!auth.session.capabilities.demoUnlock}
         mode={section==="order-import" ? (detail==="pacs"?"pacs":"report") : "manual"}
         key={section+detail || "new"}
         data={data}
@@ -1682,7 +1683,7 @@ export default function SalesWorkspace() {
 
       <Dialog visible={!!deleteDoctorId} header="删除医生档案草稿？" confirmBtn={{content:"删除",theme:"danger"}} cancelBtn={{content:"取消",theme:"default",variant:"outline"}} onClose={()=>setDeleteDoctorId("")} onConfirm={()=>{if(commit({type:"doctor-delete",target:deleteDoctorId}))setDeleteDoctorId("");}}>删除后，该草稿将无法恢复，请确认是否继续。</Dialog>
       <Dialog visible={!!deleteOrderId} header="删除订单草稿？" confirmBtn={{content:"删除",theme:"danger"}} cancelBtn={{content:"取消",theme:"default",variant:"outline"}} onClose={()=>setDeleteOrderId("")} onConfirm={async()=>{const order=data.orders.find(o=>o.id===deleteOrderId);if(order?.source==='isolated-shared'){try{await unifiedRequest('delete',{id:order.id,version:order.version});const next=mergeSharedSales(data,await unifiedRequest<SharedSales>('sales'));storage.setItem('sales-v1',JSON.stringify(next));setData(next);setDeleteOrderId('')}catch(e){void MessagePlugin.error((e as Error).message)}}else if(commit({type:"order-delete",target:deleteOrderId})){setDeleteOrderId("");}}}>删除后，该订单草稿将无法恢复，请确认是否继续。</Dialog>
-      {import.meta.env.DEV && <Dialog visible={scenarioConfirm} header="载入销售订单演示场景？" onClose={()=>setScenarioConfirm(false)} onConfirm={()=>{try {const next=addOrderScenario(data);storage.setItem("sales-v1",JSON.stringify(next));setData(next);setScenarioConfirm(false);setTestOpen(false);resetOrders();go("home");void MessagePlugin.success("演示场景已载入，原有订单和病例保留");}catch(e){void MessagePlugin.error((e as Error).message);}}}>增加具有完整状态记录的合成订单及病例。保留现有医生、订单、病例、文件及账号数据，不重复覆盖已载入场景。</Dialog>}
+      {enableSalesQA && <Dialog visible={scenarioConfirm} header="载入销售订单演示场景？" onClose={()=>setScenarioConfirm(false)} onConfirm={()=>{try {const next=addOrderScenario(data);storage.setItem("sales-v1",JSON.stringify(next));setData(next);setScenarioConfirm(false);setTestOpen(false);resetOrders();go("home");void MessagePlugin.success("演示场景已载入，原有订单和病例保留");}catch(e){void MessagePlugin.error((e as Error).message);}}}>增加具有完整状态记录的合成订单及病例。保留现有医生、订单、病例、文件及账号数据，不重复覆盖已载入场景。</Dialog>}
       <OrderEntryDialog visible={entryOpen} onClose={()=>setEntryOpen(false)} onChoose={mode=>{setEntryOpen(false);go(mode==="manual"?"order-new":"order-import/"+mode)}}/>
       <SalesInviteDialog
         visible={modal === "专属码"}
@@ -1738,7 +1739,7 @@ export default function SalesWorkspace() {
           }
         />
       </Dialog>
-      {import.meta.env.DEV && (
+      {enableSalesQA && (
         <>
           <Button
             className="sales-test-toggle"
@@ -2186,4 +2187,4 @@ function BusinessApprovals({
   );
 }
 
-function OrderCreation(props:React.ComponentProps<typeof OrderEditor>&{mode:"manual"|"report"|"pacs"}){return props.mode==="manual"?<OrderEditor {...props}/>:<OrderImport mode={props.mode} localDemo={props.localDemo} data={props.data} save={props.save} cancel={props.cancel}/>;}
+function OrderCreation(props:React.ComponentProps<typeof OrderEditor>&{mode:"manual"|"report"|"pacs"}){return props.mode==="manual"?<OrderEditor {...props}/>:<OrderImport mode={props.mode} data={props.data} save={props.save} cancel={props.cancel}/>;}

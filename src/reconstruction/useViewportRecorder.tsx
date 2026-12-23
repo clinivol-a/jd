@@ -249,7 +249,7 @@ export function useViewportRecorder(root:RefObject<HTMLElement|null>){
     </div>}
     {(stage==='pick'||sharing)&&<Dialog visible header="录像" width={520} className="bench-dialog" closeOnOverlayClick={false}
         cancelBtn={{content:'取消',theme:'default',variant:'outline'}} confirmBtn={{content:'开始录制',disabled:invalid||sharing,loading:sharing}} onConfirm={start} onClose={close}>
-      {axis===whole&&<DialogHint>请在共享窗口选择当前标签页。录像将包含侧栏中的患者信息。</DialogHint>}
+      <DialogHint>{axis===whole?'请在共享窗口选择当前标签页。录像将包含侧栏中的患者信息。':'选择录制范围和保存位置，开始后可在视图中操作。'}</DialogHint>
       <div className="bench-form">
         <label>录制范围<Select disabled={sharing} aria-label="录制视口" value={axis} options={choices()} onChange={value=>setAxis(Number(value))}/></label>
         <label>帧率<Select disabled={sharing} options={[15,24,30].map(value=>({value,label:value+' 帧 / 秒'}))} value={fps} onChange={v=>setFps(Number(v))}/></label>

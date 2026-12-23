@@ -27,7 +27,8 @@ function MeshDialog({b}: Props) {
     onConfirm={()=>b.importInput.current?.click()}
     cancelBtn={{content:'取消',theme:'default',variant:'outline',disabled:!!b.busy}}
     confirmBtn={{content:'导入 STL',loading:!!b.busy,disabled:b.formal}}>
-    {b.error?<Alert theme="error" message={b.error}/>:'当前序列暂无网格。请导入 STL 文件，或先在工作区创建蒙版。'}
+    <DialogHint>当前序列暂无网格。请导入 STL 文件，或先在工作区创建蒙版。</DialogHint>
+    {b.error&&<Alert theme="error" message={b.error}/>}
   </Dialog>
   return <MeshWorkspace b={b} initial={(b.tab==='对象'&&b.selected||b.models.find(m=>m.fileId===b.g.model?.fileId)||b.models[0]||b.selected||b.masks[0])?.fileId}/>
 }
@@ -138,10 +139,10 @@ function TargetDialog({b}: Props) {
     confirmBtn={{content:needsInference?(running?'正在推理':failure?'重新推理':'开始推理'):'确认重建',disabled:blocked,
       loading:!!b.busy||running||!trained&&!!params&&!preview&&!failure&&!b.error}}
     cancelBtn={{content:'取消',theme:'default',variant:'outline',disabled:!!b.busy}}>
+    <DialogHint>{hint}</DialogHint>
     {(failure || b.error || invalid || classifier.error) && <Alert theme="error" message={failure || b.error || (invalid?'阈值下限不能大于上限':classifier.error)}
       operation={failure&&!trained?<Button variant="text" onClick={()=>setRetry(n=>n+1)}>重试</Button>:
        classifier.error&&!failure&&!invalid&&!b.error?<Button variant="text" disabled={locked} onClick={classifier.refresh}>重试</Button>:undefined}/>}
-    <DialogHint>{hint}</DialogHint>
     <div className="bench-form" data-preview-ready={!!preview}>
       <label>重建来源<Select aria-label="重建来源" value={source} placeholder="读取中" disabled={locked||checking} onChange={value=>{choose(String(value));selectModel('');requestPreview('');setPreferred(3)}}
         options={[{label:'自动分割',value:'自动分割',disabled:!anatomy.length},

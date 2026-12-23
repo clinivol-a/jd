@@ -1,3 +1,4 @@
+import {DialogHint} from './DialogHint'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {Alert, Button, Dialog, InputNumber, Select} from 'tdesign-react'
 import {unifiedRequest} from '../business/unifiedClient'
@@ -107,6 +108,7 @@ export default function AutomaticReconstruction({taskId,volume,generation,engine
     <Dialog visible={parameters} header="基础重建参数" width={480}
       confirmBtn={{content:'重新生成',loading:busy,disabled:busy||blocked}} cancelBtn={{content:'取消',disabled:busy}}
       onClose={()=>{if(!busy)setParameters(false)}} onConfirm={()=>{setParameters(false);void generate({method,threshold})}}>
+      <DialogHint>选择模型类型和分割阈值，重新生成基础模型。</DialogHint>
       <div className="reconstruction-generation-fields">
         {!!model?.annotations?.length&&<Alert theme="info" message="新模型不会沿用旧模型的标注。已提交的版本不受影响。"/>}
         <label><span>模型类型</span><Select value={method} options={[{value:'auto',label:'自动选择'},{value:'bone',label:'骨组织'},{value:'outer',label:'组织外形'}]} onChange={v=>{setMethod(String(v));setThreshold(undefined)}}/></label>

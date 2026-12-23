@@ -1,7 +1,9 @@
+import { qaTools } from './qaTools'
 import {layouts,palettes,shadows} from './reconstruction/displaySettings'
 import {SegmentationDialog,segmentationTools} from './reconstruction/SegmentationDialog'
 import {RebuildDialog,isRebuildDialog} from './reconstruction/RebuildDialog'
 import {MeshImport} from './reconstruction/BenchViewport'
+import {DialogHint} from './reconstruction/DialogHint'
 import {BenchPanel,BenchDialog} from './reconstruction/BenchPanel'
 import {BenchContext,useBench} from './reconstruction/useBench'
 import {prepareDesign, PreparedDesignContext, useDesignHandoff} from './business/prepareDesign'
@@ -477,7 +479,7 @@ function App() {
   useEffect(()=>{cacheDesignerValue(storage,'clinivol-open-tabs',JSON.stringify(openTabs))},[openTabs,storage])
   useEffect(()=>{cacheDesignerValue(storage,'clinivol-notices',JSON.stringify(notices))},[notices,storage])
   useEffect(()=>{const flush=(e:Event)=>{const checks=(e as CustomEvent<{checks:Promise<boolean>[]}>) .detail.checks;checks.push(Promise.resolve(Object.keys(dirty).filter(id=>dirty[id]&&!(screen.kind==='workspace'&&screen.taskId===id)).every(id=>saveTask(id,false))))};window.addEventListener('clinivol-before-account-change',flush);return()=>window.removeEventListener('clinivol-before-account-change',flush)},[dirty,savedAt,workspaceMode,activeSeries,screen])
-  const reviewResetEnabled = useMemo(() => new URLSearchParams(window.location.search).has('build'), [])
+  const reviewResetEnabled = qaTools
   const resolvedTheme: ResolvedTheme = themePreference === 'system' ? (systemDark ? 'dark' : 'light') : themePreference
   useEffect(() => { if(catalogMode!=='mixed')return; storage.setItem('clinivol-prototype-tasks', JSON.stringify(tasks.filter(t=>!t.catalogDemo&&!t.sharedBusiness))); storage.setItem('clinivol-catalog-tasks',JSON.stringify(tasks.filter(t=>t.catalogDemo))) }, [tasks,catalogMode,storage])
   useEffect(() => {
@@ -877,6 +879,7 @@ function ReconstructionTaskDetail({ task, tasks, events, comments, onBack, onOpe
       <Card className="source-guide-card" bordered={false}><h3>数据来源与使用说明</h3><dl className="source-summary"><div><dt>资料来源</dt><dd>{task.source}</dd></div><div><dt>关联资料数量</dt><dd>{imagingStudies.length} 项检查 · {task.series.length} 个序列 · {totalSlices.toLocaleString('zh-CN')} 张图像</dd></div><div><dt>数据就绪状态</dt><dd><Tag theme="success" variant="light" size="small"><CloudIcon size={14} />已就绪</Tag></dd></div></dl><div className="source-guide-instructions"><span>使用说明</span><ul><li>进入专业工作区时自动加载关联影像及已保存进度，无需提前下载导入</li><li>再次进入会恢复最近保存的工作状态和当前序列</li><li>提交审核后本次版本不可覆盖，审核通过后正式锁定</li></ul></div></Card>
     </aside></section>
     <Dialog visible={Boolean(metadataSeries)} header="影像资料信息" width={520} footer={false} onClose={() => setMetadataSeries(null)}>
+      <DialogHint>查看当前序列的检查信息、影像格式和切片参数。</DialogHint>
       {metadataSeries && <dl className="metadata-grid"><div><dt>序列名称</dt><dd>{metadataSeries.name}</dd></div><div><dt>检查资料包</dt><dd>{metadataSeries.studyName}</dd></div><div><dt>影像类型</dt><dd>{metadataSeries.modality}</dd></div><div><dt>影像格式</dt><dd>{metadataSeries.format}</dd></div><div><dt>切片数量</dt><dd>{metadataSeries.slices} 张</dd></div><div><dt>层厚</dt><dd>{metadataSeries.thickness}</dd></div><div><dt>检查日期</dt><dd>{metadataSeries.studyDate}</dd></div><div><dt>Study 标识</dt><dd>{metadataSeries.studyId}</dd></div><div className="metadata-wide"><dt>任务关联</dt><dd>任务 {task.id} · {patientDisplayName(task)}</dd></div></dl>}
     </Dialog>
   </div>
@@ -954,17 +957,17 @@ function DemoReconstruction({parent}:{parent:ReconstructionProps}) {
     openDemoProject(id).then(result=>{
       if(active)open(result)
     }).catch(reason=>{
-      if(active)setError(reason instanceof Error ? reason.message : '演示工程加载失败')
+      if(active)setError(reason instanceof Error ? reason.message : '工程加载失败')
     })
     return ()=>{active=false}
   },[id,attempt])
   if(project)return <LocalReconstruction key={project.id} parent={parent} project={project} onOpen={open}/>
   return <div className="panel-empty">
     {error ? <>
-      <strong role="alert">无法打开三维重建演示</strong>
+      <strong role="alert">无法打开三维重建工程</strong>
       <span>{error}</span>
       <Button theme="primary" variant="outline" onClick={()=>retry(n=>n+1)}>重试</Button>
-    </> : <Loading text="正在加载合成 CT 和演示模型…" />}
+    </> : <Loading text="正在加载影像和模型…" />}
   </div>
 }
 
@@ -1054,6 +1057,10 @@ function ReconstructionEditor({project,parentId,onOpen,onExit,reviewPresentation
       void MessagePlugin.warning('当前成果待审核，暂不可修改')
       return
     }
+    if (!source.enabled && (isMutation || ['顺时针90', '逆时针90', '旋转180'].includes(label))) {
+      void MessagePlugin.info('请先打开影像工程，再使用此工具。')
+      return
+    }
     if(source.enabled&&definition?.measurement){
       if(!controls.canEdit)return
       panels.toggle('right',true)
@@ -1068,8 +1075,6 @@ function ReconstructionEditor({project,parentId,onOpen,onExit,reviewPresentation
     if (selectedDefinition?.persistent) setTool(label)
     setToolRevision((value) => value + 1)
     const implementedViewAction = ['三位四窗', '四角信息显隐', '十字线显隐', '移动图像', '缩放', '窗宽窗位调整'].includes(label)
-    const algorithmPrototypeAction = mode === 'segment' || ['图像高级预处理', '顺时针90', '逆时针90', '旋转180'].includes(label)
-    if (algorithmPrototypeAction && !source.enabled) void MessagePlugin.info(`${label}为交互原型入口，专业处理能力待接入`)
     if (!readOnly && isMutation && !implementedViewAction) onDirty()
   }
   const currentMode = workspaceModes.find((item) => item.key === mode) ?? workspaceModes[0]
@@ -1343,6 +1348,9 @@ function ReconstructionEditor({project,parentId,onOpen,onExit,reviewPresentation
       onClose={()=>confirmMode(undefined)} onConfirm={()=>{controls.cancel();onModeChange(pendingMode);confirmMode(undefined)}}>
       切换工具会放弃当前未完成的标注，确认切换吗？
     </Dialog>}
+    {bench.quickStage&&<Loading fullscreen size="large" className="quick-reconstruction-loading"
+      style={{backgroundColor:'var(--td-mask-active, rgba(0,0,0,.6))'}}
+      text={<span role="status" aria-atomic="true">正在快速重建<span>{bench.quickStage}…</span></span>}/>}
     {source.enabled&&<MeshImport b={bench}/>}
     {bench.dialog&&(segmentationTools.includes(bench.dialog)?<SegmentationDialog b={bench} key={bench.dialog}/>:
       isRebuildDialog(bench.dialog)?<RebuildDialog b={bench} key={bench.dialog}/>:<BenchDialog key={bench.dialog} b={bench}/>)}
@@ -1369,7 +1377,7 @@ function ReconstructionEditor({project,parentId,onOpen,onExit,reviewPresentation
     <div ref={panels.bodyRef} className={`workspace-body unified-workspace-body ${panels.resizing ? 'workspace-resizing' : ''} ${!leftOpen ? 'workspace-no-left' : ''} ${!rightOpen ? 'workspace-no-right' : ''}`} style={workspaceStyle}>{!leftOpen && <Tooltip content="展开影像序列" placement="right"><button className="panel-edge-handle panel-edge-handle-left" aria-label="展开影像序列" onClick={() => setPanelOpen('left', true)}><ChevronRightIcon size={16} /></button></Tooltip>}<div className="workspace-left-panel" hidden={!leftOpen}><SeriesPanel localName={project?.name} doctorReview={doctorReview} segmentation={source.enabled?segmentation:undefined} source={source.enabled?{open:readOnly?undefined:()=>files.show('open'),loading:source.loading,retry:source.retry,errors:source.items.filter(item=>item.error).length||(source.error?1:0)}:undefined} task={task} activeSeriesId={source.enabled?selectedSeries?.id??'':locatedResult?.slice?selectedSeries?.id??'':resultSelected||workSelection||controls.selected?'':selectedSeries?.id ?? ''} delivery={reconstructionDelivery} onSeriesChange={selectSeries} loadNoticeVisible={loadNoticeVisible} onCloseLoadNotice={() => setLoadNoticeVisible(false)} onShowLoadNotice={() => setLoadNoticeVisible(true)} onCollapse={() => setPanelOpen('left', false)} /></div><div className="panel-resizer workspace-resizer-left" hidden={!leftOpen && panels.resizing !== 'left'} {...panels.resizerProps('left')}><span /></div>{source.enabled?<SourceImagingViews command={viewCommand} onViewChange={setViewport} onProcessing={setImageBusy} onDerived={imageEditBlock?undefined:entry=>{selectSeries(source.addSeries(entry),true);onDirty()}} onFilterPreview={setFilterPreview} onParameterDraft={setParameterDraft} modelSelected={!!(formal&&resultSelected||shownModel&&(bench.tab==='对象'||workSelection===shownModel.fileId))} editable={!readOnly} taskId={task.id} item={selectedSource} loading={source.loading} retry={source.retry} generation={readOnly?undefined:generation} engineering={{...controls.overlay,annotations:controls.overlay.annotations.filter(a=>!bench.hidden.includes(a.id)),onModel:pickModel}} blocked={!!annotationBlock} onResultMetadata={setResultMetadata} resultFocusRequest={resultFocusRequest} result={formal?feedbackResult:undefined} review={reviewPresentation?.spatial||(task.sharedBusiness&&formal&&commentsOpen?spatialReview:undefined)} tool={toolAction} dragTool={tool} toolRevision={toolRevision} onDirty={()=>{if(!readOnly)onDirty()}}/>:<ViewGrid result={task.sharedBusiness?feedbackResult:undefined} spatial={reviewPresentation?.spatial||(task.sharedBusiness?spatialReview:undefined)} hiddenModels={hiddenModels} taskId={task.id} series={selectedSeries} tool={toolAction} toolRevision={toolRevision} activeObject={activeObject} comments={comments} selectedComment={selectedComment} onSelectComment={locateComment} onChooseTool={chooseTool} />}<div className="panel-resizer workspace-resizer-right" hidden={!rightOpen && panels.resizing !== 'right'} {...panels.resizerProps('right')}><span /></div><div className="workspace-right-panel" hidden={!rightOpen}>{source.enabled?<BenchPanel b={bench} collapse={()=>setPanelOpen('right',false)}
  back={formal&&!readOnly?()=>{setResultSelected(false);setLocatedResult(undefined)}:undefined}
  history={!formal&&feedbackResult?()=>setResultSelected(true):undefined}/>:(<ProfessionalPanel onCollapse={()=>setPanelOpen('right',false)} doctorReview={doctorReview} sourceContent={<ReconstructionProperties tab={professionalTab} series={!workSelection&&!resultSelected?selectedSeries:undefined} model={shownModel} controls={controls} version={formal?feedbackResult?.version:undefined} onSelectModel={()=>shownModel&&selectWork(shownModel)}/>} onViewVisibility={(id,hidden)=>setHiddenModels(current=>hidden?[...current.filter(item=>item!==id),id]:current.filter(item=>item!==id))} task={task} savedAt={savedAt} activeObject={activeObject} setActiveObject={setActiveObject} tab={professionalTab} onTabChange={tab=>{controls.cancel();setProfessionalTab(tab)}} readOnly={readOnly} onDirty={onDirty} />)}</div>{!rightOpen && <Tooltip content="展开对象管理" placement="left"><button className="panel-edge-handle panel-edge-handle-right" aria-label="展开对象管理" onClick={() => setPanelOpen('right', true)}><ChevronLeftIcon size={16} /></button></Tooltip>}{reviewPresentation?reviewPresentation.panel:commentsOpen && <ReviewCommentsPanel requireSelection={!!task.sharedBusiness} collaboration={task.sharedBusiness?sharedReview.collaboration:undefined} readOnlyReason={task.status==='待审核'?'当前成果正在审核，审核退回后可修改并重新提交。':task.status==='已完成'?'当前任务已完成，成果不可修改或重复提交。':'当前成果为只读状态。'} textReviews={textReviews} comments={comments} selectedCommentId={selectedCommentId} readOnly={readOnly} syncState={reviewSyncState} syncedAt={formatSavedTime(reviewSyncedAt)} resetEnabled={reviewResetEnabled} onSelect={locateComment} onClose={closeCommentsPanel} onUpdate={onUpdateComment} onQueueSync={queueReviewSync} onReset={resetCurrentReview} onSubmit={requestReviewSubmit} />}</div>
-    <footer className="workspace-status"><span>当前序列：{selectedSeries ? seriesLabel(selectedSeries) : '无'}</span><span>{selectedSeries ? `${selectedSource?.derived?'层间距':'层厚'} ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>{project?.demo?'演示工程 · 合成 CT':project?'本机工程 · '+project.name:selectedSource?.derived?'派生影像':source.enabled?'订单源影像':'视图联动：开启'}</span><span /><span>当前工具：{controls.draft?annotationLabels[controls.draft.type]:tool}</span></footer>{files.dialog}{recorder.ui}
+    <footer className="workspace-status"><span>当前序列：{selectedSeries ? seriesLabel(selectedSeries) : '无'}</span><span>{selectedSeries ? `${selectedSource?.derived?'层间距':'层厚'} ${selectedSeries.thickness} · ${selectedSeries.slices} 张` : '未关联影像'}</span><span>{project?.demo?'本机工程 · 合成 CT':project?'本机工程 · '+project.name:selectedSource?.derived?'派生影像':source.enabled?'订单源影像':'视图联动：开启'}</span><span /><span>当前工具：{controls.draft?annotationLabels[controls.draft.type]:tool}</span></footer>{files.dialog}{recorder.ui}
     {imageTool&&selectedSource?.volume&&!readOnly&&!formal&&<ImageSeriesDialog key={task.id+selectedSource.id+imageTool}
       tool={imageTool} volume={selectedSource.volume} viewport={viewport} onBusy={setImageBusy}
       onClose={()=>setImageTool(undefined)} onApply={(entry)=>{
@@ -1443,7 +1451,7 @@ function ObjectTabContent({ onRename, tab, objects, activeObject, expanded, hidd
     if (!contextMenu) return
     if(action==='重命名')renameRef.current?.()
     else if (action === '删除' || action === '删除模型') onDelete(contextMenu.object)
-    else void MessagePlugin.info(`${action}为交互原型入口，专业处理能力待接入`)
+    else void MessagePlugin.info('请先打开可编辑的影像工程。')
     setContextMenu(null)
   }
   return <div className="object-list"><div className="object-list-title"><span><strong>{title}</strong><small>{objects.length}</small></span><Tooltip content={readOnly ? disabledTip : `添加${title}`}><span><button aria-label={`添加${title}`} disabled={readOnly} onClick={() => void MessagePlugin.info(`请先在中央视图中创建${tab === 'measure' ? '测量' : '对象'}`)}><Plus size={16} /></button></span></Tooltip></div>{objects.length === 0 ? <div className="panel-empty"><Info size={22} /><strong>暂无{title}</strong><span>当前工程中没有可显示的对象。</span></div> : objects.map((object) => { const isExpanded = expanded.includes(object.id); const isHidden = hidden.includes(object.id); const isLocked = locked.includes(object.id); return <div key={object.id} className={activeObject === object.id ? 'object-row object-row-active' : 'object-row'} onContextMenu={(event) => openContextMenu(event, object)}><EditableTreeName className="object-main" labelTag="strong" name={object.name}
@@ -1555,7 +1563,7 @@ export function ViewGrid({ result,spatial,hiddenModels, taskId, series, tool, to
     else if (label === '体渲染开关') setVolumeRendering((value) => !value)
     else if (label === '陀螺仪显隐') setShowGyroscope((value) => !value)
     else if (label === '背景黑白切换') setDark3DBackground((value) => !value)
-    else void MessagePlugin.info(`${label}为交互原型入口，文件服务待接入`)
+    else void MessagePlugin.info('请先打开影像工程。')
   }
   return <section className="view-area" ref={viewAreaRef}>
     <div className={focusedView === null ? 'view-grid' : 'view-grid view-grid-focused'}>{views.map((view, index) => <div className={`medical-view view-${index}${index===3&&hiddenModels.includes('model-skull')?' result-hide-skull':''}${index===3&&hiddenModels.includes('model-teeth')?' result-hide-teeth':''}${index === 3 && dark3DBackground ? ' view-3-dark' : ''}${focusedView !== null && focusedView !== index ? ' medical-view-hidden' : ''}${locatedView === index ? ' medical-view-comment-target' : ''}`} key={view.name} onPointerDown={beginRightDrag} onPointerMove={updateRightDrag} onPointerUp={endRightDrag} onPointerCancel={() => { rightDragRef.current = null }} onContextMenu={(event) => openContextMenu(event, index)}><div className="view-label"><span>{view.name} <b>{view.cn}</b></span><button aria-label={focusedView === index ? `恢复${view.name}四视图` : `放大${view.name}`} aria-pressed={focusedView === index} onClick={() => toggleFocusedView(index)}>{focusedView === index ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button></div><>{index===3&&result?<div className="review-submitted-result"><SharedResultContent result={result} review={spatial} navigation={showGyroscope}/></div>:<MedicalGraphic kind={index} taskId={taskId}/>}</>{index < 3 && <>{showDirections && <><span className="dir dir-top">{view.dirs[0]}</span><span className="dir dir-left">{view.dirs[1]}</span><span className="dir dir-right">{view.dirs[2]}</span><span className="dir dir-bottom">{view.dirs[3]}</span></>}{showCrosshair && <><div className="crosshair crosshair-h" /><div className="crosshair crosshair-v" /></>}</>}{comments.filter((comment) => !comment.anchor && comment.view === view.name && comment.seriesId === series?.id).map((comment) => { const markerIndex = comments.findIndex((item) => item.id === comment.id); const markerKey = String.fromCharCode(65 + markerIndex); const statusClass = comment.status === '审核通过' ? 'review-marker-approved' : comment.status === '已修改 · 待复核' ? 'review-marker-modified' : 'review-marker-pending'; return <button key={comment.id} className={`review-marker ${statusClass}${comment.id === selectedComment?.id ? ' review-marker-active' : ''}`} style={{ left: `${comment.position.x}%`, top: `${comment.position.y}%` }} aria-label={`定位审核意见 ${markerKey}`} onClick={(event) => { event.stopPropagation(); onSelectComment(comment) }}>{markerKey}</button> })}{activeObject === 'measure-distance' && index === 0 && <div className="measurement-overlay measurement-distance"><span /><b>32.6 mm</b></div>}{activeObject === 'measure-angle' && index === 1 && <div className="measurement-overlay measurement-angle"><span /><span /><b>76.5°</b></div>}<div className="view-info">{view.info.map((item) => <span key={item}>{item}</span>)}</div><small className="simulation-label">图像预览</small>{index === 3 && <><div className="view-3-toolbar" role="toolbar" aria-label="三维视图快捷工具">{quick3DTools.map(({ label, icon: Icon }) => { const active = label === active3DTool || (label === '体渲染开关' && volumeRendering) || (label === '陀螺仪显隐' && showGyroscope) || (label === '背景黑白切换' && dark3DBackground); return <Tooltip key={label} content={label} placement="left"><button type="button" className={active ? 'view-3-tool view-3-tool-active' : 'view-3-tool'} aria-label={label} aria-pressed={['选择视角', '体渲染开关', '陀螺仪显隐', '背景黑白切换'].includes(label) ? active : undefined} onClick={(event) => { event.stopPropagation(); run3DQuickAction(label) }}><Icon size={16} /></button></Tooltip> })}</div>{activeObject.startsWith('model-') && <div className="viewport-selection">已选：{initialProfessionalObjects.find((object) => object.id === activeObject)?.name}</div>}</>}</div>)}</div>

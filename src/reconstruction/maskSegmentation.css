@@ -14,7 +14,7 @@
 .mask-filter-control .t-input-number{width:100%}
 @media(max-width:680px){.mask-workbench{grid-template-columns:minmax(0,1fr);gap:16px}}
 
-.mask-selection,.mask-preview-status {
+.mask-selection {
  display:flex;
  align-items:center;
  justify-content:space-between;
@@ -22,9 +22,7 @@
  font-variant-numeric:tabular-nums;
 }
 .mask-selection .t-button {padding-inline:var(--cv-space-2)}
-.mask-preview-status {width:100%}
-.mask-preview-status {color:var(--td-text-color-secondary)}
-.mask-preview-status output {color:var(--td-text-color-primary)}
+.mask-preview-field output {color:var(--td-text-color-primary)}
 .mask-workbench-fields>.mask-workbench-actions {gap:var(--cv-space-2);flex-wrap:wrap;width:100%}
 .mask-workbench-actions .t-button {margin:0;flex:1}
 .mask-preview-field .project-view-switch .t-radio-button {
@@ -36,6 +34,9 @@
 .mask-workbench-fields :is(.mask-preview-field,.mask-filter-control) {color:var(--td-text-color-secondary)}
 [data-mask-tool] .mask-workbench-fields {gap:var(--cv-space-4)}
 [data-mask-tool] .mask-workbench-fields .t-checkbox {margin:0}
+.mask-service-row {display:flex;align-items:center;justify-content:space-between;gap:var(--cv-space-2)}
+.mask-service-row output {display:flex;flex-wrap:wrap;column-gap:var(--cv-space-2);min-width:0}
+.mask-service-row output span:last-child,.mask-service-row .t-button {flex:none;white-space:nowrap}
 .mask-training {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--cv-space-2)}
 .mask-workbench-point[data-fill=true] {width:5px;height:5px;border:none}
 .mask-workbench-point[data-fill=true][data-fg=true] {background:var(--td-warning-color)}

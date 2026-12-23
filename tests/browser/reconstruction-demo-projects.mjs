@@ -41,6 +41,16 @@ await withCtOrder(async x=>{
     async function checkDialog(name) {
       await tool(name)
       await dialog.locator('.t-dialog__header').filter({hasText:name}).waitFor()
+      const hint=dialog.locator('.reconstruction-dialog-hint')
+      await hint.waitFor()
+      assert((await hint.innerText()).trim())
+      if(name==='组织图像'){
+        assert.deepEqual(await hint.evaluate(el=>[
+          getComputedStyle(el.parentElement).paddingTop,
+          getComputedStyle(el).marginBottom,
+          getComputedStyle(el.nextElementSibling).paddingTop
+        ]),['8px','16px','0px'])
+      }
       await confirm('取消')
     }
     async function checkTools() {
@@ -82,6 +92,10 @@ await withCtOrder(async x=>{
       await checkDialog('骨骼重建')
       await tool('Mesh 编辑')
       const mesh=p.locator('.mesh-full:visible')
+      await mesh.locator('.mesh-content').waitFor()
+      assert.equal(await mesh.locator('.reconstruction-dialog-hint').count(),0)
+      assert.equal(await mesh.evaluate(el=>el.querySelector('.mesh-content').getBoundingClientRect().top -
+        el.querySelector('.t-dialog__header').getBoundingClientRect().bottom),0)
       await button('光滑操作',mesh).click()
       await button('下一步',mesh).click()
       await dialog.locator('.t-dialog__header').filter({hasText:'光滑操作'}).waitFor()
@@ -101,7 +115,7 @@ await withCtOrder(async x=>{
       const [res]=await Promise.all([
         p.waitForResponse(r=>r.url().endsWith('/reconstruction-project-demo')&&r.request().postDataJSON().parentTaskId===task),
         (async()=>{
-          await button('体验重建',root).click()
+          await button('进入重建',root).click()
           const save=button('保存并切换')
           await save.or(p.locator('.workspace-shell')).first().waitFor()
           if(await save.isVisible())await save.click()
@@ -117,7 +131,8 @@ await withCtOrder(async x=>{
       assert.equal(await button('提交审核').isEnabled(),false)
       assert.match(await p.locator('.workspace-status').innerText(),/48 张/)
       assert.match(await p.locator('.view-0').innerText(),/128 × 128/)
-      assert.equal(await p.getByText(/专业处理能力待接入/).count(),0)
+      assert.doesNotMatch(await p.locator('.workspace-shell').innerText(),/演示|体验重建|专业处理能力待接入/)
+      assert.match(await p.locator('.workspace-status').innerText(),/合成 CT/)
       return project.id
     }
 
@@ -155,6 +170,26 @@ await withCtOrder(async x=>{
     const restored=await status(first)
     assert.equal(restored.masks.length,2)
     assert.equal(restored.models.length,2)
+    // Hold just the first request so even a fast local CT job shows the overlay.
+    await mode('重建')
+    let release
+    const gate=new Promise(resolve=>{release=resolve})
+    await p.route('**/reconstruction-mask',async route=>{
+      await gate
+      await route.fallback()
+    })
+    const loading=p.locator('.quick-reconstruction-loading')
+    try {
+      await tool('快速重建')
+      await loading.waitFor()
+      assert.match(await loading.innerText(),/正在快速重建/)
+      assert.equal(await p.locator('.bench-progress').count(),0)
+      const box=await loading.boundingBox(),screen=p.viewportSize()
+      assert(Math.abs(box.x+box.width/2-screen.width/2)<1)
+      assert(Math.abs(box.y+box.height/2-screen.height/2)<1)
+    } finally { release() }
+    await loading.waitFor({state:'hidden'})
+    assert.equal((await status(first)).models.length,3)
     assert.deepEqual(x.business(),baseline)
     assert.deepEqual(errors,[])
     console.log(ids.size,'个演示工程独立，弹窗、区域生长、AI 辅助预览、Mesh 光滑、保存恢复和业务隔离通过')

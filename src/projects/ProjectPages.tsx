@@ -37,7 +37,7 @@ export function ProjectTable({projects,onOpen,onProject,paginated=false,page=1,o
     {colKey:'actions',title:'操作',width:projects.some(p=>p.tasks.some(isDemoReconstruction))?176:108,align:'left',className:'designer-action-cell',fixed:'right',cell:({row})=>{
       const demo=row.tasks.find(isDemoReconstruction)
       const details=<Button variant="text" theme="primary" onClick={()=>onProject(row.id)}>查看详情</Button>
-      return demo?<Space size={16}>{details}<Button variant="text" theme="primary" onClick={()=>onOpen(demo.id)}>体验重建</Button></Space>:details
+      return demo?<Space size={16}>{details}<Button variant="text" theme="primary" onClick={()=>onOpen(demo.id)}>进入重建</Button></Space>:details
     }},
   ]
   const paging=useViewportPagination(projects.length,projects.map(p=>p.id).join('|'),{enabled:paginated,page,onChange:onPage})
@@ -45,7 +45,7 @@ export function ProjectTable({projects,onOpen,onProject,paginated=false,page=1,o
   return <div className="viewport-table" ref={paging.ref}><Table className="app-table project-data-table designer-list-table" rowKey="id" data={data} columns={columns} tableLayout="fixed" resizable={false} hover bordered={false} empty="没有符合条件的手术项目"/>{paging.showPagination&&<div className="project-pagination" data-viewport-pagination><Pagination current={paging.page} pageSize={paging.pageSize} total={projects.length} showPageSize={false} showJumper={false} onCurrentChange={paging.setPage}/></div>}</div>
 }
 function TaskOperations({task,tasks,onOpen,card=false}:{task:Task;tasks:Task[];onOpen:(id:string,options?:{openComments?:boolean;executionEntry?:PrintEntry})=>void;card?:boolean}) {
-  if(isDemoReconstruction(task))return <Button theme="primary" variant={card?'base':'text'} onClick={()=>onOpen(task.id)}>体验重建</Button>
+  if(isDemoReconstruction(task))return <Button theme="primary" variant={card?'base':'text'} onClick={()=>onOpen(task.id)}>进入重建</Button>
   if(task.sharedBusiness&&!task.assigneeId)return <span>待分配</span>
   if(!card&&task.status==='未开始'&&!task.sharedBusiness)return <span className="task-operation-empty">-</span>
   const allowed=canEnter(task,tasks)&&(task.status!=='未开始'||!!task.sharedBusiness)

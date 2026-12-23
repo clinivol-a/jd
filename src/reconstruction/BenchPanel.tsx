@@ -1,3 +1,4 @@
+import {DialogHint} from './DialogHint'
 import {LayerPalette,useLayerPalette} from './LayerPalette'
 import {ExportDialog} from './ExportDialog'
 import {ParameterSlider} from './ParameterSlider'
@@ -99,7 +100,7 @@ export function BenchPanel({b,collapse,back,history}:{b:Bench;collapse:()=>void;
  {history&&<Button variant="text" onClick={history}>查看已提交版本</Button>}
  {measure&&c.draft&&<MeasurementPrompt controls={c}/>}
  {!b.dialog&&(b.error||b.g.error)&&<p role="alert" className="bench-error">{b.error||b.g.error}</p>}
- {!b.dialog&&b.busy&&<div role="status" className="bench-hint bench-progress">{b.busy}…</div>}
+ {!b.dialog&&!b.quickStage&&b.busy&&<div role="status" className="bench-hint bench-progress">{b.busy}…</div>}
  <div className="bench-list" key={tab} onWheel={()=>setMenu(undefined)}>
  {!items.length&&!(measure&&(c.draft||c.saving||c.error))&&<div className="bench-hint">{formal?'暂无提交的'+tabLabels[tab]:mask?'点击右上角 + 新建蒙版':measure?'在三维模型上添加测量':'请先计算生成三维模型'}</div>}
  {items.map(i=>{
@@ -176,6 +177,11 @@ function LayerDialog({b}:{b:Bench}){
  const [color,setColor]=useState(a?.color||m?.style?.color||layerColor(tab))
  const [chosen,choose]=useState(ids)
  const [quality,setQuality]=useState('medium')
+ const hint=compute?'选择蒙版和计算质量，为每个蒙版生成独立模型。':
+   measure?'选择测量类型，然后在三维模型表面选点。':
+   opacity?'拖动滑块，实时调整显示效果。':
+   remove?'确认从当前工程移除「'+name+'」？':
+   d==='重命名'?'输入新的'+(tab==='对象'?'模型':tab)+'名称。':'选择颜色，用于在视图中标识当前对象。'
  const apply=()=>b.run(compute?'正在计算':'正在保存',async()=>{
   if(compute)return b.compute(masks.filter(m=>chosen.includes(m.fileId)).map(m=>({fileId:m.fileId,name:nameOf(m)})),quality)
   if(remove){
@@ -195,6 +201,7 @@ function LayerDialog({b}:{b:Bench}){
    footer={measure||opacity?false:undefined} onConfirm={apply}
    confirmBtn={{content:remove?'确认删除':'确定',theme:remove?'danger':'primary',loading:!!b.busy,
      disabled:!!b.busy||compute&&!chosen.length||d==='重命名'&&!name.trim()}}>
+   <DialogHint>{hint}</DialogHint>
    {b.error&&<Alert theme="error" message={b.error}/>}
    <div className="bench-form">
     {d==='重命名'&&<label>名称<Input autofocus value={name} maxlength={80} onChange={setName} onEnter={()=>{if(name.trim())void apply()}}/></label>}
@@ -223,7 +230,7 @@ function LayerDialog({b}:{b:Bench}){
      </section>
     </div>}
     {opacity&&m&&<Opacity b={b} m={m}/>}
-    {remove&&<span>确认从当前工程移除「{name}」？{tab==='对象'?'关联测量将一起移出。':tab==='蒙版'?'已生成的模型保留并标记来源变更。':''}已提交版本保持不变。</span>}
+    {remove&&<span>{tab==='对象'?'关联测量将一起移出。':tab==='蒙版'?'已生成的模型保留并标记来源变更。':''}已提交版本保持不变。</span>}
     {measure&&<>{(['distance','angle','point','line','boundary'] as const).map(t=><Button key={t} variant="outline" onClick={()=>{b.close();b.select('测量');c.start(t)}}>{annotationLabels[t]}</Button>)}</>}
    </div>
    {compute&&progress&&<div className="bench-compute-progress" role="status">

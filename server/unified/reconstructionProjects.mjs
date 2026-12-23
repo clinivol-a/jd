@@ -30,7 +30,7 @@ function parentTask(root,actor,id,demoParent=false){
   // substitute it for a real task, even if their IDs were to collide.
   if(demoParent){
     if(!isDemoReconstructionId(id)||root.state.catalogMode==='linked-only'||root.state.tasks.some(t=>t.id===id)||
-      process.env.NODE_ENV==='production'||process.env.VERCEL)fail('当前任务不支持重建演示。',403)
+      process.env.NODE_ENV==='production'||process.env.VERCEL)fail('当前任务无法打开预置工程。',403)
     assertTaskDesignAccess(root,actor,{stage:0})
     return
   }
@@ -167,7 +167,7 @@ async function initializeDemo(root,actor,state,directory,id){
     const script=fileURLToPath(new URL('../doctor/demo-imaging.py',import.meta.url))
     await promisify(execFile)(root.imaging.python,[script,folder],{timeout:30000,killSignal:'SIGKILL'})
     renameSync(join(folder,'complete-series.zip'),target)
-  }catch{fail('合成 CT 初始化失败，请先运行 pnpm imaging:setup 并重试。',503)}
+  }catch{fail('影像初始化失败，请联系管理员检查影像服务。',503)}
   finally{rmSync(folder,{recursive:true,force:true})}
   const bytes=readFileSync(target)
   state.files=[{id:fileId,name:'合成 CT.zip',type:'application/zip',size:bytes.length,sha256:sha(bytes),
@@ -177,10 +177,10 @@ async function initializeDemo(root,actor,state,directory,id){
   const {service,index}=await indexWorkspace(root,actor,state,directory,'dicom')
   atomicJson(statePath(directory),state)
   const base={taskId:id,assetId:index.id,seriesId:index.defaultSeriesId,library:true}
-  const range={...base,revision:0,tool:'range',low:226,high:3071,filter:'all',minVoxels:50,style:{name:'演示蒙版',color:'#218E6D'}}
+  const range={...base,revision:0,tool:'range',low:226,high:3071,filter:'all',minVoxels:50,style:{name:'蒙版 1',color:'#218E6D'}}
   const {previewId}=await reconstructionMask(service,actor,{...range,mode:'preview'})
   const {fileId:mask,revision}=await reconstructionMask(service,actor,{...range,mode:'apply',previewId})
-  await reconstructionMask(service,actor,{...base,mode:'apply',revision,fileId:mask,tool:'compute',quality:'medium',style:{name:'演示模型'}})
+  await reconstructionMask(service,actor,{...base,mode:'apply',revision,fileId:mask,tool:'compute',quality:'medium',style:{name:'模型 1'}})
   Object.assign(state,service.state)
   state.tasks[0].bench.past=[]
 }
@@ -199,7 +199,7 @@ function demoProject(root,actor,parentTaskId){
   }
   // Leave a compute slot for interactive work when several examples are opened.
   const pending=Promise.allSettled([...openingDemos.values()])
-    .then(()=>newWorkspace(root,actor,parentTaskId,'合成 CT · 三维重建演示',initializeDemo.bind(null,root,actor)))
+    .then(()=>newWorkspace(root,actor,parentTaskId,'合成 CT · 三维重建',initializeDemo.bind(null,root,actor)))
     .then(project=>{
       atomicJson(pointer,{id:project.id})
       return project

@@ -22,6 +22,7 @@ const titles={dicom:'新 DICOM 项目',nifti:'新 NIfTI 项目',history:'历史�
 const fileHints={
   dicom:'支持切片、文件夹及 ZIP、7Z、RAR、TAR、TAR.GZ、TAR.BZ2 压缩包。',
   nifti:'请选择 .nii 或 .nii.gz 文件。',
+  history:'选择最近使用的工程，继续上次的工作。',
   open:'可打开原账号和当前任务下的 .cvp 工程文件。',
   saveAs:'工程文件引用本机资源，仅限原账号和原任务打开。',
 }
@@ -60,7 +61,7 @@ export function useEngineeringFiles(props:Props) {
     // Direct demo entry bypasses the file picker. Include it in the list that
     // is persisted when another project opens, so the demo can be resumed.
     if(!local?.demo)return history
-    const current={id:local.id,name:local.name,activeSeries:local.view.activeSeries,search:local.search,openedAt:new Date().toISOString()}
+    const current={id:local.id,name:local.name==='合成 CT · 三维重建演示'?'合成 CT · 三维重建':local.name,activeSeries:local.view.activeSeries,search:local.search,openedAt:new Date().toISOString()}
     return [current,...history.filter(row=>row.id!==local.id)]
   })
   const [selected,setSelected]=useState('')
@@ -233,10 +234,9 @@ export function useEngineeringFiles(props:Props) {
       cancelBtn={{content:'取消',disabled:pending}} onConfirm={()=>emptyHistory?show('open'):void execute()}
       confirmBtn={{content:action==='saveAs'?'保存文件':historyOnly?'打开项目':action==='open'?'打开':'创建工程',loading:pending,
         disabled:pending||(action==='saveAs'?!name.trim():!emptyHistory&&!files.length&&!selected)}}>
+      <DialogHint>{emptyHistory?'暂无历史文件，可从本机打开工程文件。':fileHints[action]}</DialogHint>
       {error&&<div role="alert"><Alert theme="error" message={error}/></div>}
-      {!historyOnly&&<DialogHint>{fileHints[action]}</DialogHint>}
       <div className="engineering-file-content">
-      {emptyHistory&&<span className="engineering-empty" role="status">暂无历史文件。在本机新建或打开的工程会显示在这里。</span>}
       {action==='saveAs'?<div className="bench-form">
         <label><span>文件名称</span>
           <Input value={name} disabled={pending}

@@ -21,7 +21,7 @@ function ReconstructionSubmissionDialog({task,onClose,onSaved}:SubmissionProps){
  useEffect(()=>{
   let active=true
   setLoading(true);setError('');setModels([]);setSelected([])
-  if(task.simulationSubmission){setModels([{fileId:'demo',name:'演示重建成果'}]);setSelected(['demo']);setLoading(false);return()=>{active=false}}
+  if(task.simulationSubmission){setModels([{fileId:'demo',name:'预置重建成果'}]);setSelected(['demo']);setLoading(false);return()=>{active=false}}
   void unifiedRequest<ReconstructionStatus>('reconstruction-status?'+new URLSearchParams({taskId:task.id})).then(status=>{
     if(!active)return
     if(status.job?.status==='processing')throw Error('模型正在生成，请完成后重新读取。')

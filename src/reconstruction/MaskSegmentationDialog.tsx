@@ -263,6 +263,21 @@ export default function MaskSegmentationDialog({tool,taskId,volume,generation,on
    onClick={()=>{setPrior(undefined);change(fill?[]:marks)}}>{fill?'重置填充':'重置预览'}</Button>
  </div>
  const visibility=<Checkbox checked={show} disabled={busy||!active} onChange={checked=>setShow(checked)}>显示蒙版</Checkbox>
+ const serviceName=tool==='assist'?'高斯分类器':
+  inference?.value.startsWith('total:')?'TotalSegmentator':
+  inference?.value.startsWith('fennec:')?'FennecSeg':
+  inference?.value.startsWith('onnx:')?inference.label:inference?'逻辑回归模型':'高斯混合模型'
+ const serviceField=bench&&<div className="mask-preview-field">
+  <span>本地服务</span>
+  <div className="mask-service-row">
+   <output aria-label="本地服务">
+    {classifier.state==='online'&&<span>{serviceName}</span>}
+    <span>{{online:'已连接',loading:'连接中',offline:'连接失败',unavailable:'未连接'}[classifier.state]}</span>
+   </output>
+   <Button size="small" variant="text" theme="primary" disabled={busy||classifier.state==='loading'||classifier.state==='unavailable'}
+    onClick={()=>{if(tool==='ai')change([]);classifier.refresh()}}>刷新服务</Button>
+  </div>
+ </div>
  const hint=tool==='assist'?'分别标记前景和背景，可跨层点选或拖动绘制套索。':
   tool==='ai'?checking?'正在读取可用模型…':
    pending==='计算预览'&&trainedId?'正在本机推理，完成后将跳转到目标切片。':
@@ -279,9 +294,9 @@ export default function MaskSegmentationDialog({tool,taskId,volume,generation,on
   onClose={close} cancelBtn={{content:'取消',theme:'default',variant:'outline',disabled:!cancellable}}
   confirmBtn={{content:'应用蒙版',loading:pending==='应用蒙版',disabled:busy||!preview||!plane.values||!editsMask&&!name.trim()}}
   onConfirm={()=>{if(preview)void submit('apply')}}>
+  <DialogHint>{hint}</DialogHint>
   {(plane.error||error||classifier.error)&&<Alert theme="error" message={plane.error||error||classifier.error}
    operation={plane.error||editsMask&&!base?<Button variant="text" onClick={plane.error?plane.retry:()=>setAttempt(n=>n+1)}>重试</Button>:undefined}/>}
-  <DialogHint>{hint}</DialogHint>
   <div className="mask-workbench" data-mask-tool={tool}>
    <div>
     <div className="mask-workbench-plane">
@@ -357,7 +372,7 @@ export default function MaskSegmentationDialog({tool,taskId,volume,generation,on
       <ViewSwitch label="标记类型" value={foreground?'fg':'bg'} disabled={busy} onChange={v=>setForeground(v==='fg')}
        options={[{value:'fg',label:'前景 '+marked(true)},{value:'bg',label:'背景 '+marked(false)}]}/>
      </div>
-     <div className="mask-preview-status">本地服务<output>{classifier.state==='online'?'已连接':classifier.state==='loading'?'连接中':'未连接'}</output></div>
+     {serviceField}
     </>:<>
      {bench&&<>
       <label className="mask-preview-field">分割方式
@@ -370,7 +385,7 @@ export default function MaskSegmentationDialog({tool,taskId,volume,generation,on
       </label>}
      </>}
      {checking?null:inference?
-      inference.resolutions.length===1?<div className="mask-preview-status">推理模式<output>{inferenceModes(inference)[0].label}</output></div>:
+      inference.resolutions.length===1?<div className="mask-preview-field">推理模式<output>{inferenceModes(inference)[0].label}</output></div>:
       <div className="mask-preview-field">推理模式
        <ViewSwitch label="推理模式" value={resolution} disabled={busy} onChange={v=>{setPreferred(v);change([])}}
         options={inferenceModes(inference)}/>
@@ -378,10 +393,7 @@ export default function MaskSegmentationDialog({tool,taskId,volume,generation,on
       <ViewSwitch label="分割目标" value={target} disabled={busy} onChange={v=>{setTarget(v);change([])}}
        options={[{value:'bright',label:'高灰度区'},{value:'dark',label:'低灰度区'}]}/>
      </div>}
-     {bench&&<div className="mask-preview-status">本地服务
-       <output>{classifier.state==='online'?'已连接':classifier.state==='offline'?'连接失败':checking?'连接中':'未连接'}</output>
-       <Button variant="outline" disabled={busy||checking} onClick={()=>{change([]);classifier.refresh()}}>刷新服务</Button>
-     </div>}
+     {serviceField}
      {bench&&!!bench.masks.length&&<div className="mask-preview-field">训练标注
       <div className="mask-training">
        <Select aria-label="训练标注" value={trainingId} disabled={busy}
@@ -390,7 +402,7 @@ export default function MaskSegmentationDialog({tool,taskId,volume,generation,on
        <Button variant="outline" loading={pending==='训练'} disabled={busy||classifier.state!=='online'||!trainingId} onClick={()=>void train()}>训练</Button>
       </div>
      </div>}
-     {trainedId&&<div className="mask-preview-status">{automatic?'预训练模型':trainedId.startsWith('onnx:')?'ONNX':'逻辑回归'}<output>
+     {trainedId&&<div className="mask-preview-field">{automatic?'预训练模型':trainedId.startsWith('onnx:')?'ONNX':'逻辑回归'}<output>
       {pending==='计算预览'?'推理中…':preview?'已推理'+(preview.device?' · '+preview.device:''):
        trainedSamples&&trainingId===trainedId?'已训练 · '+trainedSamples.toLocaleString()+' 个样本':'就绪'}
      </output></div>}

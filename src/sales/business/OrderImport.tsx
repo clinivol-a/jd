@@ -43,28 +43,7 @@ async function reportAttachment(photo: Photo) {
         image.close();
     }
 }
-function examplePhotos(): Photo[] {
-    return ['影像报告单', '患者资料'].map((label,index) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 640;
-        canvas.height = 400;
-        const context = canvas.getContext('2d')!;
-        context.fillStyle = '#fff';
-        context.fillRect(0,0,640,400);
-        context.fillStyle = '#0D7A5D';
-        context.font = 'bold 36px sans-serif';
-        context.fillText('合成示例 · ' + label, 48, 80);
-        context.fillStyle = '#222';
-        context.font = '28px sans-serif';
-        context.fillText('沈嘉宁    女', 48, 172);
-        context.fillText(index ? '合成患者信息，仅供本机测试' : 'CT    颌面部    LOCAL-CT-20261116-01', 48, 242);
-        context.fillText('仅供演示',48, 352);
-        const content = canvas.toDataURL('image/png');
-        return { name:'示例' + label + '.png', size:atob(content.split(',')[1]).length, type:'image/png', content };
-    });
-}
-export function OrderImport({ mode, data, save, cancel, localDemo }: {
-    localDemo?: boolean;
+export function OrderImport({ mode, data, save, cancel }: {
     mode: 'report' | 'pacs';
     data: SalesData;
     save: React.ComponentProps<typeof OrderEditor>["save"];
@@ -138,10 +117,7 @@ export function OrderImport({ mode, data, save, cancel, localDemo }: {
             await saveDraft(incoming);
     });
     const content = (saveDraft: (incoming: Order) => Promise<void>) => <Form labelAlign="top" className="business-import-form" onSubmit={() => { }}>
- {error && <Alert className="sales-demo-hint" theme="error" message={error}/>}
- {step === 0 && localDemo && <Alert className="sales-demo-hint" theme="info"
-   message={mode === 'report' ? '本机演示返回固定的合成识别结果，请勿上传真实患者资料。' : '本机演示使用合成检查，留空查询即可查看。'}
-   operation={mode === 'report' && !photos.length ? <Button theme="primary" variant="text" onClick={() => setPhotos(examplePhotos())}>载入示例图片</Button> : undefined}/>}
+ {error && <Alert className="sales-import-error" theme="error" message={error}/>}
  {step === 0 && <><BusinessField label="医院"><Select value={hospital} options={hospitals.map(h => ({ value: h.id, label: h.name }))} onChange={v => { setHospital(String(v)); setValues(previous => previous ? { ...previous, hospitalId: String(v) } : previous); setRecords([]); setSearched(false); setSelected(false); setApplied(false); setMatched(false); }}/></BusinessField>{mode === 'report' ? <BusinessField label="影像报告单与患者信息照片" requiredMark><div className="business-report-upload"><Upload showImageFileName={false} theme="image" accept="image/png,image/jpeg,image/webp" multiple max={2} files={photos.map(f => ({ name: f.name, status: 'success', url: f.content }))} requestMethod={async (file) => {
                     const f = (Array.isArray(file) ? file[0] : file).raw!;
                     if (f.size > 20 * 1024 * 1024)
@@ -154,7 +130,7 @@ export function OrderImport({ mode, data, save, cancel, localDemo }: {
  {records.length > 0 && <Table rowKey="examNo" data={records} columns={[{ colKey: 'patientName', title: '患者姓名' }, { colKey: 'examNo', title: '检查编号', ellipsis: true }, { colKey: 'examDate', title: '检查日期' }, { colKey: 'bodyPart', title: '检查部位' }, { colKey: 'modality', title: '检查类型' }, { colKey: 'select', title: '操作', cell: () => <Button theme="primary" variant="text" onClick={() => setSelected(true)}>{selected ? '已选择' : '选择检查'}</Button> }]}/>}</>}
  <div className="business-import-actions">{mode === 'report' ? <Button className="business-recognize-button" theme="primary" disabled={photos.length !== 2} loading={busy} icon={<ScanIcon />} onClick={start}>开始识别</Button> : <><Button theme="default" variant="outline" loading={busy} onClick={start}>查询检查</Button><Button theme="primary" disabled={!selected || busy} onClick={() => setStep(1)}>导入数据</Button></>}</div></>}
  {step === 1 && values && <><div className="business-field-grid"><BusinessField label="医院"><Select value={values.hospitalId} options={hospitals.map(h => ({ value: h.id, label: h.name }))} onChange={v => update('hospitalId', String(v))}/></BusinessField>{([['patientName', '患者姓名'], ['sex', '性别'], ['identityNumber', '身份证号'], ['examNo', '检查编号'], ['examDate', '检查时间'], ['bodyPart', '检查部位']] as const).map(([key, label]) => <BusinessField label={label} key={key}><Input type={key === 'identityNumber' ? 'password' : 'text'} value={values[key]} onChange={v => update(key, v)}/></BusinessField>)}</div><BusinessField label="CT/MR影像序列"><Checkbox.Group value={series} options={values.series} onChange={v => { setSeries(v.map(String)); setMatched(false); setApplied(false); }}/></BusinessField><div className="business-import-actions"><Button theme="default" variant="outline" disabled={!series.length || busy} onClick={() => void proceed(saveDraft)}>保存草稿</Button><Button theme="primary" disabled={!series.length} loading={busy} onClick={() => void proceed()}>下一步</Button></div></>}</Form>;
-    return <OrderEditor data={data} localDemo={localDemo} prefill={prefill} save={save} cancel={cancel} entry={{ title: mode === 'report' ? '报告识别导入' : 'PACS导入', label: mode === 'report' ? '上传与识别' : '查询与选择', content, ready: applied && matched, unlocked: !!prefill, busy, onOpen: () => setStep(0), onIdentityChange: fields => { setValues(prev => prev ? { ...prev, ...fields } : prev); setMatched(false); setApplied(false); } }}/>;
+    return <OrderEditor data={data} prefill={prefill} save={save} cancel={cancel} entry={{ title: mode === 'report' ? '报告识别导入' : 'PACS导入', label: mode === 'report' ? '上传与识别' : '查询与选择', content, ready: applied && matched, unlocked: !!prefill, busy, onOpen: () => setStep(0), onIdentityChange: fields => { setValues(prev => prev ? { ...prev, ...fields } : prev); setMatched(false); setApplied(false); } }}/>;
 }
 function BusinessField({ children, ...props }: Omit<React.ComponentProps<typeof Form.FormItem>, 'children'> & {
     children?: React.ReactNode;

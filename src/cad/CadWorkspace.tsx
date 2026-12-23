@@ -802,7 +802,7 @@ function CadWorkspaceInner({ feedback,localModel,onLocalModelChange,submissionRe
     <PropertyGroup title="基本信息">
       <Field label="名称"><Input value={editable?selected.name:objectName(selected)} disabled={!editable} onChange={value=>changeObject(selected.id,{name:String(value)})}/></Field>
       <Field label="类型"><span>{selected.kind==='reference'?(reviewPresentation&&!(doctorReview&&reviewData)?'设计模型':'参考网格'):selected.kind==='datum'?'参考几何':selected.kind==='curve'?'空间曲线':'设计实体'}</span></Field>
-      {selected.kind==='reference'&&<Field label="来源"><span>{localModel?'手动载入 STL':reviewPresentation&&!(doctorReview&&reviewData)?'审核成果':legacyDemo?'演示参考网格':`上游审核成果 · ${sourceVersion}`}</span></Field>}
+      {selected.kind==='reference'&&<Field label="来源"><span>{localModel?'手动载入 STL':reviewPresentation&&!(doctorReview&&reviewData)?'审核成果':legacyDemo?'预置参考网格':`上游审核成果 · ${sourceVersion}`}</span></Field>}
       <Field label="可见性"><Select disabled={!!located} value={selected.visible?'show':'hide'} options={[{label:'显示',value:'show'},{label:'隐藏',value:'hide'}]} onChange={value=>changeObject(selected.id,{visible:value==='show'})}/></Field>
       <Field label="颜色"><span className="cad-color-input"><input aria-label="对象颜色" type="color" value={selected.color} disabled={selected.kind!=='reference'&&!editable} onChange={event=>changeObject(selected.id,{color:event.target.value})}/><span>{selected.color.toUpperCase()}</span></span></Field>
       <Field label="透明度"><Slider disabled={selected.kind!=='reference'&&!editable} value={Math.round((1-selected.opacity)*100)} min={0} max={95} onChange={value=>changeObject(selected.id,{opacity:1-Number(value)/100})}/></Field>

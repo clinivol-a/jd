@@ -320,7 +320,7 @@ test('print reviewer options exclude owners, disabled or unqualified members and
     { ...expert, reviewStages: [0, 1, 2] }, { ...medical, medicalIdentity: undefined },
     { ...medical, medicalIdentity: { canEnable: false } },
   ]) assert.equal(canAssignPrintReview(person, printer.id), false)
-  assert.match(printReviewMessage('approved'), /开发测试.*订单继续处理中/)
-  assert.match(printReviewMessage('returned'), /开发测试.*退回/)
+  assert.match(printReviewMessage('approved'), /仅审核打印方案.*订单继续处理中.*实际生产和实物交付需另行确认/)
+  assert.match(printReviewMessage('returned'), /退回后.*修改打印方案/)
   assert(!printApprovalNotice.includes('已完成'))
 })

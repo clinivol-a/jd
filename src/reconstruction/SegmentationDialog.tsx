@@ -149,7 +149,8 @@ export function SegmentationDialog({b}:{b:Bench}) {
     sphere?'在二维切面单击选取擦除球心。':
     single?'单击选取画笔中心，仅编辑所选轴状层。':
     brush?'单击选取画笔中心，编辑指定范围内的轴状层。':
-    tool==='isolate'?'在二维切面单击要分离的连通区域。':''
+    tool==='isolate'?'在二维切面单击要分离的连通区域。':
+    boolean?'选择两个蒙版，计算并集、差集或交集。':'选择切面方向和层号，将源蒙版拆分为两个区域。'
   const issue=invalid||drawingIssue||failure||b.error||(duplicate?'两份蒙版的名称不能相同。':'')
   const intensity=preview?.seedIntensity
   const units=volume?.modality==='CT'?' HU':''
@@ -157,9 +158,9 @@ export function SegmentationDialog({b}:{b:Bench}) {
   return <Dialog visible draggable dialogClassName="reconstruction-parameters" mode="modeless" placement="top" top="var(--bench-dialog-top, 128px)" header={title}
     width={460} className="bench-dialog" closeOnOverlayClick={false} onClose={()=>{if(!b.busy)b.close()}}
     cancelBtn={{content:'取消',disabled:!!b.busy}} onConfirm={apply} confirmBtn={{content:'确定',loading:!!b.busy||!!params&&!preview&&!issue,disabled:!preview||!!drawingIssue||!!b.busy||b.formal||!!invalidName||duplicate}}>
+    <DialogHint>{help}</DialogHint>
     {issue&&<Alert theme="error" message={issue} operation={failure?<Button size="small" variant="text"
       onClick={()=>setRetry(n=>n+1)}>重试</Button>:undefined}/>}
-    {help&&<DialogHint>{help}</DialogHint>}
     <div className="bench-form" data-preview-ready={!!preview}>
       {!grow&&<label>{boolean?'蒙版 A':'源蒙版'}<Select disabled={!!b.busy} value={id} options={options(masks)}
         onChange={v=>{setId(String(v));b.setSeed(undefined);clear()}}/></label>}

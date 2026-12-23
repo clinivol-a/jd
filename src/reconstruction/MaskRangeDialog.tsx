@@ -79,8 +79,10 @@ export function MaskRangeDialog({b}:{b:Bench}){
    onClose={()=>{if(!b.busy)b.close()}} onConfirm={apply}
    confirmBtn={{content:'确定',loading:!!b.busy,disabled:!!b.busy||missing||live&&!asset}}
    cancelBtn={{content:'取消',disabled:!!b.busy}}>
+  <DialogHint>{grow?(source?'在二维切面或三维源蒙版上单击选取种子点。':'在二维切面单击选取种子点。'):
+    create?'设置蒙版名称和灰度范围，预览选中的区域。':
+    edit?'调整灰度范围，确认后更新当前蒙版。':'设置灰度上下限，将范围内的体素提取为蒙版。'}</DialogHint>
   {error&&<Alert theme="error" message={error} operation={invalid?undefined:<Button variant="text" onClick={()=>retryPreview(n=>n+1)}>重试</Button>}/>}
-  {grow&&<DialogHint>在二维切面单击选取种子点。{source?'也可单击三维源蒙版。':''}</DialogHint>}
   <div className="bench-form" data-preview-ready={!!asset}>
    {create&&<label>名称<Input value={name} maxlength={80} onChange={setName}/></label>}
    {!grow&&<label>预设类型<Select options={[...(ct?['骨骼推荐','骨组织']:[]),'全灰度','自定义'].map(value=>({label:value,value}))}

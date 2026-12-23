@@ -1,5 +1,9 @@
+/* Keep the subtitle with the title, without changing unrelated TDesign dialogs. */
+.t-dialog > .t-dialog__body:has(> .reconstruction-dialog-hint:first-child) {
+  padding-top: var(--td-comp-paddingTB-s);
+}
 .reconstruction-dialog-hint {
-  margin: 0 0 var(--cv-space-4);
+  margin: 0 0 var(--td-comp-margin-l);
   color: var(--td-text-color-secondary);
   font: var(--td-font-body-medium);
 }

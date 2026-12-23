@@ -55,8 +55,8 @@ export function EnhancementDialog({volume,canDerive,fixed,onProcessing,draft,aut
     <Button theme="default" variant="outline" disabled={pending} onClick={onClose}>取消</Button>
     <Button theme="primary" loading={pending} onClick={submit}>应用</Button>
   </div>}>
-  {error&&<Alert theme="error" message={error}/>}
   <DialogHint>{derive?'去噪将生成可用于分割的新序列，保留原始影像。':'调整切片显示，不修改原始灰度和分割数据。'}</DialogHint>
+  {error&&<Alert theme="error" message={error}/>}
   <fieldset disabled={pending} style={{border:0,padding:0,margin:0,minWidth:0,pointerEvents:pending?'none':undefined}}>
   <div className="bench-form enhancement-fields">
    <label>预设<Select options={[{label:'序列默认',value:'auto'},...(ct?[{label:'肺部窗',value:'lung'}]:[]),{label:'自定义',value:'custom'}]}

@@ -95,15 +95,22 @@ export function GeometryDialog({b}:{b:Bench}){
     <ProfessionalInputNumber aria-label={label} value={v} disabled={!!busy} min={min} max={max} step={step}
       decimalPlaces={precision} onChange={n=>change(typeof n==='number'?n:'')}/>
   const hint=cut?'按所选方向裁切，保留正向一侧并封口。':wrap&&!localWrap?'凸包包裹会封闭孔洞并移除凹陷。':
-    scale&&uniform?'等比缩放，修改任一方向的尺寸会同步更新其余方向。':''
+    wrap?'调整细节尺寸和间隙，预览包裹后的模型。':
+    scale?(uniform?'等比缩放，修改任一方向的尺寸会同步更新其余方向。':'分别设置各轴的缩放倍率或目标尺寸。'):
+    move?'选择位移单位，设置模型沿各轴移动的距离。':
+    rotate?'设置模型绕各坐标轴旋转的角度。':
+    boolean?'选择参与运算的模型，计算并集、差集或交集。':
+    smooth?'调整迭代次数和光滑系数，预览表面变化。':
+    reduce?'选择减面方式，预览减少三角面后的模型。':
+    '选择镜像平面，预览对称翻转后的模型。'
   const reset=()=>{setVector([0,0,0]);setValue(scale?1:2);setFactors([1,1,1])}
   if(sculpt)return <MeshWorkspace b={b} initial={id} brush/>
   return <Dialog visible className="bench-dialog" dialogClassName="reconstruction-parameters" header={tool}
     width={scale?576:480} draggable mode="modeless" placement="top" top="var(--bench-dialog-top, 128px)"
     closeOnOverlayClick={false} onClose={()=>{if(!busy)b.close()}} onConfirm={apply}
     confirmBtn={{content:'确定',disabled,loading:!!busy}} cancelBtn={{content:'取消',disabled:!!busy}}>
+    <DialogHint>{hint}</DialogHint>
     {issue&&<Alert theme="error" message={issue} operation={<Button variant="text" onClick={()=>refresh(n=>n+1)}>重试</Button>}/>}
-    {hint&&<DialogHint>{hint}</DialogHint>}
     <div className="bench-form" data-preview-ready={!!preview}>
       <label>{boolean?'模型 A':'三维模型'}<Select options={options} value={id} disabled={!!busy}
         onChange={v=>{

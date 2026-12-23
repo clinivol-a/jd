@@ -52,6 +52,7 @@ export function useBench({taskId,demo,volume,generation:g,controls,formal,result
   const id=storage.getItem(storageKey+'-model')
   if(id)g.pick(id)
  },[key])
+ const [quickStage,setQuickStage]=useState('')
  const [progress,setProgress]=useState<{done:number;total:number;stage:string}>()
  const [dialog,open]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState('')
  const [preview,setPreview]=useState<{asset:Asset;color:string;replace?:string;replaceOthers?:string[]}>()
@@ -71,7 +72,13 @@ export function useBench({taskId,demo,volume,generation:g,controls,formal,result
   return unifiedRequest<Asset>('reconstruction-mask',{...input,...args,revision},{signal})
  }
  const scoped=(rows:Row[])=>rows.filter(row=>row.reconstruction?.seriesId===remote?.seriesId)
- const styled=(r:Row)=>({...r,style:{...r.style,...(formal?{visible:true,opacity:1}:{}),...local[(formal?key:'')+r.fileId]}})
+ const styled=(r:Row)=>{
+  const style={...r.style,...(formal?{visible:true,opacity:1}:{}),...local[(formal?key:'')+r.fileId]}
+  // Existing local projects retain their original file IDs and saved metadata.
+  if(demo && style.name==='演示蒙版')style.name='蒙版 1'
+  if(demo && style.name==='演示模型')style.name='模型 1'
+  return {...r,style}
+ }
  const masks=formal?[]:scoped(g.masks).map(styled)
  const models=(formal?result?.models??(result?[result]:[]):scoped(g.models)).map(styled)
  const {tab,ids,expanded}=selection
@@ -117,7 +124,7 @@ export function useBench({taskId,demo,volume,generation:g,controls,formal,result
   if(busy)return
   setError('');setBusy(label)
   try{await fn()}catch(e){if(key===current.current){setError((e as Error).message);g.retry()}}
-  finally{setBusy('');setProgress(undefined)}
+  finally{setBusy('');setQuickStage('');setProgress(undefined)}
  }
  const close=()=>{setSeed(undefined);open('');setPreview(undefined);setError('')}
  const refresh=(tab:Tab,ids:string[])=>{
@@ -190,11 +197,13 @@ export function useBench({taskId,demo,volume,generation:g,controls,formal,result
   refresh('对象',done)
  }
  const quick=()=>run('正在快速重建',async()=>{
+  setQuickStage('提取蒙版')
   const name=unique('快速蒙版',masks)
   const ct=volume?.modality==='CT'
   const args={tool:'range',low:ct&&limits[1]>=300?300:limits[0]+.2*(limits[1]-limits[0]),high:limits[1],
    excludeSlab:ct,filter:ct?'all':'largest',minVoxels:4,style:{name,color:layerColor('蒙版'),opacity:.5}}
   const p=await api({...args,mode:'preview'})
+  setQuickStage('保存蒙版')
   const row=await api({...args,mode:'apply',previewId:p.previewId})
   await compute([{fileId:row.fileId,name}],'medium',row.revision)
  })
@@ -217,7 +226,7 @@ export function useBench({taskId,demo,volume,generation:g,controls,formal,result
   }).catch(e=>{if(!ac.signal.aborted)void MessagePlugin.warning(e.message)})
   return ()=>ac.abort()
  },[key])
- return {maskPick,setMaskPick,drawing,setDrawing,styleSaving,progress,seed,setSeed,importInput,taskId,key,volume,formal,controls,g,tab,ids,expanded,models,masks,selected,select,dialog,open,close,busy,error,setError,
+ return {maskPick,setMaskPick,drawing,setDrawing,styleSaving,quickStage:quickStage&&(progress?.stage??quickStage),progress,seed,setSeed,importInput,taskId,key,volume,formal,controls,g,tab,ids,expanded,models,masks,selected,select,dialog,open,close,busy,error,setError,
   preview,setPreview,assets,api,adjust,saveStyle,run,refresh,compute,quick,history,volumeOn,toggleVolume,dark,toggleDark,hidden,hide,histogram,limits}
 }
 export function unique(base:string,items:Row[]){

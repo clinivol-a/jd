@@ -105,6 +105,7 @@ export default function ImageSeriesDialog({tool,volume,viewport,onApply,onClose,
   return <Dialog visible header={additions[tool].label} className="reconstruction-preview-dialog" width="min(880px, 95vw)" placement="center" closeOnOverlayClick={false}
     onClose={()=>{if(!pending)onClose()}} cancelBtn={{content:'取消',disabled:pending}}
     confirmBtn={{content:'生成新序列',loading:pending,disabled:!ready}} onConfirm={()=>void submit()}>
+    {organize&&<DialogHint>设置切片范围、取层步长和顺序，预览后生成新序列。</DialogHint>}
     {crop&&<DialogHint>在预览图上拖出裁剪框，或输入各轴的起止位置。Z 轴对应层号。</DialogHint>}
     {!crop&&!organize&&<DialogHint>翻转图像时，模型在患者坐标系中的位置保持不变。</DialogHint>}
     {(plane.error||error)&&<Alert theme="error" message={plane.error||error}
