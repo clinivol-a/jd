@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {mkdirSync,existsSync,readdirSync,appendFileSync,writeFileSync,readFileSync,openSync,closeSync,unlinkSync,createReadStream,statSync} from 'node:fs';
 import {join} from 'node:path';
+import {imagingReady} from './health.mjs';
 import {imagingPython} from './python.mjs';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
@@ -38,6 +39,23 @@ export class ImagingService{
   let current;try{current=json(join(directory,'current.json'));}catch{}
   return current?.id===id?current:{id,orderId,status:files.length?'queued':'missing',stage:files.length?'等待后台解析…':'尚无已归档医学影像。',attachments:files.map(({path,...f})=>f),series:[],usable:false};
  }
+ retry(actor,{orderId,assetId}){
+  assertUploadScope(this.service,actor,orderId);
+  this.scope(actor,orderId);
+  const files=this.sources(orderId),id=this.fingerprint(orderId,files);
+  if(!files.length||id!==assetId||files.some(f=>f.ownerId!==actor.id))fail('上传内容已变化或无权重新解析，请刷新订单。',409);
+  const parent=this.orderDirectory(orderId),directory=join(parent,id),manifest=join(directory,'manifest.json');
+  if(!existsSync(manifest)||json(manifest).status!=='failed')fail('仅解析失败的影像可重新解析。',409);
+  // The worker also caches result.json. Never invalidate a successful index or the uploaded files.
+  const result=join(directory,'result.json');
+  if(existsSync(result))unlinkSync(result);
+  const queued={id,orderId,status:'queued',stage:'等待重新解析…',series:[],usable:false};
+  atomicJson(join(parent,'current.json'),queued);
+  unlinkSync(manifest);
+  this.schedule(orderId);
+  this.audit('imaging-retry',orderId,{actorId:actor.id,assetId:id});
+  return queued;
+ }
  async run(orderId){
   this.service.reload();
   const files=this.sources(orderId);if(!files.length)return;const id=this.fingerprint(orderId,files),parent=this.orderDirectory(orderId),directory=join(parent,id);mkdirSync(directory,{recursive:true,mode:0o700});
@@ -45,13 +63,17 @@ export class ImagingService{
   const state={id,orderId,status:'processing',stage:'正在校验并解析医学影像…',startedAt:new Date(this.service.now()).toISOString(),attachments:files.map(({path,...f})=>f),series:[],usable:false};atomicJson(join(parent,'current.json'),state);
   let result;
   try{
-   if(!existsSync(this.python))throw Error('医学影像解析依赖尚未安装，请联系管理员配置解析服务。');
+   if(!this.python)throw Error('影像服务尚未配置。');
    atomicJson(join(directory,'request.json'),{orderId,attachments:files});
    const child=spawn(this.python,[worker,'index',join(directory,'request.json')],{stdio:['ignore','ignore','ignore']});this.child=child;
    const timer=setTimeout(()=>child.kill('SIGKILL'),15*60*1000);timer.unref();
-   await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',()=>resolve());});clearTimeout(timer);this.child=null;
+   try{await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',()=>resolve());});}finally{clearTimeout(timer);this.child=null;}
    result=existsSync(join(directory,'result.json'))?json(join(directory,'result.json')):{ok:false,error:'影像解析任务被中断或超时，请重新上传后重试。'};
   }catch(error){result={ok:false,error:error.message||'影像解析服务不可用。'};}
+  if(!result.ok&&!existsSync(join(directory,'result.json'))){
+   const ready=await imagingReady(this.python);
+   result.error=ready?'影像解析进程异常结束，请检查可用内存和磁盘空间后重新解析。':'影像服务未就绪，请检查 Python 环境并安装影像依赖后重新解析。';
+  }
   if(!existsSync(directory)||this.closed)return;
   const manifest={...state,...result,status:result.ok?'completed':'failed',stage:result.ok?'影像技术检查与序列索引已完成。':'影像解析失败。',completedAt:new Date(this.service.now()).toISOString()};delete manifest.ok;
   atomicJson(join(directory,'manifest.json'),manifest);

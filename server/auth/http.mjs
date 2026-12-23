@@ -39,6 +39,24 @@ export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=re
      result=service.login(d,account,'controlled-local-doctor-demo')
     }
     else if(action==='dev/risk')result=service.testRisk(d,body)
+    else if(action==='dev/demo-accounts'&&service.demoMode&&adminHandler){
+     const {demoAccounts}=await import('../admin/localDemo.mjs')
+     result=demoAccounts(service)
+    }
+    else if(action==='dev/demo-code'&&service.demoMode&&adminHandler){
+     const {demoAccounts}=await import('../admin/localDemo.mjs')
+     if(!demoAccounts(service).some(a=>a.phone===body.phone))throw new AuthFailure('演示账号不可用。',403)
+     const sms=service.testState(d).codes.find(c=>c.phone===body.phone&&c.purpose==='login'&&c.status==='valid')
+     result={code:sms?.code||null}
+    }
+    else if(action==='dev/demo-ct'&&service.demoMode&&adminHandler){
+     const {demoCT}=await import('../admin/localDemo.mjs')
+     try{result=await demoCT(body.series)}catch{throw new AuthFailure('无法生成合成 CT，请检查本机影像环境。',503)}
+    }
+    else if(action==='dev/imaging-health'&&service.demoMode&&adminHandler){
+     const {imagingReady}=await import('../imaging/health.mjs')
+     result={ready:await imagingReady()}
+    }
     else if(action==='dev/state')result=service.testState(d)
     else if(action==='dev/review')result=service.testReview(body)
     else if(action==='dev/reset-sales')result=service.resetSales(d)

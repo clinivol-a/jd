@@ -18,8 +18,12 @@ if(process.env.ADMIN_AUTH_IMPORT_DIR&&!existsSync(join(directory,'accounts.json'
 const auth=new AuthService({directory,mode:'local',demoMode:true,testConsole:true,smsProvider:async(phone,code,purpose)=>writeFileSync(join(directory,'sms-outbox.json'),JSON.stringify({phone,code,purpose,at:Date.now()}),{mode:0o600})});auth.seedLocal();seedSuperAdmin(auth,{enabled:true,password:process.env.ADMIN_DEMO_PASSWORD});
 const devPort=Number(process.env.CV_DEV_PORT||5230),authPort=Number(process.env.CV_AUTH_PORT||5231);
 const origin=`http://127.0.0.1:${devPort}`,admin=new AdminService({directory:resolve(root,'.local/admin'),authService:auth,leaderExamples:true});
+if(process.env.CV_HANDOFF_DEMO==='1'){
+ const {prepareHandoff}=await import('./localDemo.mjs');
+ await prepareHandoff(admin);
+}
 const devConsoleKey=random();writeFileSync(join(directory,'dev-console-key'),devConsoleKey,{mode:0o600});
 const server=createAuthServer(auth,{origin,devConsoleKey,devConsoleOrigins:[origin,`http://localhost:${devPort}`],adminHandler:adminHandler(auth,admin,{origin})});
 server.listen(authPort,'127.0.0.1',()=>console.log(`Local auth/admin: 127.0.0.1:${authPort}.`));
-const vite=spawn(process.execPath,[resolve(root,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1'],{cwd:root,env:{...process.env,CV_DEV_PORT:String(devPort),CV_AUTH_ORIGIN:`http://127.0.0.1:${authPort}`,CV_ADMIN_LOCAL:'1'},stdio:'inherit'});
+const vite=spawn(process.execPath,[resolve(root,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1'],{cwd:root,env:{...process.env,CV_DEV_PORT:String(devPort),CV_AUTH_ORIGIN:`http://127.0.0.1:${authPort}`,CV_ADMIN_LOCAL:'1',VITE_LOCAL_HANDOFF:'1'},stdio:'inherit'});
 for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{vite.kill(signal);server.close(()=>process.exit(0))});vite.on('exit',code=>server.close(()=>process.exit(code||0)));

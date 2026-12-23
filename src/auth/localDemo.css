@@ -1,0 +1,25 @@
+.cv-demo-card {
+  box-sizing:border-box;position:absolute;top:max(88px,12vh);right:5%;
+  width:min(420px,42vw);max-height:calc(100vh - max(126px,17vh));overflow:auto;
+  padding:20px 22px;border:1px solid var(--td-component-border);border-radius:var(--td-radius-large);
+  background:var(--td-bg-color-container);color:var(--td-text-color-primary);box-shadow:var(--td-shadow-1);
+  font:400 14px/22px var(--cv-font-family)
+}
+.cv-demo-card header,.cv-demo-accounts button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cv-demo-card header strong{font-size:16px}
+.cv-demo-card header span,.cv-demo-card a{color:var(--td-brand-color)}
+.cv-demo-card p,.cv-demo-card footer,.cv-demo-alert{margin:12px 0 0;color:var(--td-text-color-secondary)}
+.cv-demo-card b{font-weight:500;color:var(--td-text-color-primary)}
+.cv-demo-alert{color:var(--td-error-color)}
+.cv-demo-accounts{margin:12px 0;border-block:1px solid var(--td-component-border);padding-block:4px}
+.cv-demo-accounts button{background:transparent;border:0;border-radius:var(--td-radius-default);width:100%;color:inherit;cursor:pointer;padding:7px 8px;font:inherit}
+.cv-demo-accounts button span:first-child{width:96px;text-align:left}
+.cv-demo-accounts button b{flex:1;text-align:left}
+.cv-demo-accounts button span:last-child{font-variant-numeric:tabular-nums;color:var(--td-text-color-secondary)}
+.cv-demo-accounts button:hover{background:var(--td-bg-color-container-hover)}
+.cv-demo-accounts button[aria-pressed=true]{background:var(--td-brand-color-light);color:var(--td-brand-color)}
+@media(max-width:940px){
+ .cv-demo-card{position:static;margin:0 auto 24px;width:min(460px,calc(100% - 32px));max-height:none;padding:14px}
+ .auth-shell:has(.cv-demo-card) .auth-content{padding-bottom:24px}
+ .auth-shell:has(.cv-demo-card) .auth-footer{position:static;padding-bottom:24px}
+}

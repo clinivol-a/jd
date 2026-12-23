@@ -15,6 +15,7 @@ export async function imagingHttp(service,actor,action,req,res,url){
   const data=await body(req);assertUploadScope(service,actor,data.orderId);
   service.transaction(()=>{const file=service.state.files?.find(f=>f.id===data.fileId&&f.orderId===data.orderId&&f.ownerId===actor.id);if(!file)fail('文件不存在。',404);file.superseded=true;file.linked=true;});imaging.schedule(data.orderId);imaging.audit('attachment-discarded',data.orderId,{actorId:actor.id,fileId:data.fileId});result={ok:true};
  }
+ else if(action==='imaging-retry'&&req.method==='POST')result=imaging.retry(actor,await body(req));
  else if(action==='imaging'&&req.method==='GET')result=imaging.snapshot(actor,url.searchParams.get('orderId'),url.searchParams.get('taskId'));
  else if(action==='imaging-plane'&&req.method==='GET'){await imaging.streamPlane(actor,url.searchParams,res,req);return true;}
  else if(action==='imaging-volume-preview'&&req.method==='GET'){await imaging.streamVolumePreview(actor,url.searchParams,res);return true;}

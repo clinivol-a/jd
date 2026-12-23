@@ -1,0 +1,59 @@
+import {useEffect,useState} from 'react'
+import {Button,MessagePlugin} from 'tdesign-react'
+import {authRequest} from './client'
+import './localDemo.css'
+
+type Account={name:string;label:string;phone:string}
+export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:(phone:string)=>void}){
+  const [expanded,expand]=useState(false)
+  const [pending,download]=useState('')
+  async function sample(series:'AB'|'C'){
+    download(series)
+    try{
+      const {archive}=await authRequest<{archive:string}>('dev/demo-ct',{series})
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(archive),c=>c.charCodeAt(0))],{type:'application/zip'}))
+      a.download='CliniVol-合成CT-分包'+(series==='AB'?1:2)+'-序列'+series+'.zip'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+    }catch(e){void MessagePlugin.error((e as Error).message)}
+    finally{download('')}
+  }
+  const [accounts,setAccounts]=useState<Account[]>([])
+  const [ready,setReady]=useState<boolean>()
+  const [error,setError]=useState(false)
+  const [attempt,refresh]=useState(0)
+  useEffect(()=>{
+    let live=true
+    setReady(undefined)
+    setError(false)
+    void authRequest<Account[]>('dev/demo-accounts',{}).then(rows=>{
+      if(live)setAccounts(rows)
+    }).catch(()=>{if(live)setError(true)})
+    void authRequest<{ready:boolean}>('dev/imaging-health',{}).then(result=>{
+      if(live)setReady(result.ready)
+    }).catch(()=>{if(live)setError(true)})
+    return ()=>{live=false}
+  },[attempt])
+  return <aside className="cv-demo-card" aria-label="本机演示账号">
+    <header><strong>本机演示 · R3.1</strong>
+      <span role="status">{error?'本机服务连接失败':ready===undefined?'正在检查影像环境…':ready?'影像环境就绪':'影像环境未就绪'}</span>
+    </header>
+    {(error||ready===false)&&<div className="cv-demo-alert" role="alert">
+      {error?'请从同一份工程运行 pnpm demo 并打开终端显示的地址。':'请在工程目录运行 pnpm imaging:setup，完成后重新检查。'}
+      <Button size="small" theme="primary" variant="text" onClick={()=>refresh(v=>v+1)}>重新检查</Button>
+    </div>}
+    <p>选择账号，点击「获取验证码」后自动填入本机测试码。勾选协议并登录。</p>
+    <div className="cv-demo-accounts">
+      {accounts.slice(0,expanded?accounts.length:6).map(a=><button key={a.phone} type="button" aria-pressed={selected===a.phone} onClick={()=>onChoose(a.phone)}>
+        <span>{a.label}</span><b>{a.name}</b><span>{a.phone}</span>
+      </button>)}
+      {accounts.length>6&&<button type="button" aria-expanded={expanded} onClick={()=>expand(v=>!v)}>{expanded?'收起其他账号':'更多演示账号'}</button>}
+    </div>
+    <p><b>试用重建</b>　陈屿登录后在首页点「进入三维重建」。</p>
+    {accounts.some(a=>a.name==='李明')&&accounts.some(a=>a.name==='林知远')
+      ? <p><b>测试订单</b>　李明建单，选择林知远医生。赵启明受理，陈屿负责重建和 CAD，沈言负责有限元和打印。</p>
+      : accounts.length>0&&<p><b>测试订单</b>　江映舟建单，选择郭予衡医生。赵启明受理后分配给林墨舟。</p>}
+    <footer>合成 CT 样例　{(['AB','C'] as const).map(key=><Button key={key} size="small" theme="primary" variant="text" disabled={!ready||!!pending} loading={pending===key} onClick={()=>void sample(key)}>下载序列 {key==='AB'?'A、B':'C'}</Button>)}</footer>
+  </aside>
+}

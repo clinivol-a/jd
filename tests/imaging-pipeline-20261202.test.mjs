@@ -4,7 +4,7 @@ import {mkdtempSync,readFileSync,rmSync,statSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
+import {createHash,randomBytes} from 'node:crypto';
 import {AuthService} from '../server/auth/service.mjs';
 import {AdminService} from '../server/admin/service.mjs';
 import {seedSuperAdmin} from '../server/admin/seedAccount.mjs';
@@ -19,9 +19,9 @@ async function setup(t){
  const admin=new AdminService({directory:join(dir,'admin'),authService:auth,now:()=>clock,leaderExamples:true}),server=createAuthServer(auth,{origin,adminHandler:adminHandler(auth,admin,{origin})});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  t.after(async()=>{admin.shared.imaging.close();await new Promise(r=>server.close(r));rmSync(dir,{recursive:true,force:true});});
  const base='http://127.0.0.1:'+server.address().port,clients=new Map();
- async function client(id){if(clients.has(id))return clients.get(id);const actor=auth.accounts.find(a=>a.id===id);assert(actor);auth.setPassword(actor,'OnlyLocalImagingTest123');auth.persist();let cookie='';
+ async function client(id){if(clients.has(id))return clients.get(id);const actor=auth.accounts.find(a=>a.id===id);assert(actor);const password=randomBytes(24).toString('base64url')+'7z';auth.setPassword(actor,password);auth.persist();let cookie='';
   const request=async(action,body,method,extra={})=>{const response=await fetch(base+(action.startsWith('/api/')?action:prefix+action),{method:method||(body===undefined?'GET':'POST'),headers:{Cookie:cookie,...(body===undefined?{}:{Origin:origin,'X-CliniVol-Request':'1','Content-Type':Buffer.isBuffer(body)?'application/octet-stream':'application/json'}),...extra},body:body===undefined?undefined:Buffer.isBuffer(body)?body:JSON.stringify(body)});if(response.headers.get('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];return {status:response.status,headers:response.headers,body:response.headers.get('content-type')?.includes('application/json')?await response.json():Buffer.from(await response.arrayBuffer())};};
-  assert.equal((await request('/api/auth/login/password',{phone:actor.phone,password:'OnlyLocalImagingTest123',accepted:true})).status,200);clients.set(id,request);return request;
+  assert.equal((await request('/api/auth/login/password',{phone:actor.phone,password,accepted:true})).status,200);clients.set(id,request);return request;
  }
  const seller=await client('DEMO-R3-sales-east'),leader=await client('ADM-L01'),manager=await client('super-admin'),designer=await client('LEADER-E-CAD'),stranger=await client('LEADER-E-FEA');
  const doctor=admin.institutions.snapshot().doctors.find(d=>d.id==='DEMO-R3-DOCTOR-east');
@@ -55,7 +55,8 @@ test('uploaded ZIP parses before any leader/designer visit; queued and processin
  const c=await setup(t),id='qa-index-all-slices';c.admin.shared.imaging.running=true;
  const file=await c.upload(id);let submitted=await c.seller('submit',{order:c.input(id,[file])});assert.equal(submitted.status,200,JSON.stringify(submitted.body));const businessNo=submitted.body.businessNo;
  const order=()=>c.admin.shared.state.orders.find(o=>o.id===id),review=()=>c.leader('leader-command',{action:'review-order',id,version:order().version,result:'approved',confirmedDeliveryDate:'2026-12-28'});
- assert.equal((await review()).status,409);clearTimeout(c.admin.shared.imaging.timers.get(id));c.admin.shared.imaging.timers.delete(id);c.admin.shared.imaging.queue.add(id);c.admin.shared.imaging.running=false;const parsing=c.admin.shared.imaging.drain();const processingDeadline=Date.now()+10000;while(c.admin.shared.imaging.view(id).status==='queued'&&Date.now()<processingDeadline)await new Promise(r=>setTimeout(r,10));assert.equal(c.admin.shared.imaging.view(id).status,'processing');assert.equal((await review()).status,409);await parsing;
+ assert.equal((await review()).status,409);clearTimeout(c.admin.shared.imaging.timers.get(id));c.admin.shared.imaging.timers.delete(id);// Start the test upload before unrelated seeded orders. Keep the remaining queue intact.
+ c.admin.shared.imaging.queue=new Set([id,...c.admin.shared.imaging.queue]);c.admin.shared.imaging.running=false;const parsing=c.admin.shared.imaging.drain();const processingDeadline=Date.now()+10000;while(c.admin.shared.imaging.view(id).status==='queued'&&Date.now()<processingDeadline)await new Promise(r=>setTimeout(r,10));assert.equal(c.admin.shared.imaging.view(id).status,'processing');assert.equal((await review()).status,409);await parsing;
  const index=await c.settle(id);assert.deepEqual([index.series[0].x,index.series[0].y,index.series[0].z],[64,64,8]);assert.equal(index.instanceCount,8);assert(index.usable);
  assert.equal((await review()).status,200);const tasks=()=>c.admin.shared.state.tasks.filter(t=>t.orderId===id).sort((a,b)=>a.stage-b.stage);
  assert.equal((await c.leader('leader-command',{action:'assign-order',id,version:order().version,assignments:tasks().map(t=>({id:t.id,version:t.version,assignee:'LEADER-E-CAD',plannedDate:'2026-12-20'}))})).status,200);
@@ -162,4 +163,21 @@ test('mixed patient identifiers block approval and do not disclose patient ident
  const result=await c.leader('leader-command',{action:'review-order',id,version:order.version,result:'approved',confirmedDeliveryDate:'2026-12-28'});
  assert.equal(result.status,409);
  assert.equal(order.status,'待审核');
+});
+
+test('missing interpreter can be repaired and the same upload retried by the owner only',async t=>{
+ const c=await setup(t),orderId='qa-retry-zip',imaging=c.admin.shared.imaging,python=imaging.python;
+ imaging.python=join(c.dir,'missing-python');
+ await c.upload(orderId);
+ const failed=await c.settle(orderId,'failed');
+ assert.match(failed.error,/影像服务未就绪/);
+ const input={orderId,assetId:failed.id};
+ assert.notEqual((await c.stranger('imaging-retry',input)).status,200);
+ assert.equal((await c.seller('imaging-retry',{...input,assetId:'outdated'})).status,409);
+ imaging.python=python;
+ assert.equal((await c.seller('imaging-retry',input)).status,200);
+ const complete=await c.settle(orderId);
+ assert.equal(complete.id,failed.id);
+ assert.equal(complete.usable,true);
+ assert.equal((await c.seller('imaging-retry',input)).status,409);
 });

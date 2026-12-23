@@ -11,7 +11,7 @@ import {fixtureBytes} from '../../src/sales/orderFixtures.mjs';
 export const doctorDemoSource='isolated-doctor-v38-20261202';
 export const doctorDemoId='DOCTOR-DEMO-05';
 /** Explicitly invoked local synthetic preparation; never runs on ordinary startup. */
-export async function prepareDoctorDemo(admin,{fixtureDirectory,modelPath=resolve('public/assets/cad/HumanSkull_Jaw.stl')}={}){
+export async function prepareDoctorDemo(admin,{identityOnly=false,fixtureDirectory,modelPath=resolve('public/assets/cad/HumanSkull_Jaw.stl')}={}){
  const auth=admin.authService,shared=admin.shared;
  if(auth?.mode!=='local'||!auth.demoMode||auth.publicOrigin||process.env.NODE_ENV==='production'||process.env.VERCEL)throw Error('Doctor examples require an isolated local demo environment.');
  shared.reload();if(shared.state.doctorDemoPreparation?.revision===doctorDemoSource)return {alreadyPrepared:true,accountId:doctorDemoId};
@@ -31,6 +31,7 @@ export async function prepareDoctorDemo(admin,{fixtureDirectory,modelPath=resolv
  }
  const binding=shared.state.doctorBindings?.find(b=>b.accountId===account.id&&b.doctorId===doctorId);
  if(!binding)configureDoctorAccess(admin,operator,{accountId:account.id,doctorId,reason:'用户指定的 13800000005 本机合成医生演示身份，按稳定ID关联。'});
+ if(identityOnly)return {accountId:account.id,doctorId};
  const device=auth.device('doctor-demo-preparation-'+randomBytes(12).toString('hex'));auth.login(device,account,'controlled-local-synthetic-preparation');
  const authentication={authenticationEventId:auth.audit.at(-1).id,sessionReference:'synthetic-preparation:'+device.id};
  const sourceDir=fixtureDirectory||join(shared.directory,'doctor-demo-source');mkdirSync(sourceDir,{recursive:true,mode:0o700});
