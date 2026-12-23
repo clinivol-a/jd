@@ -41,7 +41,7 @@ test('draft save, first submit, retries, return/resubmit, acceptance and four as
  assert.equal(new Set(project.taskIds).size,4);
  service.manage(admin,initialAssignment(service,service.state.tasks.find(t=>t.orderId===o.id),{assignee:designer.id,plannedDate:'2026-12-09'}));
  const result=service.designerSnapshot(designer);assert.equal(result.tasks.length,4);assert.deepEqual(result.tasks.map(t=>t.taskType),['三维重建','CAD 设计','有限元分析','3D 打印']);
- for(const task of result.tasks){assert.equal(task.businessNo,number);assert.equal(task.orderId,o.id);assert.equal(task.projectId,project.id);assert.equal(task.orderNo,project.id);assert.equal(task.status,task.stage===0?'进行中':'未开始')}
+ for(const task of result.tasks){assert.equal(task.businessNo,number);assert.equal(task.orderId,o.id);assert.equal(task.projectId,project.id);assert.equal(task.orderNo,project.id);assert.equal(task.status,'未开始')}
  const again=new UnifiedBusinessService({directory:path,directoryProvider:()=>directory,now:()=>now});assert.deepEqual(again.designerSnapshot(designer),result);assert.equal(again.adminSnapshot(admin).orders[0].id,again.salesSnapshot(seller).orders[0].id);
  assert.equal(service.state.events.filter(e=>e.type==='order-submit').length,2);assert.ok(service.state.events.every(e=>e.orderId===o.id&&e.actorId));
 });

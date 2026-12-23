@@ -419,6 +419,7 @@ export class FeaViewScene {
       const hit = this.raycast(e)
       if (hit?.faceIndex != null && hit.face) this.pick(hit.object as T.Mesh, hit.face, hit.faceIndex, hit.point)
       else if (this.props.tool !== 'select' || this.props.review?.placing) this.error('请在可见模型表面取点。')
+      else this.props.onObject(null)
     } catch (e) {
       this.error((e as Error).message)
     }

@@ -1,0 +1,3 @@
+.bench-export-destination{display:flex;align-items:center;gap:var(--cv-space-2);min-width:0}
+.bench-export-destination>span{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bench-export-destination .t-button{flex:none;margin:0}

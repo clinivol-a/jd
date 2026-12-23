@@ -58,13 +58,13 @@ function inspectSource(bytes) {
   }
 }
 
-async function connect(api, auth, admin, outbox, contexts, includePrint) {
+async function connect(api, auth, admin, outbox, contexts, includePrint, reviewPrint, testDesigner) {
   const sessions = new Map()
   const roles = {
     sales: 'DEMO-R3-sales-east', admin: 'super-admin', engineer: 'LEADER-E-CAD',
     fea: 'LEADER-E-FEA', other: 'LEADER-E-PRINT'
   }
-  async function call(role, action, body, expected = 200) {
+  async function call(role, action, body, expected = 200, raw = false) {
     const path = action.startsWith('/api/') ? action : prefix + action
     const chunk = Buffer.isBuffer(body)
     const response = await fetch(api + path, {
@@ -77,7 +77,7 @@ async function connect(api, auth, admin, outbox, contexts, includePrint) {
       body: chunk ? body : JSON.stringify(body)
     })
     if (response.headers.has('set-cookie')) sessions.set(role, response.headers.get('set-cookie').split(';')[0])
-    const data = response.headers.get('content-type')?.includes('application/json')
+    const data = !raw && response.headers.get('content-type')?.includes('application/json')
       ? await response.json() : Buffer.from(await response.arrayBuffer())
     assert.equal(response.status, expected, role + ' ' + path.split('?')[0] + ' ' + response.status + ' ' + (data.error || ''))
     return data
@@ -108,12 +108,14 @@ async function connect(api, auth, admin, outbox, contexts, includePrint) {
   assert(doctor)
   roles.doctor = admin.shared.state.doctorBindings.find(b => b.doctorId === doctor.id && b.status === 'verified')?.accountId
   roles.leader = admin.institutions.snapshot().hospitals.find(h => h.id === doctor.hospitalId).leaderId
-  for (const role of ['admin', 'doctor', 'leader', 'engineer', 'fea', 'other']) await login(role)
+  for (const role of ['admin', 'doctor', 'leader', 'engineer', 'fea']) await login(role)
+  if (!testDesigner || !includePrint) await login('other')
   const person = admin.state.people.find(p => p.id === roles.doctor)
   await call('admin', '/api/admin/command', {
     action: 'doctor-review-grant', id: roles.doctor, version: person.version,
     accountVersion: auth.accounts.find(a => a.id === roles.doctor).authorizationVersion || 1,
-    enabled: true, reviewStages: includePrint ? [0, 1, 2] : [0, 1], reason: '隔离测试核验重建和 CAD 成果版本及交接'
+    enabled: true, reviewStages: reviewPrint ? [0, 1, 2, 3] : includePrint ? [0, 1, 2] : [0, 1],
+    reason: reviewPrint ? '仅隔离开发测试，验证四阶段正式成果交接与打印准备审核' : '隔离测试核验重建和 CAD 成果版本及交接'
   })
   // Use Vite only for front-end assets. API requests never fall back to the default backend.
   async function browserClient(browser, role, options = {}) {
@@ -152,8 +154,12 @@ async function createOrder({ roles, doctor, call }, shared, file, source, separa
   }
   const receipt = await call('sales', 'uploads/' + upload.id + '/complete', {})
   assert.equal(receipt.sha256, source.sha256)
+  const project = source.projectName
+    ? (await call('sales', 'project-names')).items.find(p => p.name === source.projectName)
+      || (await call('admin', 'project-name-command', { action: 'create', name: source.projectName })).item
+    : { id: 'PN-surgical-guide', name: '手术导板' }
   const submitted = await call('sales', 'submit', { order: {
-    id: orderId, projectNameId: 'PN-surgical-guide', name: '手术导板', hospitalId: doctor.hospitalId,
+    id: orderId, projectNameId: project.id, name: project.name, hospitalId: doctor.hospitalId,
     doctorId: doctor.id, department: doctor.department, quantity: 1, patientName: '影像验收样本',
     patientSex: '女', patientIdentityRef: 'qa-' + randomUUID(),
     requirements: '核对重建模型、空间标注与下游工程的版本一致性。', requestedDueDate: due(12),
@@ -186,7 +192,7 @@ async function createOrder({ roles, doctor, call }, shared, file, source, separa
   })
   const start = stage => {
     const t = tasks()[stage]
-    return call(stage === 2 ? 'fea' : stage === 1 && separateCad ? 'cad' : 'engineer', 'task', { id: t.id, version: t.version, action: 'start' })
+    return call(stage === 3 ? 'other' : stage === 2 ? 'fea' : stage === 1 && separateCad ? 'cad' : 'engineer', 'task', { id: t.id, version: t.version, action: 'start' })
   }
   await start(0)
   const [recon, cad, fea] = tasks()
@@ -199,13 +205,13 @@ async function createOrder({ roles, doctor, call }, shared, file, source, separa
   return { orderId, businessNo: order.businessNo, recon, cad, fea, input, series, tasks, results, start, review, status }
 }
 
-export async function withCtOrder(callback, { separateCad = false, includePrint = false } = {}) {
+export async function withCtOrder(callback, { separateCad = false, includePrint = false, reviewPrint = false, testDesigner = false, installPrinter, inspect = inspectSource, customCreate, source: customSource } = {}) {
   assert(!process.env.VERCEL && process.env.NODE_ENV !== 'production', '仅允许本地隔离验收')
   const file = process.env.CLINIVOL_QA_CT_ZIP
-  assert(file, '请用 CLINIVOL_QA_CT_ZIP 指定获准在本机测试的 CT ZIP')
-  const { source, reference } = inspectSource(readFileSync(file))
+  assert(customCreate && customSource || file, '请用 CLINIVOL_QA_CT_ZIP 指定获准在本机测试的 CT ZIP')
+  const { source, reference } = customCreate ? { source: customSource } : inspect(readFileSync(file))
   const manager = createArtifactManager()
-  return manager.withRun(includePrint ? 'fea-ct-20261214' : 'reconstruction-ct-20261214', async run => {
+  return manager.withRun(reviewPrint ? 'print-flow-20261217' : includePrint ? 'fea-ct-20261214' : 'reconstruction-ct-20261214', async run => {
     const lease = manager.acquireRuntimeLease(run.directory)
     const contexts = [], outbox = new Map()
     let server, admin
@@ -221,14 +227,29 @@ export async function withCtOrder(callback, { separateCad = false, includePrint 
       server.listen(0, '127.0.0.1')
       await once(server, 'listening')
       const api = 'http://127.0.0.1:' + server.address().port
-      const client = await connect(api, auth, admin, outbox, contexts, includePrint)
+      const client = await connect(api, auth, admin, outbox, contexts, includePrint, reviewPrint, testDesigner)
+      if (testDesigner && includePrint) {
+        // Only this temporary QA tenant is changed. Exercise the real member and task access checks.
+        const snapshot = admin.snapshot(auth.accounts.find(a => a.id === client.roles.admin))
+        const member = snapshot.people.find(p => p.id === 'chen-yu')
+        assert.equal(member?.name, '陈屿')
+        await client.call('admin', '/api/admin/command', {
+          action: 'member-access-save', id: member.id, version: member.version,
+          accountVersion: member.accountVersion, positionId: 'designer', accessRoles: [],
+          managementPermissions: [], regions: [], regionConfigurationVersion: snapshot.regionConfiguration.version,
+          designPermissions: ['reconstruction', 'cad', 'fea', 'print3d'],
+          ...(installPrinter && {printExecution:true}), confirmAuthorization: true, authorizationReason: '隔离测试验证设计师打印任务工作区'
+        })
+        client.roles.other = member.id
+        await client.login('other')
+      }
       if (separateCad) {
         client.roles.cad = 'DEMO-R3-engineer'
         await client.login('cad')
       }
-      const anotherOrder = () => createOrder(client, admin.shared, file, source, separateCad, includePrint)
+      const anotherOrder = () => customCreate ? customCreate(client, admin.shared) : createOrder(client, admin.shared, file, source, separateCad, includePrint)
       const order = await anotherOrder()
-      return await callback({ ...client, ...order, anotherOrder, api, origin, run, source }, reference)
+      return await callback({ ...client, ...order, anotherOrder, api, origin, run, source, printer: installPrinter?.(admin.shared) }, reference)
     } finally {
       await Promise.allSettled(contexts.map(c => c.close()))
       server?.closeAllConnections()
@@ -237,7 +258,7 @@ export async function withCtOrder(callback, { separateCad = false, includePrint 
       lease.release()
     }
   // Peak includes indexed 512×512×185 float32 volumes, the raw decode, ZIP and two archived STL versions.
-  }, { allowLargeFixture: true, maxBytes: 800 * 1024 ** 2 })
+  }, reviewPrint ? {} : { allowLargeFixture: true, maxBytes: 800 * 1024 ** 2 })
 }
 
 export async function generate(x, threshold) {
@@ -252,7 +273,7 @@ export async function generate(x, threshold) {
   const m = final.model, r = m.reconstruction
   assert.equal(m.fileId, final.job.fileId)
   assert.equal(m.key, final.job.fileHash)
-  assert.equal(m.objectName, '骨组织')
+  assert.equal(m.objectName, x.source.expectedLabel || '骨组织')
   assert.equal(r.threshold, threshold ?? 300)
   assert.equal(r.assetId, x.input.assetId)
   assert.equal(r.seriesId, x.input.seriesId)

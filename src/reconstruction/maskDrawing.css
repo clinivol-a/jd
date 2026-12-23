@@ -1,0 +1,10 @@
+.mask-drawing-layer{position:absolute;display:block;z-index:2;touch-action:none;cursor:crosshair;overflow:hidden}
+.mask-drawing-layer polyline{stroke:var(--td-brand-color-4);fill:var(--td-brand-color-4);pointer-events:none}
+.mask-drawing-layer .mask-drawing-alt{stroke:var(--td-warning-color-4);fill:var(--td-warning-color-4)}
+.mask-stroke-actions{display:flex;align-items:center;gap:var(--cv-space-2);flex-wrap:wrap}
+.mask-stroke-actions .t-button{flex:1;min-width:0;padding-inline:var(--cv-space-2)}
+.mask-drawing-size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cv-space-2)}
+.bench-dialog .mask-drawing-size :is(.t-input-number,.t-input__wrap,.t-input){width:100%;min-width:0;}
+.mask-drawing-slider{display:flex;align-items:center;gap:var(--cv-space-4)}
+.mask-drawing-slider .t-slider__container{flex:1;margin-inline:8px}
+.mask-drawing-slider output{width:48px;text-align:right;font-variant-numeric:tabular-nums}

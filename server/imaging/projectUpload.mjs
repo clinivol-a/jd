@@ -48,7 +48,8 @@ export async function readProjectUpload(request) {
   if(total>ORDER_UPLOAD_QUOTA)fail('影像文件总量不得超过 8 GB。',413)
   if(request.headers['content-length']!==undefined&&Number(request.headers['content-length'])!==total+4+length)
     fail('影像文件大小与清单不一致。',422)
-  return {parentTaskId,kind,title:files[0].name,async store(directory,actor,orderId,uploadedAt){
+  const redact=kind==='dicom'&&metadata.redact?.enabled===true?{facility:metadata.redact.facility===true,dates:metadata.redact.dates===true}:undefined
+  return {parentTaskId,kind,redact,title:files[0].name,async store(directory,actor,orderId,uploadedAt){
     mkdirSync(directory,{recursive:true,mode:0o700})
     const rows=[]
     for(const {name,size} of files){

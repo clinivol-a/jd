@@ -28,7 +28,7 @@ export function AnnotationOverlay({ annotations, project, selectedId, onSelect }
       if (!points.some(Boolean)) return null
       const label = measurement(annotation)
       const anchor = labelPoint(points, type)
-      const color = selected ? 'var(--cv-brand-color)' : 'var(--cv-info)'
+      const color = annotation.color || (selected ? 'var(--cv-brand-color)' : 'var(--cv-info)')
       const outline = 'var(--cv-palette-white-1)'
       const closed = type === 'boundary' && points.length >= 3 && points.every(Boolean)
       const path = points.map((p,i) => p ? (i && points[i-1] ? 'L' : 'M') + p.join(',') : '').join(' ') + (closed ? 'Z' : '')

@@ -13,6 +13,7 @@ export type EngineeringAnnotation = {
   value?: number
   unit?: string
   deliver: boolean
+  color?:string;note?:string
   fileId?: string
   fileHash?: string
   taskId?: string
@@ -33,15 +34,18 @@ export type AnnotationView = {
   focusRequest: number
   onSelect: (id: string) => void
   onPick?: (point: Vec3) => void
+  onModel?: (hit: boolean) => void
 }
 
 export type ReconstructionSource = {
+  algorithm?: string
   objectName?: string
+  jobId?:string;maskOnly?:boolean;external?:boolean;creator?:string;vertices?:number;area?:number;volume?:number;bounds?:number[][];maskId?:string;maskVersion?:number;sourceMaskName?:string;sourceMaskId?:string;sourceMaskVersion?:number;parentIds?:string[];operation?:{tool:string;modelLabel?:string;quality?:string;low?:number;high?:number;filter?:string;minVoxels?:number}
   method: string
   threshold: number | null
   samplingStep?: number
   previousFileId?: string
-  mask?: {shape:number[]; voxels:number; bytes:number; sha256:string}
+  mask?: {shape:number[]; voxels:number; gray?:{mean:number;std:number;min:number;max:number}; bytes:number; sha256:string}
   assetId: string
   seriesId: string
   seriesName?: string
@@ -53,6 +57,7 @@ export type ReconstructionSource = {
 export type ReconstructionObject = {
   fileId: string
   name: string
+  style?:{name?:string;color?:string;opacity?:number;visible?:boolean}
   key?: string
   objectName?: string
   models?: ReconstructionObject[]

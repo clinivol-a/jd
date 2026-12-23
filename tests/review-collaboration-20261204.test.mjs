@@ -23,6 +23,12 @@ function setup(t,{persist=false}={}){
  return {service,admin,auth,data,doctor,viewer,other,operator,engineer,sales,professional,authentication,submit,directory};
 }
 const rejects=(fn,status)=>assert.throws(fn,e=>e.status===status);
+function resumeDesign({service,engineer}){
+ const task=service.state.tasks.find(t=>t.id==='t1')
+ assert.equal(task.status,'审核退回')
+ service.taskCommand(engineer,{id:task.id,action:'start',version:task.version})
+ assert.equal(service.state.tasks.find(t=>t.id===task.id).status,'进行中')
+}
 
 const anchor={kind:'model',face:0,barycentric:[.2,.3,.5],point:[999,999,999],camera:[10,-10,20],target:[0,0,0]};
 test('draft points remain doctor-only; returned points support actual author, chat and persisted read receipts',t=>{
@@ -48,6 +54,8 @@ test('return and resubmit retain original point and discussions on original file
  const x=setup(t),a=x.submit(),command=(actor,action,id,extra={})=>reviewCommentCommand(x.service,actor,{resultId:a.id,version:a.version,action,id,...extra});
  const added=command(x.doctor,'create',undefined,{requestId:'create',content:'请复核此处。',anchor}),id=added.id;
  reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'请按定位建议修改。'},x.authentication);
+ rejects(()=>command(x.engineer,'modified',id,{revision:1}),403);
+ resumeDesign(x);
  command(x.engineer,'modified',id,{revision:1});rejects(()=>command(x.engineer,'modified',id,{revision:1}),409);
  const b=x.submit('a2'),next=reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version});assert.equal(next.comments.find(c=>c.id===id).resultId,a.id);assert.equal(next.comments.find(c=>c.id===id).version,'V01');assert.equal(next.comments.find(c=>c.id===id).status,'已修改 · 待复核');
  command(x.doctor,'resolve',id,{revision:2});assert.equal(reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version}).comments.find(c=>c.id===id).status,'审核通过');
@@ -68,6 +76,7 @@ test('historical text and persisted legacy decision threads stay out of current 
  const x=setup(t,{persist:true}),a=x.submit();reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'请复核左侧边界。'},x.authentication);
  const audit=structuredClone(x.service.state.events.find(e=>e.resultId===a.id&&e.type==='review-return')),id='decision:'+audit.id;
  x.service.transaction(()=>{x.service.state.reviewComments=[{id,reviewEventId:audit.id,orderId:'o1',projectId:'p1',taskId:'t1',resultId:a.id,resultVersion:a.version,fileHash:a.fileHash,round:1,authorId:x.doctor.id,author:x.doctor.name,at:audit.at,updatedAt:audit.at,title:audit.reason,content:audit.reason,status:'审核退回',revision:1,replies:[],reads:{}}]});
+ resumeDesign(x);
  const b=x.submit('new-spatial-submission');for(const n of[1,2,3])reviewCommentCommand(x.service,x.doctor,{resultId:b.id,version:b.version,action:'create',requestId:'current-'+n,content:'本次打点'+n,anchor});
  const before=structuredClone(x.service.state),doctorView=reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version});assert.equal(doctorView.comments.length,3);assert(doctorView.comments.every(c=>c.anchor&&c.resultId===b.id&&!c.reviewEventId));assert.deepEqual(reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}).comments,[]);
  const history=doctorCaseHistory(x.service.state,[x.service.state.orders[0]],x.service.state.artifacts);assert.equal(history.find(e=>e.id===audit.id).reason,audit.reason);assert.deepEqual(x.service.state,before);
@@ -82,12 +91,14 @@ test('CAD orthographic camera state is validated and retained on the exact STL a
 test('formal return and pass notes appear in history without creating spatial opinions',t=>{
  const x=setup(t),a=x.submit();reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'历史退回意见。'},x.authentication);
  const returned=structuredClone(x.service.state.events.find(e=>e.resultId===a.id&&e.type==='review-return'));assert.equal(reviewCollaboration(x.service,x.engineer,{resultId:a.id,version:a.version}).canView,true);assert.deepEqual(reviewCollaboration(x.service,x.engineer,{resultId:a.id,version:a.version}).comments,[]);
+ resumeDesign(x);
  const b=x.submit('approved-file');reviewResult(x.service,x.doctor,{id:b.id,resultVersion:b.version,version:b.revision,result:'approved',reason:'已核对设计成果，同意通过。'},x.authentication);
  const before=structuredClone(x.service.state),history=doctorCaseHistory(x.service.state,[x.service.state.orders[0]],x.service.state.artifacts);assert.equal(history.length,2);assert.equal(history.find(e=>e.id===returned.id).reason,returned.reason);assert(history.some(e=>e.type==='review-pass'&&e.reason==='已核对设计成果，同意通过。'));assert.deepEqual(reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version}).comments,[]);assert.deepEqual(x.service.state,before);
 });
 
 test('only actual positioned opinions receive letters; historical return text remains in audit history',t=>{
  const x=setup(t),a=x.submit();reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'此轮原文字意见。'},x.authentication);
+ resumeDesign(x);
  const old=structuredClone(x.service.state.events.find(e=>e.resultId===a.id&&e.type==='review-return')),b=x.submit('new-spatial-version');
  for(const[id,content]of[['point-a','第一处定位。'],['point-b','第二处定位。']])reviewCommentCommand(x.service,x.doctor,{resultId:b.id,version:b.version,action:'create',requestId:id,content,anchor});
  const before=structuredClone(x.service.state),view=reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version});
@@ -101,6 +112,7 @@ test('each submission round releases all feedback only after its exact successfu
  assert.equal(view().canView,false);assert.deepEqual(view().comments,[]);assert.equal(x.service.designerSnapshot(x.engineer).events.some(e=>e.type==='review-comment-added'),false);
  rejects(()=>reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:99,result:'returned',reason:'请按本轮定位意见修改。'},x.authentication),409);assert.equal(view().canView,false);
  reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'请按本轮定位意见修改。'},x.authentication);assert.equal(view().canView,true);assert.equal(view().comments.length,3);assert.equal(x.service.designerSnapshot(x.engineer).events.filter(e=>e.type==='review-comment-added').length,3);
+ resumeDesign(x);
  const b=x.submit('round-two');reviewCommentCommand(x.service,x.doctor,{resultId:b.id,version:b.version,action:'create',requestId:'new-draft',content:'下一轮私有意见',anchor});
  const continued=reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version});assert.equal(continued.canView,true);assert.equal(continued.comments.length,3);assert(continued.comments.every(c=>c.resultId===a.id&&c.canReply));assert.equal(x.service.designerSnapshot(x.engineer).events.filter(e=>e.type==='review-comment-added').length,3);
  const first=x.service.state.reviewComments[0],draft=x.service.state.reviewComments.at(-1);reviewCommentCommand(x.service,x.engineer,{resultId:a.id,version:a.version,action:'read',id:first.id});const privateBefore=structuredClone(x.service.state);for(const [actor,action]of[[x.engineer,'read'],[x.engineer,'reply'],[x.engineer,'modified'],[x.doctor,'reply']])rejects(()=>reviewCommentCommand(x.service,actor,{resultId:b.id,version:b.version,id:draft.id,action,requestId:'private-'+actor.id+action,content:'不可提前读取',revision:draft.revision}),403);assert.deepEqual(x.service.state,privateBefore);
@@ -122,6 +134,7 @@ test('pending review accepts problems but denies both roles premature chat atomi
  const released=reviewCollaboration(x.service,x.doctor,{resultId:a.id,version:a.version}).comments[0];assert.equal(released.released,true);assert.equal(released.canReply,true);
  command(x.engineer,{action:'reply',id,requestId:'real-discussion',content:'已看到定位意见，将检查。'});
  assert.equal(reviewCollaboration(x.service,x.doctor,{resultId:a.id,version:a.version}).comments[0].replies[0].content,'已看到定位意见，将检查。');
+ resumeDesign(x);
  const b=x.submit('next-private-round'),next=reviewCollaboration(x.service,x.doctor,{resultId:b.id,version:b.version}).comments.find(c=>c.id===id);
  assert.equal(next.released,true);assert.equal(next.canReply,true);assert.equal(next.replies.length,1);
  command(x.doctor,{action:'reply',id,requestId:'published-old-round',content:'这条已发布意见可继续讨论。'});const published=reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version});assert.equal(published.canView,true);assert.equal(published.comments.find(c=>c.id===id).replies.length,2);assert.equal(x.service.state.tasks[0].status,'待审核');
@@ -138,6 +151,7 @@ test('empty text cannot be replaced by spatial marks; rejection is atomic and va
   reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'  请修改边界并检查连接。\n保留完整说明。  '},x.authentication);
   const view=reviewCollaboration(x.service,x.engineer,{resultId:a.id,version:a.version}),text=view.textReviews[0];assert(view.canView);assert.equal(view.comments.length,count);assert.equal(text.note,'请修改边界并检查连接。\n保留完整说明。');
   assert.equal(text.orderId,'o1');assert.equal(text.taskId,'t1');assert.equal(text.submissionId,a.id);assert.equal(text.version,'V01');assert.equal(text.reviewerIdentity.id,x.doctor.id);assert.equal(text.reviewId,x.service.state.events.find(e=>e.type==='review-return').id);assert.equal(x.service.state.tasks[0].review.at(-1).reviewId,text.reviewId);
+  resumeDesign(x);
   for(const c of view.comments)reviewCommentCommand(x.service,x.engineer,{resultId:a.id,version:a.version,id:c.id,revision:c.revision,action:'modified'});
   const before=structuredClone(text),b=x.submit('resubmitted');assert.equal(b.version,'V02');const pending=reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version});assert(pending.canView);assert.deepEqual(pending.textReviews[0],before);
   reviewResult(x.service,x.doctor,{id:b.id,resultVersion:b.version,version:b.revision,result:'approved'},x.authentication);x.service.reload();assert.equal(x.service.state.tasks[0].status,'已完成');assert.equal(x.service.state.tasks[1].inputArtifact.id,b.id);assert.deepEqual(reviewCollaboration(x.service,x.engineer,{resultId:b.id,version:b.version}).textReviews[0],before);

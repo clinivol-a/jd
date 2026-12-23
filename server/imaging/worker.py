@@ -43,58 +43,91 @@ def extract_zip(source, destination, budget=MAX_BYTES, file_limit=MAX_FILES):
     except (zipfile.BadZipFile, RuntimeError, EOFError, OSError): raise ImagingError('ZIP 损坏或无法完整解压。')
     return files
 
+def file_digest(path):
+    checksum=hashlib.sha256()
+    with open(path,'rb') as stream:
+        while block:=stream.read(1024*1024): checksum.update(block)
+    return checksum.hexdigest()
+
+def unique_instances(records):
+    # Grouping by series alone cannot tell an exact copy from a conflicting SOP.
+    seen={}; unique=[]
+    for record in records:
+        path,ds,_=record
+        uid=str(getattr(ds,'SOPInstanceUID','')).strip()
+        require(uid, 'DICOM 缺少实例标识。')
+        if uid in seen:
+            original,checksum=seen[uid]
+            checksum=checksum or file_digest(original)
+            require(checksum==file_digest(path), '同一 DICOM 实例标识对应不同文件内容，无法确定有效版本。')
+            seen[uid]=(original,checksum)
+        else:
+            seen[uid]=(path,None)
+            unique.append(record)
+    return unique
+
 def index(request, directory):
     shutil.rmtree(directory / 'expanded', ignore_errors=True)
     progress(directory, '正在检查原始文件完整性…')
-    sources, dicom, nifti, ignored, total, expanded_bytes = [], [], [], 0, 0, 0
+    sources, nifti, ignored, expanded_bytes = [], [], 0, 0
+    issues=[]; duplicates=0
+    def issue(ids, error, name=''):
+        issues.append({'attachmentIds':sorted(set(ids)), 'message':str(error), 'name':name})
     expanded = directory / 'expanded'; expanded.mkdir(exist_ok=True)
     for attachment in request['attachments']:
-        path = Path(attachment['path']); require(path.is_file() and path.stat().st_size == attachment['size'], '原始文件未完整保存。')
-        checksum=hashlib.sha256()
-        with open(path,'rb') as stream:
-            while block:=stream.read(1024*1024): checksum.update(block)
-        require(checksum.hexdigest()==attachment.get('sha256'), '原始文件完整性校验失败，请重新上传。')
-        if attachment['name'].lower().endswith('.zip'):
-            progress(directory, '正在安全解压 DICOM ZIP…')
-            unpacked = expanded / attachment['id']; unpacked.mkdir(exist_ok=True)
-            extracted=extract_zip(path,unpacked,MAX_BYTES-expanded_bytes,MAX_FILES-len(sources))
-            expanded_bytes+=sum(p.stat().st_size for p,_ in extracted)
-            sources.extend((p,name,attachment['id']) for p,name in extracted)
-        elif attachment['name'].lower().endswith(('.nii', '.nii.gz')):
-            name = attachment['name'].lower(); target = expanded / (attachment['id'] + '.nii')
-            if name.endswith('.gz'):
-                progress(directory, '正在读取 NIfTI 压缩影像…')
-                try:
-                    with gzip.open(path, 'rb') as raw, open(target, 'wb') as out:
-                        length=0
-                        while block := raw.read(1024 * 1024):
-                            length+=len(block); require(length+expanded_bytes <= MAX_BYTES, '影像解压后总大小超过8 GB。'); out.write(block)
-                except (OSError, EOFError): raise ImagingError('NIfTI 压缩文件损坏。')
-            else: os.link(path, target)
-            expanded_bytes+=target.stat().st_size
-            require(expanded_bytes<=MAX_BYTES,'影像解压后总大小超过8 GB。')
-            nifti.append((target, attachment['id']))
-        else: sources.append((path, attachment['name'], attachment['id']))
+        try:
+            path = Path(attachment['path']); require(path.is_file() and path.stat().st_size == attachment['size'], '原始文件未完整保存。')
+            require(file_digest(path)==attachment.get('sha256'), '原始文件完整性校验失败，请重新上传。')
+            if attachment['name'].lower().endswith('.zip'):
+                progress(directory, '正在安全解压 DICOM ZIP…')
+                unpacked = expanded / attachment['id']; unpacked.mkdir(exist_ok=True)
+                extracted=extract_zip(path,unpacked,MAX_BYTES-expanded_bytes,MAX_FILES-len(sources))
+                expanded_bytes+=sum(p.stat().st_size for p,_ in extracted)
+                sources.extend((p,name,attachment['id']) for p,name in extracted)
+            elif attachment['name'].lower().endswith(('.nii', '.nii.gz')):
+                name = attachment['name'].lower(); target = expanded / (attachment['id'] + '.nii')
+                if name.endswith('.gz'):
+                    progress(directory, '正在读取 NIfTI 压缩影像…')
+                    try:
+                        with gzip.open(path, 'rb') as raw, open(target, 'wb') as out:
+                            length=0
+                            while block := raw.read(1024 * 1024):
+                                length+=len(block); require(length+expanded_bytes <= MAX_BYTES, '影像解压后总大小超过8 GB。'); out.write(block)
+                    except (OSError, EOFError): raise ImagingError('NIfTI 压缩文件损坏。')
+                else: os.link(path, target)
+                require(expanded_bytes+target.stat().st_size<=MAX_BYTES,'影像解压后总大小超过8 GB。')
+                expanded_bytes+=target.stat().st_size
+                nifti.append((target, attachment['id']))
+            else: sources.append((path, attachment['name'], attachment['id']))
+        except (ImagingError, OSError, NotImplementedError) as error:
+            issue([attachment['id']], error if isinstance(error, ImagingError) else '原始文件损坏、缺失或压缩格式不支持。')
+            shutil.rmtree(expanded/attachment['id'],ignore_errors=True)
+            (expanded/(attachment['id']+'.nii')).unlink(missing_ok=True)
     require(len(sources) <= MAX_FILES, '影像文件总数超过12000个。')
     progress(directory, '正在识别检查、序列和影像实例…')
     patients=set(); groups={}
     for path, name, attachment_id in sources:
-        with open(path, 'rb') as raw: raw.seek(128); magic=raw.read(4)
-        if magic != b'DICM':
-            if name.lower().endswith(('.dcm','.dicom')): raise ImagingError('DICOM 文件损坏或缺少有效文件头。')
-            ignored+=1; continue
-        try: ds=pydicom.dcmread(path, stop_before_pixels=True)
-        except Exception: raise ImagingError('DICOM 文件结构损坏，无法读取元数据。')
-        if str(getattr(ds,'SOPClassUID',''))=='1.2.840.10008.1.3.10' or (not hasattr(ds,'Rows') and str(getattr(ds,'Modality','')) in ['SR','PR','DOC']):
-            ignored+=1; continue
-        require(int(getattr(ds,'SamplesPerPixel',0))==1 and getattr(ds,'PhotometricInterpretation','') in ['MONOCHROME1','MONOCHROME2'], '当前影像不是支持的灰度医学影像。')
-        require(str(getattr(ds,'StudyInstanceUID','')) and str(getattr(ds,'SeriesInstanceUID','')), 'DICOM 缺少检查或序列标识。')
-        patient=digest(str(getattr(ds,'PatientID',''))+'|'+str(getattr(ds,'IssuerOfPatientID',''))+'|'+str(getattr(ds,'PatientBirthDate',''))+'|'+str(getattr(ds,'PatientName','')))
-        patients.add(patient); key=(patient,str(ds.StudyInstanceUID),str(ds.SeriesInstanceUID),str(getattr(ds,'FrameOfReferenceUID','')))
-        groups.setdefault(key,[]).append((path,ds,attachment_id))
+        try:
+            with open(path, 'rb') as raw: raw.seek(128); magic=raw.read(4)
+            if magic != b'DICM':
+                if name.lower().endswith(('.dcm','.dicom')): raise ImagingError('DICOM 文件损坏或缺少有效文件头。')
+                ignored+=1; continue
+            try: ds=pydicom.dcmread(path, stop_before_pixels=True)
+            except Exception: raise ImagingError('DICOM 文件结构损坏，无法读取元数据。')
+            if str(getattr(ds,'SOPClassUID',''))=='1.2.840.10008.1.3.10' or (not hasattr(ds,'Rows') and str(getattr(ds,'Modality','')) in ['SR','PR','DOC']):
+                ignored+=1; continue
+            require(str(getattr(ds,'StudyInstanceUID','')) and str(getattr(ds,'SeriesInstanceUID','')), 'DICOM 缺少检查或序列标识。')
+            patient=digest(str(getattr(ds,'PatientID',''))+'|'+str(getattr(ds,'IssuerOfPatientID',''))+'|'+str(getattr(ds,'PatientBirthDate',''))+'|'+str(getattr(ds,'PatientName','')))
+            patients.add(patient); key=(patient,str(ds.StudyInstanceUID),str(ds.SeriesInstanceUID),str(getattr(ds,'FrameOfReferenceUID','')))
+            groups.setdefault(key,[]).append((path,ds,attachment_id))
+        except (ImagingError,OSError) as error:
+            issue([attachment_id],error if isinstance(error,ImagingError) else '影像文件不可读取。')
     require(len(patients)<=1, '包含不一致的患者检查资料，请核对后重新上传。')
-    require(groups or nifti, '未识别到有效 DICOM 或 NIfTI 影像。')
-    series=[]; output_bytes=0; errors=[]
+    recognized={a for values in groups.values() for _,_,a in values}|{a for _,a in nifti}|{a for entry in issues for a in entry['attachmentIds']}
+    for attachment in request['attachments']:
+        if attachment['id'] not in recognized:
+            issue([attachment['id']], '未识别到有效 DICOM 或 NIfTI 影像。')
+    series=[]; output_bytes=0
     def save_volume(xyz, affine, metadata, window=None):
         nonlocal output_bytes
         require(len(xyz.shape)==3 and all(0 < n <= 32768 for n in xyz.shape), '影像尺寸不符合三维序列要求。')
@@ -108,9 +141,9 @@ def index(request, directory):
         canonical_affine=affine@nib.orientations.inv_ornt_aff(transform,xyz.shape)
         canonical_direction=canonical_affine[:3,:3]/np.linalg.norm(canonical_affine[:3,:3],axis=0)
         require(np.allclose(canonical_direction,np.diag([-1,-1,1]),atol=.002), '影像为斜位采集，当前索引服务尚不支持正交重采样。')
-        x,y,z=canonical.shape; output_bytes+=x*y*z*4
+        x,y,z=canonical.shape
         require(max(x*y,x*z,y*z)<=16_777_216,'影像切面尺寸超过当前显示上限。')
-        require(output_bytes <= MAX_BYTES, '解析后的体数据总量超过8 GB。')
+        require(output_bytes+x*y*z*4 <= MAX_BYTES, '解析后的体数据总量超过8 GB。')
         series_id='IS-'+digest(metadata['key'])[:32]; target=directory/(series_id+'.f32'); minimum,maximum=float('inf'),float('-inf')
         with open(target,'wb') as out:
             for k in range(z):
@@ -125,10 +158,11 @@ def index(request, directory):
         entry={k:v for k,v in metadata.items() if k!='key'}
         entry.update({'id':series_id,'x':x,'y':y,'z':z,'slices':z,'spacing':np.linalg.norm(canonical_affine[:3,:3],axis=0).tolist(),'affine':canonical_affine.tolist(),'affineCoordinateSystem':'RAS','units':'mm','format':metadata['format'],'windowCenter':center,'windowWidth':max(1,width),'usable':z>=2,'byteLength':x*y*z*4,'previewShape':list(reversed(preview.shape)),'min':minimum,'max':maximum,'file':target.name})
         if z<2:entry['warnings']=['仅有单层影像，无法用于完整三维重建。']
+        output_bytes+=x*y*z*4
         series.append(entry)
-    for group_index,(key,records) in enumerate(groups.items()):
+    def decode_group(group_index,key,records,attachment_ids):
         progress(directory,f'正在检查并解码影像序列（{group_index+1}/{len(groups)}）…')
-        require(len({str(getattr(ds,'SOPInstanceUID','')) for _,ds,_ in records})==len(records), '存在重复的 DICOM 影像实例。')
+        require(all(int(getattr(d,'SamplesPerPixel',0))==1 and getattr(d,'PhotometricInterpretation','') in ['MONOCHROME1','MONOCHROME2'] for _,d,_ in records), '当前影像不是支持的灰度医学影像。')
         ds=records[0][1]; rows,columns=int(ds.Rows),int(ds.Columns); require(rows*columns<=16_777_216,'单帧影像尺寸超过当前解析上限。')
         group_dir=expanded/('group-'+str(group_index));group_dir.mkdir(exist_ok=True)
         by_path={}
@@ -164,8 +198,18 @@ def index(request, directory):
         window=None
         try:window=(float(np.asarray(ds.WindowCenter).flat[0]),float(np.asarray(ds.WindowWidth).flat[0]))
         except Exception:pass
-        save_volume(mapped.transpose(2,1,0),affine,{'key':'|'.join(key),'studyId':key[1],'seriesUid':key[2],'patientKey':key[0],'frameOfReferenceId':digest(key[3]) if key[3] else None,'attachmentIds':sorted({a for _,_,a in records}),'name':str(getattr(ds,'SeriesDescription','DICOM序列')),'modality':str(getattr(ds,'Modality','')),'format':'DICOM','instanceCount':len(records),'studyDate':str(getattr(ds,'StudyDate','')),'invert':ds.PhotometricInterpretation=='MONOCHROME1'},window)
+        save_volume(mapped.transpose(2,1,0),affine,{'key':'|'.join(key),'studyId':key[1],'seriesUid':key[2],'seriesNumber':int(getattr(ds,'SeriesNumber',0) or 0),'patientKey':key[0],'frameOfReferenceId':digest(key[3]) if key[3] else None,'attachmentIds':attachment_ids,'name':str(getattr(ds,'SeriesDescription','')).strip() or f'{getattr(ds,"Modality","DICOM")} 序列 {group_index+1}','modality':str(getattr(ds,'Modality','')),'format':'DICOM','instanceCount':len(records),'studyDate':str(getattr(ds,'StudyDate','')),'invert':ds.PhotometricInterpretation=='MONOCHROME1'},window)
         del mapped;raw_path.unlink()
+    for group_index,(key,records) in enumerate(groups.items()):
+        attachment_ids=sorted({a for _,_,a in records})
+        try:
+            unique=unique_instances(records)
+            decode_group(group_index,key,unique,attachment_ids)
+            duplicates+=len(records)-len(unique)
+        except Exception as error:
+            issue(attachment_ids, error if isinstance(error,ImagingError) else 'DICOM 影像损坏或参数无效。',str(getattr(records[0][1],'SeriesDescription','')))
+        finally:
+            (directory/('raw-'+str(group_index)+'.f32')).unlink(missing_ok=True)
     for path,attachment_id in nifti:
         progress(directory,'正在检查 NIfTI 体数据与空间信息…')
         try:
@@ -183,10 +227,13 @@ def index(request, directory):
             affine_mm=np.diag([scale,scale,scale,1.]) @ image.affine
             save_volume(mapped,affine_mm,{'key':'NIFTI|'+attachment_id,'sourceSpatialUnit':unit,'studyId':'NIFTI-'+attachment_id,'seriesUid':'NIFTI-'+attachment_id,'attachmentIds':[attachment_id],'name':'NIfTI体数据','modality':'','format':'NIfTI','instanceCount':shape[2],'studyDate':''})
             del mapped;raw_path.unlink()
-        except ImagingError as error:errors.append(str(error))
-        except Exception:errors.append('NIfTI 文件损坏或数据类型无法读取。')
-    series.sort(key=lambda s:(not s['usable'],s['modality']!='CT',-s['z'],s['spacing'][2],s['id']))
-    return {'series':series,'studies':len({s['studyId'] for s in series}),'instanceCount':sum(s['instanceCount'] for s in series),'ignoredFiles':ignored,'patientKeys':sorted(patients),'defaultSeriesId':series[0]['id'] if series else None,'usable':any(s['usable'] for s in series),'errors':errors,'error':'；'.join(errors) if errors else None,'warnings':[] if any(s['usable'] for s in series) else ['未识别到可用于完整三维重建的体数据。']}
+        except ImagingError as error:issue([attachment_id],error)
+        except Exception:issue([attachment_id],'NIfTI 文件损坏或数据类型无法读取。')
+        finally:(directory/('nifti-'+attachment_id+'.f32')).unlink(missing_ok=True)
+    errors=list(dict.fromkeys(i['message'] for i in issues))
+    if not series and not errors:errors.append('未识别到有效 DICOM 或 NIfTI 影像。')
+    series.sort(key=lambda s:(not s['usable'],s['modality']!='CT',-s['z'],s['spacing'][2],s.get('seriesNumber',0),s['name'],s['id']))
+    return {'series':series,'studies':len({s['studyId'] for s in series}),'instanceCount':sum(s['instanceCount'] for s in series),'ignoredFiles':ignored,'patientKeys':sorted(patients),'defaultSeriesId':series[0]['id'] if series else None,'usable':any(s['usable'] for s in series),'issues':issues,'duplicates':duplicates,'errors':errors,'error':'；'.join(errors) if errors and not series else None,'warnings':[] if any(s['usable'] for s in series) else ['未识别到可用于完整三维重建的体数据。']}
 
 if __name__=='__main__':
     mode=sys.argv[1]
@@ -209,7 +256,7 @@ if __name__=='__main__':
         if (directory/'result.json').exists():sys.exit(0)
         try:
             result=index(json.loads(request_path.read_text()),directory)
-            atomic(directory/'result.json',{'ok':not bool(result.get('errors')),**result})
+            atomic(directory/'result.json',{'ok':bool(result.get('series')),**result})
         except ImagingError as error:atomic(directory/'result.json',{'ok':False,'error':str(error)});sys.exit(2)
         except Exception:atomic(directory/'result.json',{'ok':False,'error':'影像解析任务异常，请重新上传或联系管理员。'});sys.exit(3)
         finally:shutil.rmtree(directory/'expanded',ignore_errors=True)

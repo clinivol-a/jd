@@ -1,12 +1,15 @@
 import {createHash,createHmac,randomBytes,randomUUID,timingSafeEqual} from 'node:crypto'
 import {copyFileSync,createReadStream,existsSync,mkdirSync,readFileSync,rmSync,statSync,writeFileSync} from 'node:fs'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {workingIndex,writeSeries} from '../imaging/workingSeries.mjs'
 import {ImagingService} from '../imaging/service.mjs'
 import {atomicJson,fail,json} from '../imaging/storage.mjs'
 import {readProjectUpload} from '../imaging/projectUpload.mjs'
 import {assertTaskDesignAccess} from './designAccess.mjs'
-import {orderAssignmentReady} from './orderAssignment.mjs'
+import {taskExecutionReady} from './orderAssignment.mjs'
 import {publicFile,storedFile} from './files.mjs'
 import {reconstructionModels,verifyReconstructionSource} from './reconstruction.mjs'
 
@@ -24,14 +27,14 @@ function parentTask(root,actor,id){
   const task=root.state.tasks.find(t=>t.id===id&&t.stage===0&&t.assignee===actor.id)
   if(!task)fail('无此三维重建任务权限。',403)
   assertTaskDesignAccess(root,actor,task)
-  if(!['进行中','审核退回'].includes(task.status)||!orderAssignmentReady(root.state,task.orderId))
+  if(!taskExecutionReady(root.state,task))
     fail('当前任务不可修改工程。',409)
   return task
 }
 
 function projectInfo(service) {
   const {project,orders}=service.state
-  return {id:project.id,name:project.name,view:project.view,savedAt:project.savedAt,materials:orders[0].materials}
+  return {id:project.id,name:project.name,anonymous:project.anonymous,search:project.search,view:project.view,savedAt:project.savedAt,materials:orders[0].materials}
 }
 
 // Only imaging and engineering operations can receive this adapter. Its task
@@ -48,6 +51,9 @@ export function reconstructionService(root,actor,id) {
       try{data=json(statePath(directory))}catch{fail('本机工程不存在或无法读取。',404)}
       if(data.project?.id!==id||data.project.ownerId!==actor.id)fail('无此工程访问权限。',403)
       parentTask(root,actor,data.project.parentTaskId)
+      // The parent was checked above. Mirror its editable state in this local
+      // projection, including projects saved before order status was required.
+      data.orders[0].status='处理中'
       this.state=data
       return data
     },
@@ -105,9 +111,21 @@ async function newWorkspace(root,actor,parentTaskId,name,initialize){
 async function createProject(root,actor,req){
   const upload=await readProjectUpload(req)
   const {parentTaskId,kind,title}=upload
-  const name=title.replace(/\.(?:dcm|dicom|nii|nii\.gz|zip)$/i,'').slice(0,180)||'三维重建'
+  const name=upload.redact?'匿名影像工程':title.replace(/\.(?:dcm|dicom|nii|nii\.gz|zip|7z|rar|tar(?:\.gz|\.bz2)?)$/i,'').slice(0,180)||'三维重建'
   return newWorkspace(root,actor,parentTaskId,name,async (state,directory,id)=>{
     state.files=await upload.store(join(directory,'files'),actor,id,new Date(root.now()).toISOString())
+    if(kind==='dicom'&&(upload.redact||state.files.some(row=>/\.(7z|rar|tar(?:\.gz|\.bz2)?)$/i.test(row.name)))){
+      const folder=join(directory,'files'),input=join(folder,'prepare.json'),output=join(folder,'result.json')
+      atomicJson(input,{redact:upload.redact,files:state.files.map(({id,name})=>({id,name}))})
+      try{
+        const script=fileURLToPath(new URL('../imaging/projectDicom.py',import.meta.url))
+        await promisify(execFile)(root.imaging.python,[script,folder],{timeout:180000,killSignal:'SIGKILL'})
+      }catch{fail('\u5de5\u7a0b\u5f71\u50cf\u9884\u5904\u7406\u8d85\u65f6\u6216\u672c\u673a\u89e3\u6790\u4f9d\u8d56\u4e0d\u53ef\u7528\u3002',503)}
+      const result=json(output)
+      if(result.error)fail(result.error,422)
+      state.files=state.files.map((row,i)=>({...row,...result.files[i]}))
+      rmSync(input);rmSync(output)
+    }
     state.orders[0].materials=state.files.map(row=>({...publicFile(row),category:'imaging'}))
     atomicJson(statePath(directory),state)
     const service=reconstructionService(root,actor,id)
@@ -117,6 +135,8 @@ async function createProject(root,actor,req){
     if(index.series.some(s=>s.format!==(kind==='nifti'?'NIfTI':'DICOM')))fail('影像序列与工程类型不匹配。',422)
     state.tasks[0].imagingAssetId=index.id
     state.project.sourceDigest=await sourceDigest({service,task:state.tasks[0],index})
+    state.project.anonymous=!!upload.redact
+    state.project.search=[...new Set(index.series.flatMap(s=>[s.studyDate,s.modality,s.name]))].join(' ').slice(0,4096)
     state.project.view.activeSeries=index.id+':'+index.defaultSeriesId
   })
 }
@@ -201,16 +221,17 @@ function maskHistory(context,models){
   const {service,task}=context
   const seen=new Set(models.map(m=>m.fileId))
   const history=[]
-  for(const model of models){
-    let previous=model.reconstruction.previousFileId
-    while(previous){
-      if(seen.has(previous))resourceError()
+  const queue=[...models]
+  for(const model of queue){
+    const r=model.reconstruction
+    for(const previous of [r.previousFileId,...(r.parentIds||[])]){
+      if(!previous||seen.has(previous))continue
       seen.add(previous)
       const [prior]=reconstructionModels(service.state,{...task,reconstructionModelId:previous,reconstructionModelIds:{}})
-      if(prior?.reconstruction?.seriesId!==model.reconstruction.seriesId)resourceError()
+      if(prior?.reconstruction?.seriesId!==r.seriesId)resourceError()
       verifyModel(context,prior)
       history.push(prior)
-      previous=prior.reconstruction.previousFileId
+      queue.push(prior)
     }
   }
   return history
@@ -239,9 +260,11 @@ async function saveProject(root,actor,{taskId,view,name},exportFile){
   const models=workingModels(context)
   for(const model of models)verifyModel(context,model)
   const savedAt=new Date(root.now()).toISOString()
-  const snapshot={format:'CliniVol',version:1,parentTaskId,taskId,ownerId:actor.id,assetId:index.id,view,models,savedAt}
+  const task=context.task; const snapshot={bench:task.bench?{masks:task.bench.masks,styles:task.bench.styles}:undefined,format:'CliniVol',version:1,parentTaskId,taskId,ownerId:actor.id,assetId:index.id,view,models,savedAt}
   if(exportFile){
-    const history=maskHistory(context,models)
+    const extra=(task.bench?.masks||[]).map(id=>reconstructionModels(service.state,{...task,reconstructionModelId:id,reconstructionModelIds:{}})[0])
+    for(const mask of extra)verifyModel(context,mask)
+    const history=[...extra,...maskHistory(context,[...models,...extra])]
     const source=await sourceDigest(context)
     const derived=index.series.filter(s=>s.derived)
     await checkDerived(context,derived)
@@ -274,17 +297,22 @@ async function openProject(root,actor,{parentTaskId,document}){
   const {service,index}=context
   await checkDerived(context,payload.derived||[])
   return newWorkspace(root,actor,parentTaskId,payload.name,(state,directory,id)=>{
-    Object.assign(state.project,{view:payload.view,savedAt:payload.savedAt,sourceDigest:payload.source,
+    Object.assign(state.project,{anonymous:service.state.project?.anonymous,search:service.state.project?.search,view:payload.view,savedAt:payload.savedAt,sourceDigest:payload.source,
       sourceId:service.state.project?.sourceId||payload.taskId})
     state.orders[0].materials=index.attachments.map(row=>({...publicFile(row),orderId:id,category:'imaging'}))
+    // A reopened copy shares the full source store but inherits the original
+    // order's confirmed series. Do not reintroduce other series from a ZIP.
+    const selection=service.state.orders.find(o=>o.id===context.task.orderId)?.imagingSelection
+    if(selection)state.orders[0].imagingSelection={...selection,orderId:id}
     const task=state.tasks[0]
     task.imagingAssetId=index.id
     if(payload.derived?.length)writeSeries(directory,id,index.id,payload.derived)
+    task.bench=payload.bench
     task.reconstructionModelIds={}
     mkdirSync(join(directory,'files'),{mode:0o700})
     for(const model of payload.models){
       task.reconstructionModelId??=model.fileId
-      task.reconstructionModelIds[model.reconstruction.seriesId]=model.fileId
+      task.reconstructionModelIds[model.fileId]=model.fileId
     }
     for(const model of [...payload.models,...payload.history]){
       const {row,path}=verifyModel(context,model)

@@ -7,23 +7,22 @@ type Layout = { left: number; right: number; leftOpen: boolean; rightOpen: boole
 type PanelOptions = { storageKey: string; left: number; right: number; labels: [string, string] }
 const defaults: PanelOptions = { storageKey: 'clinivol-cad-panel-layout', left: 224, right: 304, labels: ['调整 CAD 模型树宽度','调整 CAD 属性面板宽度'] }
 const minimum = { left: 184, right: 252 }
-const readLayout = (hasSelection: boolean, options: PanelOptions, storage:Storage): Layout => {
+const readLayout = (options: PanelOptions, storage:Storage): Layout => {
   const defaultLeft=options===defaults?parseFloat(getComputedStyle(document.querySelector('.app')||document.documentElement).getPropertyValue('--layout-sidebar-width'))||options.left:options.left
   try {
     const saved = JSON.parse(storage.getItem(options.storageKey) ?? 'null') as Partial<Layout> | null
-    if (saved) return { left: Math.max(184, Math.min(480, saved.leftResized||Number(saved.left)!==280&&Number(saved.left)!==defaultLeft?Number(saved.left)||defaultLeft:defaultLeft)), right: Math.max(252, Math.min(480, Number(saved.right) || options.right)), leftOpen: saved.leftOpen !== false, rightOpen: hasSelection && saved.rightOpen !== false, leftResized:saved.leftResized||Number(saved.left)!==280&&Number(saved.left)!==defaultLeft }
+    if (saved) return { left: Math.max(184, Math.min(480, saved.leftResized||Number(saved.left)!==280&&Number(saved.left)!==defaultLeft?Number(saved.left)||defaultLeft:defaultLeft)), right: Math.max(252, Math.min(480, Number(saved.right) || options.right)), leftOpen: saved.leftOpen !== false, rightOpen: saved.rightOpen !== false, leftResized:saved.leftResized||Number(saved.left)!==280&&Number(saved.left)!==defaultLeft }
   } catch { /* UI preferences do not affect the CAD project. */ }
-  return { left: defaultLeft, right: options.right, leftOpen: true, rightOpen: hasSelection }
+  return { left: defaultLeft, right: options.right, leftOpen: true, rightOpen: true }
 }
 
 /** UI-only panel preferences: resizing never writes or dirties the CAD project. */
-export function useCadPanels(hasSelection: boolean, options = defaults) {
+export function useCadPanels(options = defaults) {
   const storage=useWorkspaceStorage()
-  const [layout, setLayout] = useState(() => readLayout(hasSelection, options,storage))
+  const [layout, setLayout] = useState(() => readLayout(options,storage))
   const [available, setAvailable] = useState(window.innerWidth)
   const [resizing, setResizing] = useState<Side | null>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
-  const manualRightClosed = useRef(!layout.rightOpen && hasSelection)
   const drag = useRef<{ side: Side; x: number; width: number; max: number; pointerId: number } | null>(null)
   useEffect(() => {
     const body = bodyRef.current
@@ -36,14 +35,12 @@ export function useCadPanels(hasSelection: boolean, options = defaults) {
     if (resizing) return
     try { storage.setItem(options.storageKey, JSON.stringify(layout)) } catch { /* Retain in-memory preferences if storage is unavailable. */ }
   }, [layout, resizing, options.storageKey])
-  const toggle = (side: Side, open: boolean, manual = true) => {
-    if (side === 'right' && manual) manualRightClosed.current = !open
-    setLayout((current) => ({ ...current, [`${side}Open`]: open }))
+  const toggle = (side: Side, open: boolean) => {
+    const key = `${side}Open` as const
+    setLayout(current => current[key] === open ? current : { ...current, [key]: open })
   }
-  const autoInspect = (selected: boolean) => {
-    if (!selected) toggle('right', false, false)
-    else if (!manualRightClosed.current) toggle('right', true, false)
-  }
+  // Called by explicit object picks (including repeated picks), never by a selection effect.
+  const inspect = () => toggle('right', true)
   const maxWidth = (side: Side) => Math.max(minimum[side], Math.min(480, available - (side === 'left' ? layout.rightOpen ? layout.right : 0 : layout.leftOpen ? layout.left : 0) - 342))
   const resize = (side: Side, width: number) => {
     if (width < 80) { toggle(side, false); return }
@@ -67,7 +64,7 @@ export function useCadPanels(hasSelection: boolean, options = defaults) {
       event.preventDefault(); event.stopPropagation()
       const width = current.width + (event.clientX - current.x) * (side === 'left' ? 1 : -1)
       // Keep the handle mounted and pointer-captured until release, even after collapse.
-      if (width < 80) { if (side === 'right') manualRightClosed.current = true; setLayout((value) => ({ ...value, [side]: current.width, [`${side}Open`]: false })) }
+      if (width < 80) { setLayout((value) => ({ ...value, [side]: current.width, [`${side}Open`]: false })) }
       else setLayout((value) => ({ ...value, leftResized:side==='left'?true:value.leftResized, [side]: Math.max(minimum[side], Math.min(current.max, width)), [`${side}Open`]: true }))
     },
     onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -78,5 +75,5 @@ export function useCadPanels(hasSelection: boolean, options = defaults) {
     onPointerCancel: () => { drag.current = null; setResizing(null) },
     onLostPointerCapture: () => { drag.current = null; setResizing(null) },
   })
-  return { bodyRef, layout, toggle, autoInspect, resizerProps, resizing, leftWidth: layout.leftOpen ? Math.min(layout.left, maxWidth('left')) : 0, rightWidth: layout.rightOpen ? Math.min(layout.right, maxWidth('right')) : 0 }
+  return { bodyRef, layout, toggle, inspect, resizerProps, resizing, leftWidth: layout.leftOpen ? Math.min(layout.left, maxWidth('left')) : 0, rightWidth: layout.rightOpen ? Math.min(layout.right, maxWidth('right')) : 0 }
 }

@@ -29,5 +29,6 @@ export function repairLegacyDoctorDemoPhones(admin){
 /** Preserve the original legacy directory and files while exposing its stable IDs to doctor access. */
 export function doctorAccountDirectory(admin){
  const directory=admin.institutions.snapshot(),legacy=admin.state.doctors.filter(d=>/^ADM-D0[1-6]$/.test(d.id)&&!directory.doctors.some(row=>row.id===d.id));
- return {...directory,...(admin.projectNames?{projectNames:admin.projectNames.snapshot().items}:{}),reviewIdentities:(admin.authService?.accounts||[]).map(a=>({id:a.id,name:a.name,role:a.role,positionId:a.positionId,avatar:a.avatar})),doctors:[...directory.doctors,...structuredClone(legacy)]};
+ const catalog=admin.projectNames?.snapshot();
+ return {...directory,...(catalog?{projectNames:catalog.items,feaMaterials:catalog.feaMaterials.filter(row=>row.status==='已启用').map(row=>row.name)}:{}),reviewIdentities:(admin.authService?.accounts||[]).map(a=>({id:a.id,name:a.name,role:a.role,positionId:a.positionId,avatar:a.avatar})),doctors:[...directory.doctors,...structuredClone(legacy)]};
 }

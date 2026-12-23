@@ -105,3 +105,61 @@ test('ordinary attachments are decoded, receipt metadata is authoritative and fa
  const result=await c.seller('submit',{order:input});assert.equal(result.status,200);assert.equal(result.body.materials[0].sha256,image.sha256);assert.equal(result.body.materials[0].uploadedBy,'DEMO-R3-sales-east');
  const wrong=c.input('qa-wrong-reference',[image]);assert.equal((await c.seller('submit',{order:wrong})).status,422);
 });
+
+test('review selection retains duplicate sources, excludes unsubmitted files, rejects stale or unknown IDs and preserves valid series with corrupt ZIP',async t=>{
+ const c=await setup(t),id='qa-review-multi';
+ const first=await c.upload(id);
+ const second=await c.upload(id,'same-dicom.zip',readFileSync(join(fixtures,'complete-series.zip')));
+ const bad=await c.upload(id,'corrupt.zip');
+ const volume=await c.upload(id,'volume.nii');
+ const optional=await c.upload(id,'valid.png',undefined,'order-other');
+ await c.upload(id,'volume.nii.gz'); // deliberately excluded from the order
+ const response=await c.seller('submit',{order:c.input(id,[first,second,bad,volume,optional])});
+ assert.equal(response.status,200);
+ const index=await c.settle(id);
+ assert.equal(index.attachments.length,4);
+ assert.equal(index.series.length,2);
+ assert.equal(index.duplicates,8);
+ const ct=index.series.find(s=>s.format==='DICOM');
+ assert.equal(ct.instanceCount,8);
+ assert.deepEqual(ct.attachmentIds,[first.id,second.id].sort());
+ assert.deepEqual(index.issues.map(issue=>issue.attachmentIds),[[bad.id]]);
+ const order=()=>c.admin.shared.state.orders.find(o=>o.id===id);
+ const version=order().version;
+ const review=(selectedSeriesIds,imagingAssetId=index.id)=>c.leader('leader-command',{action:'review-order',id,version,result:'approved',confirmedDeliveryDate:'2026-12-28',selectedSeriesIds,imagingAssetId});
+ for(const ids of [undefined,[],[ct.id,ct.id],['unknown'],[bad.id]])assert.equal((await review(ids)).status,422);
+ assert.equal((await review([ct.id],'outdated')).status,409);
+ assert.equal(order().status,'待审核');
+ assert.equal(order().imagingSelection,undefined);
+ assert.equal((await review([ct.id])).status,200);
+ c.admin.shared.reload();
+ const approved=order().imagingSelection;
+ assert.deepEqual(approved.series,[{id:ct.id,attachmentIds:ct.attachmentIds}]);
+ assert.equal(approved.orderId,id);
+ assert.equal(approved.assetId,index.id);
+ assert.equal(approved.confirmedBy,order().leaderId);
+ assert.equal((await review([ct.id])).status,200);
+ assert.equal((await review([index.series.find(s=>s.id!==ct.id).id])).status,409);
+ assert.deepEqual(order().imagingSelection,approved);
+});
+
+test('mixed patient identifiers block approval and do not disclose patient identifiers in the reason',async t=>{
+ const c=await setup(t),id='qa-review-mixed-patient';
+ const {unzipSync,zipSync}=await import('fflate');
+ const files=unzipSync(readFileSync(join(fixtures,'complete-series.zip')));
+ const bytes=Buffer.from(Object.values(files)[0]);
+ const offset=bytes.indexOf('SYNTHETIC-PIPELINE');
+ assert(offset>=0);
+ bytes.write('DIFFERENT',offset);
+ const first=await c.upload(id);
+ const second=await c.upload(id,'other.zip',Buffer.from(zipSync({'other.dcm':bytes})));
+ assert.equal((await c.seller('submit',{order:c.input(id,[first,second])})).status,200);
+ const index=await c.settle(id,'failed');
+ assert.match(index.error,/患者/);
+ assert.doesNotMatch(index.error,/DIFFERENT|SYNTHETIC/);
+ assert.equal(index.series.length,0);
+ const order=c.admin.shared.state.orders.find(o=>o.id===id);
+ const result=await c.leader('leader-command',{action:'review-order',id,version:order.version,result:'approved',confirmedDeliveryDate:'2026-12-28'});
+ assert.equal(result.status,409);
+ assert.equal(order.status,'待审核');
+});

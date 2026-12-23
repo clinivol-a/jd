@@ -1,0 +1,179 @@
+.print-viewport {
+  --print-plate: var(--cv-palette-gray-1);
+  --print-grid: var(--cv-palette-gray-7);
+}
+html[data-theme='dark'] .print-viewport {
+  --print-plate: var(--cv-palette-gray-11);
+  --print-grid: var(--cv-palette-gray-4);
+}
+.print-environment {
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--td-font-body-small);
+  padding: 1px 6px;
+  border-radius: var(--td-radius-default);
+  color: var(--td-warning-color);
+  background: var(--td-warning-color-1);
+}
+.print-editor .fea-toolbar .fea-phase {
+  flex-basis: auto;
+  gap: 2px;
+}
+.print-editor[data-mode='setup'] .fea-toolbar .fea-phase {
+  min-width: 300px;
+}
+.print-editor .fea-toolbar .fea-run {
+  margin-left: 10px;
+}
+.print-editor .fea-return {
+  z-index: 6;
+}
+.print-editor .print-warning {
+  position: absolute;
+  inset: 12px 16px auto;
+  z-index: 10;
+  width: auto;
+}
+.print-editor .print-layer-meta,
+.print-editor .print-scrub,
+.print-editor .print-hint,
+.print-editor .print-loading {
+  background: var(--td-bg-color-container);
+  color: var(--td-text-color-primary);
+  border: 1px solid var(--td-border-level-1-color);
+  border-radius: var(--td-radius-default);
+}
+.print-bed-name {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  color: var(--td-text-color-secondary);
+  pointer-events: none;
+}
+.print-hint,
+.print-loading {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 48px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  display: flex;
+  gap: 8px;
+}
+.print-editor .print-scrub {
+  position: absolute;
+  right: 36px;
+  bottom: 24px;
+  top: max(200px, 32%);
+  max-height: 510px;
+  margin-block: auto;
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+}
+.print-scrub input[type='range'] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 20px;
+  min-height: 22px;
+  height: 0;
+  flex: 1;
+  accent-color: var(--td-brand-color);
+  cursor: pointer;
+}
+.print-editor .print-layer-meta {
+  position: absolute;
+  bottom: 4px;
+  right: calc(100% + 8px);
+  padding: 8px 12px;
+  display: grid;
+  gap: 2px;
+  font: var(--td-font-body-small);
+  text-align: right;
+  white-space: nowrap;
+  color: var(--td-text-color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.print-layer-meta > div {
+  font: var(--td-font-body-medium);
+  color: var(--td-text-color-primary);
+}
+.print-layer-meta input {
+  width: 52px;
+  padding: 2px 4px;
+  background: transparent;
+  color: inherit;
+  border-radius: var(--td-radius-default);
+  text-align: right;
+  border: 1px solid var(--td-border-level-2-color);
+  font: inherit;
+}
+.print-layer-meta input:focus {
+  outline: 1px solid var(--td-brand-color);
+}
+.print-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.print-kind i {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+}
+.print-kind .t-switch {
+  margin-left: auto;
+}
+.print-editor .print-issue,
+.print-editor .print-orientation,
+.print-job {
+  display: grid;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 8px;
+  border: 0;
+  background: var(--td-bg-color-secondarycontainer);
+  border-radius: var(--td-radius-default);
+  cursor: pointer;
+}
+.print-editor .print-issue[data-level='error'] {
+  color: var(--td-error-color);
+}
+.print-editor :is(.print-issue, .print-orientation):hover {
+  background: var(--td-bg-color-container-hover);
+}
+.print-editor :is(.print-issue, .print-orientation)[aria-pressed='true'] {
+  background: var(--td-brand-color-light);
+  color: var(--td-brand-color);
+}
+.print-editor .print-orientation:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.print-job {
+  cursor: auto;
+}
+.print-editor .fea-section .t-input-number {
+  width: 100%;
+}
+.print-editor .fea-viewport .review-marker {
+  position: absolute;
+  z-index: 2;
+}
+@container (height < 460px) {
+  .print-editor .print-scrub {
+    top: 176px;
+    right: 36px;
+    gap: 2px;
+    bottom: 8px;
+  }
+}

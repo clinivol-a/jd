@@ -355,7 +355,7 @@ const tryMask=async(id,apply=false)=>{
   await point(plane,.045,.5)
  }
  await clickText('计算预览',work)
- await work.locator('[role=status]').filter({hasText:'三角面'}).first().waitFor()
+ await loc('.t-dialog:visible .t-dialog__footer .t-button--theme-primary:not(.t-is-disabled)').waitFor()
  console.log(id,await work.locator('[role=status]').allTextContents())
  await shot(id)
  await clickText(apply?'应用蒙版':'取消',loc('.t-dialog:visible'))

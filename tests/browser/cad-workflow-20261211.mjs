@@ -35,7 +35,7 @@ try{
  for(const t of['light','dark'])for(const width of[1366,1440,1920]){
   await theme(t);await p.setViewportSize({width,height:width===1366?768:1000});await p.mouse.move(width/2,750).catch(()=>{})
   const m=await p.locator('.cad-inspector-empty').evaluate(el=>{const c=el.parentElement.getBoundingClientRect(),i=el.querySelector('.t-empty__image').getBoundingClientRect();return{offset:i.top-c.top,center:i.x+i.width/2-c.x-c.width/2,text:el.textContent}})
-  proof.empty.push({theme:t,width,...m});h.check(t+' '+width+' Empty uses standard illustration at120px and centered',Math.abs(m.offset-120)<1&&Math.abs(m.center)<1&&m.text==='选择对象以查看属性')
+  proof.empty.push({theme:t,width,...m});h.check(t+' '+width+' Empty uses standard illustration at120px and centered',Math.abs(m.offset-120)<1&&Math.abs(m.center)<1&&m.text==='请选择对象查看属性')
  }
  await theme('light');await p.setViewportSize({width:1440,height:1000});await shot('empty-light');await sourceSelected();await menu('视图',/^等轴测$/);await menu('视图','适配全部可见模型')
  await menu('选区',/^涂选$/);const b=await p.locator('.cad-webgl-host canvas').boundingBox();await p.mouse.move(b.x+b.width*.49,b.y+b.height*.5);await p.mouse.down();await p.mouse.move(b.x+b.width*.55,b.y+b.height*.54,{steps:8});await p.mouse.up();await p.getByRole('button',{name:'保存选区',exact:true}).click();const before=await saved();h.check('local STL and real surface region load normally',before.regions[0].faces.length>0)

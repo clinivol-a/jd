@@ -1,3 +1,5 @@
+import {getExecution,executionCommand,savePrinter} from '../unified/printExecution.mjs';
+import {printProject,printFile,printSave,printRun,printSubmit,printCancel,printDevice} from '../unified/print.mjs';
 import {localFea} from '../unified/feaLocal.mjs';
 import {feaProject,feaFile,feaStatus,feaCase,feaSave,feaRun,feaCancel} from '../unified/fea.mjs';
 import {reviewCollaboration,reviewCommentCommand} from '../unified/reviewCollaboration.mjs';
@@ -39,8 +41,8 @@ export function adminHandler(auth,admin,{origin}) {
     const imagingSource=req.method==='GET'&&['imaging','imaging-plane','imaging-volume-preview'].includes(action)
       ?reconstructionService(admin.shared,actor,url.searchParams.get('orderId')):admin.shared;
     if(await imagingHttp(imagingSource,imagingSource===admin.shared?fileActor:actor,action,req,res,url))return;
-    if(req.method==='POST'&&(action==='fea-save'||action==='fea-case'||action.startsWith('fea-local-')))req.setEncoding?.('utf8');
-    if(req.method==='POST'){let raw='',size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);raw+=chunk;if(size>(action==='fea-local-import'?134:action==='fea-local-save'?32:['doctor-upload','order-upload','result-upload','cad-submit'].includes(action)?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
+    if(req.method==='POST'&&(action.startsWith('print-')||action.startsWith('fea-')||action==='project-name-command'))req.setEncoding?.('utf8');
+    if(req.method==='POST'){let raw='',size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);raw+=chunk;if(size>(action==='fea-local-import'?134:action==='fea-local-save'?32:['doctor-upload','order-upload','result-upload','cad-submit','reconstruction-mask'].includes(action)?29:2)*1024*1024)throw new AdminFailure('请求内容过大。',413)}try{body=JSON.parse(raw)}catch{throw new AdminFailure('请求格式不正确。')}}
     let result;
     const workspace=()=>reconstructionService(admin.shared,actor,req.method==='GET'?url.searchParams.get('taskId'):body.taskId);
     const authentication={authenticationEventId:auth.audit.filter(e=>e.accountId===actor.id&&e.deviceId===auth.device(token).id&&['login','scan-confirmed'].includes(e.type)).at(-1)?.id||null,sessionReference:createHash('sha256').update(token).digest('hex')};
@@ -51,6 +53,8 @@ export function adminHandler(auth,admin,{origin}) {
     else if(req.method==='GET'&&action==='directory')result={...admin.institutions.salesSnapshot(actor),projectNames:admin.projectNames.list(actor).items};
     else if(req.method==='GET'&&action==='project-names')result=admin.projectNames.list(actor);
     else if(req.method==='POST'&&action==='project-name-command')result=admin.projectNames.command(actor,body);
+    else if(req.method==='GET'&&action==='fea-materials')result=admin.projectNames.listMaterials(actor);
+    else if(req.method==='POST'&&action==='fea-material-command')result=admin.projectNames.materialCommand(actor,body);
     else if(req.method==='POST'&&action==='doctor-upload')result=admin.institutions.upload(actor,body);
     else if(req.method==='GET'&&action==='doctor-file'){const file=admin.institutions.file(actor,url.searchParams.get('id'));const rendered=await renderDoctorPreview(file.bytes,file.type,Number(url.searchParams.get('page')||1));res.setHeader('X-Preview-Pages',String(rendered.pages));res.setHeader('Content-Type','image/png');res.setHeader('X-Content-Type-Options','nosniff');res.end(rendered.bytes);return;}
     else if(req.method==='POST'&&action==='doctor-save')result=admin.institutions.saveDoctor(actor,body);
@@ -61,7 +65,13 @@ export function adminHandler(auth,admin,{origin}) {
     else if(req.method==='GET'&&action==='reconstruction-status')result=reconstructionStatus(workspace(),actor,url.searchParams.get('taskId'),url.searchParams.get('seriesId'));
     else if(req.method==='POST'&&action==='reconstruction-annotations')result=saveReconstructionAnnotations(workspace(),actor,body);
     else if(req.method==='POST'&&action==='reconstruction-derive')result=await deriveImages(workspace(),actor,body);
-    else if(req.method==='POST'&&action==='reconstruction-mask')result=await reconstructionMask(workspace(),actor,body);
+    else if(req.method==='POST'&&action==='reconstruction-mask'){
+     const controller=new AbortController()
+     const cancel=()=>controller.abort()
+     if(body.mode==='preview')res.once('close',cancel)
+     try{result=await reconstructionMask(workspace(),actor,body,controller.signal)}
+     finally{res.off('close',cancel)}
+    }
     else if(req.method==='POST'&&action==='reconstruction-generate')result=generateReconstruction(workspace(),actor,body);
     else if(req.method==='GET'&&action==='task-input-preview')result=taskInputPreview(admin.shared,actor,url.searchParams.get('taskId'));
     else if(action.startsWith('fea-local-')&&action!=='fea-local-file'){
@@ -69,11 +79,20 @@ export function adminHandler(auth,admin,{origin}) {
       // The workspace requests geometry once, on open or refresh.
       result=action==='fea-local-import'?{taskId:project.taskId}:project;
     }
+    else if(req.method==='GET'&&action==='print-execution')result=getExecution(admin.shared,actor,url.searchParams.get('taskId'));
+    else if(req.method==='POST'&&action==='print-printer')result=savePrinter(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='print-execution')result=await executionCommand(admin.shared,actor,body);
+    else if(req.method==='GET'&&action==='print-project')result=printProject(admin.shared,actor,Object.fromEntries(url.searchParams));
+    else if(req.method==='POST'&&action==='print-save')result=printSave(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='print-run')result=printRun(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='print-submit')result=printSubmit(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='print-cancel')result=printCancel(admin.shared,actor,body);
+    else if(req.method==='POST'&&action==='print-device')result=printDevice(admin.shared,actor,body);
     else if(req.method==='GET'&&action==='fea-project')result=feaProject(admin.shared,actor,Object.fromEntries(url.searchParams));
     else if(req.method==='GET'&&action==='fea-status')result=feaStatus(admin.shared,actor,Object.fromEntries(url.searchParams));
-    else if(req.method==='GET'&&(action==='fea-file'||action==='fea-local-file')){
+    else if(req.method==='GET'&&(action==='fea-file'||action==='fea-local-file'||action==='print-file')){
       const query=Object.fromEntries(url.searchParams);
-      const file=action==='fea-local-file'?localFea(admin.shared,actor,req.method,action,query):feaFile(admin.shared,actor,query);
+      const file=action==='print-file'?printFile(admin.shared,actor,query):action==='fea-local-file'?localFea(admin.shared,actor,req.method,action,query):feaFile(admin.shared,actor,query);
       res.setHeader('Content-Type',file.type);
       res.setHeader('X-Content-Type-Options','nosniff');
       res.setHeader('Content-Disposition',(file.type==='application/pdf'?'inline':'attachment')+"; filename*=UTF-8''"+encodeURIComponent(file.file.name));

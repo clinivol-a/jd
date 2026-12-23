@@ -111,8 +111,6 @@ html[data-theme="dark"] .cad-editor { --cad-viewport-bg: #24292d; --cad-viewport
 .cad-loading-spinner { width: 30px; height: 30px; border: 2px solid #e6eeea; border-top-color: #0d7a5d; border-radius: var(--cv-radius-circle); animation: cad-spin 1s linear infinite; }
 @keyframes cad-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cad-loading-spinner { animation-duration: 3s; } }
-.cad-inspector-handle { position: absolute; right: 0; top: 50%; width: 23px; height: 44px; display: grid; place-items: center; color: var(--cad-control-fg); background: var(--cad-control-bg); border: 1px solid var(--cad-control-border); border-radius: var(--cv-radius-default) 0 0 var(--cv-radius-default); }
-.cad-tree-handle { left: 0; right: auto; border-radius: 0 var(--cv-radius-default) var(--cv-radius-default) 0; }
 .cad-profile-action.t-button { margin-top: 4px; padding-inline: 0; }
 .cad-property-group { margin: 0; padding: 0; border-bottom: 1px solid var(--td-border-level-1-color); }
 .cad-property-group > summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; cursor: pointer; list-style: none; font-weight: 500; }

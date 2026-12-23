@@ -1,31 +1,37 @@
-# CliniVol A V3.8 开发入门 · 2026 年 12 月 16 日
+# CliniVol A V3.8 开发入门 · 2026 年 12 月 23 日
 
-**本次交付**　`codex/developer-handoff-20261216` 的固定标签为 `dev-handoff-v3.8-20261216`。第一次接手请先查[项目进度与交付边界](docs/PROJECT_STATUS.md)、[设计规范总目录](design-system/README.md)和[本次变更与验收清单](docs/HANDOFF_20261216_CHANGES.md)。已有 R3 代码可直接[查看差异](https://github.com/clinivol-a/jd/compare/dev-handoff-v3.8-20261214-r3...dev-handoff-v3.8-20261216)。
+本次交付分支为 `codex/developer-handoff-20261223`。请先看[项目进度与交付边界](docs/PROJECT_STATUS.md)、[设计规范总目录](design-system/README.md)和[本次变更与复测清单](docs/HANDOFF_20261223_CHANGES.md)。
+
+使用开发 ZIP 时，直接进入解压目录，从「启动前端和本地服务」开始。完整提交历史及历次已入库附件以 Git 的固定标签为准。
 
 ## 获取并核对源码
 
 ```sh
-git clone --branch dev-handoff-v3.8-20261216 https://github.com/clinivol-a/jd.git
+git clone --branch dev-handoff-v3.8-20261223 https://github.com/clinivol-a/jd.git
 cd jd
 git rev-parse HEAD
-git rev-parse 'dev-handoff-v3.8-20261216^{commit}'
+git rev-parse 'dev-handoff-v3.8-20261223^{commit}'
 ```
 
-两个提交号应相同。按标签克隆后处于分离头指针状态，修改前先创建自己的分支。已有仓库可先执行 `git fetch origin --tags`，保存本地工作后用 `git switch -c my-dev-1216 dev-handoff-v3.8-20261216` 建立开发分支。
+两个提交号应相同。按标签克隆后处于分离头指针状态，修改前先创建自己的分支。已有仓库可先执行 `git fetch origin --tags`，保存本地工作后用 `git switch -c my-dev-1223 dev-handoff-v3.8-20261223` 建立开发分支。
 
 ## 启动前端和本地服务
 
-建议使用 Node.js 24、pnpm 11.25.0 和 Python 3.12。影像与有限元依赖安装在不同虚拟环境。升级 R3 工作副本也请补装有限元环境。系统依赖和中文报告字体见[有限元运行说明](docs/fea-20261214.md)。
+建议使用 Node.js 24、pnpm 11.25.0 和 Python 3.12。影像、有限元和打印使用独立环境。已有 12 月 16 日环境的开发者请补装打印依赖。按[打印引擎说明](docs/print-engine-20261217.md)准备 PrusaSlicer 2.9.8，未自动识别时用 `CV_PRUSA_SLICER` 指定 CLI。系统依赖和中文报告字体见[有限元运行说明](docs/fea-20261214.md)。
 
 ```sh
 pnpm install --frozen-lockfile
 CV_IMAGING_BASE_PYTHON=python3.12 pnpm imaging:setup
 CV_FEA_BASE_PYTHON=python3.12 pnpm fea:setup
-node scripts/check-design-docs.mjs
+CV_PRINT_BASE_PYTHON=python3.12 pnpm print:setup
 CV_DEV_PORT=5278 CV_AUTH_PORT=5279 pnpm admin:dev
 ```
 
-打开[本地工作台](http://127.0.0.1:5278/)。`pnpm dev` 仅启动前端。首次运行使用本机新建的运行数据，账号初始化见[安装与完整启动](docs/HANDOFF_20261208_DEVELOPMENT.md#安装与完整启动)，端口和 Python 版本沿用上方配置。请勿提交本地凭据、会话、业务库或影像。规范链接检查依赖 Git 索引。
+打开[本地工作台](http://127.0.0.1:5278/)。`pnpm dev` 仅启动前端。首次运行使用本机新建的运行数据，账号初始化见[安装与完整启动](docs/HANDOFF_20261208_DEVELOPMENT.md#安装与完整启动)，端口和 Python 版本沿用上方配置。请勿提交本地凭据、会话、业务库或影像。在 Git 工作副本中另运行 `node scripts/check-design-docs.mjs` 核对文档链接。
+
+本地预训练模型按需安装。基础影像环境就绪后执行 `pnpm run imaging:organs` 或 `pnpm run imaging:feet`，重启服务，按[分割模型说明](docs/RECONSTRUCTION_LOCAL_MODELS.md)核对设备、权重和输入限制。
+
+设计师点击「开始设计」后选择已确认的影像序列，从「对象管理 → 蒙版 → ＋」开始，或使用「重建 → 快速重建」。
 
 ## 首次联调与上线核对
 
@@ -39,9 +45,9 @@ CV_DEV_PORT=5278 CV_AUTH_PORT=5279 pnpm admin:dev
 
 验收时使用生产构建，确认各角色均不显示上述测试入口。有限元开发环境支持[独立载入 STL](design-system/fea-workspace-20261214.md#本地载入模型)。详见[正式版验收要求](docs/tree-interactions-20261211/DEVELOPER_HANDOFF.md)。
 
-三维重建「文件」菜单的新建影像工程与影像序列标题栏的本地测试入口分别验收。正式环境须关闭本地试算和模拟提交。打印专业操作待设计。
+三维重建影像序列标题栏现有「打开工程」入口，上线前需单独核对访问范围并隐藏测试用途入口。文件菜单的独立工程读写应分开验收。正式环境须关闭本地试算和模拟提交。打印任务需具备打印专业权限、本人任务分配和上游批准成果。审核通过后，另需管理员在「机构与成员 → 成员管理 → 编辑 → 功能权限」开启「打印执行」才可创建任务。普通本地服务没有模拟打印机，登记设备后仍会显示未连接。
 
-现有的 `scripts/check-design-system.mjs` 会在登录页 `src/auth/AuthPages.tsx` 的图标适配检查处停止。该问题在上次交付时已存在，与上方的规范文档链接检查相互独立。
+现有的 `scripts/check-design-system.mjs` 在三维重建工具栏旧清单检查处停止，清单尚未覆盖「快速重建」。该检查与规范文档链接检查相互独立。
 
 ## 历史版本
 

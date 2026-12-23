@@ -1,0 +1,18 @@
+.bench-layer-menu {
+  outline: none;
+}
+.bench-layer-menu .t-dropdown__menu {
+  overscroll-behavior: contain;
+}
+.bench-layer-menu .t-dropdown__item {
+  min-height: var(--td-comp-size-s);
+  padding: var(--td-comp-paddingTB-xs) var(--td-comp-paddingLR-m);
+}
+.bench-layer-menu .t-dropdown__item [role="menuitem"] {
+  display: block;
+  outline: none;
+}
+.bench-layer-menu .t-dropdown__item:has(:focus-visible) {
+  outline: 1px solid var(--td-brand-color-focus);
+  outline-offset: -1px;
+}

@@ -4,6 +4,7 @@ import {patientDisplayName} from './patientDisplay'
 import { localDay, parseTimestamp, timestamp, formatAuditTime, formatDynamicTime, formatDateTime } from '../dateTime'
 export { formatDate } from '../dateTime'
 import type { Task, TaskStatus, TaskType, FlowEvent, Notice } from '../App'
+import { printTaskAction } from '../business/printProgress'
 export const CURRENT_ENGINEER = 'CV-DS-028'
 export const stages: TaskType[] = ['三维重建','CAD 设计','有限元分析','3D 打印']
 export const statuses: TaskStatus[] = ['未开始','进行中','待审核','审核退回','已完成']
@@ -66,7 +67,9 @@ export function projectsFor(tasks:Task[],events:FlowEvent[],now=new Date()):Proj
   }).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||a.id.localeCompare(b.id))
 }
 export const inRange=(createdAt:string,range:DateRange)=> (!range[0]||createdAt>=range[0])&&(!range[1]||createdAt.slice(0,10)<=range[1])
-export const statusMatches=(task:Task,status:Filters['status'])=>status==='全部'||status==='待处理'?(status==='全部'||task.status==='进行中'||task.status==='审核退回'):task.status===status
+export const isActionableTask=(task:Task)=>task.status==='进行中'||task.status==='审核退回'||
+  (task.status==='未开始'&&!!task.sharedBusiness&&canEnter(task,[]))
+export const statusMatches=(task:Task,status:Filters['status'])=>status==='全部'||(status==='待处理'?isActionableTask(task):task.status===status)
 export function projectProgress(project:Project):string {
  const sharedStatus=project.tasks.find(t=>t.sharedBusiness)?.projectStatus;if(sharedStatus&&!project.tasks.some(t=>t.status===sharedStatus))return sharedStatus==='已完成'?'全部专业任务已完成':sharedStatus
   if(project.tasks.every(t=>t.status==='已完成'))return '全部专业任务已完成'
@@ -122,13 +125,18 @@ export function projectNoticeFields(notice:Notice,projects:Project[],events:Flow
 }
 export function sortedNotices(notices:Notice[],events:FlowEvent[] = []) {return [...notices].sort((a,b)=>(parseTimestamp(noticeTimestamp(b,events))?.getTime()??-Infinity)-(parseTimestamp(noticeTimestamp(a,events))?.getTime()??-Infinity)||b.id-a.id)}
 export function canEnter(task:Task,tasks:Task[]) {
-  if(task.sharedBusiness)return !!task.accessible&&(task.status!=='未开始'||task.orderAssignmentReady!==false)&&taskUpstreamReady(task,tasks)
+  if(task.sharedBusiness)return !!task.accessible&&(task.status==='待审核'||task.status==='已完成'||!!task.assigneeId&&task.taskAvailable!==false&&taskUpstreamReady(task,tasks))
   if(task.status==='未开始')return false
   if(['已完成','待审核'].includes(task.status))return true
   if(!owns(task))return false
   return taskUpstreamReady(task,tasks)
 }
-export function taskAction(task:Task){return task.status==='已完成'?'查看成果':task.status==='待审核'?'查看提交成果':task.status==='审核退回'?'查看意见并修改':task.sharedBusiness&&task.taskType==='有限元分析'?(task.workOpenedAt?'继续分析':'开始分析'):'继续设计'}
+export function taskAction(task:Task){
+  if(task.status==='已完成')return printTaskAction(task)?.label??'查看成果'
+  if(task.status==='待审核')return '查看成果'
+  if(task.status==='未开始')return taskUpstreamReady(task)?'开始设计':'等待上游完成'
+  return '继续设计'
+}
 export function projectEvents(project:Project,events:FlowEvent[]) {
  const stored=events.filter(e=>e.orderNo===project.id)
  const mock=project.dataOrigin==='demo'&&project.tasks.some(t=>t.catalogDemo)?demoFlowEvents(project):[]

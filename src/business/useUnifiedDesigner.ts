@@ -16,7 +16,28 @@ export function useUnifiedDesigner(accountId: string, setTasks: Dispatch<SetStat
         if(!mounted.current||version!==requestSeq.current)return result;
         failureShown.current=false;
         setCatalogMode(result.catalogMode ?? 'mixed')
-        if(result.catalogMode==='linked-only'){if(setNotices)setNotices(current=>{const next=result.events.filter(e=>e.taskId&&['assigned','review-submit','review-pass','review-return','review-comment-added','review-comment-replied','review-comment-modified','review-comment-resolve'].includes(e.type)).map(e=>{const id=Array.from(e.id).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0),old=current.find(n=>n.eventId===e.id);return {id,title:e.name,detail:e.description||result.tasks.find(t=>t.id===e.taskId)?.title||'',time:e.at,createdAt:e.at,eventId:e.id,projectId:e.orderNo,taskId:e.taskId,tone:e.type==='review-return'?'warning':e.type==='review-pass'?'success':'info',unread:old?.unread??true,dismissed:old?.dismissed} as Notice});return JSON.stringify(next)===JSON.stringify(current)?current:next;});}
+        setNotices?.(current => {
+            const local = result.catalogMode === 'linked-only' ? [] : current.filter(n => !n.sharedBusiness)
+            const previous = new Map(current.map(n => [n.eventId, n]))
+            const next: Notice[] = result.events.filter(e => e.taskId && [
+                'assigned','assignee-adjusted','assignment-and-plan-adjusted','task-unlocked',
+                'review-submit','review-pass','review-return','review-comment-added',
+                'review-comment-replied','review-comment-modified','review-comment-resolve',
+            ].includes(e.type)).map(e => {
+                const id = Array.from(e.id).reduce((n,c) => (n*31+c.charCodeAt(0))>>>0, 0)
+                const old = previous.get(e.id)
+                return {
+                    id, sharedBusiness: true, title: e.name,
+                    detail: e.description || result.tasks.find(t=>t.id===e.taskId)?.title || '',
+                    time: e.at, createdAt: e.at, eventId: e.id, projectId: e.orderNo, taskId: e.taskId,
+                    tone: e.type==='review-return'?'warning':e.type==='review-pass'?'success':'info',
+                    unread: old?.unread ?? true, dismissed: old?.dismissed,
+                }
+            })
+            const ids = new Set(next.map(n => n.eventId))
+            next.push(...local.filter(n => !n.eventId || !ids.has(n.eventId)))
+            return JSON.stringify(next)===JSON.stringify(current) ? current : next
+        })
         setTasks(current => { const next = [...(result.catalogMode==='linked-only'?[]:current.filter(t => !t.sharedBusiness)), ...result.tasks]; return JSON.stringify(current) === JSON.stringify(next) ? current : next; });
         setEvents(current => { const next = [...(result.catalogMode==='linked-only'?[]:current.filter(e => e.source !== 'isolated-shared')), ...result.events]; return JSON.stringify(current) === JSON.stringify(next) ? current : next; });
         if (result.catalogMode === 'linked-only') cacheLinkedDesigner(storage, result)

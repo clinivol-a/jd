@@ -9,6 +9,7 @@ import {visibleIndex} from './workingSeries.mjs'
 import {indexedPlane} from './planes.mjs';
 import {atomicJson,json,fail,assertUploadScope} from './storage.mjs';
 import {fixtureBytes} from '../../src/sales/orderFixtures.mjs';
+import {isImaging} from '../../src/sales/orderRules.mjs';
 import {doctorOrder} from '../doctor/access.mjs';
 const worker=fileURLToPath(new URL('./worker.py',import.meta.url));
 export class ImagingService{
@@ -17,10 +18,12 @@ export class ImagingService{
  }
  orderDirectory(orderId){return join(this.directory,createHash('sha256').update(orderId).digest('hex'));}
  sources(orderId){
-  const order=this.service.state.orders.find(o=>o.id===orderId),materials=(order?.materials||[]).filter(f=>f.category==='imaging'||/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(f.name));
+  const order=this.service.state.orders.find(o=>o.id===orderId),materials=(order?.materials||[]).filter(isImaging);
   const files=materials.flatMap(f=>{const row=this.service.state.files?.find(row=>row.id===f.id&&row.orderId===orderId);if(row)return [{...row,path:join(this.service.directory,'files',row.id+'.bin')}];
    if(f.storage==='demo-fixture'){const dir=join(this.directory,'fixtures');mkdirSync(dir,{recursive:true,mode:0o700});const path=join(dir,createHash('sha256').update(f.id).digest('hex'));if(!existsSync(path))writeFileSync(path,fixtureBytes(/\.(dcm|dicom)$/i.test(f.name)?3:0),{mode:0o600});return [{...f,orderId,path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}];}return [{...f,orderId,path:'',sha256:'unavailable'}];});
-  for(const row of this.service.state.files||[])if(row.orderId===orderId&&row.category==='imaging'&&!row.linked&&!row.superseded&&!files.some(f=>f.id===row.id))files.push({...row,path:join(this.service.directory,'files',row.id+'.bin')});
+  // Unlinked uploads only belong to the sales draft, never to a submitted order.
+  if(!order||['草稿','审核退回'].includes(order.status))
+   for(const row of this.service.state.files||[])if(row.orderId===orderId&&row.category==='imaging'&&!row.linked&&!row.superseded&&!files.some(f=>f.id===row.id))files.push({...row,path:join(this.service.directory,'files',row.id+'.bin')});
   return files.sort((a,b)=>a.id.localeCompare(b.id));
  }
  fingerprint(orderId,files=this.sources(orderId)){return 'IA-'+createHash('sha256').update(JSON.stringify(['2.0.0',orderId,files.map(f=>[f.id,f.sha256])])).digest('hex').slice(0,40);}
@@ -42,7 +45,6 @@ export class ImagingService{
   let result;
   try{
    if(!existsSync(this.python))throw Error('医学影像解析依赖尚未安装，请联系管理员配置解析服务。');
-   if(files.some(f=>!f.path||!existsSync(f.path)))throw Error('原文件尚未归档或不可读取，请重新上传。');
    atomicJson(join(directory,'request.json'),{orderId,attachments:files});
    const child=spawn(this.python,[worker,'index',join(directory,'request.json')],{stdio:['ignore','ignore','ignore']});this.child=child;
    const timer=setTimeout(()=>child.kill('SIGKILL'),15*60*1000);timer.unref();
@@ -57,8 +59,37 @@ export class ImagingService{
  }
  syncOrder(order){const ids=new Set(order.materials.map(f=>f.id));for(const f of this.service.state.files||[])if(f.orderId===order.id&&f.purpose==='order'){if(ids.has(f.id)){f.linked=true;f.superseded=false;}else if(f.linked)f.superseded=true;}this.schedule(order.id);}
  summary(order){const view=this.view(order.id,{schedule:false});return {assetId:view.id,status:view.status,usable:view.usable,stage:view.stage,error:view.error,completedAt:view.completedAt};}
- attach(order){const summary=this.summary(order);return {...order,imaging:summary,materials:(order.materials||[]).map(f=>f.category==='imaging'||/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(f.name)?{...f,imaging:summary}:f)};}
- guard(order){const view=this.view(order.id);if(view.status!=='completed')fail(view.status==='failed'?'医学影像解析失败，请核对解析详情并审核退回。':'医学影像尚未解析完成，暂不能审核受理。',409);if(!view.usable)fail('未识别到可用于三维重建的完整影像序列，请补充资料后再受理。',422);return view;}
+ attach(order){const summary=this.summary(order);return {...order,imaging:summary,materials:(order.materials||[]).map(f=>isImaging(f)?{...f,imaging:summary}:f)};}
+ guard(order){
+  const view=this.view(order.id);
+  if(['queued','processing'].includes(view.status))fail('医学影像尚未解析完成，暂不能审核受理。',409);
+  if(view.status!=='completed'||!view.usable)fail('暂无可用于三维重建的影像，请退回销售补充医学影像。',view.status==='failed'?409:422);
+  return view;
+ }
+ confirmSelection(order,actor,{imagingAssetId,selectedSeriesIds}){
+  const view=this.guard(order);
+  if(order.imagingSelection)fail('订单已经确认过影像，请刷新后查看。',409);
+  if(view.orderId!==order.id||imagingAssetId!==undefined&&imagingAssetId!==view.id)
+   fail('医学影像已更新，请刷新后重新确认。',409);
+  const available=new Map(view.series.filter(s=>s.usable).map(s=>[s.id,s]));
+  // Old clients can approve a single default. An explicitly empty choice never defaults.
+  const ids=selectedSeriesIds===undefined&&available.size===1?[...available.keys()]:selectedSeriesIds;
+  if(!Array.isArray(ids)||!ids.length)fail('请至少选择一组用于三维重建的医学影像。',422);
+  if(selectedSeriesIds!==undefined&&!imagingAssetId)fail('缺少医学影像版本，请刷新后重新选择。',409);
+  if(ids.length!==new Set(ids).size||ids.some(id=>!available.has(id)))fail('所选影像不存在、重复或不可用于重建。',422);
+  const sources=new Map(this.sources(order.id).map(f=>[f.id,f]));
+  const intact=(path,size)=>{try{return statSync(path).size===size;}catch{return false;}};
+  const series=ids.map(id=>{
+   const s=available.get(id);
+   if(!s.attachmentIds?.length||s.attachmentIds.some(a=>!sources.has(a)||!intact(sources.get(a).path,sources.get(a).size))||
+      !intact(join(this.orderDirectory(order.id),view.id,s.file),s.x*s.y*s.z*4))
+    fail('所选序列的原始文件或影像数据不完整，请核对后再受理。',409);
+   return {id,attachmentIds:[...s.attachmentIds]};
+  });
+  if(view.patientKeys?.length>1||new Set(ids.map(id=>available.get(id).patientKey).filter(Boolean)).size>1)
+   fail('包含不同患者的医学影像，不能混合用于重建。',422);
+  return {orderId:order.id,assetId:view.id,seriesIds:[...ids],series,confirmedAt:new Date(this.service.now()).toISOString(),confirmedBy:actor.id};
+ }
  scope(actor,orderId,{taskId}={}){
   this.service.reload();const order=this.service.state.orders.find(o=>o.id===orderId);if(!order){if(actor.role==='sales'&&this.service.state.files?.some(f=>f.orderId===orderId&&f.ownerId===actor.id)){this.service.sales(actor);return {id:orderId};}fail('订单不存在。',404);}
   if(actor.role==='designer'){this.service.actor(actor,'designer','projects:own');const task=this.service.state.tasks.find(t=>t.orderId===orderId&&t.assignee===actor.id&&(!taskId||t.id===taskId));if(!task)fail('无此订单影像访问权限。',403);const pinned=task.imagingAssetId||order.imagingAssetId;if(pinned&&pinned!==this.fingerprint(orderId))fail('任务源影像引用与受理版本不一致，请联系负责组长核对。',409);}

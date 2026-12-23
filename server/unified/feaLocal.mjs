@@ -2,9 +2,9 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { busy, compute, currentJob, stop } from '../fea/compute.mjs'
 import { assertTaskDesignAccess } from './designAccess.mjs'
-import { activeJob, fail, invalidateFea } from './feaArchive.mjs'
+import { activeJob, fail, invalidateFea, sameFeaInputs } from './feaArchive.mjs'
 import {
-  archiveFeaOutput, beginFeaJob, buildFeaInput, changeFeaCase, feaCases, newFeaProject, validatedFeaConfig,
+  archiveFeaOutput, beginFeaJob, buildFeaInput, changeFeaCase, feaCases, feaMaterials, newFeaProject, reportFields, validatedFeaConfig,
 } from './fea.mjs'
 import { analysisLimits } from '../fea/limits.mjs'
 import { stlModel } from './files.mjs'
@@ -86,9 +86,14 @@ export function localFea(service, actor, method, action, body) {
     const { data, otherCases, ...fields } = p
     return {
       ...fields,
+      // Keep compact comparison data in this session only. Local files contain
+      // just the current result, so the history download UI must stay hidden.
+      history: [],
       cases: feaCases(p),
       canDeleteCase: true,
       objects: [object],
+      materialOptions: feaMaterials(service),
+      reportFields: reportFields(p, r?.meta),
       mesh: r?.mesh,
       solution: r?.solution,
       solveLogs: r?.solution ? r.job.logs : undefined,
@@ -139,18 +144,19 @@ export function localFea(service, actor, method, action, body) {
     return project()
   }
   if (action === 'fea-local-save') {
-    const config = validatedFeaConfig(body.config, object, p)
+    const config = validatedFeaConfig(body.config, object, p, feaMaterials(service))
     if (JSON.stringify(p.config) === JSON.stringify(config)) return project()
     if (!p.check?.valid && (config.material || config.loads.length || config.supports.length))
       fail(p.check?.message || '请先完成所选实体的几何检查。', 422)
     if (p.config.size !== config.size) delete p.mesh
-    invalidateFea(p)
+    if (sameFeaInputs(p.config, config)) delete p.report
+    else invalidateFea(p)
     p.config = config
     delete p.job
   } else {
     if (busy()) fail('计算队列已满，请稍后重试。', 429)
     const meta = { local: true, businessNo: '本地测试', designer: actor.name, taskId, caseId: p.caseId }
-    const input = buildFeaInput(p, object, meta, body.action, read)
+    const input = buildFeaInput(p, object, meta, body.action, read, body.reportText)
     beginFeaJob(p, body.action)
     compute(p.job, input, (result, out) => {
       if (!store.has(taskId) || p.job?.id !== result.id || !activeJob(p.job)) return
@@ -159,7 +165,6 @@ export function localFea(service, actor, method, action, body) {
           files.set(kind, bytes)
           return { fileId: randomUUID(), fileHash: createHash('sha256').update(bytes).digest('hex') }
         })
-        p.history = []
       }
       p.job = result
       changed(session)

@@ -32,5 +32,24 @@
 .source-filter-fields { display:grid; gap:16px; }
 .source-filter-fields > div { display:grid; gap:8px; }
 .source-filter-fields > span { color:var(--td-text-color-secondary); }
-.source-filter-actions { display:flex; align-items:center; gap:8px; }
-.source-filter-actions > :first-child { margin-right:auto; }
+
+.source-imaging-views .view-grid:not(.view-grid-focused)[data-layout="1"]{
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+}
+.view-grid:not(.view-grid-focused)[data-layout="1"]>.view-3{display:none}
+.source-imaging-views .view-grid:not(.view-grid-focused)[data-layout="2"]{
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:36% 1fr;
+}
+.view-grid:not(.view-grid-focused)[data-layout="2"]>.view-3{grid-column:1/-1}
+.source-imaging-views .view-grid:not(.view-grid-focused)[data-layout="3"]{
+  grid-template-columns:36% 1fr;grid-template-rows:repeat(3,minmax(0,1fr));
+}
+.view-grid:not(.view-grid-focused)[data-layout="3"]>.view-3{grid-column:2;grid-row:1/-1}
+.source-imaging-views .medical-view{container-type:size}
+@container (max-height: 245px) or (max-width: 290px){
+  .source-imaging-views .view-info{font-size:11px;line-height:14px;bottom:34px;pointer-events:none}
+  .source-slice-controls{inset:auto 8px 0;gap:4px}
+  .source-slice-controls>span{min-width:48px;font-size:12px}
+}
+.enhancement-slider{display:grid;grid-template-columns:52px 1fr 50px;align-items:center;gap:12px}
+.enhancement-slider output{text-align:right;font-variant-numeric:tabular-nums}

@@ -1,7 +1,7 @@
 export type SourceVolume = {
   remote?:{orderId:string;taskId?:string;assetId:string;seriesId:string};previewShape?:number[];
   x:number; y:number; z:number; values:Float32Array; invert:boolean; format:string; modality:string;
-  spacing:number[]; orientation:number[]; position:number[]; thickness?:number; studyId?:string;
+  affine?:number[][]; spacing:number[]; orientation:number[]; position:number[]; thickness?:number; studyId?:string;
   seriesId?:string; instanceId?:string; description?:string; studyDate?:string; windowCenter?:number; windowWidth?:number;
 };
 export function decodeDicom(buffer:ArrayBuffer):SourceVolume;

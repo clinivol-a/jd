@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { localTestToolsEnabled } from '../professional/localTestTools'
 import { unifiedRequest } from '../business/unifiedClient'
+import { usePreparedInputs } from '../business/prepareDesign'
 import type { ResultRef } from '../business/SharedResultPreview'
 import type { Task } from '../App'
-import type { CaseAction, Config, FeaJob, Project, JobAction, LocalSession } from './types'
+import type { CaseAction, Config, FeaJob, Project, JobAction, LocalSession, ReportFields } from './types'
 
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : '无法连接计算服务，请重试。')
 export const running = (job?: FeaJob | null) => job?.status === 'preparing' || job?.status === 'running'
@@ -30,6 +31,7 @@ export function fileUrl(
 export function useFeaProject(task: Task | undefined, result?: ResultRef, local?: LocalSession, keepWorking = false) {
   const localId = local?.taskId
   const taskId = localId || task?.id || ''
+  const prepared = usePreparedInputs(localId ? undefined : task?.id)?.fea
   const api = prefix(!!localId)
   const query = new URLSearchParams({
     taskId,
@@ -55,12 +57,15 @@ export function useFeaProject(task: Task | undefined, result?: ResultRef, local?
     setError('')
     setConnection('')
     if (!result) setArchive(undefined)
+    const workingQuery = new URLSearchParams({ taskId }).toString()
     const fetchProject = (params: string) =>
-      unifiedRequest<Project>(api + 'project?' + params, undefined, { signal: controller.signal })
+      prepared && !retry && params === workingQuery
+        ? Promise.resolve(prepared)
+        : unifiedRequest<Project>(api + 'project?' + params, undefined, { signal: controller.signal })
     // A notification can open a review before the initial working request finishes.
     const needsWorking = keepWorking && result && !working && task && ['进行中', '审核退回'].includes(task.status)
     const ready = needsWorking
-      ? fetchProject(new URLSearchParams({ taskId }).toString()).then((p) => {
+      ? fetchProject(workingQuery).then((p) => {
           if (token === generation.current) setProject(p)
         })
       : Promise.resolve()
@@ -68,7 +73,10 @@ export function useFeaProject(task: Task | undefined, result?: ResultRef, local?
       .then((p) => {
         if (token !== generation.current) return
         if (result) setArchive({ result, project: p })
-        else setProject((prev) => prev?.revision === p.revision && prev.job?.status === p.job?.status ? prev : p)
+        else setProject((prev) =>
+          prev?.revision === p.revision && prev.job?.status === p.job?.status &&
+          JSON.stringify(prev.materialOptions) === JSON.stringify(p.materialOptions) ? prev : p,
+        )
       })
       .catch((e) => {
         if (token === generation.current)
@@ -95,6 +103,10 @@ export function useFeaProject(task: Task | undefined, result?: ResultRef, local?
         if (next?.id !== job?.id || !running(next)) {
           const latest = await unifiedRequest<Project>(api + 'project?' + query)
           if (disposed) return
+          if (project && latest.job?.id === job?.id && latest.job?.action === 'report' && latest.job.status === 'completed' &&
+            (project.config.purpose !== latest.config.purpose || project.config.notes !== latest.config.notes)) {
+            history.current = { prev: [...history.current.prev.slice(-29), project.config], next: [] }
+          }
           setProject(latest)
           if (!running(latest.job)) return
         } else setProject((p) => (p?.job?.id === next?.id ? { ...p!, job: next } : p))
@@ -212,6 +224,7 @@ export function useFeaProject(task: Task | undefined, result?: ResultRef, local?
     undo: writable && prev ? () => save(prev, 'undo') : undefined,
     redo: writable && next ? () => save(next, 'redo') : undefined,
     run: (action: JobAction) => mutate('run', { action }),
+    updateReport: (reportText: Partial<ReportFields>) => mutate('run', { action: 'report', reportText }),
     changeCase: (action: CaseAction) => mutate('case', action),
     cancel: () => mutate('cancel', { jobId: job?.id }),
   }

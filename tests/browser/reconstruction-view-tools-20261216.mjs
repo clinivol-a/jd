@@ -9,11 +9,21 @@ const bundle=await build({
 import {createRoot} from 'react-dom/client'
 import {AuthContext} from './src/auth/AuthContext'
 import {SourceImagingViews} from './src/reconstruction/SourceImagingViews'
+import {referencePlanes} from './src/reconstruction/benchScene'
+import {Scene,Vector3} from 'three'
 import 'tdesign-react/es/style/index.css'
 import './src/index.css'
 
 const root=createRoot(document.getElementById('app'))
 const volume={x:36,y:24,z:12,windowCenter:80,windowWidth:160,orientation:[1,0,0,0,1,0],format:'DICOM',spacing:[1,1,2],values:Float32Array.from({length:36*24*12},(_,i)=>(i*61)%170)}
+// Reflected and permuted voxel axes with an offset model origin.
+const frameTest=new Scene()
+const planes=referencePlanes({...volume,affine:[[0,-2,0,100],[1,0,0,60],[0,0,-3,90],[0,0,0,1]]},frameTest,new Vector3(2,4,6))
+planes.update([3,5,7])
+frameTest.updateMatrixWorld(true)
+window.planeCentres=frameTest.children[0].children.map(node=>node.getWorldPosition(new Vector3()).toArray())
+planes.dispose()
+window.frameReleased=frameTest.children.length===0
 const item={id:'a',name:'s',usable:true,volume}
 const model={fileId:'stl1',key:'1'}
 const generation={model}
@@ -56,6 +66,8 @@ try{
   await p.locator('.cv-viewcube').waitFor()
   await p.waitForTimeout(300)
   assert.deepEqual((await state()).slices,[6,12,18])
+  assert.deepEqual(await p.evaluate(()=>window.planeCentres),[[-79,-71,67.5],[-92,-81.5,67.5],[-79,-81.5,75]])
+  assert(await p.evaluate(()=>window.frameReleased))
   const original=await hash(model)
   await send('triangles')
   const edges=await hash(model)
@@ -78,6 +90,9 @@ try{
   assert.equal(await hash(model),beforeHide)
   await send('navigation')
   assert.equal(await p.locator('.cv-viewcube').count(),1)
+  assert.equal((await state()).linked,true)
+  await send('link')
+  assert.equal((await state()).linked,false)
   await send('link')
   const rect=await p.locator(axial).boundingBox()
 
@@ -106,9 +121,9 @@ try{
   const smoothed=await hash(axial)
   console.log({original,edges,original2D,smoothed})
   assert.notEqual(smoothed,original2D)
-  await p.getByText('预览显示效果').click()
+  await p.getByText('实时预览').click()
   assert.equal(await hash(axial),original2D)
-  await p.getByText('预览显示效果').click()
+  await p.getByText('实时预览').click()
   await p.getByText('5 × 5').click()
   await p.getByRole('button',{name:'应用',exact:true}).click()
   await p.waitForTimeout(200)
@@ -139,7 +154,7 @@ try{
   await p.evaluate(()=>window.send(undefined,'volume'))
   await p.locator('.source-volume-preview .cv-viewcube').waitFor()
   await p.waitForTimeout(300)
-  await send('link',undefined,'volume')
+  assert.equal((await state()).linked,true)
   const coronal=await p.locator('.view-1 canvas').boundingBox()
   await p.mouse.click(coronal.x+coronal.width*.23,coronal.y+coronal.height*.1)
   await p.waitForTimeout(180)

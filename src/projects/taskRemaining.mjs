@@ -19,8 +19,8 @@ export function taskRemaining(task,now=Date.now(),tasks=[]){
  if(task.status==='待审核')return {text:'等待审核',tone:'default',remaining:null};
  // Do not suppress a real deadline for work already started or returned.
  if(task.status==='未开始'){
-  if(task.orderAssignmentReady===false)return {text:'等待分配',tone:'default',remaining:null};
   if(!taskUpstreamReady(task,tasks))return {text:'等待上游',tone:'default',remaining:null};
+  return {text:task.deadline?'未开始':'待排期',tone:'default',remaining:null};
  }
  const due=taskDeadline(task.deadline),remaining=due-now;if(!Number.isFinite(remaining))return {text:'-',tone:'default',remaining:null};
  const hours=Math.floor(Math.abs(remaining)/hour),days=Math.floor(hours/24),rest=hours%24;

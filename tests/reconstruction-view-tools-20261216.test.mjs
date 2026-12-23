@@ -119,3 +119,45 @@ test('saved display preferences and camera round-trip, old and invalid preferenc
   assert.equal(malformed.camera,undefined)
   assert.equal(malformed.filter,undefined)
 })
+
+test('ordered filters, layer cuts and display-only enhancement persist and sanitize invalid drafts',()=>{
+ const settings={...defaults(volume),cuts:[1,0,-1],filter:{type:'median',radius:2,then:[{type:'smooth',radius:1}]},
+  enhancement:{median:true,radius:1,multiscale:true,diffusion:true,rate:.17,iterations:3,limit:12}}
+ const restored=restore(JSON.stringify(settings),volume)
+ assert.deepEqual(restored.cuts,settings.cuts)
+ assert.deepEqual(restored.filter,settings.filter)
+ assert.equal(restored.enhancement.rate,.17)
+ const voxels=Float32Array.from({length:8*6*4},(_,i)=>(i*61)%155),original=voxels.slice()
+ const {pixels,width,height}=slicePixels({...volume,values:voxels},0,2,70,150)
+ const before=pixels.slice()
+ mod.exports.enhanceDisplay(pixels,width,height,restored.enhancement,.45,.625,150)
+ assert.notDeepEqual(pixels,before)
+ assert.deepEqual(voxels,original)
+ const invalid=restore(JSON.stringify({...settings,cuts:[1,2,0],enhancement:{iterations:1e6,rate:-1},
+  filter:{type:'smooth',radius:1,then:Array(40).fill({type:'median',radius:2})}}),volume)
+ assert.equal(invalid.cuts,undefined)
+ assert.equal(invalid.filter.then,undefined)
+ assert.equal(invalid.enhancement.iterations,4)
+ assert.equal(invalid.enhancement.rate,.1)
+})
+
+test('ordered display filters match a binomial impulse, local gradient and curvature, and restore only valid parameters',()=>{
+ const original=new Uint8ClampedArray(5*5*4)
+ for(let i=0;i<25;i++)original.set([0,0,0,255],i*4)
+ original[12*4]=160
+ const binomial={type:'binomial',radius:1,iterations:1}
+ const gradient={type:'gradient',radius:1}
+ const curvature={type:'curvature',radius:1,timeStep:.125,iterations:1}
+ const impulse=original.slice()
+ filterDisplay(impulse,5,5,binomial)
+ assert.deepEqual([impulse[48],impulse[52],impulse[72]],[40,20,10])
+ const edge=original.slice()
+ filterDisplay(edge,5,5,gradient)
+ assert.deepEqual([edge[48],edge[52],edge[55]],[0,80,255])
+ filterDisplay(impulse,5,5,curvature)
+ assert.equal(impulse[52],18)
+ const serialize=filter=>JSON.stringify({...defaults(volume),filter})
+ const stack={...binomial,then:[curvature,gradient]}
+ assert.deepEqual(restore(serialize(stack),volume).filter,stack)
+ assert.equal(restore(serialize({...curvature,timeStep:10}),volume).filter,undefined)
+})

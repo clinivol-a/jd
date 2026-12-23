@@ -10,7 +10,7 @@ import {scope} from './reconstructionJobs.mjs'
 
 const worker=fileURLToPath(new URL('../imaging/derive.py',import.meta.url))
 const run=promisify(execFile)
-const names={orient:'改变方向',organize:'组织图像',crop:'裁剪图像'}
+const names={orient:'改变方向',organize:'组织图像',crop:'裁剪图像',denoise:'去噪影像'}
 const pending=new Set()
 
 export async function deriveImages(service,actor,{taskId,assetId,seriesId,operation:input}){
@@ -23,7 +23,9 @@ export async function deriveImages(service,actor,{taskId,assetId,seriesId,operat
   if(typeof input?.tool!=='string'||!Object.hasOwn(names,input.tool)||JSON.stringify(input).length>500)fail('请选择有效的影像操作。',422)
   // Requests for the same source and selection share one volume.
   const {tool,flip,min,max,start,end,stride,reverse}=input
-  const operation=tool==='orient'?{tool,flip}:tool==='crop'?{tool,min,max}:{tool,start,end,stride,reverse}
+  const operation=tool==='denoise'?{tool,median:input.median,radius:input.radius,diffusion:input.diffusion,
+    edge:input.edge,iterations:input.iterations,rate:input.rate,post:input.post}
+    :tool==='orient'?{tool,flip}:tool==='crop'?{tool,min,max}:{tool,start,end,stride,reverse}
   const key=JSON.stringify([service.directory,task.id])
   if(pending.has(key)||pending.size>=2)fail('正在处理影像，请稍后再试。',429)
   const directory=join(imaging.orderDirectory(task.orderId),index.id)

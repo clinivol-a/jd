@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from io import BytesIO
 
 sys.dont_write_bytecode = True
@@ -11,7 +11,7 @@ import numpy as np
 from skfem import MeshTet
 from geometry import tetrahedralize, read_geometry, AnalysisError, area_vectors
 from elasticity import solve
-from report import Report, generate
+from report import AnalysisReport, Report, generate
 
 
 def bar():
@@ -113,6 +113,15 @@ class Mechanics(unittest.TestCase):
             with self.assertRaises(AnalysisError):
                 solve(cfg,self.mesh)
 
+    def test_mesh_trend_respects_report_precision(self):
+        doc = Mock(y=500)
+        series = [('应力', [1.0, 1.0+1e-13]), ('位移', [1., 1.000001])]
+        AnalysisReport.trend(doc, '网格敏感性分析', '尺寸', series, [3., 2.])
+        y = [call.args[1] for call in doc.pdf.circle.call_args_list]
+        self.assertEqual(y[0], y[1])
+        self.assertGreater(y[3], y[2])
+        self.assertIn('1.000001', [call.args[2] for call in doc.label.call_args_list])
+
     def test_pdf(self):
         obj, cfg = bar()
         sol = solve(cfg,self.mesh)
@@ -121,30 +130,58 @@ class Mechanics(unittest.TestCase):
                            businessNo='QA-BAR',designer='工程验证',cadVersion='QA',caseId='QA-axial'))
         obj['fileHash'] = 'ab' * 32
         pdf = BytesIO()
-        with patch.object(Report, 'row', autospec=True, side_effect=Report.row) as draw:
+        with patch.object(Report, 'row', autospec=True, side_effect=Report.row) as draw, \
+             patch.object(AnalysisReport, 'table', autospec=True, side_effect=AnalysisReport.table) as table, \
+             patch.object(AnalysisReport, 'trend', autospec=True, side_effect=AnalysisReport.trend) as trend:
             generate(d,pdf)
         rows = {key: value for (_, key, value), _ in draw.call_args_list}
+        tables = {title.split('    ')[0]: cells for (_, title, _, cells), _ in table.call_args_list}
         self.assertEqual(rows['项目名称'],d['meta']['taskName'])
         self.assertEqual(rows['获批 CAD 对象'],obj['name'])
         self.assertEqual(rows['工况'],cfg['name'])
         self.assertEqual(rows['分析目的'],cfg['purpose'])
         self.assertEqual(rows['工程说明'],cfg['notes'])
-        self.assertIn('轴向力',rows['表面力'])
+        self.assertEqual(tables['表 A.4.1'][0][:2], (obj['name'], '20 × 5 × 5'))
+        self.assertEqual(tables['表 A.5.1'][0][-2:], (f"{len(sol['stress']):,}", f"{len(sol['displacement'])//3:,}"))
+        self.assertEqual(tables['表 A.6.1'][0], (obj['name'], '测试材料', '1000', '1', '0'))
+        self.assertEqual(tables['表 A.7.1'][0][:4], ('轴向力', '表面力', '25 N', '(1, 0, 0)'))
+        self.assertIn('不适用',tables['表 A.7.3'][0])
+        self.assertEqual(tables['表 A.9.1'][0][0], '本次求解')
+        self.assertIn('尚无法判断',rows['验证状态'])
+        trend.assert_not_called()
         self.assertIn('端部固定',rows['固定约束'])
         for internal in ('QA-task','QA-project','QA-axial',obj['fileHash']):
             self.assertNotIn(internal, ' '.join(rows.values()))
         self.assertTrue(pdf.getvalue().startswith(b'%PDF-'))
-        self.assertGreaterEqual(pdf.getvalue().count(b'/Subtype /Image'),3)
+        self.assertGreaterEqual(pdf.getvalue().count(b'/Subtype /Image'),4)
+        self.assertEqual(pdf.getvalue().count(b'/Type /Page\n'),4)
         cfg.update(purpose='',notes='  ')
         cfg['supports'][0]['name']='固定约束'
         cfg['loads'][0]['name']='表面力'
-        with patch.object(Report, 'row', autospec=True, side_effect=Report.row) as draw:
+        d['labels'] = {'references': '工程参考', 'simplification': '保留全部几何', 'conclusion': '复核变形。'}
+        d['sensitivity'] = [{'size': 3., 'maxStress': 1., 'maxDisplacement': .02},
+                            {'size': cfg['size'], 'maxStress': 999., 'maxDisplacement': 999.}]
+        with patch.object(Report, 'row', autospec=True, side_effect=Report.row) as draw, \
+             patch.object(Report, 'label', autospec=True, side_effect=Report.label) as label, \
+             patch.object(AnalysisReport, 'trend', autospec=True, side_effect=AnalysisReport.trend) as trend:
             generate(d,BytesIO())
+        captions = [call.args[3].split('    ')[0] for call in label.call_args_list
+                    if call.args[3].startswith(('表 A.', '图 A.'))]
+        self.assertEqual(captions, [
+            '表 A.4.1', '表 A.5.1', '表 A.6.1', '表 A.7.1', '图 A.7.2', '表 A.7.3',
+            '图 A.8.1', '图 A.8.2', '表 A.9.1', '图 A.9.2',
+        ])
         rows = {key: value for (_, key, value), _ in draw.call_args_list}
-        self.assertNotIn('分析目的',rows)
-        self.assertNotIn('工程说明',rows)
-        for label in ('固定约束','表面力'):
-            self.assertNotIn(label,rows[label])
+        self.assertEqual(rows['分析目的'], '未填写')
+        self.assertEqual(rows['工程说明'], '未填写')
+        self.assertEqual(rows['参考标准'], '工程参考')
+        self.assertEqual(rows['是否简化及说明'], '保留全部几何')
+        self.assertEqual(rows['结论与建议'], '复核变形。')
+        self.assertNotIn('固定约束',rows['固定约束'])
+        self.assertIn('未自动判定',rows['验证状态'])
+        series, sizes = trend.call_args.args[-2:]
+        self.assertEqual(sizes, [3., cfg['size']])
+        self.assertEqual([values[-1] for _, values in series], [sol['maxStress'], sol['maxDisplacement']])
         sol['maxStress'] = 0
         with self.assertRaises(AnalysisError):
             generate(d,pdf)

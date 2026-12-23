@@ -1,0 +1,47 @@
+.project-view-switch {
+  display: flex;
+  min-width: 0;
+}
+
+.project-view-switch .t-radio-group.t-radio-group--filled {
+  width: 100%;
+  flex-wrap: nowrap;
+  padding: var(--cv-space-1);
+  gap: var(--cv-space-1);
+  background: var(--td-bg-color-secondarycontainer);
+  border-radius: var(--cv-radius-medium);
+}
+
+.project-view-switch .t-radio-group--filled .t-radio-button {
+  z-index: 1;
+  justify-content: center;
+  height: var(--td-comp-size-m);
+  padding-inline: var(--cv-space-4);
+  border-radius: var(--cv-radius-default);
+}
+
+.project-view-switch .t-radio-group--filled .t-radio-button:not(.t-is-checked, .t-is-disabled) {
+  color: var(--td-text-color-primary);
+}
+
+.project-view-switch .t-radio-group--filled .t-radio-button::before {
+  content: none;
+}
+
+.project-view-switch .t-radio-button:focus-visible {
+  outline: 2px solid var(--td-brand-color);
+  outline-offset: 1px;
+}
+
+.project-view-switch .t-radio-group--filled .t-radio-group__bg-block {
+  border-radius: var(--cv-radius-default);
+  pointer-events: none;
+  transition-property: left, width;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-view-switch .t-radio-group.t-radio-group--filled .t-radio-button,
+  .project-view-switch .t-radio-group--filled .t-radio-group__bg-block {
+    transition: none;
+  }
+}

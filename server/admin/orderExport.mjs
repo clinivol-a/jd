@@ -7,7 +7,7 @@ export function exportOrderSelection(data,filters={},{timeZone='Asia/Shanghai',n
  const localDay=value=>shanghaiDay(value,timeZone);
  const keys=['query','status','hospitalId','department','stage','leaderId','range','view'];
  if(!filters||Array.isArray(filters)||typeof filters!=='object'||Object.keys(filters).some(k=>!keys.includes(k))||Object.entries(filters).some(([k,v])=>k==='range'?(!Array.isArray(v)||v.length>2||v.some(d=>typeof d!=='string'||d!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(d))):typeof v!=='string'||v.length>200)||filters.stage&&!/^[0-3]$/.test(filters.stage)||filters.view&&!['all','risk','unassigned'].includes(filters.view))throw Object.assign(new Error('导出筛选条件无效。'),{status:400});
- return data.orders.filter(o=>orderMatches(o,filters,localDay)&&(!filters.view||filters.view==='all'||filters.view==='unassigned'&&data.tasks.some(t=>t.orderId===o.id&&!t.assignee&&t.status==='未开始')||filters.view==='risk'&&o.status==='处理中'&&o.confirmedDeliveryDate&&o.confirmedDeliveryDate<localDay(now)));
+ return data.orders.filter(o=>orderMatches(o,filters,localDay)&&(!filters.view||filters.view==='all'||filters.view==='unassigned'&&data.tasks.some(t=>t.orderId===o.id&&(t.assignmentPending??(!t.assignee&&!t.upstreamId&&t.status==='未开始'&&o.status==='处理中')))||filters.view==='risk'&&o.status==='处理中'&&o.confirmedDeliveryDate&&o.confirmedDeliveryDate<localDay(now)));
 }
 const masked=name=>name?Array.from(name)[0]+'*'.repeat(Math.max(1,Array.from(name).length-1)):'-';
 export function orderWorkbook(orders,data,{at,filters,actor,timeZone='Asia/Shanghai'}){

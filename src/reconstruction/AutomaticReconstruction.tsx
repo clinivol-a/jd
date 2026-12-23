@@ -6,6 +6,7 @@ import {objectLabel, type AnnotationView, type ReconstructionObject} from './eng
 import type {SourceVolume} from './sourceImaging.mjs'
 
 export type ReconstructionStatus = {
+  masks?:ReconstructionObject[];revision?:number;canUndo?:boolean;canRedo?:boolean
   waitingForSeries?:boolean
   model?: ReconstructionObject
   models?: ReconstructionObject[]
@@ -36,7 +37,7 @@ export function useAutomaticReconstruction(taskId:string, volume?:SourceVolume) 
         next=await unifiedRequest<ReconstructionStatus>('reconstruction-status?'+query)
         if(!current()) return
       }
-      if((!next?.model && !next?.job) || parameters) {
+      if(parameters) {
         next=await unifiedRequest<ReconstructionStatus>('reconstruction-generate',{taskId,assetId,seriesId,...(parameters??{method:'auto'})})
       }
       if(!current()||!next) return
@@ -60,10 +61,18 @@ export function useAutomaticReconstruction(taskId:string, volume?:SourceVolume) 
     return ()=>{request.current++}
   },[generate,retry])
   const current=state.key===key && assetId ? state : undefined
-  const model=current?.model
-  const update=(saved:ReconstructionObject)=>setState(prev=>prev.key===key&&prev.model?.fileId===saved.fileId
+  const [picked,pick]=useState<Record<string,string>>({})
+  const model=current?.models?.find(m=>m.fileId===picked[key]&&m.reconstruction?.seriesId===seriesId)??current?.model
+  const update=(saved:ReconstructionObject)=>setState(prev=>prev.key===key
     ? {...prev,model:saved,models:prev.models?.map(m=>m.fileId===saved.fileId?saved:m)} : prev)
-  return {model,models:current?.models || (model?[model]:[]),update,generate,
+  const updateStyle=(fileId:string,style:NonNullable<ReconstructionObject['style']>,revision:number)=>{
+    const merge=(row:ReconstructionObject)=>row.fileId===fileId?{...row,style:{...row.style,...style}}:row
+    setState(prev=>prev.key!==key||(prev.revision??0)>revision?prev:{
+      ...prev,revision,canUndo:true,canRedo:false,
+      model:prev.model&&merge(prev.model),masks:prev.masks?.map(merge),models:prev.models?.map(merge),
+    })
+  }
+  return {model,updateStyle,pick:(id:string)=>pick(prev=>({...prev,[key]:id})),masks:current?.masks||[],revision:current?.revision??0,canUndo:current?.canUndo,canRedo:current?.canRedo,models:current?.models || (model?[model]:[]),update,generate,
     retry:()=>setRetry(n=>n+1),busy:!!assetId&&(!current||!!current.loading||current.job?.status==='processing'),
     error:current?.error||current?.job?.error,failed:current?.job?.status==='failed',job:current?.job}
 }

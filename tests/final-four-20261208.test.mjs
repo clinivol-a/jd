@@ -8,18 +8,18 @@ import {activateDownstreamTasks} from '../server/unified/taskActivation.mjs';
 import {formalArtifact} from '../server/unified/formalResults.mjs';
 
 const now=Date.parse('2026-12-08T12:00:00+08:00');
-const task={status:'未开始',deadline:'2026-12-08',sharedBusiness:true,orderAssignmentReady:true};
+const task={status:'未开始',deadline:'2026-12-08',sharedBusiness:true};
 test('countdown distinguishes assignment, upstream approval and actionable work across all four stages',()=>{
  for(const taskType of ['三维重建','CAD 设计','有限元分析','3D 打印']){
   const root={...task,taskType},blocked={...root,upstreamTaskId:'upstream',upstreamApproved:false};
-  assert.match(taskRemaining(root,now).text,/^剩余/);
+  assert.equal(taskRemaining(root,now).text,'未开始');
   assert.deepEqual(taskRemaining(blocked,now),{text:'等待上游',tone:'default',remaining:null});
-  assert.equal(taskRemaining({...blocked,orderAssignmentReady:false},now).text,'等待分配');
-  assert.match(taskRemaining({...blocked,upstreamApproved:true},now).text,/^剩余/,'an upstream ID does not itself lock work');
-  for(const status of ['进行中','审核退回'])assert.match(taskRemaining({...blocked,status,orderAssignmentReady:false,upstreamApproved:undefined},now).text,/^剩余/);
+  assert.equal(taskRemaining(root,now).remaining,null);
+  assert.equal(taskRemaining({...blocked,upstreamApproved:true},now).text,'未开始','an upstream ID does not itself lock work');
+  for(const status of ['进行中','审核退回'])assert.match(taskRemaining({...blocked,status,upstreamApproved:undefined},now).text,/^剩余/);
   assert.equal(taskRemaining({...blocked,status:'待审核'},now).text,'等待审核');
   assert.equal(taskRemaining({...blocked,status:'已完成'},now).text,'-');
-  assert.equal(taskRemaining({...root,deadline:''},now).text,'-');
+  assert.equal(taskRemaining({...root,deadline:''},now).text,'待排期');
  }
 });
 test('legacy CAD requires the actual approved upstream model and display never mutates facts',()=>{
@@ -29,7 +29,7 @@ test('legacy CAD requires the actual approved upstream model and display never m
  assert.equal(taskUpstreamReady(cad,[{...recon,status:'待审核',approvedModel:{id:'formal'}}]),false);
  assert.equal(taskRemaining({...cad,status:'进行中'},now,[]).tone,'error');
 });
-test('official locked approval automatically releases the next countdown without changing dates or audit facts',()=>{
+test('official locked approval releases the next task but no countdown without changing dates or audit facts',()=>{
  const stages=['三维重建','CAD 设计','有限元分析','3D 打印'];
  const state={orders:[{id:'o',projectId:'p',status:'处理中'}],projects:[],events:[],files:[],artifacts:[],tasks:stages.map((taskType,i)=>({id:'t'+i,orderId:'o',projectId:'p',stage:i,taskType,assignee:'e',status:i?'未开始':'进行中',upstreamId:i?'t'+(i-1):null,plannedDate:'2026-12-08',version:1}))};
  const view=t=>({...task,...t,deadline:t.plannedDate,upstreamTaskId:t.upstreamId,upstreamApproved:!!formalArtifact(state,state.tasks.find(u=>u.id===t.upstreamId))});
@@ -38,7 +38,7 @@ test('official locked approval automatically releases the next countdown without
   up.status='已完成';up.approvedModel={id:'r'+i,version:'V01'};
   state.artifacts.push({id:'r'+i,version:'V01',taskId:up.id,projectId:'p',orderId:'o',stage:i,reviewStatus:'审核通过',locked:true,lockedAt:'2026-12-08T04:00:00Z'});
   assert.deepEqual(activateDownstreamTasks(state,up,'2026-12-08T04:00:00Z'),[down.id]);
-  assert.match(taskRemaining(view(down),now).text,/^剩余/);assert.equal(down.plannedDate,'2026-12-08');
+  assert.equal(taskRemaining(view(down),now).text,'未开始');assert.equal(down.plannedDate,'2026-12-08');
  }
  assert.deepEqual(state.events,[]);
 });

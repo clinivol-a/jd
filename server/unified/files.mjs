@@ -1,3 +1,4 @@
+import {taskExecutionReady} from './orderAssignment.mjs'
 import {assertTaskDesignAccess} from './designAccess.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
@@ -11,7 +12,7 @@ const types={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/
 export function uploadBusinessFile(service,actor,{orderId,taskId,file}={}){
  service.reload();
  const result=!!taskId,task=result&&service.state.tasks.find(t=>t.id===taskId&&t.assignee===actor.id);
- if(result){service.actor(actor,'designer','projects:own');if(!task||!['进行中','审核退回'].includes(task.status))fail('当前任务不能上传成果。',409);assertTaskDesignAccess(service,actor,task);orderId=task.orderId;}
+ if(result){service.actor(actor,'designer','projects:own');if(!task)fail('无此任务权限。',403);assertTaskDesignAccess(service,actor,task);if(!taskExecutionReady(service.state,task))fail('当前任务不能上传成果。',409);orderId=task.orderId;}
  else {service.sales(actor);if(typeof orderId!=='string'||!/^[A-Za-z0-9_-]{1,120}$/.test(orderId))fail('订单标识无效。');const o=service.state.orders.find(o=>o.id===orderId);if(o){service.order(actor,orderId);if(!['草稿','审核退回'].includes(o.status))fail('当前订单不能修改资料。',409);}}
  const extension=String(file?.name||'').split('.').at(-1).toLowerCase(),type=types[extension];
  if(!type||result&&!['stl','pdf','png','jpg','jpeg','txt','zip'].includes(extension)||!result&&extension==='stl')fail('不支持此文件格式。',415);
@@ -53,6 +54,14 @@ export function archiveAnalysisFile(service,actor,task,kind,bytes,created){
  const row={id:randomUUID(),name,type:kind==='report'?'application/pdf':'application/json',size:bytes.length,
    sha256:createHash('sha256').update(bytes).digest('hex'),ownerId:actor.id,orderId:task.orderId,taskId:task.id,
    purpose:'analysis',kind,uploadedAt:new Date(service.now()).toISOString()};
+ writeGeneratedFile(service,row,bytes,created);
+ return {fileId:row.id,fileHash:row.sha256};
+}
+export function archivePrintFile(service,actor,task,kind,bytes,created){
+ const [name,type]={report:['打印准备报告.pdf','application/pdf'],layers:['分层路径.json','application/json'],gcode:['打印试验文件.gcode','text/plain']}[kind];
+ if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>128*1024*1024)fail('打印文件为空或超过128MB，请调整切片参数。',413);
+ const row={id:randomUUID(),name,type,size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),
+  ownerId:actor.id,orderId:task.orderId,taskId:task.id,purpose:'print',kind,uploadedAt:new Date(service.now()).toISOString()};
  writeGeneratedFile(service,row,bytes,created);
  return {fileId:row.id,fileHash:row.sha256};
 }

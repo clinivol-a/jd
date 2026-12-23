@@ -13,10 +13,14 @@ export type SceneController={
   direction:(view:Viewpoint)=>void
   locate:(target:'model'|'annotation'|'review')=>void
   projection:(projection:Projection)=>void
+  snapshot:()=>CameraPose
   restore:(projection:Projection,pose?:CameraPose)=>void
   triangles?:(visible:boolean)=>void
 }
 type SourceScene={
+  cut?:{slices:number[];directions:number[]}
+  reference?:number[]
+  window?:{center:number;width:number}
   controller:MutableRefObject<SceneController|undefined>
   navigation:boolean;projection:Projection;triangles:boolean;camera?:CameraPose
   onPose:(pose:CameraPose,projection:Projection)=>void
@@ -119,6 +123,7 @@ export function configureSourceCamera(options:{
     direction:view=>cube.adapter.direction(directionFor(view,axis)),
     locate:target=>{cube.adapter.beginDrag();options.locate(target);if(target!=='review')persist()},
     projection:mode=>{project(mode);persist()},
+    snapshot:()=>readPose(camera,controls.target),
     restore:project,
     triangles:options.triangles,
   }

@@ -18,16 +18,16 @@
 .reconstruction-tools .context-tool.context-tool-active:enabled, .reconstruction-tools .toolbar-more[aria-expanded=true] {
   color:var(--cv-palette-white-1); background:var(--cv-brand-color);
 }
-.professional-toolbar:has(.reconstruction-tools) :is(.context-tool,.workspace-mode-button,.toolbar-more):enabled:active,
+.professional-toolbar:has(.reconstruction-tools) :is(.context-tool,.toolbar-more):enabled:active,
 .reconstruction-more button:enabled:active { background:var(--cv-brand-color-active);color:var(--cv-palette-white-1); }
 .professional-toolbar:has(.reconstruction-tools) :is(.context-tool,.workspace-mode-button,.toolbar-more):focus-visible,
-.reconstruction-more button:focus-visible { outline:2px solid var(--cv-brand-color-focus);outline-offset:-2px; }
+.reconstruction-more button:focus-visible { outline:2px solid var(--cv-brand-color-focus);outline-offset:-2px;box-shadow:none; }
 .reconstruction-tools .disabled-tool-wrap .context-tool:disabled,.reconstruction-more button:disabled {
   background:transparent; opacity:1; color:var(--cv-text-color-disabled); cursor:not-allowed;
 }
 @media(max-width:980px){
   .professional-toolbar:has(.reconstruction-tools) .workspace-mode-button {min-width:0;padding-inline:5px;gap:3px}
-  .professional-toolbar:has(.reconstruction-tools) .workspace-persistence-state {width:auto}
+  .professional-toolbar:has(.reconstruction-tools) .workspace-persistence-state {width:110px}
 }
 @media(max-width:800px){
   .professional-toolbar:has(.reconstruction-tools) .workspace-mode-button svg {display:none}
@@ -46,3 +46,12 @@
   color:var(--cv-text-color-primary); background:var(--cv-bg-color-container); box-shadow:var(--td-shadow-2);
 }
 .reconstruction-recording::before { content:''; width:8px; height:8px; background:var(--td-error-color); border-radius:50%; }
+
+/* Keep the selection visible without a second outer focus ring. */
+.professional-toolbar .reconstruction-tools .context-tool[data-measurement]:enabled:is(:active,[aria-pressed=true]),
+.professional-toolbar:has(.reconstruction-tools) .workspace-mode-group .workspace-mode-button:is(:active,[aria-pressed=true]) {
+  background:var(--cv-brand-color-light);
+  color:var(--cv-text-color-brand);
+  box-shadow:none;
+}
+.professional-toolbar:has(.reconstruction-tools) .workspace-mode-button:focus:not(:focus-visible){outline:none}

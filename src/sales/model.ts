@@ -122,6 +122,7 @@ export type Order = {
   confirmationRequired?: boolean;
   confirmedAt?: string;
   stages: {
+    printExecution?: import('../print/executionTypes').ExecutionSummary;
     name: string;
     status: string;
     taskId?: string;

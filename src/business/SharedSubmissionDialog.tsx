@@ -1,3 +1,4 @@
+import {selectionForSubmit,stale,nameOf} from '../reconstruction/useBench'
 import type {ReconstructionObject} from '../reconstruction/engineeringAnnotations'
 import type {ReconstructionStatus} from '../reconstruction/AutomaticReconstruction'
 import {useEffect,useRef,useState} from 'react';
@@ -15,6 +16,7 @@ export function SharedSubmissionDialog(props:SubmissionProps){
 function ReconstructionSubmissionDialog({task,onClose,onSaved}:SubmissionProps){
  const flight=useRef(false),request=useRef<{id:string;version?:number;artifact:{id:string;version:string;fileId?:string;simulate?:boolean}}>()
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[loading,setLoading]=useState(true)
+ const [masks,setMasks]=useState<ReconstructionObject[]>([])
  const [models,setModels]=useState<ReconstructionObject[]>([]),[selected,setSelected]=useState<string[]>([]),[attempt,setAttempt]=useState(0)
  useEffect(()=>{
   let active=true
@@ -26,7 +28,9 @@ function ReconstructionSubmissionDialog({task,onClose,onSaved}:SubmissionProps){
     const items=status.models??(status.model?[status.model]:[])
     if(!items.length)throw Error(status.job?.error||'尚未生成有效的重建模型。')
     setModels(items)
-    setSelected(items.length===1?[items[0].fileId]:[])
+    setMasks(status.masks||[])
+    const candidates=items.filter(r=>!r.reconstruction?.external)
+    setSelected(candidates.length===1?[candidates[0].fileId]:candidates.filter(m=>selectionForSubmit.get(task.id)?.includes(m.fileId)).map(m=>m.fileId))
   }).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)})
   return()=>{active=false}
  },[task.id,task.simulationSubmission,attempt])
@@ -44,8 +48,8 @@ function ReconstructionSubmissionDialog({task,onClose,onSaved}:SubmissionProps){
   try{await onSaved({id:task.id,version:request.current.version});void MessagePlugin.success('已提交审核')}catch{void MessagePlugin.warning('审核已提交，页面状态同步失败，请刷新查看。')}
   onClose()
  }
- return <ResultSubmissionDialog items={models.map(m=>({id:m.fileId,name:m.name,detail:models.length>1&&m.reconstruction
-   ?[m.reconstruction.seriesName,m.reconstruction.triangles.toLocaleString()+' 面'].filter(Boolean).join(' · '):undefined}))}
+ return <ResultSubmissionDialog items={models.map(m=>({id:m.fileId,name:nameOf(m),reason:m.reconstruction?.external?'外部 STL 未核验配准':undefined,detail:m.reconstruction
+   ?[...models.filter(p=>m.reconstruction?.parentIds?.includes(p.fileId)).map(nameOf),...masks.filter(p=>p.reconstruction?.maskId&&p.reconstruction.maskId===m.reconstruction?.sourceMaskId).map(nameOf),stale(m,masks)?'来源已更新':null,m.reconstruction.seriesName,m.reconstruction.triangles.toLocaleString()+' 面'].filter(Boolean).join(' · '):undefined}))}
    annotations={task.simulationSubmission?undefined:annotations} selected={selected} onSelection={ids=>{setSelected(ids);setError('');request.current=undefined}}
    loading={loading} busy={busy} error={error} onRetry={()=>{request.current=undefined;setAttempt(n=>n+1)}} onConfirm={()=>void submit()} onClose={onClose}/>
 }

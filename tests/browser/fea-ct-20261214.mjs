@@ -95,7 +95,7 @@ export function caseFor(object) {
     purpose: '核验几何、载荷及求解链路',
     notes: '仅用于工程联调。使用测试弹性参数，不代表实际材料性能。',
     size: Math.max(...axis) / 8,
-    material: { name: '测试弹性材料', E: 1000, nu: 0.25 },
+    material: { name: '塑料', E: 1000, nu: 0.25 },
     solver: 'direct',
     supports: [{ id: 'fix', name: '端部固定', faces: faces.slice(0, pad) }],
     loads: [

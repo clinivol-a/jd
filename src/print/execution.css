@@ -1,0 +1,117 @@
+.print-exec-form {
+  display: grid;
+  gap: 10px;
+  max-height: min(68vh, 670px);
+  overflow-y: auto;
+  padding: 0 2px;
+  color: var(--td-text-color-primary);
+  font: var(--td-font-body-medium);
+}
+.print-exec-form p {
+  margin: 0 0 4px;
+}
+.print-exec-form > span {
+  color: var(--td-text-color-secondary);
+}
+.print-exec-form .fea-prop {
+  align-items: center;
+  grid-template-columns: 100px minmax(0, 1fr);
+}
+.print-exec-form .t-select,
+.print-exec-form .t-input {
+  text-align: left;
+}
+.print-exec-form .t-checkbox {
+  align-items: flex-start;
+}
+.print-device-select,
+.print-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.print-device-select {
+  flex-wrap: nowrap;
+}
+.print-device-select .t-select__wrap {
+  min-width: 0;
+  flex: 1;
+}
+.print-buttons .t-button__text {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.print-buttons .t-button {
+  flex: 1;
+  min-width: max-content;
+  padding-inline: 8px;
+}
+.print-event {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.print-event small,
+.print-job-status {
+  color: var(--td-text-color-secondary);
+  font: var(--td-font-body-small);
+  white-space: nowrap;
+}
+.print-editor .cad-inspector > .t-alert {
+  flex: none;
+  border-radius: 0;
+}
+.print-editor .cad-inspector > .t-alert .t-alert__operation {
+  align-self: center;
+}
+.print-editor .fea-prop > div,
+.print-exec-form .fea-prop > div {
+  overflow-wrap: anywhere;
+}
+.print-editor .review-submit-main .t-button__text,
+.print-editor .fea-section .t-button__text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.print-editor .review-submit-main svg,
+.print-editor .fea-section .t-button svg {
+  height: 17px;
+  width: 17px;
+}
+.print-execution-layer {
+  position: absolute;
+  bottom: 18px;
+  right: 36px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.print-execution-layer .t-button {
+  background: var(--td-bg-color-container);
+}
+.print-editor .print-scrub .print-follow {
+  position: absolute;
+  right: calc(100% + 8px);
+  bottom: 80px;
+}
+.print-editor .fea-tree-row[data-current='true'] .print-job-status {
+  color: inherit;
+}
+.print-editor[data-mode='execute'] .fea-toolbar .fea-phase {
+  min-width: 0;
+}
+.print-editor .print-viewport .print-bed-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 60%;
+}
+.print-exec-form .t-alert {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

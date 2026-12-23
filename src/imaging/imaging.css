@@ -11,7 +11,24 @@
 .imaging-preview-stage {height:min(54vh,480px);min-height:240px;display:flex;align-items:center;justify-content:center;background:#080a0a;position:relative;overflow:hidden;}
 .imaging-preview-stage canvas {display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;}
 .imaging-preview-stage [role=status] {color:#fff;}
-.imaging-preview-meta {display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--td-text-color-secondary);font-variant-numeric:tabular-nums;}
+.imaging-preview-meta {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;color:var(--td-text-color-secondary);font-variant-numeric:tabular-nums;}
 .imaging-preview-meta p {margin:0;}
 .imaging-preview-dialog .t-slider__container {padding-inline:8px;}
 .imaging-preview-error {display:grid;gap:8px;justify-items:start;}
+.imaging-preview-row {display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.imaging-preview-row > .t-select__wrap {min-width:180px;flex:1;}
+.imaging-preview-row > .t-checkbox {display:inline-flex;align-items:center;white-space:nowrap;}
+.imaging-preview-tools {container-type:inline-size;display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;}
+.imaging-preview-zoom,.imaging-preview-window,.imaging-preview-window label {display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.imaging-preview-zoom span {width:44px;text-align:center;font-variant-numeric:tabular-nums;}
+.imaging-preview-window {position:relative;flex-wrap:wrap;gap:12px 16px;}
+@container (min-width:548px) {
+  .imaging-preview-window::before {content:"";position:absolute;left:-16px;top:50%;transform:translateY(-50%);height:20px;border-left:1px solid var(--td-border-level-2-color);}
+}
+.imaging-preview-window .t-input-number {width:100px;}
+.imaging-preview-tools > .t-button {margin-left:auto;}
+.imaging-preview-meta span {white-space:nowrap;}
+.imaging-preview-stage {height:clamp(220px,calc(100vh - 416px),480px);cursor:grab;touch-action:none;user-select:none;}
+.imaging-preview-stage:active {cursor:grabbing;}
+.imaging-preview-stage canvas {width:100%;height:auto;object-fit:contain;}
+.imaging-preview-stage [role=status],.imaging-preview-stage .imaging-preview-error {position:absolute;}

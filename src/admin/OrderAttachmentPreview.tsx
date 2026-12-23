@@ -1,3 +1,4 @@
+import {isImaging} from '../sales/orderRules.mjs';
 import {IndexedImagingPreview} from '../imaging/IndexedImagingPreview';
 import {useCallback,useEffect,useState} from 'react';
 import {Alert,Button,Dialog} from 'tdesign-react';
@@ -5,7 +6,7 @@ import type {Attachment} from '../sales/model';
 
 export function AdminOrderAttachmentPreview({orderId,file,onClose}:{orderId:string;file:Attachment;onClose:()=>void}) {
  const [url,setUrl]=useState(''),[error,setError]=useState(''),[attempt,setAttempt]=useState(0);
- const imaging=file.category==='imaging'||/\.(nii|nii\.gz|dcm|dicom|zip)$/i.test(file.name);
+ const imaging=isImaging(file);
  const load=useCallback(async()=>{
   if(file.storage==='shared-order'){
    const url='/api/admin/business/order-file?id='+encodeURIComponent(file.id)+'&inline=1';

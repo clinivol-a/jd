@@ -212,6 +212,7 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     await page.locator('.fea-pdf-sheet canvas').waitFor()
     assert.equal(await selectedNode.textContent(), '静力分析报告')
     assert.equal(await page.locator('.fea-phase').getAttribute('data-read-only'), 'true')
+    assert.equal(await page.locator('.fea-report-value').count(), 0)
     await checkResultDisplay(page)
   }
   async function open() {
@@ -481,7 +482,7 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
       await checkSelectionBar(view)
     }
     await a.click()
-    await verify('A', 2)
+    await verify('A', 3)
     await view.evaluate(() => {
       const editor = document.querySelector('.fea-editor')
       const panel = document.querySelector('.review-comments-panel')
@@ -502,7 +503,7 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     await b.click()
     await view.locator('.fea-section[data-linked=true]').filter({ hasText: '材料参数' }).waitFor()
     await a.click()
-    await verify('A', 2)
+    await verify('A', 3)
     for (const row of [c, b, a, c]) await row.evaluate(el => el.click())
     await verify('C', 1)
     const stats = await view.evaluate(async () => {
@@ -552,7 +553,7 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     const marker = designerPage.locator('.fea-pdf-sheet .review-marker.is-selected')
     const verifyPosition = async () => {
       await marker.waitFor()
-      assert.equal(await designerPage.locator('.fea-pdf canvas').getAttribute('aria-label'), '报告第 2 页')
+      assert.equal(await designerPage.locator('.fea-pdf canvas').getAttribute('aria-label'), '报告第 3 页')
       assert.equal(await designerPage.locator('.fea-tree-row[data-current=true] .fea-node').innerText(), '静力分析报告')
       const {reportPoint} = service.state.reviewComments.find(c => c.content === '请复核报告云图').anchor
       const position = await marker.evaluate(el => {
@@ -591,7 +592,7 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     await item('请复核报告云图').click()
     await verifyPosition()
     await exitReview(toggle, '静力分析报告')
-    await designerPage.locator('.fea-pdf canvas[aria-label="报告第 2 页"]').waitFor()
+    await designerPage.locator('.fea-pdf canvas[aria-label="报告第 3 页"]').waitFor()
     await openOpinionsWithoutMoving(designerPage)
     await item('请复核位移云图').click()
     await designerPage.locator('.fea-viewport[data-display=displacement] .review-marker.is-selected').waitFor()
@@ -620,9 +621,11 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     const sheet = page.locator('.fea-pdf-sheet')
     const panel = page.locator('.review-comments-panel')
     await button('下一页').click()
+    await button('下一页').click()
+    await page.locator('canvas[aria-label="报告第 3 页"]').waitFor()
     await button('添加建议').click()
     assert.equal(await button('在此建议').count(), 0)
-    const pick = button('在报告第 2 页添加建议')
+    const pick = button('在报告第 3 页添加建议')
     await pick.waitFor()
     await checkPlacementCursor(pick)
     await page.locator('.fea-pdf-frame').hover({ position: { x: 4, y: 20 } })
@@ -639,10 +642,11 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     await panel.locator('.review-issue-select').first().waitFor()
     const saved = service.state.reviewComments.find(row => row.content === '请复核报告云图').anchor
     assert.equal(saved.feaSection, '应力与位移分布')
-    assert.equal(saved.reportPoint.page, 2)
+    assert.equal(saved.reportPoint.page, 3)
     assert.ok(Math.abs(saved.reportPoint.x - 0.31) < 0.01 && Math.abs(saved.reportPoint.y - 0.47) < 0.01)
     assert.equal(await panel.evaluate(el => Math.round(el.parentElement.getBoundingClientRect().right - el.getBoundingClientRect().right)), 8)
     await button('关闭审核意见').click()
+    await button('上一页').click()
     await button('上一页').click()
     await page.locator('canvas[aria-label="报告第 1 页"]').waitFor()
     await openOpinionsWithoutMoving(page)
@@ -675,7 +679,9 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     await button('关闭审核意见').click()
     await page.getByText('静力分析报告', { exact: true }).first().click()
     await page.locator('.fea-pdf-sheet canvas').waitFor()
-    if (await button('上一页').count()) await button('上一页').click()
+    await button('上一页').click()
+    await button('上一页').click()
+    await page.locator('canvas[aria-label="报告第 1 页"]').waitFor()
     await button('添加建议').click()
     await button('在报告第 1 页添加建议').click({ position: { x: 70, y: 110 } })
     await page.locator('textarea[aria-label="修改建议"]').fill('请复核第一页')
@@ -748,7 +754,7 @@ await createArtifactManager().withRun('fea-reviewer', async (run) => {
     assert.equal(await editorRevision(), String(feaProject(service, engineer, v1).revision))
     assert.equal(await view.locator('.fea-phase').getAttribute('data-read-only'), 'true')
     await checkResultDisplay(view, v1.version)
-    assert.equal(await view.locator('.fea-pdf canvas').getAttribute('aria-label'), '报告第 2 页')
+    assert.equal(await view.locator('.fea-pdf canvas').getAttribute('aria-label'), '报告第 3 页')
     await view.locator('.fea-tree .fea-node').filter({hasText:'求解设置'}).click()
     await view.locator('.fea-actions').getByText('提交审核', {exact:true}).waitFor()
     const working = feaProject(service, engineer, { taskId })

@@ -1,3 +1,4 @@
+import {printStageProgress} from '../business/printProgress'
 import {orderTimeFields} from '../business/orderTimes.mjs';
 import {saveFile} from './files';
 import {SharedResultPreview,type ResultRef} from '../business/SharedResultPreview';
@@ -398,7 +399,7 @@ export function OrderEditor({
                   category="imaging"
                   orderId={o.id}
                   save={(file,_category,progress)=>saveFile(data.ownerId,file,{id:o.id,category:'imaging',onProgress:progress})}
-                  help="支持 DICOM、ZIP、NIfTI，单个文件不超过 2 GB。"
+                  help="可同时选择多个 DICOM、ZIP 或 NIfTI 文件，单个文件不超过 2 GB。"
                   accept=".dcm,.dicom,.nii,.nii.gz,.zip"
                   validate={(file) =>
                     (/\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(file.name)||!file.name.includes('.'))
@@ -620,22 +621,19 @@ export function OrderDetail({
           {orderTimeFields(order,formatDateTime,formatDate).map(([label,value],i)=><div key={label} style={i===0?{gridColumn:1}:undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
       </Card>
-      <Card bordered={false} className="project-info-card">
-        <h2>资料附件</h2>
+      {["医学影像","其他附件"].map(label=>{
+        const files=order.materials.filter(file=>isImaging(file)===(label==="医学影像"));
+        if(!files.length&&label==="其他附件")return null;
+        return <Card key={label} bordered={false} className="project-info-card">
+        <h2>{label}</h2>
         <Table
           className="app-table sales-order-file-table"
           rowKey="id"
-          data={order.materials}
+          data={files}
           tableLayout="fixed"
           empty="暂无已上传附件"
           columns={[
             { colKey: "name", fixed: "left", title: "文件名", ellipsis: true, width: 220, cell: ({row}) => <Button className="sales-order-link sales-order-file-name" variant="text" theme="primary" onClick={()=> { if(isImaging(row)||row.type==="application/pdf" || row.type.startsWith("image/")) void showFile(row); else void MessagePlugin.info("此类型仅可在获授权的专业影像视窗查看。"); }}>{row.name}</Button> },
-            {
-              colKey: "category", fixed: "left",
-              title: "类别",
-              width: 110,
-              cell: ({ row }) => (isImaging(row) ? "医学影像" : "其他附件"),
-            },
             {
               colKey: "type", fixed: "left",
               title: "格式",
@@ -694,6 +692,7 @@ export function OrderDetail({
           ]}
         />
       </Card>
+      })}
       <Card bordered={false} className="project-stages-card">
         <div className="section-heading">
           <h2>设计阶段</h2>
@@ -704,6 +703,7 @@ export function OrderDetail({
             const assigned = !!stage?.owner;
             const state =
               stage?.status || "未开始";
+            const progress=printStageProgress(designStages.indexOf(name),state,stage?.printExecution)??stageProgress(state,index);
             const artifact = order.materials.find(
               (f) => stage?.status === "已完成" && f.id === stage?.artifactId && f.status === "success" && (f.type.startsWith("image/") || f.type === "application/pdf"),
             );
@@ -720,7 +720,7 @@ export function OrderDetail({
                   />
                 </div>
                 <p>负责人：{stage?.owner || (state==="进行中"?"待核实":"待分配")}</p>
-                <div className="sales-stage-progress"><Tooltip content={stageProgress(state,index)}><span>{stageProgress(state,index)}</span></Tooltip>{stage?.artifactId&&stage.artifactVersion&&<Button theme="primary" variant="text" onClick={()=>setSharedResult({id:stage.artifactId!,version:stage.artifactVersion!})}>查看成果</Button>}<StageShare orderId={order.id} stage={name} completed={state==="已完成"} data={data}/></div>
+                <div className="sales-stage-progress"><Tooltip content={progress}><span>{progress}</span></Tooltip>{stage?.artifactId&&stage.artifactVersion&&<Button theme="primary" variant="text" onClick={()=>setSharedResult({id:stage.artifactId!,version:stage.artifactVersion!})}>查看成果</Button>}<StageShare orderId={order.id} stage={name} completed={state==="已完成"} data={data}/></div>
               </section>
             );
           })}

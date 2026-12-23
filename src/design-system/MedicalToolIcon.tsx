@@ -29,6 +29,10 @@ export const DicomProjectIcon=icon('dicom-project',<>
 export const NiftiProjectIcon=icon('nifti-project',<>
   <path d="M10 21 3 17V7l8-4.5 8 4.5v3M3 7l8 4.5L19 7m-8 4.5V17M18 14v8m-4-4h8"/>
 </>)
+export const FileHistoryIcon=icon('file-history',<>
+  <path d="M10 22H4V2h11l5 5v2.5M14 2v6h6"/>
+  <path d="M12 17.5a5.25 5.25 0 1 0 .7-3.5M12.5 11v3.25h3.25M17.25 14.5V17l1.6 1.5"/>
+</>)
 // Paired sparkles identify AI. A wand marks manual guidance, two closed
 // regions show the result of automatic segmentation.
 const aiSparkles=<path fill="currentColor" stroke="none"

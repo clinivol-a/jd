@@ -1,3 +1,4 @@
+import {saveInFolder} from './saveInFolder'
 import type {Task,WorkspaceMode} from '../App'
 import {FILE_TOO_LARGE,ORDER_FILE_COUNT,ORDER_FILE_LIMIT,ORDER_UPLOAD_QUOTA} from '../imaging/limits.mjs'
 
@@ -7,6 +8,9 @@ export type LocalProject = {
   name:string
   materials:NonNullable<Task['materials']>
   view:ProjectView
+  search?:string
+  anonymous?:boolean
+  preprocess?:boolean
   savedAt?:string
 }
 const maxDocumentBytes=32*1024*1024
@@ -25,7 +29,27 @@ async function request<T>(action:string,data:unknown):Promise<T> {
   return result
 }
 
-export async function createLocalProject(parentTaskId:string,kind:'dicom'|'nifti',files:File[]):Promise<LocalProject> {
+// Only the upload itself has a known length. Server-side indexing continues
+// after the last byte and must not be reported as completed at that point.
+function uploadProject(payload:Blob,progress:(percent:number)=>void):Promise<LocalProject> {
+  return new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest()
+    xhr.open('POST','/api/admin/business/reconstruction-project-create')
+    xhr.setRequestHeader('X-CliniVol-Request','1')
+    xhr.setRequestHeader('Content-Type','application/octet-stream')
+    xhr.responseType='json'
+    xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)progress(Math.floor(e.loaded*100/e.total))}
+    xhr.upload.onload=()=>progress(100)
+    xhr.onerror=xhr.onabort=()=>reject(Error('影像传输中断，请重试。'))
+    xhr.onload=()=>{
+      if(xhr.status>=200&&xhr.status<300&&xhr.response?.id)resolve(xhr.response)
+      else reject(Error(xhr.response?.error||'工程文件服务未连接，请重试。'))
+    }
+    xhr.send(payload)
+  })
+}
+
+export async function createLocalProject(parentTaskId:string,kind:'dicom'|'nifti',files:File[],progress?:(percent:number)=>void,redact?:{enabled:boolean;dates:boolean;facility:boolean}):Promise<LocalProject> {
   if(!files.length||files.length>ORDER_FILE_COUNT)throw Error('请一次选择 1 至 12000 个影像文件。')
   if(files.some(f=>f.size>ORDER_FILE_LIMIT))throw Error(FILE_TOO_LARGE)
   if(files.some(f=>!f.size))throw Error('影像文件为空，请重新选择。')
@@ -36,10 +60,11 @@ export async function createLocalProject(parentTaskId:string,kind:'dicom'|'nifti
   }
   // File parts remain binary. A small length-prefixed manifest permits streaming
   // several thousand slices without loading a whole acquisition in JavaScript.
-  const header=new TextEncoder().encode(JSON.stringify({parentTaskId,kind,files:files.map(({name,size})=>({name,size}))}))
+  const header=new TextEncoder().encode(JSON.stringify({parentTaskId,kind,redact,files:files.map(({name,size})=>({name,size}))}))
   const prefix=new ArrayBuffer(4)
   new DataView(prefix).setUint32(0,header.length)
-  return request('create',new Blob([prefix,header,...files]))
+  const payload=new Blob([prefix,header,...files])
+  return progress?uploadProject(payload,progress):request('create',payload)
 }
 
 export async function openLocalProject(parentTaskId:string,file:File):Promise<LocalProject> {
@@ -57,10 +82,11 @@ export function saveProject(taskId:string,view:ProjectView):Promise<{savedAt:str
   return request('save',{taskId,view})
 }
 
-export async function saveProjectAs(taskId:string,view:ProjectView,name:string):Promise<void> {
+export async function saveProjectAs(taskId:string,view:ProjectView,name:string,directory?:FileSystemDirectoryHandle):Promise<void> {
   const title=name.trim().replace(/\.cvp$/i,'').trim()
   if(!title||title.length>180||/[\x00-\x1f\\/:*?"<>|]/.test(title))throw Error('请填写有效的工程文件名。')
   const data=await request('export',{taskId,view,name:title})
+  if(directory){await saveInFolder(directory,title+'.cvp',JSON.stringify(data));return}
   const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/octet-stream'}))
   const link=document.createElement('a')
   link.href=url

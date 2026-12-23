@@ -5,7 +5,9 @@ import {join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {reconstructionService} from '../server/unified/reconstructionProjects.mjs'
 import {withToolbarFixture} from './helpers/reconstructionToolbarFixture.mjs'
-import {createLocalProject,openLocalProject,resumeLocalProject,saveProject} from '../src/reconstruction/projectFiles.ts'
+import {loadTsModule} from './helpers/loadTsModule.mjs'
+
+const {createLocalProject,openLocalProject,resumeLocalProject,saveProject}=await loadTsModule('src/reconstruction/projectFiles.ts')
 
 test('工程文件导入、保存、另存及恢复不覆盖业务任务',async()=>{
  await withToolbarFixture(async ({task:{id:parent},directory,apiOrigin,headers,shared,designer})=>{

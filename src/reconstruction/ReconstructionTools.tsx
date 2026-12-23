@@ -1,10 +1,10 @@
 import {useLayoutEffect, useRef, useState} from 'react'
 import {Dropdown, Popup, Tooltip} from 'tdesign-react'
-import {EllipsisIcon, FolderOpenIcon, SaveIcon, FileExportIcon, VideoCameraIcon} from 'tdesign-icons-react'
+import {EllipsisIcon, DownloadIcon, FolderOpenIcon, SaveIcon, FileExportIcon, VideoCameraIcon} from 'tdesign-icons-react'
 import {adaptIcon} from '../design-system/CliniVolIcon'
 import {ChevronDownIcon, LogoutIcon} from '../design-system/tdesign'
 import {
-  DicomProjectIcon, NiftiProjectIcon, AssistSegmentIcon, AutoSegmentIcon, ViewpointIcon, LocateTargetIcon,
+  DicomProjectIcon, NiftiProjectIcon, FileHistoryIcon, AssistSegmentIcon, AutoSegmentIcon, ViewpointIcon, LocateTargetIcon,
   LinkPlanesIcon, ResetPlaneIcon, NavigatorIcon, FilterImageIcon, TriangleEdgesIcon, CameraProjectionIcon,
   SmartFillIcon, ChangeOrientationIcon, OrganizeImagesIcon, CropImageIcon, FilterMaskIcon,
 } from '../design-system/MedicalToolIcon'
@@ -16,9 +16,11 @@ export const projections = ['orthographic','perspective'] as const
 export const additions = {
   dicom:{label:'新 DICOM 项目',icon:DicomProjectIcon},
   nifti:{label:'新 NIfTI 项目',icon:NiftiProjectIcon},
+  history:{label:'历史文件',icon:FileHistoryIcon},
   open:{label:'打开项目',icon:adaptIcon(FolderOpenIcon),divider:true},
   save:{label:'保存项目',icon:adaptIcon(SaveIcon)},
   saveAs:{label:'另存为',icon:adaptIcon(FileExportIcon)},
+  exportStl:{label:'导出 STL',icon:adaptIcon(DownloadIcon)},
   exit:{label:'退出',icon:LogoutIcon,divider:true},
   assist:{label:'AI 辅助分割',icon:AssistSegmentIcon},
   ai:{label:'AI 分割',icon:AutoSegmentIcon},
@@ -40,7 +42,7 @@ export const additions = {
 export type ToolId = keyof typeof additions
 export type WorkspaceTool = {
   id?:ToolId; label:string; icon:typeof LogoutIcon; options?:string[]; divider?:boolean
-  persistent?:boolean; available?:boolean; unavailableReason?:string; display?:string
+  measurement?:'distance'|'angle'; persistent?:boolean; available?:boolean; unavailableReason?:string; display?:string
 }
 export function command(id:ToolId):WorkspaceTool {return {id,...additions[id]}}
 export type ToolState = {
@@ -50,16 +52,19 @@ export type BoundTool = WorkspaceTool & ToolState
 
 function ToolControl({item}:{item:BoundTool}) {
   const {id, label, display=label, icon:Icon, options, active, reason, run, selected}=item
-  const control=<button type="button" data-tool-id={id} className={active?'context-tool context-tool-active':'context-tool'}
+  const control=<button type="button" data-tool-id={id} data-measurement={item.measurement} className={active?'context-tool context-tool-active':'context-tool'}
     aria-pressed={active} aria-haspopup={options?'menu':undefined} disabled={!!reason} onClick={()=>!options&&run(0)}>
     <span className="context-tool-symbol"><Icon size={20}/>{options&&<ChevronDownIcon size={16} className="tool-chevron"/>}</span>
     <span className="context-tool-label">{display}</span>
   </button>
-  if(reason)return <Tooltip content={reason}><span className="disabled-tool-wrap">{control}</span></Tooltip>
-  if(!options)return <Tooltip content={display}>{control}</Tooltip>
-  return <Dropdown trigger="click" placement="bottom-left" minColumnWidth={172}
+  // Retain the button and its measurement slot when availability changes.
+  const trigger=<span className="disabled-tool-wrap">{control}</span>
+  if(!options)return <Tooltip content={reason||display}>{trigger}</Tooltip>
+  return <Dropdown trigger="click" placement="bottom-left" minColumnWidth={172} disabled={!!reason}
     options={options.map((value,i)=>({value:i,content:<span className="toolbar-dropdown-option" aria-current={selected===i}>{value}</span>}))}
-    onClick={item=>run(Number(item.value))}>{control}</Dropdown>
+    onClick={item=>{if(!reason)run(Number(item.value))}}>
+    <span className="disabled-tool-wrap"><Tooltip content={reason} disabled={!reason}>{trigger}</Tooltip></span>
+  </Dropdown>
 }
 
 // Keep the actual controls mounted for measurement. The overflow items share the

@@ -45,7 +45,7 @@ export function axialConfig(objectId = 'body') {
     solver: 'direct',
     purpose: '线弹性静力回归验证',
     notes: '非临床工程测试',
-    material: { name: '数值验证材料', E: 1000, nu: 0 },
+    material: { name: '塑料', E: 1000, nu: 0 },
     loads: [{ id: 'force', name: '表面力', type: 'force', value: 80, direction: [1, 0, 0], faces: [2, 3] }],
     supports: [{ id: 'fixed', name: '固定约束', faces: [0, 1] }],
   }
@@ -139,6 +139,8 @@ export function prepareFeaOrder(
   }
   const up = approve(0, { fileId: source.id })
   if (pendingStage === 0) return { orderId, taskIds }
+  const start = (actor, stage) => {const t=service.state.tasks.find(t=>t.id===taskIds[stage]);service.taskCommand(actor,{id:t.id,action:'start',version:t.version})}
+  start(designer,1)
   const cad = approve(1, {
     cadProject: {
       schema: 1,
@@ -155,12 +157,13 @@ export function prepareFeaOrder(
     },
     objectIds: objects.map((o) => o.id),
   })
+  if(pendingStage!==1)start(engineer,2)
   return { orderId, businessNo, projectId, taskIds, taskId: taskIds[2], printTaskId: taskIds[3], cad }
 }
 
-export async function runAnalysis(service, actor, project, action) {
+export async function runAnalysis(service, actor, project, action, reportText) {
   const { taskId, revision } = project
-  const { job } = feaRun(service, actor, { taskId, revision, action })
+  const { job } = feaRun(service, actor, { taskId, revision, action, reportText })
   const deadline = Date.now() + 125000
   for (;;) {
     const { job: next } = feaStatus(service, actor, { taskId })

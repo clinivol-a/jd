@@ -45,8 +45,9 @@ export function normalizeAnnotations(service,actor,saved,annotations){
   const old=prior.find(a=>a.id===id);
   const samePoints=!!old&&JSON.stringify(old.points)===JSON.stringify(points);
   if(!samePoints)newPoints.push(...points);
-  if(samePoints&&old.name===name&&old.type===type&&old.deliver===deliver)return old;
-  return {...origin,id,name,type,points:structuredClone(points),deliver,...measurement(type,points),
+  const color=/^#[a-f0-9]{6}$/i.test(item.color)?item.color:undefined,note=typeof item.note==='string'?item.note.slice(0,500):undefined;
+  if(samePoints&&old.color===color&&old.note===note&&old.name===name&&old.type===type&&old.deliver===deliver)return old;
+  return {...origin,id,name,...(color?{color}:{}),...(note!==undefined?{note}:{}),type,points:structuredClone(points),deliver,...measurement(type,points),
    createdAt:old?.createdAt||now,createdBy:old?.createdBy||actor.id,updatedAt:now,updatedBy:actor.id};
  });
  if(items.reduce((total,item)=>total+item.points.length,0)>1024)fail('单个模型最多保存 1024 个标注点位。');

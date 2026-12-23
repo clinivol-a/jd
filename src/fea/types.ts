@@ -94,7 +94,7 @@ export type ViewProps = {
     faces?: number[]
   }
   onFaces: (faces: number[]) => void
-  onObject: (id: string) => void
+  onObject: (id: string | null) => void
   onHit: (hit: Hit | null) => void
   review?: SpatialReview
 }
@@ -109,6 +109,16 @@ export type FeaJob = {
   logs: string[]
   error?: string
 }
+export type ReportFields = {
+  title: string
+  projectName?: string
+  caseName: string
+  purpose: string
+  references?: string
+  simplification?: string
+  notes: string
+  conclusion?: string
+}
 export type Project = {
   taskId: string
   revision: number
@@ -118,11 +128,13 @@ export type Project = {
   updatedAt?: string
   source: { resultId: string; version: string; orderId: string; units: string; coordinateSystem: string }
   objects: FeaObject[]
+  materialOptions?: string[]
   config: Config
   check?: Check | null
   mesh?: Mesh | null
   solution?: Solution | null
   report?: { fileId: string; fileHash: string } | null
+  reportFields?: ReportFields
   stale?: boolean
   returnedSolution?: boolean
   solveLogs?: string[]

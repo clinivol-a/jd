@@ -1,5 +1,6 @@
+import {executionProjection} from '../unified/printExecutionState.mjs';
 import {canDesignStage,designPermissions,designStages} from '../../src/auth/designPermissions.mjs';
-import {canAdjustTaskAssignment} from '../unified/orderAssignment.mjs';
+import {assignmentProjection,canAdjustTaskAssignment} from '../unified/orderAssignment.mjs';
 import {businessDay} from '../../src/leader/leaderRules.mjs';
 import {isBusinessLeader,isAdministrator} from '../../src/auth/memberAccess.mjs';
 import {coversRegion} from '../../src/admin/regions.mjs';
@@ -32,13 +33,13 @@ export function qualifiedEngineers(service){
 export function leaderSnapshot(service,sessionAccount){
  const actor=leaderActor(service,sessionAccount),shared=service.shared;shared.reload();
  const directory=service.institutions.snapshot(),orders=shared.state.orders.filter(o=>o.businessNo&&o.status!=='草稿'&&hasOrderResponsibility(actor,o)),ids=new Set(orders.map(o=>o.id));
- const tasks=shared.state.tasks.filter(t=>ids.has(t.orderId));
+ const tasks=shared.state.tasks.filter(t=>ids.has(t.orderId)),eligible=qualifiedEngineers(service);
  return {actor:{id:actor.id,name:actor.name,regions:service.state.people.find(p=>p.id===actor.id).regions},
   orders:orders.map(o=>({...copy(shared.imaging?shared.imaging.attach(o):o),salesName:service.authService.accounts.find(a=>a.id===o.ownerSalesId)?.name||directory.people.find(p=>p.id===o.ownerSalesId)?.name||'',hospital:directory.hospitals.find(h=>h.id===o.hospitalId)?.name||'',doctor:directory.doctors.find(d=>d.id===o.doctorId)?.name||'',leader:actor.name})),
-  tasks:tasks.map(t=>{const up=shared.state.tasks.find(u=>u.id===t.upstreamId),result=formalArtifact(shared.state,t);return {...copy(t),canAdjustAssignment:canAdjustTaskAssignment(shared.state,t),owner:directory.people.find(p=>p.id===t.assignee)?.name||'',upstreamReady:!up||up.status==='已完成'&&!!formalArtifact(shared.state,up),upstreamStage:up?.stage,formalResult:result?{id:result.id,fileId:result.fileId,version:result.version,reviewStatus:result.reviewStatus,reviewedAt:result.reviewedAt}:null};}),
+  tasks:tasks.map(t=>{const up=shared.state.tasks.find(u=>u.id===t.upstreamId),result=formalArtifact(shared.state,t);return {...copy(t),...executionProjection(shared.state,t),canAdjustAssignment:canAdjustTaskAssignment(shared.state,t),owner:directory.people.find(p=>p.id===t.assignee)?.name||'',...assignmentProjection(shared.state,t,eligible),upstreamStage:up?.stage,formalResult:result?{id:result.id,fileId:result.fileId,version:result.version,reviewStatus:result.reviewStatus,reviewedAt:result.reviewedAt}:null};}),
   projects:copy(shared.state.projects.filter(p=>ids.has(p.orderId))),
   events:copy(shared.state.events.filter(e=>ids.has(e.orderId)).map(e=>{const safe={...e};delete safe.before;delete safe.after;return {...safe,resubmitted:e.type==='order-submit'&&e.before?.status==='审核退回',previousPlannedDate:e.before?.plannedDate,plannedDate:e.after?.plannedDate,...(e.before?.assignee||e.after?.assignee?{previousAssignee:directory.people.find(p=>p.id===e.before?.assignee)?.name||'',assigneeName:directory.people.find(p=>p.id===e.after?.assignee)?.name||''}:{})};})),
-  engineers:qualifiedEngineers(service),permissions:[...actor.permissions],asOf:new Date(service.now()).toISOString()};
+  engineers:eligible,permissions:[...actor.permissions],asOf:new Date(service.now()).toISOString()};
 }
 export function leaderCommand(service,sessionAccount,input){
  const actor=leaderActor(service,sessionAccount);
@@ -49,15 +50,15 @@ export function leaderCommand(service,sessionAccount,input){
   const eligible=qualifiedEngineers(service);
   for(const row of Array.isArray(input.assignments)?input.assignments:[]){
    const task=service.shared.state.tasks.find(t=>t.id===row?.id&&t.orderId===input.id);
-   if(task&&!task.assignee&&!eligible.some(e=>e.id===row.assignee&&canDesignStage(e,task.stage,service.shared.state.orders.find(o=>o.id===task.orderId)?.hospitalId)))fail('请选择已启用且具备对应专业能力的工程师。');
+   if(task&&row.assignee&&task.assignee!==row.assignee&&!eligible.some(e=>e.id===row.assignee&&canDesignStage(e,task.stage,service.shared.state.orders.find(o=>o.id===task.orderId)?.hospitalId)))fail('请选择已启用且具备对应专业能力的工程师。');
   }
  }
  if(input.action==='assign-task'){
   const task=service.shared.state.tasks.find(t=>t.id===input.id);
   if(!task)fail('任务不存在或无访问权限。',404);
   service.shared.order(actor,task.orderId);
-  if(typeof input.plannedDate==='string'&&input.plannedDate<businessDay(service.now())&&!(task.assignee===input.assignee&&input.plannedDate===task.plannedDate))fail('任务预计交付时间不得早于今天。',400);
-  if(!qualifiedEngineers(service).some(e=>e.id===input.assignee&&canDesignStage(e,task.stage,service.shared.state.orders.find(o=>o.id===task.orderId)?.hospitalId)))fail('请选择已启用且具备对应专业能力的工程师。');
+  if(input.plannedDate&&typeof input.plannedDate==='string'&&input.plannedDate<businessDay(service.now())&&!(task.assignee===input.assignee&&input.plannedDate===task.plannedDate))fail('任务预计交付时间不得早于今天。',400);
+  if(input.assignee&&!qualifiedEngineers(service).some(e=>e.id===input.assignee&&canDesignStage(e,task.stage,service.shared.state.orders.find(o=>o.id===task.orderId)?.hospitalId)))fail('请选择已启用且具备对应专业能力的工程师。');
  }
  return service.shared.manage(actor,input);
 }

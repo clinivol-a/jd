@@ -35,6 +35,12 @@ function setup(t,{persist=false}={}){
  return {service,admin,auth,data,doctor,viewer,other,operator,engineer,sales,professional,authentication,submit,directory};
 }
 const rejects=(fn,status)=>assert.throws(fn,e=>e.status===status);
+function resumeDesign({service,engineer}){
+ const task=service.state.tasks.find(t=>t.id==='t1')
+ assert.equal(task.status,'审核退回')
+ service.taskCommand(engineer,{id:task.id,action:'start',version:task.version})
+ assert.equal(service.state.tasks.find(t=>t.id===task.id).status,'进行中')
+}
 
 test('doctor identity and order scope use stable verified IDs; same names and same hospital confer no access',t=>{
  const x=setup(t),{service,doctor,viewer,other,admin,operator}=x;
@@ -70,6 +76,7 @@ test('return, real notes, resubmit, approval, exact immutable formal version and
  reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'请复核缺损边界。\n补充定位区域说明。'},x.authentication);
  assert.equal(x.service.designerSnapshot(x.engineer).tasks.find(t=>t.id==='t1').review.at(-1).note,'请复核缺损边界。\n补充定位区域说明。');
  assert.equal(x.service.state.tasks[1].status,'未开始');
+ resumeDesign(x);
  const first=structuredClone(x.service.state.artifacts[0]),b=x.submit('a2');assert.equal(b.version,'V02');assert.deepEqual(x.service.state.artifacts[0],first);
  rejects(()=>reviewResult(x.service,x.doctor,{id:first.id,resultVersion:first.version,version:first.revision,result:'approved'},x.authentication),409);
  rejects(()=>reviewResult(x.service,x.doctor,{id:b.id,resultVersion:'V01',version:b.revision,result:'approved'},x.authentication),403);
@@ -77,7 +84,7 @@ test('return, real notes, resubmit, approval, exact immutable formal version and
  reviewResult(x.service,x.doctor,payload,x.authentication);const after=structuredClone(x.service.state);
  reviewResult(x.service,x.doctor,payload,x.authentication);assert.deepEqual(x.service.state,after);
  const formal=x.service.state.artifacts.find(r=>r.id===b.id);assert.equal(formal.locked,true);assert.equal(formal.reviewResponsibility.doctorId,'d1');assert.equal(formal.reviewResponsibility.reviewerAccountId,x.doctor.id);assert.equal(formal.reviewResponsibility.authenticationEventId,x.authentication.authenticationEventId);
- const next=x.service.designerSnapshot(x.engineer).tasks.find(t=>t.id==='t2');assert.equal(next.upstreamApproved,true);assert.equal(next.status,'进行中');assert.equal(next.projectStatus,'进行中');assert.equal(next.inputArtifact.id,b.id);assert.equal(next.inputArtifact.version,b.version);assert.equal(next.workOpenedAt,undefined);
+ const next=x.service.designerSnapshot(x.engineer).tasks.find(t=>t.id==='t2');assert.equal(next.upstreamApproved,true);assert.equal(next.status,'未开始');assert.equal(next.taskAvailable,true);assert.equal(next.projectStatus,'进行中');assert.equal(next.inputArtifact.id,b.id);assert.equal(next.inputArtifact.version,b.version);assert.equal(next.workOpenedAt,undefined);
  rejects(()=>x.service.transaction(()=>{x.service.state.artifacts.find(r=>r.id===b.id).name='覆盖正式版本';}),409);
 });
 
@@ -165,6 +172,7 @@ test('read-only doctor stage context does not grant access to another reviewers 
 test('case history projects exact actual rounds only, preserves opinions and excludes inaccessible results',t=>{
  const x=setup(t),a=x.submit();
  reviewResult(x.service,x.doctor,{id:a.id,resultVersion:a.version,version:a.revision,result:'returned',reason:'请检查边界。\n保留此轮意见。'},x.authentication);
+ resumeDesign(x);
  const b=x.submit('round-two');reviewResult(x.service,x.doctor,{id:b.id,resultVersion:b.version,version:b.revision,result:'approved',reason:'边界已确认，同意通过。'},x.authentication);
  const before=structuredClone(x.service.state),snapshot=doctorSnapshot(x.service,x.doctor),history=snapshot.caseReviewHistory;
  assert.equal(history.length,2);assert.equal(new Set(history.map(e=>e.id)).size,2);assert(history.every(e=>e.taskId==='t1'&&e.orderId==='o1'&&e.actorId===x.doctor.id&&!('before'in e)&&!('after'in e)&&!('fileHash'in e)));
@@ -184,6 +192,7 @@ test('doctor return requires text; blank approval writes the agreed note once an
  assert.equal(x.service.state.tasks[0].review.at(-1).note,'请修改边界。');
  assert.equal(x.service.state.events.find(e=>e.resultId===a.id&&e.type==='review-return').reason,'请修改边界。');
  const afterReturn=structuredClone(x.service.state);reviewResult(x.service,x.doctor,returned,x.authentication);assert.deepEqual(x.service.state,afterReturn);
+ resumeDesign(x);
  const b=x.submit('approval-default'),payload={id:b.id,resultVersion:b.version,version:b.revision,result:'approved',reason:''};
  reviewResult(x.service,x.doctor,payload,x.authentication);const after=structuredClone(x.service.state);
  assert.equal(x.service.state.tasks[0].review.at(-1).note,'已核对设计成果，同意通过。');

@@ -1,0 +1,41 @@
+.professional-tree-heading {
+  display: flex;
+  align-items: center;
+  border-radius: var(--cv-radius-default);
+}
+.professional-tree-heading > .professional-tree-toggle {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  gap: var(--cv-space-1);
+  padding: 3px var(--cv-space-1);
+  padding-inline-start: calc(var(--cv-space-1) + var(--tree-level) * var(--td-comp-margin-xxl));
+  text-align: left;
+  font: var(--td-font-body-medium);
+  color: var(--td-text-color-primary);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+.professional-tree-heading:has(> .professional-tree-toggle:hover) {
+  background: var(--td-bg-color-container-hover);
+}
+.professional-tree-chevron {
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+}
+.professional-tree-toggle > svg {
+  flex: none;
+}
+.professional-tree-toggle > :is(span, strong):last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.professional-tree-heading[data-level="0"] > .professional-tree-toggle[aria-expanded] > :is(span, strong):last-child {
+  font-weight: 500;
+}

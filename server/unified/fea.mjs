@@ -1,10 +1,11 @@
 import { analysisAvailable, analysisName, analysisTypes, defaultAnalysisType } from '../../src/fea/analysisTypes.mjs'
 import { analysisLimits } from '../fea/limits.mjs'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { busy, compute, currentJob, stop } from '../fea/compute.mjs'
 import { archiveAnalysisFile, discardGeneratedFiles } from './files.mjs'
 import { taskInputPreview } from './taskInput.mjs'
 import { resultAccess } from './professionalReview.mjs'
+import { defaultFeaMaterials } from './projectNames.mjs'
 import {
   feaAccess,
   feaSource,
@@ -15,6 +16,8 @@ import {
   fail,
   assertFeaSnapshot,
   invalidateFea,
+  sameFeaInputs,
+  feaTextHash,
   returnedFea,
 } from './feaArchive.mjs'
 
@@ -30,7 +33,7 @@ function workingProject(service, t, p) {
     JSON.stringify(p.config) !== JSON.stringify(prior.config) ||
     JSON.stringify(p.source) !== JSON.stringify(prior.source)
   ) return p
-  return { ...p, stale: false, data: prior.data, report: prior.report }
+  return { ...p, stale: false, data: prior.data, report: prior.report, reportLabels: structuredClone(prior.reportLabels) }
 }
 const now = (service) => new Date(service.now()).toISOString()
 const bytes = (v) => Buffer.from(JSON.stringify(v))
@@ -136,6 +139,25 @@ function loadSnapshot(service, actor, { taskId, resultId, version }) {
   if (!a.fea || a.taskId !== taskId) fail('分析版本与当前任务不匹配。')
   return { ...assertFeaSnapshot(service, a), project: a.fea }
 }
+export function feaMaterials(service) {
+  return service.directoryProvider().feaMaterials ?? defaultFeaMaterials
+}
+const reportNotes = { references: 1500, simplification: 800, conclusion: 2000 }
+// Report labels never replace the order name, analysis name or original solve data.
+export function reportFields(p, meta) {
+  if (!p.report) return
+  const labels = p.reportLabels ?? {}
+  return {
+    title: labels.title ?? '静力分析报告',
+    ...(!meta?.local && meta?.taskName ? { projectName: labels.projectName ?? meta.taskName } : {}),
+    caseName: labels.caseName ?? p.config.name,
+    purpose: p.config.purpose ?? '',
+    notes: p.config.notes ?? '',
+    references: labels.references ?? '',
+    simplification: labels.simplification ?? '',
+    conclusion: labels.conclusion ?? '',
+  }
+}
 export function feaProject(service, actor, query) {
   const { taskId, resultId, version } = query
   if (resultId !== undefined || version !== undefined) {
@@ -147,7 +169,7 @@ export function feaProject(service, actor, query) {
       source: project.source,
       updatedAt: project.updatedAt,
       objects: cad.cad.objects.map((o) => feaObject(service, cad, o.objectId)),
-      config: record.config,
+      config: project.config,
       check: record.check,
       mesh: record.mesh,
       solution: record.solution,
@@ -171,6 +193,8 @@ export function feaProject(service, actor, query) {
     updatedAt: p.updatedAt,
     source,
     objects: input.models,
+    materialOptions: feaMaterials(service),
+    reportFields: reportFields(p, r?.meta),
     config: p.config,
     mesh: r?.mesh,
     check: p.check,
@@ -180,7 +204,7 @@ export function feaProject(service, actor, query) {
     stale: p.stale,
     returnedSolution: !!p.data && returnedFea(service, t)?.data?.fileId === p.data.fileId,
     job: currentJob(p.job),
-    history: p.history.map(({ data, ...summary }) => summary),
+    history: p.history.map(({ id, time, maxStress, maxDisplacement }) => ({ id, time, maxStress, maxDisplacement })),
   })
 }
 export function feaFile(service, actor, query) {
@@ -212,13 +236,13 @@ export function feaStatus(service, actor, { taskId }) {
 }
 
 // Accept only analysis inputs. Job outputs and provenance always come from the server.
-export function validatedFeaConfig(c, object, project) {
+function text(s, max = 120, empty = false) {
+  if (typeof s !== 'string' || s.length > max || (!empty && !s.trim())) fail('请核对名称和说明长度。', 422)
+  return s.trim()
+}
+export function validatedFeaConfig(c, object, project, materials = defaultFeaMaterials) {
   if (!c || c.objectId !== object.objectId) fail('请选择当前分析实体。', 422)
   const positive = (n) => Number.isFinite(n) && n > 0
-  const text = (s, max = 120, empty = false) => {
-    if (typeof s !== 'string' || s.length > max || (!empty && !s.trim())) fail('请核对名称和说明长度。', 422)
-    return s.trim()
-  }
   const name = text(c.name)
   if (project?.otherCases?.some((row) => row.config.name === name)) fail('分析名称已存在。', 422)
   if (project && !analysisAvailable(project.config.analysisType)) {
@@ -238,6 +262,9 @@ export function validatedFeaConfig(c, object, project) {
     if (!positive(E) || !Number.isFinite(nu) || nu <= -1 || nu >= 0.5)
       fail('弹性模量须大于 0，泊松比须在 −1 与 0.5 之间。', 422)
     material = { name: text(name), E, nu }
+    // Preserve an existing assignment when the catalog changes, without allowing a new free-form name.
+    if (material.name !== project?.config.material?.name && !materials.includes(material.name))
+      fail('请从已启用的材料列表中选择，列表变更后请刷新。', 422)
   }
   if (!positive(c.size) || !['direct', 'cg'].includes(c.solver)) fail('请核对网格尺寸和求解器。', 422)
   const ids = new Set()
@@ -285,10 +312,11 @@ export function feaSave(service, actor, body) {
   service.transaction(() => {
     const { project: p, cad } = edit(service, actor, body)
     const object = feaObject(service, cad, body.config?.objectId)
-    const c = validatedFeaConfig(body.config, object, p)
+    const c = validatedFeaConfig(body.config, object, p, feaMaterials(service))
     if (p.updatedAt && JSON.stringify(p.config) === JSON.stringify(c)) return
     // Only a check from this task's immutable CAD source is valid, including after undo.
     if (p.config.objectId !== c.objectId) {
+      if (p.reportLabels) delete p.reportLabels.simplification
       const checks = (p.previousChecks ??= [])
       const i = checks.findIndex((v) => v.objectId === c.objectId)
       const restored = i < 0 ? undefined : checks.splice(i, 1)[0].check
@@ -298,7 +326,8 @@ export function feaSave(service, actor, body) {
     if (!p.check?.valid && (c.material || c.loads.length || c.supports.length))
       fail(p.check?.message || '请先完成所选实体的几何检查。', 422)
     if (p.config.objectId !== c.objectId || p.config.size !== c.size) delete p.mesh
-    invalidateFea(p)
+    if (sameFeaInputs(p.config, c)) delete p.report
+    else invalidateFea(p)
     p.config = c
     delete p.job
     p.revision++
@@ -307,7 +336,7 @@ export function feaSave(service, actor, body) {
   return feaProject(service, actor, { taskId: body.taskId })
 }
 
-function jobInput(service, actor, t, p, cad, action) {
+function jobInput(service, actor, t, p, cad, action, reportText) {
   const config = p.config,
     object = feaObject(service, cad, config.objectId)
   if (object.triangles > 50000) fail('当前 CAD 对象超过 50,000 面，请选用更简单的实体。', 422)
@@ -322,13 +351,41 @@ function jobInput(service, actor, t, p, cad, action) {
     caseId: p.caseId,
     businessNo: order.businessNo,
   }
-  return buildFeaInput(p, object, meta, action, (kind) => feaRecord(service, t, p, kind))
+  return buildFeaInput(p, object, meta, action, (kind) => feaRecord(service, t, p, kind), reportText)
 }
-export function buildFeaInput(p, object, meta, action, readRecord) {
+
+// A solve records a compact checksum tying the extrema and the archived result to the
+// exact comparison conditions. No historical mesh or result files need to be opened.
+function sensitivityDigest(p, object, solver) {
+  const { size, purpose, notes, ...conditions } = p.config
+  const group = createHash('sha256').update(bytes([p.taskId, p.caseId, p.source, object.fileHash, conditions, solver]))
+  return (row) => group.copy().update(bytes([
+    row.data.fileHash, row.size, row.maxStress, row.maxDisplacement,
+  ])).digest('hex')
+}
+
+function sensitivitySeries(p, object, solution) {
+  const digest = sensitivityDigest(p, object, solution.solver)
+  const series = new Map()
+  for (const row of p.history) {
+    // A legacy row without a checksum cannot establish that only the mesh changed.
+    if (!row.sensitivityHash || !row.data?.fileHash || digest(row) !== row.sensitivityHash) continue
+    const { size, maxStress, maxDisplacement } = row
+    series.set(size, { size, maxStress, maxDisplacement })
+  }
+  // Use the current result even for older projects and repeated runs at the same size.
+  const { size } = p.config
+  series.set(size, { size, maxStress: solution.maxStress, maxDisplacement: solution.maxDisplacement })
+  return [...series.values()].sort((a, b) => b.size - a.size)
+}
+
+export function buildFeaInput(p, object, meta, action, readRecord, reportText) {
   if (!['check', 'mesh', 'solve', 'report'].includes(action)) fail('计算操作无效。', 422)
   const config = p.config
   if (!analysisAvailable(config.analysisType)) fail('该分析类型尚未接入计算服务。', 422)
   const input = { action, config, object, meta }
+  if (reportText !== undefined && (action !== 'report' || !reportText || typeof reportText !== 'object' || Array.isArray(reportText)))
+    fail('报告编辑请求无效。', 422)
   if (action === 'solve') {
     if (!p.check?.valid || !p.mesh) fail('请先生成有效体网格。')
     if (!config.material || !config.loads.length || !config.supports.length) fail('请先设置材料、载荷和固定约束。')
@@ -340,9 +397,28 @@ export function buildFeaInput(p, object, meta, action, readRecord) {
   if (action === 'report') {
     if (p.stale || !p.data) fail('请使用当前分析条件重新求解。')
     const r = readRecord('data')
+    input.meta = r.meta ?? meta
+    input.labels = { ...p.reportLabels }
+    if (reportText) {
+      const editable = reportFields(p, input.meta)
+      if (!editable || !Object.keys(reportText).length || Object.keys(reportText).some((key) => !Object.hasOwn(editable, key)))
+        fail('只能修改报告中可编辑的文字。', 422)
+      for (const [key, value] of Object.entries(reportText)) {
+        if (key === 'purpose' || key === 'notes') {
+          input.config = { ...input.config, [key]: text(value, key === 'purpose' ? 2000 : 5000, true) }
+        } else if (Object.hasOwn(reportNotes, key)) {
+          input.labels[key] = text(value, reportNotes[key], true)
+        } else {
+          const label = text(value, key === 'title' ? 22 : key === 'projectName' ? 60 : 120)
+          if (/[\u0000-\u001f\u007f\u2028-\u202e\u2066-\u2069]/u.test(value)) fail('报告名称中包含无效字符。', 422)
+          input.labels[key] = label
+        }
+      }
+    }
     input.mesh = r.mesh
     input.solution = r.solution
     input.check = r.check
+    input.sensitivity = sensitivitySeries(p, object, r.solution)
   }
   return input
 }
@@ -403,15 +479,24 @@ export function archiveFeaOutput(p, input, job, out, archive) {
       bytes({ ...record, check: p.check, mesh: input.mesh, meshHash: p.mesh.fileHash, solution: s }),
     )
     p.stale = false
-    p.history.push({
+    const summary = {
       id: job.id,
       time: s.time,
+      size: p.config.size,
       maxStress: s.maxStress,
       maxDisplacement: s.maxDisplacement,
       data: p.data,
-    })
+    }
+    summary.sensitivityHash = sensitivityDigest(p, object, s.solver)(summary)
+    p.history.push(summary)
   }
-  if (job.action === 'report') p.report = { ...archive('report', out.pdf), dataHash: p.data.fileHash }
+  if (job.action === 'report') {
+    // Commit the text and PDF together. A failed or cancelled job keeps the previous pair.
+    const file = archive('report', out.pdf)
+    p.reportLabels = input.labels
+    p.report = { ...file, dataHash: p.data.fileHash, textHash: feaTextHash(input.config, input.labels) }
+    p.config = input.config
+  }
 }
 
 function complete(service, actor, input, job, out) {
@@ -426,7 +511,7 @@ function complete(service, actor, input, job, out) {
         const { cad } = feaSource(service, t, p.source)
         if (
           feaObject(service, cad, p.config.objectId).fileHash !== input.object.fileHash ||
-          JSON.stringify(p.config) !== JSON.stringify(input.config)
+          !sameFeaInputs(p.config, input.config)
         )
           fail('分析条件已更改，需要重新求解。')
         archiveFeaOutput(p, input, job, out, (kind, content) =>
@@ -445,7 +530,6 @@ function complete(service, actor, input, job, out) {
 export function beginFeaJob(p, action) {
   if (action === 'mesh') delete p.mesh
   if (['mesh', 'solve'].includes(action)) invalidateFea(p)
-  if (action === 'report') delete p.report
   p.job = { id: randomUUID(), action, status: 'preparing', logs: [] }
 }
 export function feaRun(service, actor, body) {
@@ -453,7 +537,7 @@ export function feaRun(service, actor, body) {
   const { job, input } = service.transaction(() => {
     const { task, project: p, cad } = edit(service, actor, body)
     if (busy()) fail('计算队列已满，请稍后重试。', 429)
-    const input = jobInput(service, actor, task, p, cad, action)
+    const input = jobInput(service, actor, task, p, cad, action, body.reportText)
     beginFeaJob(p, action)
     p.revision++
     p.updatedAt = now(service)

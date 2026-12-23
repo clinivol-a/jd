@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { createArtifactManager } from '../scripts/local-artifacts.mjs'
 import { UnifiedBusinessService } from '../server/unified/service.mjs'
-import { feaProject, feaCase, feaSave, feaRun, feaCancel, feaFile, feaStatus } from '../server/unified/fea.mjs'
+import { buildFeaInput, feaProject, feaCase, feaSave, feaRun, feaCancel, feaFile, feaStatus } from '../server/unified/fea.mjs'
+import { feaRecord, feaTextHash } from '../server/unified/feaArchive.mjs'
 import { reviewResult, assignReviewer } from '../server/unified/professionalReview.mjs'
 import { reviewCommentCommand, reviewCollaboration } from '../server/unified/reviewCollaboration.mjs'
 import { taskInputPreview } from '../server/unified/taskInput.mjs'
@@ -218,7 +220,8 @@ test('actual solver, frozen V01, return, modification, V02 review, locking and e
   createArtifactManager().withRun('fea-business', async (run) => {
     const { s, create, taskId, printTaskId, cad } = setup(run.directory)
     const beforeCAD = taskInputPreview(s, engineer, taskId)
-    const first = await solveAnalysis(s, engineer, taskId)
+    const initial = await solveAnalysis(s, engineer, taskId)
+    const first = await runAnalysis(s, engineer, initial, 'report', { conclusion: '第一版分析意见。' })
     close(first.solution.maxStress, 1)
     close(first.solution.maxDisplacement, 0.03)
     assert.equal(first.objects.length, 2)
@@ -280,6 +283,7 @@ test('actual solver, frozen V01, return, modification, V02 review, locking and e
     assert.equal(reviewCollaboration(s, engineer, v1).comments.length, 0)
     assert.throws(() => decide(s, v1, 'approved'), /复核/)
     decide(s, v1, 'returned')
+  s.taskCommand(engineer,{action:'start',id:taskId,version:s.state.tasks.find(t=>t.id===taskId).version})
     assert.throws(() => taskInputPreview(s, printer, printTaskId))
     const draft = feaProject(s, engineer, { taskId })
     assert(!draft.stale && draft.returnedSolution && draft.mesh)
@@ -301,6 +305,8 @@ test('actual solver, frozen V01, return, modification, V02 review, locking and e
     let edited = feaSave(s, engineer, { taskId, revision: draft.revision, config })
     assert(edited.stale && !edited.solution && !edited.report)
     for (const action of ['solve', 'report']) edited = await runAnalysis(s, engineer, edited, action)
+    assert.equal(edited.reportFields.conclusion, '')
+    assert.equal(s.state.artifacts.find((a) => a.id === v1.resultId).fea.reportLabels.conclusion, '第一版分析意见。')
     close(edited.solution.maxDisplacement, 0.015)
     assert.equal(edited.history.length, 2)
     assert.throws(() => submit(s, taskId, edited.revision, 'second'), /逐条处理/)
@@ -335,9 +341,100 @@ test('actual solver, frozen V01, return, modification, V02 review, locking and e
     assert.throws(() => feaRun(restored, engineer, { taskId, revision: edited.revision, action: 'mesh' }), /只读/)
   }))
 
+test('material choices are independent of project names and preserve prior assignments when disabled', async () => {
+  const { s, taskId, orderId } = setup()
+  const directory = s.directoryProvider()
+  let feaMaterials = ['试件 A', '试件 B']
+  s.directoryProvider = () => ({ ...directory, feaMaterials })
+  assert.deepEqual(feaProject(s, engineer, { taskId }).materialOptions, feaMaterials)
+  s.state.orders.find((o) => o.id === orderId).projectNameId = 'sample'
+  const checked = await runAnalysis(s, engineer, feaProject(s, engineer, { taskId }), 'check')
+  assert.deepEqual(checked.materialOptions, ['试件 A', '试件 B'])
+  const config = axialConfig()
+  const save = (p, config) => feaSave(s, engineer, { taskId, revision: p.revision, config })
+  assert.throws(() => save(checked, config), /材料列表/)
+  config.material.name = '试件 A'
+  const assigned = save(checked, config)
+  feaMaterials = ['试件 B']
+  const kept = save(assigned, { ...config, purpose: '保留历史材料' })
+  assert.deepEqual(kept.materialOptions, ['试件 B'])
+  assert.equal(kept.config.material.name, '试件 A')
+  const changed = save(kept, { ...config, material: { ...config.material, name: '试件 B' } })
+  assert.throws(() => save(changed, config), /材料列表/)
+  feaMaterials = []
+  assert.deepEqual(feaProject(s, engineer, { taskId }).materialOptions, [])
+  assert.throws(() => save(changed, axialConfig()), /材料列表/)
+})
+
+test('legacy report checksums stay valid before and after the introduction of editable captions', () => {
+  const config = axialConfig()
+  const captions = { title: '试件报告', caseName: '工况' }
+  const hash = (fields) => createHash('sha256').update(JSON.stringify(fields)).digest('hex')
+  assert.equal(feaTextHash(config), hash([config.purpose, config.notes]))
+  assert.equal(feaTextHash(config, captions), hash([config.purpose, config.notes, captions.title, null, captions.caseName]))
+})
+
+test('report edits only replace the PDF and its text, preserving the original solve and locking the submitted version', async () => {
+  const { s, taskId } = setup()
+  const original = await solveAnalysis(s, engineer, taskId)
+  const data = feaFile(s, engineer, { taskId, kind: 'data' }).bytes
+  const reportText = {
+    title: '静力载荷复核报告', projectName: '试件项目', caseName: '沿轴向拉伸',
+    references: '试件技术文件\n加载说明', simplification: '未简化', conclusion: '建议复核端部受力。',
+  }
+  for (const key of ['references', 'simplification', 'conclusion']) assert.equal(original.reportFields[key], '')
+  const request = { taskId, revision: original.revision, action: 'report', reportText }
+  for (const extra of [{ solution: { maxStress: 0 } }, { material: {} }, { notes: 'a'.repeat(5001) },
+    { sensitivity: [] }, { references: 'a'.repeat(1501) }, { simplification: 'a'.repeat(801) },
+    { conclusion: 'a'.repeat(2001) }, { conclusion: {} }, { solver: 'other' },
+    { designer: '其他人' }, { time: '昨天' }, { objectId: 'b' }, { title: ' ' }, { projectName: '甲\n乙' }, { caseName: 'a'.repeat(121) }])
+    assert.throws(() => feaRun(s, engineer, { ...request, reportText: { ...reportText, ...extra } }), { status: 422 })
+  assert.throws(() => feaRun(s, engineer, { ...request, action: 'solve' }), { status: 422 })
+  const pending = feaRun(s, engineer, request)
+  const cancelled = feaCancel(s, engineer, { taskId, jobId: pending.job.id })
+  assert.deepEqual(cancelled.config, original.config)
+  assert.deepEqual(cancelled.report, original.report)
+  assert.deepEqual(cancelled.reportFields, original.reportFields)
+  const edited = await runAnalysis(s, engineer, cancelled, 'report', reportText)
+  assert.equal(edited.job.status, 'completed')
+  assert.notEqual(edited.report.fileHash, original.report.fileHash)
+  assert.deepEqual(edited.config, original.config)
+  assert.deepEqual(edited.reportFields, { ...original.reportFields, ...reportText })
+  assert.deepEqual(edited.solution, original.solution)
+  assert.deepEqual(edited.history, original.history)
+  assert.deepEqual(feaFile(s, engineer, { taskId, kind: 'data' }).bytes, data)
+  const project = s.state.feaProjects.find((row) => row.taskId === taskId)
+  const task = s.state.tasks.find((row) => row.id === taskId)
+  for (const key of ['references', 'simplification', 'conclusion']) {
+    const tampered = { ...project, reportLabels: { ...project.reportLabels, [key]: '改写' } }
+    assert.throws(() => feaRecord(s, task, tampered), /不匹配/)
+  }
+  const updated = await runAnalysis(s, engineer, edited, 'report', { notes: '核对载荷方向' })
+  assert.equal(updated.reportFields.title, reportText.title)
+  assert.equal(updated.reportFields.notes, '核对载荷方向')
+  const saved = feaSave(s, engineer, { taskId, revision: updated.revision, config: { ...updated.config, notes: '补充说明' } })
+  assert.ok(!saved.report && !saved.stale)
+  assert.deepEqual(saved.solution, original.solution)
+  assert.throws(() => submit(s, taskId, saved.revision))
+  const ready = await runAnalysis(s, engineer, saved, 'report')
+  assert.equal(ready.reportFields.caseName, reportText.caseName)
+  assert.equal(ready.reportFields.projectName, reportText.projectName)
+  assert.equal(ready.reportFields.references, reportText.references)
+  assert.equal(ready.reportFields.simplification, reportText.simplification)
+  assert.equal(ready.reportFields.conclusion, reportText.conclusion)
+  const ref = submit(s, taskId, ready.revision)
+  const frozen = feaProject(s, doctor, ref)
+  assert.equal(frozen.reportFields, undefined)
+  assert.equal(frozen.config.notes, '补充说明')
+  assert.deepEqual(frozen.solution, original.solution)
+  assert.deepEqual(feaFile(s, doctor, { ...ref, kind: 'data' }).bytes, data)
+  assert.throws(() => feaRun(s, engineer, { ...request, revision: ready.revision }), /只读/)
+})
+
 test('reruns, parameter changes and mesh replacements invalidate results but keep historical data', async () => {
   const { s, taskId } = setup()
   let p = await solveAnalysis(s, engineer, taskId)
+  p = await runAnalysis(s, engineer, p, 'report', { conclusion: '原载荷下的复核意见。' })
   const config = structuredClone(p.config)
   config.loads[0].value = 160
   p = feaSave(s, engineer, { taskId, revision: p.revision, config })
@@ -354,6 +451,20 @@ test('reruns, parameter changes and mesh replacements invalidate results but kee
   assert(p.stale && p.mesh && !p.solution && !p.report)
   p = await runAnalysis(s, engineer, p, 'solve')
   assert(!p.stale && p.history.length === 3)
+  const project = s.state.feaProjects.find((row) => row.taskId === taskId)
+  assert.equal(project.reportLabels.conclusion, undefined)
+  const record = JSON.parse(feaFile(s, engineer, { taskId, kind: 'data' }).bytes)
+  const [otherLoad, fine, coarse] = project.history
+  const series = (history, overrides = {}) => buildFeaInput(
+    { ...project, history, ...overrides }, record.object, record.meta, 'report', () => record,
+  ).sensitivity
+  const sample = ({ size, maxStress, maxDisplacement }) => ({ size, maxStress, maxDisplacement })
+  assert.deepEqual(series(project.history), [sample(coarse), sample(fine)])
+  assert.deepEqual(series([fine, fine, coarse]), [sample(coarse), sample(fine)])
+  assert.deepEqual(series([otherLoad, { ...fine, sensitivityHash: undefined }, { ...fine, maxStress: 500 }]), [sample(coarse)])
+  assert.deepEqual(series([fine], { caseId: 'different-case' }), [sample(coarse)])
+  assert.deepEqual(series([fine], { source: { ...project.source, version: 'V99' } }), [sample(coarse)])
+  assert.deepEqual(series([fine], { config: { ...project.config, notes: '备注' } }), [sample(coarse), sample(fine)])
   config.supports = []
   p = feaSave(s, engineer, { taskId, revision: p.revision, config })
   assert(p.stale && !p.solution)
@@ -465,6 +576,7 @@ test('FEA issues require a new pending revision and follow the reassigned review
     anchor: { kind: 'fea', feaField: 'conditions', feaSection: '载荷' },
   })
   decide(s, v1, 'returned')
+  s.taskCommand(engineer,{action:'start',id:taskId,version:s.state.tasks.find(t=>t.id===taskId).version})
   const updated = reviewCommentCommand(s, engineer, { ...v1, id: issue.id, action: 'modified', revision: 1 })
   const resolve = { ...v1, id: issue.id, action: 'resolve', revision: updated.comments[0].revision }
   assert.equal(reviewCollaboration(s, doctor, v1).comments[0].canResolve, false)

@@ -28,13 +28,34 @@ export interface ViewCubeAdapter {
  endDrag:()=>void
 }
 
-/** Axis labels live outside the faces; only their screen direction is laid out for legibility. */
+/** Keep axis lines in camera space. Only the labels move apart in edge views. */
 export function cubeAxisLayout(quaternion:CubeQuaternion){
- const {rotate}=cubeProjection(quaternion),fallback=[Math.PI/6,-Math.PI/2,Math.PI*5/6]
- const result=[0,1,2].map(i=>{const v:CubeVector=[0,0,0];v[i]=1;const p=rotate(v),length=Math.hypot(p.x,p.y),blend=Math.min(1,length/.18),raw=Math.atan2(-p.y,p.x),delta=Math.atan2(Math.sin(raw-fallback[i]),Math.cos(raw-fallback[i]));return {angle:fallback[i]+delta*blend,depth:p.z,raw:[p.x,-p.y,p.z]}})
- // At an edge view two positive axes can project to the same ray. Separate their labels only.
- for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const difference=Math.atan2(Math.sin(result[j].angle-result[i].angle),Math.cos(result[j].angle-result[i].angle));if(Math.abs(difference)<.36){const shift=(.36-Math.abs(difference))/2+.01,sign=difference<0?-1:1;result[i].angle-=shift*sign;result[j].angle+=shift*sign}}
- return result.map(p=>({...p,x:100+66*Math.cos(p.angle),y:112+66*Math.sin(p.angle)}))
+ const {rotate}=cubeProjection(quaternion)
+ const axes=(['X','Y','Z'] as const).map((axis,i)=>{
+  const v:CubeVector=[0,0,0]
+  v[i]=1
+  const {x,y,z}=rotate(v)
+  const length=Math.hypot(x,y)
+  const scale=44/Math.max(.7,length)
+  // A foreshortened axis facing the camera is labelled at the common origin.
+  const axial=length<.18
+  return {axis,axial,angle:Math.atan2(-y,x),depth:z,raw:[x,-y,z],endX:100+x*scale,endY:112-y*scale}
+ })
+ const minGap=.7 // radians, enough room for two letters on the 66-unit radius
+ for(let i=0;i<axes.length;i++)for(let j=i+1;j<axes.length;j++){
+  const a=axes[i],b=axes[j]
+  if(a.axial||b.axial)continue
+  const angle=b.angle-a.angle
+  const gap=Math.atan2(Math.sin(angle),Math.cos(angle))
+  if(Math.abs(gap)>=minGap)continue
+  const shift=(minGap-Math.abs(gap))/2*(gap<0?-1:1)
+  a.angle-=shift
+  b.angle+=shift
+ }
+ return axes.map(p=>{
+  const radius=p.axial?0:66
+  return {...p,x:100+radius*Math.cos(p.angle),y:112+radius*Math.sin(p.angle)}
+ })
 }
 export function cubeLabelMatrix(face:CubeFace,quaternion:CubeQuaternion,half=36){
  const {rotate,project}=cubeProjection(quaternion),u=rotate(face.u),v=rotate(face.v),n=rotate(face.normal),center=project(face.normal.map(x=>x*half) as CubeVector)

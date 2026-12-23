@@ -3,13 +3,73 @@
 .mask-workbench-plane>span{position:absolute}
 .mask-workbench-frame{position:relative}
 .mask-workbench-frame canvas{display:block;width:100%;height:100%}
-.mask-workbench-point{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid white;box-shadow:0 0 1px 1px #0008;background:#D54941;transform:translate(-50%,-50%);pointer-events:none}
-.mask-workbench-point[data-fg=true]{background:#0D7A5D}
+.mask-workbench-point{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid white;box-shadow:0 0 1px 1px #0008;background:var(--td-error-color);transform:translate(-50%,-50%);pointer-events:none}
+.mask-workbench-point[data-fg=true]{background:var(--td-brand-color)}
 .mask-workbench-slices,.mask-workbench-actions{display:flex;align-items:center;gap:12px}
 .mask-workbench-slices{margin-top:12px;white-space:nowrap;padding-right:8px}
 .mask-workbench-slices .t-slider__container{flex:1;min-width:0}
 .mask-workbench-fields{display:flex;flex-direction:column;align-items:flex-start;gap:12px;overflow-wrap:anywhere}
 .mask-workbench-fields p{margin:0;color:var(--td-text-color-secondary)}
-.mask-filter-control{display:grid;gap:6px;width:100%}
+.mask-filter-control,.mask-preview-field{display:grid;gap:var(--cv-space-2);width:100%}
 .mask-filter-control .t-input-number{width:100%}
 @media(max-width:680px){.mask-workbench{grid-template-columns:minmax(0,1fr);gap:16px}}
+
+.mask-selection,.mask-preview-status {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:var(--cv-space-2);
+ font-variant-numeric:tabular-nums;
+}
+.mask-selection .t-button {padding-inline:var(--cv-space-2)}
+.mask-preview-status {width:100%}
+.mask-preview-status {color:var(--td-text-color-secondary)}
+.mask-preview-status output {color:var(--td-text-color-primary)}
+.mask-workbench-fields>.mask-workbench-actions {gap:var(--cv-space-2);flex-wrap:wrap;width:100%}
+.mask-workbench-actions .t-button {margin:0;flex:1}
+.mask-preview-field .project-view-switch .t-radio-button {
+ flex:1 1 0;
+ min-width:0;
+ padding-inline:var(--cv-space-2);
+ font-variant-numeric:tabular-nums;
+}
+.mask-workbench-fields :is(.mask-preview-field,.mask-filter-control) {color:var(--td-text-color-secondary)}
+[data-mask-tool] .mask-workbench-fields {gap:var(--cv-space-4)}
+[data-mask-tool] .mask-workbench-fields .t-checkbox {margin:0}
+.mask-training {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--cv-space-2)}
+.mask-workbench-point[data-fill=true] {width:5px;height:5px;border:none}
+.mask-workbench-point[data-fill=true][data-fg=true] {background:var(--td-warning-color)}
+.mask-draw-strokes {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mask-draw-strokes :is(polyline,polygon) {stroke:var(--td-error-color);fill:var(--td-error-color);fill-opacity:.18;stroke-width:2px;vector-effect:non-scaling-stroke}
+.mask-draw-strokes [data-fg=true] {stroke:var(--td-success-color);fill:var(--td-success-color)}
+.mask-workbench-plane canvas {touch-action:none}
+[data-mask-tool] .mask-workbench-fields {align-self:start}
+@media(min-width:681px){
+ [data-mask-tool] .mask-workbench-fields {max-height:calc(62vh - 16px);overflow:auto;padding:2px 6px 2px 2px}
+}
+.mask-exit-3d {position:fixed;top:132px;left:50%;transform:translateX(-50%);z-index:2000}
+
+/* Keep preview actions with the image, independent of model/label form length. */
+.mask-ai-controls {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:var(--cv-space-2);
+ margin-top:var(--cv-space-4);
+}
+.mask-ai-controls .mask-workbench-actions {gap:var(--cv-space-2)}
+.mask-ai-controls .t-checkbox {margin:0}
+@media(min-width:681px) {
+ .reconstruction-preview-dialog [data-mask-tool="ai"] {
+  --mask-ai-area:min(62dvh,max(120px,100dvh - 260px));
+  --mask-plane-height:min(400px,max(96px,var(--mask-ai-area) - 96px));
+ }
+ .reconstruction-preview-dialog .t-alert ~ [data-mask-tool="ai"] {
+  --mask-ai-area:min(62dvh,max(120px,100dvh - 344px));
+ }
+ [data-mask-tool="ai"] .mask-workbench-plane {height:var(--mask-plane-height)}
+ [data-mask-tool="ai"] .mask-workbench-fields {max-height:calc(var(--mask-ai-area) - 6px)}
+ [data-mask-tool="ai"] .mask-preview-field {min-width:0;grid-template-columns:minmax(0,1fr)}
+ [data-mask-tool="ai"] .mask-workbench-fields>* {flex-shrink:0}
+}

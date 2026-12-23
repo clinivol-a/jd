@@ -1,0 +1,25 @@
+.rebuild-quality,.mesh-tool-group {
+  display:grid;
+  grid-template-columns:100px minmax(0,1fr);
+  align-items:center;
+  gap:var(--cv-space-2) var(--cv-space-3);
+}
+.rebuild-quality .t-radio-group {
+  column-gap:var(--cv-space-3);
+}
+.rebuild-quality .t-radio {
+  margin:0;
+}
+.rebuild-quality output {
+  grid-column:2;
+  color:var(--td-text-color-secondary);
+}
+.mesh-tool-group {align-items:start}
+.mesh-tool-group>span {line-height:var(--td-comp-size-m)}
+.mesh-tool-group>div {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--cv-space-2);
+}
+.mesh-tool-group .t-button {margin:0}
+.mesh-tool-group .t-button[aria-pressed=true] {background:var(--td-brand-color-light)}

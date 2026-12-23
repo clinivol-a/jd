@@ -2,14 +2,23 @@ import {Button,Checkbox,Popconfirm,Tooltip} from 'tdesign-react'
 import {DeleteIcon} from '../design-system/tdesign'
 import ProfessionalPanelAction from '../professional/ProfessionalPanelAction'
 import EditableTreeName from '../professional/EditableTreeName'
+import type {Task} from '../App'
+import {seriesLabel} from '../review/SeriesPanel'
 import type {EngineeringControls} from './useEngineeringAnnotations'
 import {annotationLabels,measurement,objectLabel,type AnnotationKind,type ReconstructionObject} from './engineeringAnnotations'
 import './reconstructionProperties.css'
 
-type Props={tab:string;model?:ReconstructionObject;controls:EngineeringControls;version?:string;onSelectModel:()=>void}
+type Props={tab:string;series?:Task['series'][number];model?:ReconstructionObject;controls:EngineeringControls;version?:string;onSelectModel:()=>void}
 const commands: [AnnotationKind,string][]=[['point','标注点'],['distance','测量距离'],['angle','测量角度'],['line','辅助线'],['boundary','区域边界']]
-export function ReconstructionProperties({tab,model,controls,version,onSelectModel}:Props) {
+export function ReconstructionProperties({tab,series,model,controls,version,onSelectModel}:Props) {
   const {annotations,selected,draft,canEdit,writable}=controls
+  if(tab==='property'&&series&&!selected)return <div className="reconstruction-properties">
+    <dl className="reconstruction-values">
+      <dt>影像序列</dt><dd>{seriesLabel(series)}</dd>
+      <dt>影像类型</dt><dd>{series.modality||'—'}</dd>
+      <dt>切片数量</dt><dd>{series.slices||'—'}</dd>
+    </dl>
+  </div>
   if(tab==='mask'&&!model?.reconstruction?.mask)return <div className="source-object-empty">尚无蒙版</div>
   if(!model)return <div className="source-object-empty">{tab==='measure'?'尚无测量结果':'尚无重建对象'}</div>
   const source=model.reconstruction

@@ -1,3 +1,4 @@
+import {executionProjection} from '../unified/printExecutionState.mjs';
 import {formalArtifact} from '../unified/formalResults.mjs';
 
 const stageNames=['三维重建','CAD设计','有限元分析','3D打印'];
@@ -19,6 +20,6 @@ export function doctorStageSummaries(state,order,visibleArtifacts,visibleEvents)
   const ref=a=>readable(a)?{id:a.id,version:a.version}:null;
   const decision=current&&readable(current)&&visibleEvents.filter(e=>e.orderId===order.id&&e.taskId===task.id&&e.resultId===current.id&&e.resultVersion===current.version&&['review-pass','review-return'].includes(e.type)).sort((a,b)=>time(b.at)-time(a.at))[0];
   const decided=current&&current.reviewStatus!=='待审核'&&(current.reviewedAt||decision?.at);
-  return [{stage,taskId:task?.id||null,taskStatus:task?.status||null,reviewStatus:current?.reviewStatus||null,hasSubmission:!!current,hasFormalResult:!!formal,currentResult:ref(current),formalResult:ref(formal),reviewerName:decided&&readable(current)?current.reviewerName||decision?.actor||null:null,reviewedAt:decided&&readable(current)?current.reviewedAt||decision?.at||null:null,reviewNote:decision?.reason||null}];
+  return [{stage,...executionProjection(state,task),taskId:task?.id||null,taskStatus:task?.status||null,reviewStatus:current?.reviewStatus||null,hasSubmission:!!current,hasFormalResult:!!formal,currentResult:ref(current),formalResult:ref(formal),reviewerName:decided&&readable(current)?current.reviewerName||decision?.actor||null:null,reviewedAt:decided&&readable(current)?current.reviewedAt||decision?.at||null:null,reviewNote:decision?.reason||null}];
  });
 }

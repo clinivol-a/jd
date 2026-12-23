@@ -39,7 +39,7 @@ export function changeEmployment(service,actor,{action,id,version,accountVersion
  if(service.state.approvals.some(a=>a.subjectId===id&&a.status==='待审批'&&a.type==='权限变更'))fail('请先处理该成员待审核的管理权限变更。',409);
 
  const oldState=structuredClone(service.state),oldAccounts=structuredClone(auth.accounts);
- const revoked={permissions:[],positionPermissions:[],accessRoles:[],regions:[],hospitalIds:[],salesTeam:null};
+ const revoked={printExecution:false,permissions:[],positionPermissions:[],accessRoles:[],regions:[],hospitalIds:[],salesTeam:null};
  try{
   person??={...before,stages:[],version:0};
   if(!service.state.people.some(p=>p.id===id))service.state.people.push(person);

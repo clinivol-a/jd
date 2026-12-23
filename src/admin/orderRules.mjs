@@ -1,4 +1,5 @@
 import {newestSubmittedOrders} from '../business/orderSorting.mjs';
+import {isImaging} from '../sales/orderRules.mjs';
 import {hasManagementPermission} from '../auth/memberAccess.mjs';
 // Read-only administrator projections: do not mutate orders, identities or audit history.
 export function orderMatches(order, filters, localDay) {
@@ -29,5 +30,5 @@ export function fileFormat(file) {
  const ext=file.name.split('.').pop();
  return ext&&ext!==file.name?ext.toUpperCase():({'application/pdf':'PDF','image/png':'PNG','image/jpeg':'JPG','application/dicom':'DICOM'}[file.type]||'-');
 }
-export function fileCategory(file) { return file.category==='imaging'||/\.(dcm|dicom|nii|nii.gz|zip)$/i.test(file.name)?'医学影像':'其他附件'; }
+export function fileCategory(file) { return isImaging(file)?'医学影像':'其他附件'; }
 export const fileSize=file=>Number.isFinite(file.size)?(file.size/1024).toFixed(1)+' KB':'-';

@@ -19,7 +19,7 @@ export function managementActor(service,account,action){
  return {...account,role,hospitalIds};
 }
 
-export function saveMemberAccess(service,actor,{id,version,accountVersion,positionId:nextPosition,accessRoles:roles,regions,regionConfigurationVersion,managementPermissions:requestedPermissions,designPermissions:requestedDesign,salesTeam,uiRole,preserveComposite=false,confirmRoleNormalization=false,confirmAuthorization=false,authorizationReason=''}){
+export function saveMemberAccess(service,actor,{id,version,accountVersion,positionId:nextPosition,accessRoles:roles,regions,regionConfigurationVersion,managementPermissions:requestedPermissions,designPermissions:requestedDesign,printExecution,salesTeam,uiRole,preserveComposite=false,confirmRoleNormalization=false,confirmAuthorization=false,authorizationReason=''}){
  service.authorize(actor,'people:manage');
  if(!isAdministrator(actor))fail('成员岗位与角色须由具备授权权限的管理员维护。',403);
  const auth=service.authService,p=service.state.people.find(p=>p.id===id),a=auth.accounts.find(a=>a.id===id);
@@ -44,15 +44,19 @@ export function saveMemberAccess(service,actor,{id,version,accountVersion,positi
  const currentDesign=designPermissions(a,p),nextDesign=selected?.id==='designer'?(requestedDesign===undefined?currentDesign:requestedDesign):[];
  if(requestedDesign!==undefined&&(!Array.isArray(requestedDesign)||new Set(requestedDesign).size!==requestedDesign.length||requestedDesign.some(id=>!designPermissionIds.includes(id))||selected?.id!=='designer'&&requestedDesign.length))fail('请选择有效且不重复的专业设计权限。');
  const orderedDesign=designPermissionIds.filter(id=>nextDesign.includes(id)),removedDesign=currentDesign.filter(id=>!orderedDesign.includes(id)),designChanged=currentDesign.join('|')!==orderedDesign.join('|');
+ const wasOperator=currentPerson.printExecution===true;
+ if(printExecution!==undefined&&typeof printExecution!=='boolean')fail('请确认打印执行权限。',422);
+ if(printExecution&&!orderedDesign.includes('print3d'))fail('打印执行权限须同时具备 3D 打印设计权限。',422);
+ const operator=orderedDesign.includes('print3d')&&(printExecution??wasOperator),operatorChanged=wasOperator!==operator;
  if(removedDesign.length){
   service.shared.reload();const tasks=[...service.state.tasks,...service.shared.state.tasks],orders=[...service.state.orders,...service.shared.state.orders];
   const blocked=tasks.filter(t=>t.assignee===id&&!['已完成','已取消'].includes(t.status)&&orders.find(o=>o.id===t.orderId)?.status!=='已取消'&&removedDesign.some(permission=>designStages({designPermissions:[permission]}).includes(t.stage)));
   if(blocked.length)fail(`该成员仍有未完成的${designPermissionLabel({designPermissions:removedDesign.filter(permission=>blocked.some(t=>designStages({designPermissions:[permission]}).includes(t.stage)))})}任务，请先处理任务交接后再取消权限。`,409);
  }
  const delta=managementPermissionChange(currentPerson,requestedPermissions||[]),sameRoles=JSON.stringify([...priorRoles].sort())===JSON.stringify([...roles].sort());
- const unchangedManagementGrant=sameRoles&&!delta.added.length&&!delta.removed.length,unchangedGrant=unchangedManagementGrant&&!designChanged;
+ const unchangedManagementGrant=sameRoles&&!delta.added.length&&!delta.removed.length,unchangedGrant=unchangedManagementGrant&&!designChanged&&!operatorChanged;
  const sameLegacy=unchangedGrant&&(selected?.id||null)===positionId(a||p);
- if((designChanged||delta.added.length||delta.removed.length||!sameRoles||(regions!==undefined&&[...regions].map(regionCode).sort().join('|')!==(p?.regions||[]).map(regionCode).sort().join('|')))&&(!confirmAuthorization||!String(authorizationReason).trim()))fail('请单独确认新增、撤销的授权并填写调整原因。',422);
+ if((operatorChanged||designChanged||delta.added.length||delta.removed.length||!sameRoles||(regions!==undefined&&[...regions].map(regionCode).sort().join('|')!==(p?.regions||[]).map(regionCode).sort().join('|')))&&(!confirmAuthorization||!String(authorizationReason).trim()))fail('请单独确认新增、撤销的授权并填写调整原因。',422);
  if(!explicit)fail('请提交完整的角色、区域及管理权限配置。');
  if(explicit){
   if(!Array.isArray(requestedPermissions)||new Set(requestedPermissions).size!==requestedPermissions.length||requestedPermissions.some(id=>!managementPermissionIds.includes(id)))fail('请选择有效且不重复的管理权限。');
@@ -87,6 +91,7 @@ export function saveMemberAccess(service,actor,{id,version,accountVersion,positi
   const positionBase=selected?.id==='designer'?[...new Set(['projects:own',...(selected.id!==oldPosition?[]:base.filter(id=>!designPermissionIds.includes(id))),...orderedDesign])]:!selected?[]:selected.id!==oldPosition?[...(positionPermissions[selected.id]||[])]:base;
   const permissions=[...new Set([...positionBase,...requestedPermissions])];
   if(selected?.id==='designer'||oldPosition==='designer'){row.designPermissions=[...orderedDesign];row.stages=designStages(row)}
+  if(operatorChanged||operator){row.printExecution=operator;if(a)a.printExecution=operator}
   row.salesTeam=nextSalesTeam;row.positionId=selected?.id||null;row.accessRoles=[...roles];row.positionPermissions=[...positionBase];row.permissions=permissions;row.organizationId=orgId;row.version++;
   if(explicit&&!memberPolicyIssues({...row,regions:regions||row.regions}).length)row.rolePolicyVersion=1;
   if(!selected)row.role='member';else row.role=({designer:'工程师',sales:'销售',doctor:'医生'})[selected.id]||selected.id;

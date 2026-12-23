@@ -13,8 +13,11 @@
     "test:auth": "node --experimental-strip-types --test tests/auth-service.test.mjs tests/auth-http.test.mjs tests/auth-storage.test.mjs tests/auth-console.test.mjs tests/auth-demo-scan.test.mjs tests/auth-targeted.test.mjs",
     "admin:dev": "node server/admin/dev.mjs",
     "test:admin": "node --test tests/admin-*.test.mjs",
+    "print:setup": "node scripts/setup-print.mjs",
     "fea:setup": "node scripts/setup-fea.mjs",
     "imaging:setup": "node scripts/setup-imaging.mjs",
+    "imaging:organs": ".local/imaging-python/bin/python scripts/setup-organ-ai.py",
+    "imaging:feet": ".local/imaging-python/bin/python scripts/setup-foot-ai.py",
     "test:imaging": "node --test tests/imaging-pipeline-20261202.test.mjs tests/cross-role-flow-20261201.test.mjs",
     "test:imaging:large": "node scripts/verify-imaging-large.mjs"
   },

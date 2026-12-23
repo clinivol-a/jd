@@ -1,5 +1,5 @@
 /* Shared semantic axes. Each adapter retains its own real coordinate system. */
-.cv-viewcube { position:absolute; top:var(--cv-space-3); right:var(--cv-viewcube-inset-inline-end,var(--cv-space-3)); width:clamp(112px,24cqw,176px); aspect-ratio:200/216; container-type:inline-size; z-index:4; isolation:isolate; user-select:none; }
+.cv-viewcube { position:absolute; top:var(--cv-space-3); right:var(--cv-viewcube-inset-inline-end,var(--cv-space-3)); width:105.6px; aspect-ratio:200/216; container-type:inline-size; z-index:4; isolation:isolate; user-select:none; }
 .cv-cube-shape { display:block; width:100%; height:auto; aspect-ratio:1; overflow:visible; touch-action:none; }
 .cv-cube-hit { cursor:pointer; outline:none; }
 .cv-cube-outline { fill:var(--td-component-border); stroke:none; pointer-events:none; }
@@ -8,17 +8,20 @@
 .cv-cube-top .cv-cube-panel { fill:var(--td-bg-color-container); }
 .cv-cube-side-right .cv-cube-panel { fill:var(--td-bg-color-component); }
 .cv-cube-label { pointer-events:none; }
-.cv-cube-label text { font:500 20px "PingFang SC",sans-serif; fill:var(--td-text-color-primary); }
+.cv-cube-label text { font:500 23px "PingFang SC",sans-serif; fill:var(--td-text-color-primary); }
 /* The face panel alone changes color; the gray frame and rounded outer silhouette stay intact. */
 .cv-cube-face:hover .cv-cube-panel { fill:var(--td-brand-color); }
 .cv-cube-face:hover text { fill:var(--td-text-color-anti); }
 .cv-cube-face:active .cv-cube-panel { fill:var(--td-brand-color-active); }
 .cv-cube-face:focus-visible .cv-cube-panel { stroke:var(--td-brand-color-focus); stroke-width:2; }
-.cv-cube-axis { pointer-events:none; }
-.cv-cube-axis circle { fill:currentColor; }
-.cv-cube-axis text { fill:var(--td-text-color-anti); font:500 12px "PingFang SC",sans-serif; }
+.cv-cube-axes { position:absolute; left:min(12%,50% - 33px); top:max(86%,52% + 33px); transform:translate(-50%,-50%); width:44px; aspect-ratio:1; overflow:visible; pointer-events:none; }
+.cv-cube-axis line { stroke:currentColor; stroke-width:6; stroke-linecap:round; }
+.cv-cube-axis text { fill:currentColor; font:600 37px Arial,sans-serif; paint-order:stroke; stroke:var(--td-bg-color-container); stroke-width:7; }
 .cv-cube-axis-x { color:var(--cv-axis-x); }.cv-cube-axis-y { color:var(--cv-axis-y); }.cv-cube-axis-z { color:var(--cv-axis-z); }
 .cv-viewcube .cv-cube-control { position:absolute; display:grid; place-items:center; padding:0; border:0; border-radius:var(--cv-radius-small); background:transparent; color:var(--cv-cube-control-foreground,var(--td-text-color-placeholder)); width:14cqw; height:14cqw; }
+.cv-cube-control::before { content:''; position:absolute; inset:min(0px, 7cqw - 9px); }
+.cv-cube-roll-left::before,.cv-cube-roll-right::before { inset-inline:0; }
+.cv-cube-up { z-index:1; }
 .cv-cube-control svg { width:100%; height:100%; fill:currentColor; }
 .cv-viewcube .cv-cube-control:hover { color:var(--td-brand-color); background:transparent; }
 .cv-viewcube .cv-cube-control:active { color:var(--td-brand-color-active); }
@@ -37,4 +40,5 @@
 .view-3 > .review-submitted-result { --cv-viewcube-inset-inline-end:calc(var(--cv-space-2) + 40px + var(--cv-space-2)); }
 
 /* Reconstruction renderers retain a real white canvas even under the dark application theme. */
+.cv-viewcube[data-surface="light"] .cv-cube-axis text { stroke:var(--cv-palette-white-1); }
 .cv-viewcube[data-surface="light"] { --cv-cube-control-foreground:var(--cv-palette-gray-7); }

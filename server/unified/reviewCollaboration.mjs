@@ -1,7 +1,8 @@
+import {assertPrintSnapshot} from './printArchive.mjs';
 import {assertFeaSnapshot} from './feaArchive.mjs';
 import {taskFeedbackAvailable,resultFeedbackReturned,taskTextReviews} from './reviewFeedback.mjs';
 import {randomUUID} from 'node:crypto';
-import {resultAccess,reviewerSnapshot,pendingFeaRevision} from './professionalReview.mjs';
+import {resultAccess,reviewerSnapshot,pendingReviewRevision} from './professionalReview.mjs';
 import {stlModel} from './files.mjs';
 import {cadObjectModel} from './cadResults.mjs';
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status})};
@@ -10,18 +11,48 @@ function context(service,actor,id,version){
  if(actor?.status!=='approved')fail('无此审核讨论访问权限。',403);
  const file=resultAccess(service,actor,id,version),a=file.artifact,t=service.state.tasks.find(t=>t.id===a.taskId),o=service.state.orders.find(o=>o.id===a.orderId);
  if(!t||!o||t.orderId!==o.id||t.projectId!==o.projectId||a.projectId!==t.projectId)fail('审核对象关联无效。',409);
- const pending=pendingFeaRevision(service.state,t,a);
- const assigned=!!a.fea&&(a.reviewerId===actor.id||pending?.reviewerId===actor.id)&&actor.permissions?.includes('professional:review');
+ const pending=pendingReviewRevision(service.state,t,a);
+ const assigned=!!(a.fea||a.print)&&(a.reviewerId===actor.id||pending?.reviewerId===actor.id)&&actor.permissions?.includes('professional:review');
  if(!assigned&&!['doctor','designer'].includes(actor.role))fail('无此审核讨论访问权限。',403);
  const owner=actor.role==='designer'&&!assigned;
  if(owner&&t.assignee!==actor.id)fail('仅本任务设计师可查看讨论。',403);
  const latest=service.state.artifacts.find(a=>a.id===t.review.at(-1)?.submissionId),qualified=(actor.role==='doctor'||assigned)&&actor.permissions?.includes('professional:review')&&reviewerSnapshot(service,actor).artifacts.some(r=>r.id===latest?.id&&r.version===latest?.version);
  const feedbackAvailable=taskFeedbackAvailable(service.state,t);
  const canTalk=t.status!=='已完成'&&(owner?feedbackAvailable:qualified);
- const canResolve=qualified&&canTalk&&(!a.fea||pending?.reviewerId===actor.id);
+ const canResolve=qualified&&canTalk&&(!(a.fea||a.print)||pending?.reviewerId===actor.id);
  return {a,t,o,file,owner,qualified,canResolve,canTalk,feedbackAvailable,canCreate:qualified&&a.id===latest?.id&&a.version===latest?.version&&a.reviewStatus==='待审核'&&t.status==='待审核'&&!a.locked};
 }
 function anchorFor(service,actor,ctx,input){
+ if(ctx.a.print){
+  const {plan,result}=assertPrintSnapshot(service,ctx.a)
+  if(input?.kind!=='print'||!['model','layer','report'].includes(input.field))
+   fail('请在打印模型、分层路径或打印准备报告上选择位置。',422)
+  const {field,instanceId,point,layer,camera,target}=input
+  const anchor={kind:'print',field}
+  if(field==='report'){
+   const {page,x,y}=input.reportPoint||{}
+   if(!Number.isSafeInteger(page)||page<1||page>result.report.pages||![x,y].every(v=>Number.isFinite(v)&&v>=0&&v<=1))
+    fail('请在当前打印准备报告页面内选择位置。',422)
+   return {...anchor,reportPoint:{page,x,y}}
+  }
+  if(field==='model'){
+   if(!plan.instances.some(i=>i.id===instanceId))fail('此打印对象不属于当前提交方案。',422)
+   anchor.instanceId=instanceId
+  }else{
+   if(!Number.isSafeInteger(layer)||layer<1||layer>result.stats.layers)fail('打印层号超出当前切片范围。',422)
+   anchor.layer=layer
+  }
+  if(field==='model'||point!==undefined){
+   if(!vec(point)||point.some((v,i)=>v< -0.25||v>plan.settings.bed[i]+0.25))fail('请重新选择打印平台内的位置。',422)
+   anchor.point=[...point]
+  }
+  if(camera!==undefined||target!==undefined){
+   if(!vec(camera)||!vec(target))fail('无效的打印定位视角。',422)
+   anchor.camera=[...camera]
+   anchor.target=[...target]
+  }
+  return anchor
+ }
  let analysisObject
  if(ctx.a.fea){
   const {cad,record}=assertFeaSnapshot(service,ctx.a)
@@ -99,7 +130,7 @@ export function reviewCommentCommand(service,actor,input){
   }else{
    if(row.revision!==input.revision)fail('建议已有更新，请刷新后重试。',409);
    if(input.action==='modified'){
-    if(!ctx.owner||!['进行中','审核退回'].includes(ctx.t.status)||!['待修改','审核退回'].includes(row.status))fail('当前不能标记修改，请核对任务状态。',403);
+    if(!ctx.owner||ctx.t.status!=='进行中'||!['待修改','审核退回'].includes(row.status))fail('当前不能标记修改，请核对任务状态。',403);
     row.status='已修改 · 待复核';
    }else if(input.action==='resolve'){
     if(!ctx.canResolve||row.status!=='已修改 · 待复核')fail('当前不能确认此项修改。',403);row.status='审核通过';

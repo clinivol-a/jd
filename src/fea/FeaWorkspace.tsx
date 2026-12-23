@@ -6,6 +6,7 @@ import { historicalResultLabel } from '../review/submissionDisplay'
 import type { ReviewPresentation } from '../review/types'
 import { useCadPanels } from '../cad/useCadPanels'
 import FeaReport from './FeaReport'
+import type { FieldDraft } from './FeaReportFields'
 import { fileUrl, useFeaProject, type FeaState } from './useFeaProject'
 import ResultControls, { useComparison } from './FeaResultControls'
 import FeaViewport from './FeaViewport'
@@ -126,7 +127,7 @@ function Editor({
       spatial: { ...requested.spatial, placing: false, marks: [], selectedId: null },
     } : undefined
   }
-  const panels = useCadPanels(true, panelOptions)
+  const panels = useCadPanels(panelOptions)
   const { writable, canChangeCase, active, busy, setError, job } = state
   const localId = localSession?.taskId
   // The submitted cloud and the analysis tree's solver results share a pane.
@@ -155,6 +156,7 @@ function Editor({
     [reset, setReset] = useState(0)
   const [deleting, setDeleting] = useState<AnalysisSummary>()
   const [creating, setCreating] = useState(false)
+  const [reportEdit, setReportEdit] = useState<FieldDraft>()
   const [confirm, ask] = useState(false),
     [report, checkReport] = useState(true),
     [data, checkData] = useState(true)
@@ -202,7 +204,7 @@ function Editor({
   const reveal = (id = c.objectId) => hide((prev) => prev.filter((o) => o !== id))
   const canLeave = () => {
     if (!dirty && !state.lock.current) return true
-    setError(dirty ? '请先应用或取消当前修改。' : '正在保存，请稍候。')
+    setError(reportEdit ? '请先保存或取消报告编辑。' : dirty ? '请先应用或取消当前修改。' : '正在保存，请稍候。')
     panels.toggle('right', true)
     return false
   }
@@ -232,7 +234,7 @@ function Editor({
       events.forEach((event) => window.removeEventListener(event, guard))
       window.removeEventListener('beforeunload', unload)
     }
-  }, [dirty, canChangeCase, workspaceId])
+  }, [dirty, !!reportEdit, canChangeCase, workspaceId])
   function resetForm() {
     edit(false)
     fail(false)
@@ -260,7 +262,7 @@ function Editor({
     if (pane === 'object') {
       reveal(id)
       display('geometry')
-      trigger('focus', id)
+      if (fromTree && (nav.pane !== 'object' || nav.id !== id)) trigger('focus', id)
       return
     }
     if (pane === 'case' || pane === 'material') trigger('focus', c.objectId)
@@ -292,18 +294,44 @@ function Editor({
       if (record) trigger('focus', c.objectId, record.faces)
     }
   }
-  const select = (next: Nav) => {
+  const select = (next: Nav, fromTree = true) => {
     if (!canLeave()) return
     if (onEditStep && next.id !== 'submitted') {
+      panels.inspect()
       onEditStep(next)
       return
     }
     if (next.id === 'submitted' && openSubmitted) {
+      panels.inspect()
       openSubmitted(next.pane)
       return
     }
-    navigate(next, true)
+    navigate(next, fromTree)
   }
+  const reportOpen = nav.pane === 'report' && p.report
+  const deselect = () => {
+    if (dirty || state.lock.current || tool !== 'select') return
+    if (nav.pane === 'object') setNav({ pane: 'info' })
+    if (hit) {
+      setHit(null)
+      trigger('clear')
+    }
+  }
+  useEffect(() => {
+    if (confirm || reportOpen || activePanel || creating || deleting) return
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented || !panels.bodyRef.current?.getClientRects().length) return
+      if (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable=true],[role=dialog]')) return
+      if (tool !== 'select') {
+        // Keep any unapplied load/support parameters when ending the picking gesture.
+        setTool('select')
+        setHit(null)
+        if (nav.pane === 'measure') setNav({ pane: 'info' })
+      } else deselect()
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  })
   const start = (action: JobAction) => {
     if (action === 'solve' && missing.length) {
       navigate({ pane: 'verify' })
@@ -325,6 +353,11 @@ function Editor({
     if (presentation || !job || active || lastJob.current === job.id) return
     lastJob.current = job.id
     if (job.status === 'completed') {
+      if (job.action === 'report' && reportEdit) {
+        setReportEdit(undefined)
+        edit(false)
+        void MessagePlugin.success('报告已更新')
+      }
       const pane: Pane = ({ solve: 'results', mesh: 'mesh', check: 'check', report: 'report' } as const)[job.action]
       navigate({ pane })
       if (pane === 'results') trigger('focus', c.objectId)
@@ -334,7 +367,6 @@ function Editor({
   const field = view === 'stress' || view === 'displacement' ? view : undefined
   const animating = !!(playing && field && deform && !spatial && nav.pane === 'results' && !hidden.includes(c.objectId))
   const selected = spatial?.marks.find((m) => m.id === spatial.selectedId)?.anchor
-  const reportOpen = nav.pane === 'report' && p.report
   const shownId = presentation && presentation.result.id + ':' + presentation.result.version
   const previousResult = useRef(shownId)
   useLayoutEffect(() => {
@@ -559,7 +591,7 @@ function Editor({
         hasReport={!!p.report}
         pane={nav.pane}
         choose={choose}
-        disabled={locked}
+        disabled={locked || !!reportEdit}
         readOnly={!writable}
         reviewing={reviewing}
         doctorReview={doctorReview}
@@ -572,7 +604,7 @@ function Editor({
         deform={deform}
         undo={state.undo && !dirty ? () => void changeHistory(state.undo!) : undefined}
         redo={state.redo && !dirty ? () => void changeHistory(state.redo!) : undefined}
-        saveState={busy && !confirm ? 'saving' : failed ? 'failed' : dirty ? 'unsaved' : savedAt ? 'saved' : 'unchanged'}
+        saveState={(busy && !confirm) || (active && reportEdit) ? 'saving' : failed ? 'failed' : dirty ? 'unsaved' : savedAt ? 'saved' : 'unchanged'}
         savedAt={savedAt}
         submitReason={reason}
         historicalLabel={historicalResultLabel(presentation?.result, latest)}
@@ -619,7 +651,10 @@ function Editor({
               setDeleting(item)
             } : undefined}
             onActivate={(targetId) => {
-              if (canChangeCase && !locked && canLeave()) void state.changeCase({ operation: 'activate', targetId })
+              if (canChangeCase && !locked && canLeave()) {
+                panels.inspect()
+                void state.changeCase({ operation: 'activate', targetId })
+              }
             }}
             removeModel={
               closeLocal &&
@@ -676,8 +711,11 @@ function Editor({
               : undefined}
             review={spatial}
             command={command}
-            onObject={(id) => select({ pane: 'object', id })}
-            onFaces={onFaces}
+            onObject={(id) => id ? select({ pane: 'object', id }, false) : deselect()}
+            onFaces={(next) => {
+              panels.inspect()
+              onFaces(next)
+            }}
             onHit={(value) => {
               setHit(value)
               if (value) {
@@ -689,10 +727,25 @@ function Editor({
           />
           {p.report && (reportOpen || spatial) && (
             <FeaReport
-              key={spatial ? 'review' : p.report.fileHash}
+              key={spatial ? 'review' : p.caseId}
               open={!!reportOpen}
-              url={fileUrl(p.taskId, 'report', presentation?.result, undefined, !!localId, p.caseId)}
+              url={fileUrl(p.taskId, 'report', presentation?.result, undefined, !!localId, p.caseId) + '&hash=' + p.report.fileHash}
               review={spatial}
+              editor={writable && !reviewing && !presentation && p.solution && !p.stale && p.reportFields ? {
+                values: p.reportFields,
+                draft: reportEdit,
+                busy: locked,
+                change: (next) => {
+                  setError('')
+                  dismissError(warning)
+                  setReportEdit(next)
+                  edit(!!next)
+                },
+                save: ({ key, value }) => {
+                  dismissError('')
+                  void state.updateReport({ [key]: value })
+                },
+              } : undefined}
               close={() => navigate({ pane: 'results' })}
             />
           )}

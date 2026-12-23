@@ -6,6 +6,7 @@ import {additions} from './ReconstructionTools'
 import {displayWindow, type SourceVolume} from './sourceImaging.mjs'
 import {clamp, type SourceViewState} from './sourceView'
 import {usePlane} from './usePlane'
+import {DialogHint} from './DialogHint'
 import './imageSeriesDialog.css'
 
 export type ImageSeriesTool='orient'|'organize'|'crop'
@@ -101,9 +102,11 @@ export default function ImageSeriesDialog({tool,volume,viewport,onApply,onClose,
   const reset=()=>{
     setLow([1,1,1]);setHigh(size);setFlip([false,false,false]);setStride(1);setOffset(Math.floor(volume.z/2));setError('')
   }
-  return <Dialog visible header={additions[tool].label} width="min(880px, 95vw)" placement="center" closeOnOverlayClick={false}
+  return <Dialog visible header={additions[tool].label} className="reconstruction-preview-dialog" width="min(880px, 95vw)" placement="center" closeOnOverlayClick={false}
     onClose={()=>{if(!pending)onClose()}} cancelBtn={{content:'取消',disabled:pending}}
     confirmBtn={{content:'生成新序列',loading:pending,disabled:!ready}} onConfirm={()=>void submit()}>
+    {crop&&<DialogHint>在预览图上拖出裁剪框，或输入各轴的起止位置。Z 轴对应层号。</DialogHint>}
+    {!crop&&!organize&&<DialogHint>翻转图像时，模型在患者坐标系中的位置保持不变。</DialogHint>}
     {(plane.error||error)&&<Alert theme="error" message={plane.error||error}
       operation={plane.error?<Button variant="text" onClick={plane.retry}>重试</Button>:undefined}/>}
     <div className="mask-workbench cv-series-editor" data-series-tool={tool}>
@@ -134,21 +137,19 @@ export default function ImageSeriesDialog({tool,volume,viewport,onApply,onClose,
           <strong>{crop?'裁剪范围':organize?'切片范围与顺序':'翻转方向'}</strong>
           <Button size="small" variant="text" theme="primary" disabled={!changed||pending} onClick={reset}>重置</Button>
         </div>
-        {crop?<><p>在左侧拖出裁剪框，或输入各轴的起止位置。Z 轴为保留的层号。</p>{axes.map((_,i)=>range(i))}</>
+        {crop?axes.map((_,i)=>range(i))
           :organize?<>{range(2)}
             <label className="cv-image-stride">取层步长
               <InputNumber aria-label="取层步长" min={1} max={volume.z-1} value={stride} decimalPlaces={0} disabled={pending}
                 onChange={n=>{if(typeof n==='number'){setStride(clamp(Math.round(n),1,volume.z-1));setOffset(0);setError('')}}}/>
             </label>
             {toggle(2,'反转切片顺序')}
-            <p>{count<2?'至少需要保留两层，请减小步长。':'从起始层起每 '+stride+' 层取一张。新层间距为 '+Number((volume.spacing[2]*stride).toFixed(4))+' mm。'}</p>
+            <p>{count<2?'至少需要保留两层，请减小步长。':'新层间距　'+Number((volume.spacing[2]*stride).toFixed(4))+' mm'}</p>
           </>:<>
             {toggle(0,'左右翻转（X 轴）')}{toggle(1,'前后翻转（Y 轴）')}{toggle(2,'上下翻转（Z 轴）')}
-            <p>翻转图像的排列方向，同步更新空间坐标。模型在患者坐标系中的位置保持不变。</p>
           </>}
         <div className="cv-image-output" role="status">
           <span>新序列尺寸</span><strong>{output.join(' × ')}</strong>
-          <p>应用后自动重建。原序列、蒙版和标注均保留。</p>
         </div>
       </div>
     </div>

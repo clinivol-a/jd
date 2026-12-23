@@ -24,7 +24,7 @@ export function formalArtifact(state,task){
 // Approval metadata may change, but the reviewed model and all of its
 // delivered annotations are fixed at submission, including returned versions.
 function submittedContent(a){
- return JSON.stringify([a.taskId,a.projectId,a.orderId,a.stage,a.fileId,a.fileHash,a.name,a.objectName,a.reconstruction,a.models,a.annotationRevision,a.annotations,a.isFea,a.fea]);
+ return JSON.stringify([a.taskId,a.projectId,a.orderId,a.stage,a.fileId,a.fileHash,a.name,a.objectName,a.reconstruction,a.models,a.annotationRevision,a.annotations,a.isFea,a.fea,a.isPrint,a.print]);
 }
 export function assertReconstructionSnapshot(a){
  if(!a.reconstruction)return;
@@ -35,13 +35,13 @@ export function assertReconstructionSnapshot(a){
  if(!matches)throw Object.assign(Error('重建成果与版本标注清单不匹配。'),{status:409});
 }
 export function guardFormalVersions(before,after){
- for(const a of before.artifacts.filter(a=>(a.reconstruction||a.fea)&&!a.locked)){
+ for(const a of before.artifacts.filter(a=>(a.reconstruction||a.fea||a.print)&&!a.locked)){
   const next=after.artifacts.find(r=>same(r,a));
-  if(!next||submittedContent(a)!==submittedContent(next))throw Object.assign(Error(a.fea?'已提交的分析条件、结果和报告不可覆盖或删除。':'已提交的模型和标注不可覆盖或删除，请提交新版本。'),{status:409});
+  if(!next||submittedContent(a)!==submittedContent(next))throw Object.assign(Error(a.print?'已提交的打印方案、切片和报告不可覆盖或删除。':a.fea?'已提交的分析条件、结果和报告不可覆盖或删除。':'已提交的模型和标注不可覆盖或删除，请提交新版本。'),{status:409});
  }
  for(const a of before.artifacts.filter(a=>a.locked===true)){
   const next=after.artifacts.find(r=>same(r,a));
   if(!next||JSON.stringify(next)!==JSON.stringify(a))throw Object.assign(Error('正式锁定成果不可覆盖或删除，请提交新版本。'),{status:409});
  }
 }
-export const formalReference=a=>({id:a.id,version:a.version,taskId:a.taskId,projectId:a.projectId,orderId:a.orderId,...(a.fileId?{fileId:a.fileId,fileHash:a.fileHash}:{}),...(a.fea?{isFea:true,cadSource:structuredClone(a.fea.source),data:structuredClone(a.fea.data)}:{}),...(a.simulated?{simulated:true,submissionKind:'simulation'}:{})});
+export const formalReference=a=>({id:a.id,version:a.version,taskId:a.taskId,projectId:a.projectId,orderId:a.orderId,...(a.fileId?{fileId:a.fileId,fileHash:a.fileHash}:{}),...(a.print?{isPrint:true}:{}),...(a.fea?{isFea:true,cadSource:structuredClone(a.fea.source),data:structuredClone(a.fea.data)}:{}),...(a.simulated?{simulated:true,submissionKind:'simulation'}:{})});

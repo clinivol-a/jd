@@ -2,7 +2,7 @@ import {managedSalesHospitalIds} from './salesTeamScope.mjs';
 import {useState} from 'react';
 import type {ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {Button,Cascader,Dialog,Form,Input,MessagePlugin,Select,Switch,Textarea} from 'tdesign-react';
+import {Alert,Button,Cascader,Dialog,Form,Input,MessagePlugin,Select,Switch,Textarea} from 'tdesign-react';
 import {regularSales,SalesTeamFields} from './SalesTeamFields';
 import {salesBusinessRoles,teamPermissions} from '../sales/teamAccess.mjs';
 import type {SalesBusinessRole} from '../sales/teamAccess.mjs';
@@ -27,12 +27,16 @@ export function MemberAccessForm({person:p,data,canManage,onSaved,renderFields,s
  const [regions,setRegions]=useState((p.regions||[]).map(r=>regionCode(r)||r));
  const [professional,setProfessional]=useState<DesignPermission[]>(()=>designPermissions(p));
  const currentDesign=designPermissions(p),nextDesign=job==='designer'?professional:[],professionalAdded=nextDesign.filter(id=>!currentDesign.includes(id)),professionalRemoved=currentDesign.filter(id=>!nextDesign.includes(id));
+ const [executionEnabled,setExecutionEnabled]=useState(p.printExecution===true);
+ const canGrantExecution=nextDesign.includes('print3d');
+ const printExecution=canGrantExecution&&executionEnabled;
+ const executionChanged=printExecution!==(p.printExecution===true);
  const [permissions,setPermissions]=useState(()=>actualManagementPermissions(p));
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[confirm,setConfirm]=useState(false);
  const [authorizationReason,setAuthorizationReason]=useState('');
  const [reviewStages,setReviewStages]=useState(p.permissions.includes('professional:review')?p.reviewStages||[]:[]);
  const reviewEnabled=reviewStages.length>0;
- const delta=managementPermissionChange(p,permissions),authorizationChanged=professionalAdded.length>0||professionalRemoved.length>0||delta.added.length>0||delta.removed.length>0||role!==initialFormRole||([...regions].sort().join('|')!==(p.regions||[]).map(r=>regionCode(r)||r).sort().join('|'));
+ const delta=managementPermissionChange(p,permissions),authorizationChanged=executionChanged||professionalAdded.length>0||professionalRemoved.length>0||delta.added.length>0||delta.removed.length>0||role!==initialFormRole||([...regions].sort().join('|')!==(p.regions||[]).map(r=>regionCode(r)||r).sort().join('|'));
  const normalizing=role==='administrator'&&delta.added.length>0;
  const internal=data.organizations.find(o=>o.id===p.organizationId)?.kind==='内部组织';
  const editable=canManage&&!busy&&p.status==='已启用';
@@ -57,6 +61,7 @@ export function MemberAccessForm({person:p,data,canManage,onSaved,renderFields,s
  };
  const changeJob=(next:string)=>{
   setJob(next);
+  if(next!=='designer')setExecutionEnabled(false);
   if(next!=='sales')setSalesTeam(regularSales);
   if(next==='doctor'||next==='sales')selectManagement('employee');
   setError('');
@@ -78,7 +83,7 @@ export function MemberAccessForm({person:p,data,canManage,onSaved,renderFields,s
   setBusy(true);setError('');
   try{
    if(job==='doctor'){await adminRequest('command',{action:'doctor-review-grant',id:p.id,version:p.version,accountVersion:p.accountVersion,enabled:reviewEnabled,reviewStages,reason:authorizationReason});await onSaved();setConfirm(false);void MessagePlugin.success('医生审核授权已保存');return;}
-   await adminRequest('command',{action:'member-access-save',id:p.id,version:p.version,accountVersion:p.accountVersion,positionId:job,accessRoles:managementRoles,uiRole:displayed,preserveComposite,regions:role==='leader'?regions:[],managementPermissions:permissions,designPermissions:job==='designer'?professional:undefined,salesTeam:job==='sales'?{role:salesTeam.role,memberIds:salesTeam.memberIds,permissions:salesTeam.permissions}:undefined,regionConfigurationVersion:data.regionConfiguration.version,confirmRoleNormalization:issues.length>0,confirmAuthorization:authorizationChanged,authorizationReason});
+   await adminRequest('command',{action:'member-access-save',id:p.id,version:p.version,accountVersion:p.accountVersion,positionId:job,accessRoles:managementRoles,uiRole:displayed,preserveComposite,regions:role==='leader'?regions:[],managementPermissions:permissions,designPermissions:job==='designer'?professional:undefined,printExecution,salesTeam:job==='sales'?{role:salesTeam.role,memberIds:salesTeam.memberIds,permissions:salesTeam.permissions}:undefined,regionConfigurationVersion:data.regionConfiguration.version,confirmRoleNormalization:issues.length>0,confirmAuthorization:authorizationChanged,authorizationReason});
    await onSaved();setConfirm(false);void MessagePlugin.success('成员配置已保存');
   }catch(e){setError((e as Error).message)}
   finally{setBusy(false)}
@@ -93,11 +98,17 @@ export function MemberAccessForm({person:p,data,canManage,onSaved,renderFields,s
  };
  const permissionRows=memberPermissionCatalog;
  return <><div className="admin-review-sections admin-member-sections">
+  {error&&!confirm&&<Alert className="member-access-error" theme="error" message={error}/>}
   <section><h3>基本资料</h3>{renderFields([['姓名',p.name],['所属组织',p.organization],[archived?'当前状态':'人员启用状态',archived?(p.rehirePending?'已离职 · 重新入职核验中':'已离职'):statusControl]])}</section>
   <section><h3>岗位与角色</h3><Form labelAlign="top">
    <Form.FormItem label="岗位"><><Select aria-label="成员岗位" value={job} disabled={!editable||p.positionId==='doctor'} options={[{label:'无专业岗位',value:NO_POSITION},...data.applicationRoles.filter(r=>r.id!=='none'&&(r.status==='已启用'||r.id===p.positionId)).map(r=>({label:r.name,value:r.id,disabled:r.status!=='已启用'}))]} onChange={v=>changeJob(String(v))}/></></Form.FormItem>
    {job!=='doctor'&&<Form.FormItem label="角色"><><Select aria-label="成员角色" value={displayed} disabled={!editable||job==='doctor'||!internal} options={options} onChange={v=>selectDisplay(v as DisplayRole)}/></></Form.FormItem>}
-   {job==='designer'&&<Form.FormItem label="专业设计权限"><><Select aria-label="专业设计权限" multiple filterable clearable value={professional} disabled={!editable} options={designPermissionCatalog.map(({id,name})=>({label:name,value:id}))} onChange={values=>{setProfessional(designPermissionIds.filter(id=>(values as string[]).includes(id)));setError('')}}/></></Form.FormItem>}
+   {job==='designer'&&<Form.FormItem label="专业设计权限"><><Select aria-label="专业设计权限" multiple filterable clearable value={professional} disabled={!editable} options={designPermissionCatalog.map(({id,name})=>({label:name,value:id}))} onChange={values=>{
+    const selected=designPermissionIds.filter(id=>(values as string[]).includes(id));
+    setProfessional(selected);
+    if(!selected.includes('print3d'))setExecutionEnabled(false);
+    setError('');
+   }}/></></Form.FormItem>}
    {job==='sales'&&salesTeam.role!=='seller'&&<SalesTeamFields value={salesTeam} onChange={setSalesTeam} data={data} person={p} disabled={!editable||!internal}/>}
   </Form>
   </section>
@@ -105,17 +116,22 @@ export function MemberAccessForm({person:p,data,canManage,onSaved,renderFields,s
   {job==='doctor'&&<section><h3>专业审核授权</h3>{designPermissionCatalog.map(({name,stage})=><div className="admin-permission-row" key={stage}><span>{name}</span><Switch aria-label={name} aria-checked={reviewStages.includes(stage)} value={reviewStages.includes(stage)} disabled={!editable||!canGrantReview||!reviewStages.includes(stage)&&!p.medicalIdentity?.canEnable} onChange={enabled=>{setReviewStages(current=>enabled?[...current.filter(value=>value!==stage),stage].sort((a,b)=>a-b):current.filter(value=>value!==stage));setError('')}}/></div>)}</section>}
   {job!=='doctor'&&role==='leader'&&<section><h3>管理范围</h3><Form labelAlign="top"><Form.FormItem label="负责区域"><><Cascader aria-label="成员负责区域" multiple checkStrictly filterable clearable value={regions} disabled={!editable||!internal} options={regionOptions} placeholder="选择负责区域" onChange={v=>setRegions(v as string[])}/></></Form.FormItem></Form></section>}
   {showPermissions&&<section><h3>功能权限</h3>
+   {job==='designer'&&<div className="admin-permission-row">
+    <span>打印执行</span>
+    <Switch aria-label="打印执行" aria-checked={printExecution} value={printExecution} disabled={!editable||!canGrantExecution}
+     onChange={enabled=>{setExecutionEnabled(!!enabled);setError('')}}/>
+   </div>}
 
    {permissionRows.map(permission=><div className="admin-permission-row" key={permission.id}><span>{permission.name}</span><Switch aria-label={permission.name} aria-checked={permissions.includes(permission.id)} value={permissions.includes(permission.id)} disabled={!editable||!internal||role!=='leader'||!leaderPermissionIds.includes(permission.id)||permission.id==='orders:read'} onChange={enabled=>togglePermission(permission.id,enabled)}/></div>)}
   </section>}
   {footerTarget&&createPortal(<div className="admin-member-footer">
-   {error&&<p className="admin-error" role="alert">{error}</p>}
    {canManage&&(archived?p.canRehire:true)&&<Button theme={archived?'default':'danger'} variant="outline" disabled={busy} onClick={()=>onEmployment(archived?'member-rehire':'member-archive')}>{archived?'发起重新入职核验':'离职归档'}</Button>}
    {!archived&&<Button theme="primary" loading={busy} disabled={!editable} onClick={requestSave}>保存</Button>}
   </div>,footerTarget)}
  </div>
  <Dialog className="member-authorization-dialog" placement="center" width={640} visible={confirm} header={job==='doctor'?'确认医生审核授权':authorizationChanged?'确认调整成员授权':'确认成员配置'} confirmBtn={{content:'确认保存',loading:busy,disabled:busy||((job==='doctor'||authorizationChanged)&&!authorizationReason.trim())}} cancelBtn="取消" onConfirm={()=>void save()} onClose={()=>{if(!busy)setConfirm(false)}}>
   <div className="member-authorization-content">
+   {error&&confirm&&<Alert className="member-access-error" theme="error" message={error}/>}
    {job==='doctor'?renderFields([['医生',p.name],['所属医院',p.organization],['专业成果审核',`${p.permissions.includes('professional:review')?'已开启':'已关闭'} → ${reviewEnabled?'开启':'关闭'}`],['审核阶段',reviewStages.map(i=>designPermissionCatalog.find(permission=>permission.stage===i)?.name||'-').join('、')||'-']]):<>
     <div className="member-authorization-identity">{renderFields([['成员',p.name]])}</div>
     {renderFields([
@@ -127,11 +143,10 @@ export function MemberAccessForm({person:p,data,canManage,onSaved,renderFields,s
    </>}
    {(p.positionId==='designer'||job==='designer')&&renderFields([['原专业设计权限',designPermissionLabel(p)],['调整后专业设计权限',designPermissionLabel({designPermissions:nextDesign})]])}
    {job!=='doctor'&&authorizationChanged&&renderFields([
-    ['新增权限',[...delta.added.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalAdded.includes(p.id)).map(p=>p.name)].join('、')||'无'],
-    ['撤销权限',[...delta.removed.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalRemoved.includes(p.id)).map(p=>p.name)].join('、')||'无'],
+    ['新增权限',[...(executionChanged&&printExecution?['打印执行']:[]),...delta.added.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalAdded.includes(p.id)).map(p=>p.name)].join('、')||'无'],
+    ['撤销权限',[...(executionChanged&&!printExecution?['打印执行']:[]),...delta.removed.map(id=>managementPermissionNames[id]),...designPermissionCatalog.filter(p=>professionalRemoved.includes(p.id)).map(p=>p.name)].join('、')||'无'],
    ])}
    {(job==='doctor'||authorizationChanged)&&<Form labelAlign="top"><Form.FormItem label="授权调整原因" requiredMark><Textarea aria-label="授权调整原因" value={authorizationReason} onChange={setAuthorizationReason} placeholder="填写本次授权调整的原因"/></Form.FormItem></Form>}
-   {error&&<p className="admin-error" role="alert">{error}</p>}
   </div>
  </Dialog></>;
 }

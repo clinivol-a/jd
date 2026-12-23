@@ -13,7 +13,7 @@ export const localDate = (value = new Date()) => {
 };
 export const isImaging = (file) =>
   file.category === "imaging" ||
-  /\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(file.name);
+  (file.category !== "order-other" && /\.(dcm|dicom|nii|nii\.gz|zip)$/i.test(file.name));
 export function orderErrors(order, patientName, now = new Date()) {
   const errors = {};
   for (const [field, label] of [

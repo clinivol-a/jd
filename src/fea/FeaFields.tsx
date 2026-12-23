@@ -32,6 +32,39 @@ const initialLoad = (p: Project, nav: Nav): Load => {
     ...entry,
   }
 }
+export type ReportText = Pick<Config, 'purpose' | 'notes'>
+export function ReportTextFields({ value, update, disabled }: {
+  value: ReportText
+  update: (patch: Partial<ReportText>) => void
+  disabled?: boolean
+}) {
+  return (
+    <>
+      <label>
+        分析目的
+        <Textarea
+          aria-label="分析目的"
+          maxlength={2000}
+          value={value.purpose}
+          disabled={disabled}
+          onChange={(purpose) => update({ purpose })}
+          autosize={{ minRows: 2, maxRows: 6 }}
+        />
+      </label>
+      <label>
+        工程说明
+        <Textarea
+          aria-label="工程说明"
+          maxlength={5000}
+          value={value.notes}
+          disabled={disabled}
+          onChange={(notes) => update({ notes })}
+          autosize={{ minRows: 3, maxRows: 8 }}
+        />
+      </label>
+    </>
+  )
+}
 export function FeaFields({
   project: p,
   nav,
@@ -53,6 +86,8 @@ export function FeaFields({
     load = pane === 'load',
     area = load || pane === 'support',
     material = c.material || { name: '', nu: NaN, E: NaN }
+  const materials = p.materialOptions ?? []
+  const previous = p.config.material?.name
   const update = (v: Partial<Config>) => {
     set({ ...c, ...v })
     change()
@@ -66,7 +101,7 @@ export function FeaFields({
     if (!c.name.trim()) return error('请填写工况名称。')
     if (pane === 'mesh' && !(c.size > 0)) return error('请输入大于 0 的目标单元尺寸。')
     if (pane === 'material') {
-      if (!material.name.trim()) return error('请填写材料名称。')
+      if (!material.name.trim()) return error('请选择材料名称。')
       if (!(material.E > 0)) return error('杨氏模量必须大于 0 MPa。')
       if (!(material.nu > -1 && material.nu < 0.5)) return error('泊松比必须大于 −1 且小于 0.5。')
     }
@@ -148,31 +183,28 @@ export function FeaFields({
           >
             应用后需重新分配材料、网格、载荷和约束。
           </Dialog>
-          <label>
-            分析目的
-            <Textarea
-              aria-label="分析目的"
-              maxlength={2000}
-              value={c.purpose}
-              onChange={(purpose) => update({ purpose })}
-              autosize={{ minRows: 2, maxRows: 6 }}
-            />
-          </label>
-          <label>
-            工程说明
-            <Textarea
-              aria-label="工程说明"
-              maxlength={5000}
-              value={c.notes}
-              onChange={(notes) => update({ notes })}
-              autosize={{ minRows: 3, maxRows: 8 }}
-            />
-          </label>
+          <ReportTextFields value={c} update={update} disabled={busy} />
         </>
       )}
       {pane === 'material' && (
         <>
-          {field('材料名称', material.name, (name) => update({ material: { ...material, name } }))}
+          <label>
+            材料名称
+            <Select
+              aria-label="材料名称"
+              placeholder={materials.length ? '请选择材料' : '暂无可选材料'}
+              disabled={busy || !materials.length}
+              value={material.name || undefined}
+              options={[
+                ...(previous && !materials.includes(previous) ? [{ value: previous, label: previous + '（历史材料）', disabled: true }] : []),
+                ...materials.map((name) => ({ value: name, label: name })),
+              ]}
+              onChange={(v) => {
+                if (typeof v === 'string' && v !== material.name) update({ material: { ...material, name: v } })
+              }}
+            />
+          </label>
+          {!materials.length && <span>请联系管理员在「字段管理」中启用有限元材料。</span>}
           {number('杨氏模量 E / MPa', material.E, (E) => update({ material: { ...material, E } }), 100)}
           {number('泊松比 ν', material.nu, (nu) => update({ material: { ...material, nu } }), 0.01)}
         </>

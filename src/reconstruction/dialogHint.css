@@ -1,0 +1,17 @@
+.reconstruction-dialog-hint {
+  margin: 0 0 var(--cv-space-4);
+  color: var(--td-text-color-secondary);
+  font: var(--td-font-body-medium);
+}
+
+.reconstruction-preview-dialog .mask-workbench {
+  padding-top: 0;
+  max-height: min(62dvh, max(120px, 100dvh - 260px));
+  font: var(--td-font-body-medium);
+}
+.reconstruction-preview-dialog .t-alert {
+  margin-bottom: var(--cv-space-4);
+}
+.reconstruction-preview-dialog .t-alert ~ .mask-workbench {
+  max-height: min(62dvh, max(120px, 100dvh - 344px));
+}

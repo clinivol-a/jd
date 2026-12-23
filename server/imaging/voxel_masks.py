@@ -168,3 +168,58 @@ def segment(sampled, step, operation):
         raise ValueError('未得到有效三维分割，请调整输入或目标后重试。')
     info.update({'means': means.tolist(), 'variances': variances.tolist(), 'weights': list(prior), 'group': target})
     return result, info
+
+
+def edit_volume_mask(sampled, mask, spacing, step, operation, request, series):
+    """Edit on the saved grid. UI voxel indices refer to the original X/Y/Z series."""
+    tool = operation['tool']
+    if tool == 'split' and operation.get('marks'):
+        from mask_selection import seed_partition
+        part = seed_partition(mask, step, spacing, operation)
+        result = mask & (~part if operation.get('upper') else part)
+    elif operation.get('marks'):
+        from mask_selection import edit_selection
+        result = edit_selection(sampled, mask, step, operation, series)
+        if tool != 'isolate' and np.array_equal(result, mask):
+            raise ValueError('选区内没有可更改的体素，请重新绘制。')
+    elif tool == 'maskBoolean':
+        other = read_mask(request['otherPath'], request['otherMask'], sampled.shape)
+        method = operation['method']
+        result = {'union': np.logical_or, 'intersection': np.logical_and,
+                  'subtract': lambda a, b: a & ~b}[method](mask, other)
+    elif tool == 'split':
+        direction = 2 - operation['axis']
+        plane = np.arange(mask.shape[direction]) * step < operation['cut']
+        if operation.get('upper'):
+            plane = ~plane
+        dims = [1, 1, 1]
+        dims[direction] = -1
+        result = mask & plane.reshape(dims)
+    elif tool == 'isolate':
+        labels, count = ndimage.label(mask)
+        picked = labels[location(operation['point'], step, mask.shape)]
+        if not picked:
+            raise ValueError('请在需要分离的蒙版区域内选点。')
+        if count < 2:
+            raise ValueError('当前蒙版只有一个连通区。若要按层切开，请使用拆分蒙版。')
+        result = labels == picked
+    elif tool in ('eraseSphere', 'sliceBrush'):
+        x, y, z = operation['point']
+        zz, yy, xx = np.ogrid[tuple(slice(0, n * step, step) for n in mask.shape)]
+        distance2 = ((xx - x) * spacing[0]) ** 2 + ((yy - y) * spacing[1]) ** 2
+        r2 = operation['radius'] ** 2
+        if tool == 'eraseSphere':
+            area = distance2 + ((zz - z) * spacing[2]) ** 2 <= r2
+        else:
+            area = ((distance2 <= r2) & (zz >= operation['first']) & (zz <= operation['last']))
+        result = (mask | (area & np.isfinite(sampled))) if operation.get('paint') else mask & ~area
+        if np.array_equal(mask, result):
+            raise ValueError('选区内没有可更改的体素，请调整位置、层范围或半径。')
+    else:
+        raise ValueError('不支持此蒙版操作。')
+    if result.sum() < 4 or result.all():
+        if tool == 'split':
+            raise ValueError('切面两侧均需保留有效区域，请将切面移到蒙版内部。')
+        raise ValueError('结果为空或无法生成有效表面，请调整选区或参数。')
+    return result, {'algorithm': 'voxel-' + tool + '-v1',
+                    'added': int((result & ~mask).sum()), 'removed': int((mask & ~result).sum())}

@@ -2,7 +2,6 @@
 .project-page h2, .project-page h3 { margin: 0; font-size: var(--cv-font-size-title-medium); line-height: var(--cv-line-height-title-medium); font-weight: 500; }
 .project-page p { margin: 6px 0 0; color: var(--td-text-color-secondary); }
 .project-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 0 0 20px; }
-.project-view-switch { display: flex; padding: 4px; gap: 4px; background: var(--td-bg-color-secondarycontainer); border-radius: var(--cv-radius-medium); }
 .project-list-card > .t-card__body { padding: 0; }
 .project-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; padding: 24px 24px 16px; }
 .project-filters label, .project-filter-date { display: flex; flex-direction: column; gap: 8px; }

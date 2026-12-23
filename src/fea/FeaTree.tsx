@@ -14,6 +14,7 @@ import {
   FolderIcon,
   DeleteIcon,
 } from '../design-system/tdesign'
+import ProfessionalTreeHeading from '../professional/ProfessionalTreeHeading'
 import ProfessionalPanelAction from '../professional/ProfessionalPanelAction'
 import CadContextMenu, { type CadMenuTarget } from '../cad/CadContextMenu'
 import CadIcon from '../cad/CadIcon'
@@ -209,17 +210,15 @@ export default function FeaTree({
     if (q && !matches.length) return null
     return (
       <section className="cad-tree-group">
-        <div className="fea-tree-heading">
-          <button
-            className="cad-tree-group-title"
-            aria-expanded={expanded}
-            onClick={() => setClosed(expanded ? [...closed, title] : closed.filter((t) => t !== title))}
-          >
-            {expanded ? <ChevronDownIcon size={16} /> : <ChevronRightIcon size={16} />}
-            {icon}
-            <strong>{title}</strong>
-          </button>
-          {analysis && onNew && (
+        <ProfessionalTreeHeading
+          wrapperClassName="fea-tree-heading"
+          className="cad-tree-group-title"
+          labelTag="strong"
+          open={expanded}
+          label={title}
+          icon={icon}
+          onClick={() => setClosed(expanded ? [...closed, title] : closed.filter((t) => t !== title))}
+          endAction={analysis && onNew && (
             <Tooltip content="新建分析">
               <ProfessionalPanelAction
                 aria-label="新建分析"
@@ -231,7 +230,7 @@ export default function FeaTree({
               </ProfessionalPanelAction>
             </Tooltip>
           )}
-        </div>
+        />
         {expanded &&
           matches.map((r) => {
             const object = r.pane === 'object',
@@ -327,13 +326,13 @@ export default function FeaTree({
       <div className="cad-tree-scroll fea-tree">
         {!submissionOnly && group(
           local ? '本地模型' : 'CAD 正式成果',
-          <CadIcon name="参考模型" size={18} />,
+          <CadIcon name="参考模型" size={20} />,
           p.objects.map((o) => ({ text: o.name, id: o.objectId, pane: 'object' })),
         )}
-        {!submissionOnly && group('分析模型', <CadIcon name="设计模型" size={18} />, rows)}
+        {!submissionOnly && group('分析模型', <CadIcon name="设计模型" size={20} />, rows)}
         {group(
           final && !submissionOnly ? '最终成果' : '提交成果',
-          <FolderIcon size={18} />,
+          <FolderIcon size={20} />,
           version
             ? [
                 { text: '静力分析报告', pane: 'report', icon: '分析报告', id: 'submitted' },

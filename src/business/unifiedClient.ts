@@ -9,8 +9,8 @@ export async function unifiedRequest<T>(action: string, body?: unknown, options?
     if (!response.ok)
         throw new Error(result.error || '业务记录保存失败，请重试。');
     const workspace=action.startsWith('reconstruction-')?body as {taskId?:string;mode?:string}|undefined:undefined;
-    const privateEdit=action==='reconstruction-derive'||workspace?.taskId?.startsWith('CVP-')||action==='reconstruction-mask'&&['read','preview'].includes(workspace?.mode||'');
-    if(body!==undefined&&!privateEdit&&!(import.meta.env?.DEV&&action.startsWith('fea-local-')))publishBusinessChange();
+    const privateEdit=action==='reconstruction-derive'||workspace?.taskId?.startsWith('CVP-')||action==='reconstruction-mask'&&['read','preview','models'].includes(workspace?.mode||'');
+    if(body!==undefined&&!privateEdit&&(!action.startsWith('print-')||['print-submit','print-execution','print-printer'].includes(action))&&!(import.meta.env?.DEV&&action.startsWith('fea-local-')))publishBusinessChange();
     return result;
 }
 export type SharedSales = {

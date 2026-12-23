@@ -1,3 +1,4 @@
+import type {ImagingIndex} from '../imaging/model';
 import {IndexedImagingPreview} from '../imaging/IndexedImagingPreview';
 import {unifiedRequest} from '../business/unifiedClient';
 import type {UploadProgress} from '../imaging/upload';
@@ -74,12 +75,14 @@ export function SalesAttachments({
   const uploading = useRef(0);
   const folderInput=useRef<HTMLInputElement|null>(null);
   const selectionError=useRef('');
-  const [processing,setProcessing]=useState<{status?:string;error?:string}>({});
+  const [processing,setProcessing]=useState<Partial<ImagingIndex>>({});
   const latest = useRef(value);
   latest.current = value;
   useEffect(()=>{
-    if(category!=='imaging'||!orderId||!value.some(f=>f.storage==='shared-order'))return;
-    let active=true;const sync=()=>void unifiedRequest<{status:string;error?:string}>('imaging?orderId='+encodeURIComponent(orderId)).then(v=>{if(active)setProcessing(v)}).catch(()=>{});
+    if(category!=='imaging'||!orderId)return;
+    setProcessing({});
+    if(!value.some(f=>f.storage==='shared-order'))return;
+    let active=true;const sync=()=>void unifiedRequest<ImagingIndex>('imaging?orderId='+encodeURIComponent(orderId)).then(v=>{if(active)setProcessing(v)}).catch(()=>{});
     sync();const timer=setInterval(sync,3000);return()=>{active=false;clearInterval(timer)};
   },[category,orderId,value]);
   useEffect(() => {
@@ -214,6 +217,8 @@ export function SalesAttachments({
         </Upload>
       )}
       {category==='imaging'&&processing.status&&['queued','processing'].includes(processing.status)&&<p role="status">上传完成，医学影像正在后台处理。</p>}
+      {category==='imaging'&&processing.status==='completed'&&<p role="status">已解析 {processing.series?.length} 组影像序列，共 {processing.instanceCount} 张。</p>}
+      {category==='imaging'&&processing.status==='completed'&&!!processing.issues?.length&&<Alert theme="warning" message={'部分医学影像解析失败，'+processing.issues[0].message}/>}
       {category==='imaging'&&processing.status==='failed'&&<Alert theme="warning" message={'医学影像处理失败：'+(processing.error||'请检查文件后重新上传。')}/>}
       {!readonly && nativeFlow && failed && (
         <Button

@@ -1,0 +1,33 @@
+.print-tree .fea-tree-row[data-level='3'] {
+  padding-left: 76px;
+}
+.print-tree .fea-tree-row .fea-node:disabled {
+  color: var(--td-text-color-disabled);
+  cursor: not-allowed;
+}
+.print-tree .fea-tree-row .fea-eye {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.print-tree .fea-tree-row:not(:hover):not(:focus-within) .fea-eye[data-visible='true'] {
+  display: none;
+}
+.print-tree .fea-tree-row:focus-within .fea-eye[data-visible='true'] {
+  opacity: 1;
+}
+.print-tree .fea-tree-row .fea-node[data-leaf='true'] {
+  padding-left: 24px;
+}
+.print-tree .print-plan-name {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding-inline: 6px;
+  background: var(--td-bg-color-container);
+  color: var(--td-text-color-primary);
+  font: inherit;
+  border: 1px solid var(--td-brand-color);
+  border-radius: var(--td-radius-small);
+  outline: none;
+}

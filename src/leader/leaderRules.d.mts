@@ -10,7 +10,7 @@ export function ordersInFilter(orders:LeaderOrder[],tasks:LeaderTask[],f:LeaderF
 
 export function businessDay(value:string|number):string;
 export function newestPending(orders:LeaderOrder[]):LeaderOrder[];
-export function assignmentPriority(orders:LeaderOrder[],tasks:LeaderTask[],now:string):LeaderOrder[];
+export function assignmentPriority(orders:LeaderOrder[],tasks:LeaderTask[]):LeaderOrder[];
 export function assignmentChange(task:LeaderTask,assignee:string,plannedDate:string):string;
 export const assignmentTitles:Record<string,string>;
 export function leaderNotifications(orders:LeaderOrder[],tasks:LeaderTask[],events:LeaderEvent[],now:string,actorId:string):LeaderNotice[];

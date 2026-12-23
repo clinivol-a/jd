@@ -11,12 +11,12 @@ function rounded(points:[number,number][],radius=6){
  const toward=(a:number[],b:number[])=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const t=d?Math.min(radius/d,.25):0;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
  return points.map((p,i)=>{const a=toward(p,points[(i+points.length-1)%points.length]),b=toward(p,points[(i+1)%points.length]);return `${i?'L':'M'}${a}Q${p} ${b}`}).join('')+'Z'
 }
-/** C reference: six controls, three colored axis endpoints, no persistent selected face. */
+/** Faces and the axis triad share the same world-to-view rotation. */
 export default function ViewCube({quaternion,adapter,faces=yUpFaces,disabled=false,surface='theme',className=''}:Props){
  const gesture=useRef<{x:number;y:number;distance:number;normal?:CubeVector}|null>(null)
  const clipPrefix=useId().replace(/:/g,'')
  const {rotate,project}=cubeProjection(quaternion)
- const axes=cubeAxisLayout(quaternion)
+ const axes=cubeAxisLayout(quaternion).sort((a,b)=>Math.abs(a.depth)-Math.abs(b.depth))
  const activate=(event:KeyboardEvent<SVGGElement>,normal:CubeVector)=>{if(!disabled&&(event.key==='Enter'||event.key===' ')){event.preventDefault();adapter.direction(normal)}}
  const pointerDown=(e:PointerEvent<SVGSVGElement>)=>{if(disabled||e.button!==0)return;gesture.current={x:e.clientX,y:e.clientY,distance:0,normal:(e.target as SVGElement).closest('[data-cube-normal]')?.getAttribute('data-cube-normal')?.split(',').map(Number) as CubeVector|undefined};adapter.beginDrag();e.currentTarget.setPointerCapture(e.pointerId);e.stopPropagation()}
  const pointerMove=(e:PointerEvent<SVGSVGElement>)=>{const g=gesture.current;if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;g.distance+=Math.hypot(dx,dy);g.x=e.clientX;g.y=e.clientY;if(g.distance>3){adapter.drag(dx,dy)}}
@@ -39,7 +39,12 @@ export default function ViewCube({quaternion,adapter,faces=yUpFaces,disabled=fal
   <svg className="cv-cube-shape" viewBox="0 0 200 200" aria-label="方向立方体，可拖动旋转" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={e=>{gesture.current=null;adapter.endDrag();if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}>
    <path className="cv-cube-outline" d={rounded(cubeOutline(quaternion),6)}/>
    {parts.sort((a,b)=>a.depth-b.depth).map(p=>p.node)}
-   {(['X','Y','Z'] as const).map((axis,i)=>{const p=axes[i];return <g key={axis} className={'cv-cube-axis cv-cube-axis-'+axis.toLowerCase()} data-axis={axis} data-axis-projection={p.raw.join(',')}><circle cx={p.x} cy={p.y} r="10.5"/><text x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central">{axis}</text></g>})}
+  </svg>
+  <svg className="cv-cube-axes" viewBox="20 32 160 160" aria-hidden="true">
+   {axes.map(p=><g key={p.axis} className={'cv-cube-axis cv-cube-axis-'+p.axis.toLowerCase()} data-axis={p.axis} data-axis-projection={p.raw.join(',')}>
+    <line x1={100} y1={112} x2={p.endX} y2={p.endY}/>
+    <text x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central">{p.axis}</text>
+   </g>)}
   </svg>
   {(['up','down','left','right','roll-left','roll-right'] as const).map(direction=><button key={direction} type="button" className={'cv-cube-control cv-cube-'+direction} disabled={disabled} title={labels[direction]+'旋转视角'} aria-label={labels[direction]+'旋转视角'} onClick={event=>turn(direction,event)}>{direction.startsWith('roll')?<svg viewBox="0 0 60 32"><path d="M54 6C35 5 17 12 7 25M6 14l1 11 11-2"/></svg>:<svg viewBox="0 0 24 24"><path d="m12 6 7 11H5Z"/></svg>}</button>)}
  </div>

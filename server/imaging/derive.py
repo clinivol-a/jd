@@ -24,6 +24,15 @@ def selection(shape, operation):
     require(isinstance(operation, dict), '影像处理参数无效。')
     tool = operation.get('tool')
     axes = [range(n) for n in shape]
+    if tool == 'denoise':
+        require(all(type(operation.get(key)) is bool for key in ('median', 'diffusion'))
+                and (operation['median'] or operation['diffusion']), '请先启用去噪。')
+        for key, low, high in [('radius', 1, 2), ('iterations', 1, 10), ('edge', 1, 512),
+                               ('rate', .01, .24), ('post', 0, 2)]:
+            value = operation.get(key)
+            require(type(value) in (int, float) and low <= value <= high
+                    and (key not in ('iterations', 'radius') or type(value) is int), '去噪参数超出范围。')
+        return axes
     if tool == 'orient':
         flip = operation.get('flip')
         require(isinstance(flip, list) and len(flip) == 3 and all(type(v) is bool for v in flip),
@@ -46,6 +55,30 @@ def selection(shape, operation):
     require(all(len(axis) >= 2 for axis in axes), '每个方向至少需要保留 2 个体素。')
     require(any(axis != range(n) for axis, n in zip(axes, shape)), '请先调整参数，当前设置不会改变影像。')
     return axes
+
+
+def denoise(plane, op, spacing):
+    # Process each acquired slice separately. Keep the source and affine intact.
+    from scipy.ndimage import gaussian_filter, median_filter
+    require(np.isfinite(plane).all(), '影像存在无效灰度，无法去噪。')
+    if op['median']:
+        plane = median_filter(plane, size=1+2*op['radius'], mode='nearest')
+    if op['diffusion']:
+        for _ in range(op['iterations']):
+            update = np.zeros_like(plane)
+            for axis in (0, 1):
+                delta = np.diff(plane, axis=axis)
+                flux = delta / (1 + (delta / op['edge']) ** 2)
+                if axis == 0:
+                    update[:-1] += flux
+                    update[1:] -= flux
+                else:
+                    update[:, :-1] += flux
+                    update[:, 1:] -= flux
+            plane = plane + op['rate'] * update
+        if op['post']:
+            plane = gaussian_filter(plane, [min(64, op['post']/s) for s in spacing[1::-1]], mode='nearest')
+    return np.ascontiguousarray(plane, dtype='<f4')
 
 
 def derive(request, directory):
@@ -82,6 +115,8 @@ def derive(request, directory):
             (directory / (target_id + '.preview')).open('xb') as preview:
         for i, k in enumerate(axes[2]):
             plane = np.ascontiguousarray(volume[k, ys, xs])
+            if request['operation']['tool'] == 'denoise':
+                plane = denoise(plane, request['operation'], spacing)
             finite = np.isfinite(plane)
             minimum = min(minimum, float(plane.min(where=finite, initial=math.inf)))
             maximum = max(maximum, float(plane.max(where=finite, initial=-math.inf)))

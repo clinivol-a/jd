@@ -127,6 +127,8 @@ test('LPS-mm surface annotations survive save, reopen, failure, return, resubmis
    assert.throws(()=>s.transaction(()=>s.state.artifacts[0].annotations.pop()),/不可覆盖/);
    approve(s,v1,'returned');
    const history=structuredClone(s.state.artifacts[0]);
+   assert.throws(()=>save(s,draft,[]),/不能修改/);
+   s.taskCommand(recon,{id:taskId,action:'start',version:s.state.tasks[0].version});
    const changed=save(s,draft,[{...marks[0],name:'核对位置',points:[b]},marks[1]]);
    assert.equal(changed.annotationRevision,2);
    assert.equal(changed.annotations[0].createdAt,draft.annotations[0].createdAt);
@@ -136,6 +138,8 @@ test('LPS-mm surface annotations survive save, reopen, failure, return, resubmis
    assert.throws(()=>save(s,changed,marks),/已有更新/);
    const restored=(await generate(s,first.id)).model;
    assert.deepEqual(restored,changed);
+   // Simulate a saved, pre-selection workspace with only one active file.
+   s.transaction(()=>{delete s.state.tasks[0].reconstructionModelIds});
    const pair=await generate(s,second.id);
    assert.equal(pair.models.length,2);
    assert.equal(pair.model.key,restored.key);
@@ -164,6 +168,9 @@ test('LPS-mm surface annotations survive save, reopen, failure, return, resubmis
    assert.deepEqual(upstream.artifact.annotations[0].points,[b]);
    assert.deepEqual(upstream.model.positions.slice(3,6),b);
    assert.equal(s.state.tasks[1].inputArtifact.fileHash,v2.fileHash);
+   const assigned=s.state.tasks[1];
+   assert.equal(assigned.status,'未开始');
+   s.taskCommand(cad,{id:assigned.id,version:assigned.version,action:'start'});
    const cadTask=s.state.tasks[1];
    s.taskCommand(cad,{id:cadTask.id,version:cadTask.version,action:'submit',
     artifact:{id:'c1',version:'server',...cadFixture(s,cad,cadTask)}},{requireFile:true});
@@ -178,6 +185,8 @@ test('LPS-mm surface annotations survive save, reopen, failure, return, resubmis
    assert.equal(downstream.cad.reference.annotations,undefined);
    assert.equal(downstream.cad.reference.models,undefined);
    assert.equal(downstream.cad.reference.reconstruction,undefined);
+   assert.equal(s.state.tasks[2].status,'未开始');
+   s.taskCommand(fea,{id:'fea',action:'start',version:s.state.tasks[2].version});
    const input=taskInputPreview(s,fea,'fea');
    assert.equal(input.source.fileHash,output.fileHash);
    assert.equal(input.models.length,1);
