@@ -5,11 +5,10 @@ import ProfessionalTreeHeading from '../professional/ProfessionalTreeHeading';
 import ProfessionalPanelAction from '../professional/ProfessionalPanelAction';
 import EditableTreeName from '../professional/EditableTreeName';
 import {useLayerNames} from '../professional/useLayerNames';
-import {localTestToolsEnabled} from '../professional/localTestTools';
 import {useWorkspaceStorage} from '../auth/AuthContext';
 import {Button,Input,Popup,Tooltip} from 'tdesign-react';
 import {CloudIcon,CloseIcon,AssignmentErrorIcon,SearchIcon,FolderIcon,ViewListIcon} from '../design-system/tdesign';
-import {Images,Layers3,Crosshair,Ruler,Info,FolderOpen,CircleUserRound,Database,Image as ImageIcon} from '../design-system/lucide';
+import {Images,Layers3,Crosshair,Ruler,Info,CircleUserRound,Database,Image as ImageIcon} from '../design-system/lucide';
 import {patientDisplayName} from '../projects/patientDisplay';
 import type {Task} from '../App';
 import ObjectStateIcon from '../ObjectStateIcon';
@@ -90,7 +89,6 @@ export function SeriesPanel({localName,doctorReview=false,task,source,activeSeri
     </section>
   return <aside className="series-panel">
     <div className="professional-panel-head"><span>影像序列</span><div>
-      {!doctorReview&&(localTestToolsEnabled||source)&&<Tooltip content="打开工程"><span><ProfessionalPanelAction aria-label="打开工程" disabled={!source?.open} onClick={source?.open}><FolderOpen size={20}/></ProfessionalPanelAction></span></Tooltip>}
       <Tooltip content="搜索"><ProfessionalPanelAction aria-label="搜索影像序列" aria-expanded={searchOpen} onClick={toggleSearch}><SearchIcon size={20}/></ProfessionalPanelAction></Tooltip>
       <Tooltip content="收起"><ProfessionalPanelAction aria-label="收起影像序列" onClick={onCollapse}><ViewListIcon size={20}/></ProfessionalPanelAction></Tooltip>
     </div></div>

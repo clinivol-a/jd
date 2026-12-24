@@ -140,13 +140,13 @@ if __name__ == '__main__':
     os.umask(0o077)
     path = Path(sys.argv[1])
     try:
-        data = derive(json.loads(path.read_text()), path.parent)
+        data = derive(json.loads(path.read_text(encoding='utf-8')), path.parent)
         result = {'ok': True, 'series': data}
     except InvalidSeries as error:
         result = {'ok': False, 'error': str(error)}
     except Exception:
         result = {'ok': False, 'error': '影像处理失败，请检查源影像、参数及剩余空间。'}
     temp = path.with_name('result.json.tmp')
-    temp.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False))
+    temp.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False), encoding='utf-8')
     temp.replace(path.with_name('result.json'))
     sys.exit(0 if result['ok'] else 2)

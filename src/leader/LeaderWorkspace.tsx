@@ -90,7 +90,7 @@ export default function LeaderWorkspace(){
  const counts=useMemo(()=>data?dashboardCounts(data.orders,data.tasks,data.asOf):null,[data]);
  const rows=useMemo(()=>data?ordersInFilter(data.orders,data.tasks,f,data.asOf,section==='tasks'):[],[data,f,section]);
  const ownTasks=(o:LeaderOrder)=>data?.tasks.filter(t=>t.orderId===o.id).sort((a,b)=>a.stage-b.stage)||[];
- const orderIdentity:Column<LeaderOrder>[]=[{key:'number',label:'订单编号',width:148,render:o=>o.businessNo},{key:'name',label:'项目名称',width:166,render:o=>o.id.startsWith('DEMO-R3-BUSINESS-')?'[演示] '+o.name:o.name},{key:'hospital',label:'医院',width:200,render:o=>o.hospital}];
+ const orderIdentity:Column<LeaderOrder>[]=[{key:'number',label:'订单编号',width:148,render:o=>o.businessNo},{key:'name',label:'项目名称',width:166,render:o=>o.name},{key:'hospital',label:'医院',width:200,render:o=>o.hospital}];
  const departmentColumn:Column<LeaderOrder>={key:'department',label:'科室',width:140,render:o=>o.department};
  const patientColumn:Column<LeaderOrder>={key:'patient',label:'患者',width:90,render:o=>o.patientName};
  const stageColumn:Column<LeaderOrder>={key:'stages',label:'设计阶段',width:148,render:o=><Stages order={o} icons/>};

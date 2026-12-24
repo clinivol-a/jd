@@ -76,16 +76,6 @@ export function SalesAttachments({
   const folderInput=useRef<HTMLInputElement|null>(null);
   const selectionError=useRef('');
   const [processing,setProcessing]=useState<Partial<ImagingIndex>>({});
-  const [retrying,setRetrying]=useState(false);
-  async function retryImaging(){
-    if(!orderId||!processing.id||retrying)return;
-    setRetrying(true);
-    try{
-      const next=await unifiedRequest<ImagingIndex>('imaging-retry',{orderId,assetId:processing.id});
-      setProcessing(prev=>prev.id===next.id&&prev.status==='failed'?next:prev);
-    }catch(e){void MessagePlugin.error((e as Error).message)}
-    finally{setRetrying(false)}
-  }
   const latest = useRef(value);
   latest.current = value;
   useEffect(()=>{
@@ -229,7 +219,7 @@ export function SalesAttachments({
       {category==='imaging'&&processing.status&&['queued','processing'].includes(processing.status)&&<p role="status">上传完成，医学影像正在后台处理。</p>}
       {category==='imaging'&&processing.status==='completed'&&<p role="status">已解析 {processing.series?.length} 组影像序列，共 {processing.instanceCount} 张。</p>}
       {category==='imaging'&&processing.status==='completed'&&!!processing.issues?.length&&<Alert theme="warning" message={'部分医学影像解析失败，'+processing.issues[0].message}/>}
-      {category==='imaging'&&processing.status==='failed'&&<Alert theme="warning" message={<>{processing.error||processing.issues?.[0]?.message||'影像解析失败，请检查文件。'}{import.meta.env.DEV&&import.meta.env.VITE_LOCAL_HANDOFF==='1'&&processing.error?.includes('影像服务未就绪')&&' 本机请执行 pnpm imaging:setup。'} <Button theme="primary" variant="text" size="small" loading={retrying} onClick={()=>void retryImaging()}>重新解析</Button></>}/>}
+      {category==='imaging'&&processing.status==='failed'&&<Alert theme="warning" message={'医学影像处理失败：'+(processing.error||'请检查文件后重新上传。')}/>}
       {!readonly && nativeFlow && failed && (
         <Button
           variant="text"

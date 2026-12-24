@@ -7,6 +7,7 @@ import {imagingReady} from '../server/imaging/health.mjs'
 if (process.env.NODE_ENV==='production'||process.env.VERCEL||process.env.AUTH_PUBLIC_ORIGIN)
   throw Error('演示服务仅限本机使用。')
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
+if (process.platform === 'win32') process.env.PYTHONIOENCODING = 'utf-8'
 if (!existsSync('node_modules/vite/bin/vite.js')) {
   console.error('请先执行 pnpm install --frozen-lockfile')
   process.exit(1)
@@ -22,7 +23,7 @@ if(resetPassword||providedPassword){
   await setupDemoPassword('.local/auth',providedPassword,resetPassword)
 }
 if(!existsSync('.local/auth/.env.demo-password')){
-  console.log('本机未设置演示密码，启动会自动继续。请先选「手机号验证码登录」，再点「演示数据」选账号。')
+  console.log('本机未设置演示密码，启动会自动继续。请先选「手机号验证码登录」，按「演示数据」中的测试账号输入手机号，获取并复制测试验证码。')
   console.log('如需设置演示密码，请在下次启动时运行 node start.mjs --reset-demo-password')
 }
 console.log('正在检查 DICOM 解析和三维重建环境…')

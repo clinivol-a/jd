@@ -35,6 +35,22 @@ import {demoAccounts} from '../server/admin/localDemo.mjs'
 // Only instantiated in the local-only handoff process. Keep the ordinary
 // password route, throttling, account checks and session handling.
 export class LocalDemoAuth extends AuthService {
+  testState(device){
+    const state=super.testState(device)
+    // Keep the five prototype identities first without changing the stored account order.
+    const primary=['chen-yu','li-ming','super-admin','ADM-L01','DOCTOR-DEMO-05']
+    const rank=a=>primary.indexOf(a.id)<0?primary.length:primary.indexOf(a.id)
+    state.accounts.sort((a,b)=>rank(a)-rank(b))
+    if(process.env.CV_HANDOFF_DEMO==='1' && this.directory && !process.env.ADMIN_AUTH_IMPORT_DIR &&
+       existsSync(join(this.directory,'.env.demo-password'))){
+      const eligible=new Set(demoAccounts(this).map(a=>a.phone))
+      for(const row of state.accounts){
+        const account=this.accounts.find(a=>a.id===row.id)
+        if(eligible.has(row.phone)&&account?.activationStatus!=='pending') row.hasPassword=true
+      }
+    }
+    return state
+  }
   passwordLogin(device,body){
     if(process.env.CV_HANDOFF_DEMO==='1' && this.mode==='local' && this.demoMode && this.testConsole &&
        !this.publicOrigin && !process.env.ADMIN_AUTH_IMPORT_DIR && this.directory && body.accepted===true &&

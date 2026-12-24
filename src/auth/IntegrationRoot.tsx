@@ -1,4 +1,4 @@
-import { qaTools } from '../qaTools'
+import { qaTools, localHandoff } from '../qaTools'
 import {clearCadAccountSession} from '../cad/cadModelSession'
 import {PublicOrderResults} from '../sales/business/OrderResults';
 import '../sales/business/business.css';
@@ -16,7 +16,7 @@ const ReviewerWorkspace=lazy(()=>import('../business/ReviewerWorkspace'))
 const DoctorWorkspace=lazy(()=>import('../doctor/DoctorWorkspace'))
 const LeaderWorkspace=lazy(()=>import('../leader/LeaderWorkspace'))
 const AdminWorkspace=lazy(()=>import('../admin/AdminWorkspace'))
-const DevConsole=qaTools?lazy(()=>import('./DevConsole')):null
+const DevConsole=(qaTools || localHandoff)?lazy(()=>import('./DevConsole')):null
 const empty:Session={user:null,candidate:null,accounts:[],locked:false,capabilities:{wechat:false,sms:false,scan:false,mode:'unavailable'}}
 async function flushWorkspace(){const checks:Promise<boolean>[]=[];window.dispatchEvent(new CustomEvent('clinivol-before-account-change',{detail:{checks}}));if((await Promise.all(checks)).some(v=>!v))throw new Error('工程尚未保存成功，请先处理保存错误。')}
 export default function IntegrationRoot(){const [session,setSession]=useState<Session>(empty),[loading,setLoading]=useState(true),[error,setError]=useState(''),[route,setRoute]=useState(location.hash),[logoutOpen,setLogoutOpen]=useState(false),[unlock,setUnlock]=useState(''),[lockError,setLockError]=useState(''),[lockBusy,setLockBusy]=useState(false);const sessionRef=useRef(session);sessionRef.current=session
@@ -72,7 +72,7 @@ export default function IntegrationRoot(){const [session,setSession]=useState<Se
  useLayoutEffect(()=>{document.documentElement.dataset.authScreen=String(!session.user||session.user.role==='member'&&!session.user.managementRole||route.startsWith('#auth/')||route.startsWith('#scan/'));return()=>{delete document.documentElement.dataset.authScreen}},[session.user?.id,session.user?.role,session.user?.managementRole,route])
  if((import.meta.env.DEV||import.meta.env.VITE_PRESENTATION_DEMO==='1')&&location.pathname==='/order-results')return <PublicOrderResults/>
  if((import.meta.env.DEV||import.meta.env.VITE_PRESENTATION_DEMO==='1')&&location.pathname==='/sales-invite')return <SalesInvitePage/>
- if(loading)return <div className="auth-initial-loading" role="status">{error?<section><p>正在重新连接本地服务…{import.meta.env.DEV&&<span> 请在同一工程运行 pnpm demo，打开终端显示的地址。</span>}</p><Button variant="text" onClick={()=>void refresh()}>重新连接</Button></section>:'正在校验登录状态…'}</div>
+ if(loading)return <div className="auth-initial-loading" role="status">{error?<section><p>正在重新连接本地服务…</p><Button variant="text" onClick={()=>void refresh()}>重新连接</Button></section>:'正在校验登录状态…'}</div>
  const user=session.user
  return <AuthContext.Provider value={auth}>{route.startsWith('#scan/')?<ScanPhonePage/>:!user||route.startsWith('#auth/')?<AuthPages route={route}/>:route.startsWith('#doctor/assisted/')&&user.role!=='doctor'?<div className="auth-initial-loading"><section><h1>请医生本人确认身份</h1><p>当前为{roleName(user)}账号。请使用被指定的医生账号登录，核对成果版本后作出审核决定。</p><Button theme="primary" onClick={auth.addAccount}>使用医生账号登录</Button>{qaTools&&session.capabilities.doctorDemo&&<Button variant="outline" onClick={()=>void auth.switchDoctorDemo().catch(e=>setError(e.message))}>本机合成演示：切换林知远医生</Button>}{error&&<p role="alert">{error}</p>}</section></div>:user.role==='doctor'?<Suspense fallback={<div className="auth-initial-loading">正在载入医生工作台…</div>}><DoctorWorkspace key={user.id}/></Suspense>:user.role==='member'&&!user.managementRole&&!user.permissions.includes('professional:review')?<AuthPages route="#auth/access-pending"/>:user.permissions.includes('professional:review')&&(route.startsWith('#reviewer')||user.role==='member'&&!user.managementRole)?<Suspense fallback={<div className="auth-initial-loading">正在载入专业审核工作台…</div>}><ReviewerWorkspace key={user.id}/></Suspense>:user.managementRole==='leader'&&(user.role==='member'||route.startsWith('#leader')||route.startsWith('#admin'))?<Suspense fallback={<div className="auth-initial-loading">正在载入工作台…</div>}><LeaderWorkspace key={user.id}/></Suspense>:(user.role==='super_admin'||user.managementRole&&(route.startsWith('#admin')||user.role==='member'))?<Suspense fallback={<div className="auth-initial-loading">正在载入工作台…</div>}><AdminWorkspace key={user.id}/></Suspense>:user.role==='designer'?<App key={user.id}/>:<SalesWorkspace key={user.id}/>}
  {DevConsole&&(!user||route.startsWith('#auth/'))&&<Suspense fallback={null}><DevConsole/></Suspense>}

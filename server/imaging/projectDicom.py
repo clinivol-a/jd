@@ -109,9 +109,9 @@ def prepare(directory, manifest):
 if __name__ == '__main__':
     directory = Path(sys.argv[1])
     try:
-        result = {'files': prepare(directory, json.loads((directory/'prepare.json').read_text()))}
+        result = {'files': prepare(directory, json.loads((directory/'prepare.json').read_text(encoding='utf-8')))}
     except ImagingError as err:
         result = {'error': str(err)}
     except Exception:
         result = {'error': '无法读取影像，请检查文件、压缩格式、加密状态及本地解析依赖。'}
-    (directory/'result.json').write_text(json.dumps(result))
+    (directory/'result.json').write_text(json.dumps(result), encoding='utf-8')
