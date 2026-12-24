@@ -20,29 +20,32 @@ export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:
     finally{download('')}
   }
   const [accounts,setAccounts]=useState<Account[]>([])
+  const [instance,setInstance]=useState('')
   const [ready,setReady]=useState<boolean>()
   const [error,setError]=useState(false)
   const [attempt,refresh]=useState(0)
   useEffect(()=>{
     let live=true
     setReady(undefined)
+    setInstance('')
     setError(false)
     void authRequest<Account[]>('dev/demo-accounts',{}).then(rows=>{
       if(live)setAccounts(rows)
     }).catch(()=>{if(live)setError(true)})
-    void authRequest<{ready:boolean}>('dev/imaging-health',{}).then(result=>{
-      if(live)setReady(result.ready)
+    void authRequest<{ready:boolean;instance?:string}>('dev/imaging-health',{}).then(result=>{
+      if(live){setReady(result.ready);setInstance(result.instance||'')}
     }).catch(()=>{if(live)setError(true)})
     return ()=>{live=false}
   },[attempt])
   return <aside className="cv-demo-card" aria-label="本机演示账号">
-    <header><strong>本机演示 · R3.2</strong>
+    <header><strong>本机演示 · 精简版</strong>
       <span role="status">{error?'本机服务连接失败':ready===undefined?'正在检查影像环境…':ready?'影像环境就绪':'影像环境未就绪'}</span>
     </header>
     {(error||ready===false)&&<div className="cv-demo-alert" role="alert">
       {error?'请从同一份工程运行 pnpm demo 并打开终端显示的地址。':'请在工程目录运行 pnpm imaging:setup，完成后重新检查。'}
       <Button size="small" theme="primary" variant="text" onClick={()=>refresh(v=>v+1)}>重新检查</Button>
     </div>}
+    {instance&&<p>服务标识 {instance}（重启后更新）</p>}
     <p>选择账号，点击「获取验证码」后自动填入本机测试码。勾选协议并登录。</p>
     <div className="cv-demo-accounts">
       {accounts.slice(0,expanded?accounts.length:6).map(a=><button key={a.phone} type="button" aria-pressed={selected===a.phone} onClick={()=>onChoose(a.phone)}>

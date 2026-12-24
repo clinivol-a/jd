@@ -1,3 +1,4 @@
+import {imagingPython} from '../server/imaging/python.mjs'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {existsSync} from 'node:fs'
@@ -24,6 +25,29 @@ if (!await imagingReady()) {
   }
 }
 console.log('影像环境检查通过。')
+const feaPython=process.env.CV_FEA_PYTHON || fileURLToPath(new URL(
+  '../.local/fea-python/'+(process.platform==='win32'?'Scripts/python.exe':'bin/python3'),import.meta.url))
+function feaReady(){
+  return spawnSync(feaPython,['-c','import gmsh, skfem, scipy, reportlab, PIL'],{
+    windowsHide:true, timeout:30000
+  }).status===0
+}
+if(!process.argv.includes('--core')){
+  console.log('正在检查有限元求解和报告依赖…')
+  if(!feaReady()){
+    if(process.env.CV_FEA_PYTHON){
+      console.error('CV_FEA_PYTHON 无法加载有限元依赖，请修正路径或取消该变量。')
+      process.exit(1)
+    }
+    const setup=spawnSync(process.execPath,['scripts/setup-fea.mjs'],{stdio:'inherit'})
+    if(setup.status!==0 || !feaReady()){
+      console.error('有限元环境未就绪。请检查 Python 3.12 和安装日志。只测试重建及 CAD 可运行 node start.mjs --core。')
+      process.exit(1)
+    }
+  }
+  console.log('有限元环境检查通过。')
+}else console.warn('已跳过有限元检查，仅用于影像和 CAD 联调。')
+process.env.CV_IMAGING_PYTHON=imagingPython()
 process.env.CV_HANDOFF_DEMO='1'
 process.env.CV_DEV_PORT ||= '5278'
 process.env.CV_AUTH_PORT ||= '5279'

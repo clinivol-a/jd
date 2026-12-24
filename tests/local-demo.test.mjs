@@ -42,7 +42,10 @@ test('fresh local demo provides approved examples, device-bound login codes and 
       assert.equal(accounts.length,12)
       assert.deepEqual(demoAccounts({...auth,mode:'production'}),[])
       assert.deepEqual(demoAccounts({...auth,accounts:auth.accounts.map(a=>({...a,status:'disabled'}))}),[])
-      assert.ok((await first('auth/dev/imaging-health')).ready)
+      const health=await first('auth/dev/imaging-health')
+      assert.ok(health.ready)
+      assert.equal(health.instance.length,10)
+      assert.equal((await first('auth/dev/imaging-health')).instance,health.instance)
       await first('auth/dev/demo-code',{phone:'13800000999'},403)
       for(const row of accounts){
         const call=device(),input={phone:row.phone,purpose:'login'}

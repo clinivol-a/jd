@@ -4,6 +4,7 @@ import { resolve, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AuthService, AuthFailure, random, hash } from './service.mjs'
 export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=resolve('dist'),secure=origin.startsWith('https://'),devConsoleKey='',adminHandler,devConsoleOrigins=['http://127.0.0.1:5210','http://localhost:5210']}={}){
+ const instance=service.demoMode&&adminHandler?random().slice(0,10):''
  const cookies=req=>Object.fromEntries((req.headers.cookie||'').split(';').map(v=>v.trim().split('=')))
  const consoleOrigins=new Set(devConsoleOrigins.filter(value=>/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(value)));
  const consoleHosts=new Set([...consoleOrigins].map(value=>new URL(value).host));
@@ -13,6 +14,7 @@ export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=re
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
   try{
    const url=new URL(req.url,origin)
+   if(instance&&url.pathname.startsWith('/api/'))res.setHeader('X-CliniVol-Instance',instance)
    if(adminHandler&&url.pathname.startsWith('/api/admin/')){await adminHandler(req,res);return}
    if(!url.pathname.startsWith('/api/auth/')){
     const p=resolve(dist,'.'+decodeURIComponent(url.pathname));if(!p.startsWith(dist+'/')&&p!==dist)throw new AuthFailure('Not found',404)
@@ -55,7 +57,7 @@ export function createAuthServer(service,{origin='http://127.0.0.1:5210',dist=re
     }
     else if(action==='dev/imaging-health'&&service.demoMode&&adminHandler){
      const {imagingReady}=await import('../imaging/health.mjs')
-     result={ready:await imagingReady()}
+     result={ready:await imagingReady(),instance}
     }
     else if(action==='dev/state')result=service.testState(d)
     else if(action==='dev/review')result=service.testReview(body)
