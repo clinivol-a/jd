@@ -237,6 +237,7 @@ jobs:
           await click('分割')
           await click('阈值分割')
           await sleep(1800)
+          assert.ok(globalThis.sampleBody?.revision>=2)
           console.log("sample params",Object.keys(globalThis.sampleBody||{}))
           await d.locator('.t-dialog:visible button:visible').filter({hasText:/^取消$/}).first().click()
           const burst = await Promise.all(Array.from({length:4},async()=>{
@@ -275,7 +276,7 @@ jobs:
           d.on('filechooser',file); d.on('download',down)
           try{
           await z.click({timeout:3000})
-          await wait(1000)
+          await wait(850)
           const menu=d.locator('.t-dropdown__item:visible,.t-dropdown__item-content:visible,.toolbar-dropdown-option:visible')
           if(await dl().count()){
           const dialog=dl().last()
@@ -326,6 +327,7 @@ jobs:
           await setMode('重建')
           await test('重建','快速重建')
           await sleep(12500)
+          await d.locator('.bench-row').nth(1).waitFor({timeout:45000})
           await stat()
           console.log('mask rows',await d.locator('.bench-row').count(),await d.locator('.bench-tabs').innerText())
           await d.locator('.bench-tabs').getByText('蒙版').click()
@@ -372,7 +374,7 @@ jobs:
           console.log('review dlg',await d.locator('.t-dialog:visible').last().innerText().then(s=>s.slice(0,180)))
           const cb=d.locator('.t-dialog:visible input[type=checkbox]')
           for(let i=0;i<await cb.count();i++){const item=cb.nth(i)
-          if(await item.isChecked()!==(i===await cb.count()-1))await item.click({force:true})}
+          if(await item.isChecked()!==(i===await cb.count()-1))await item.locator("xpath=ancestor::label").click()}
           const res=d.waitForResponse(r=>r.url().endsWith('reconstruction-submit'))
           await d.getByRole('button',{name:'确认提交',exact:true}).last().click()
           console.log('submitted',(await res).status(),(await getorder())[1].map(t=>t.status))
@@ -411,7 +413,7 @@ jobs:
           const x=d.locator('.cad-medical-panel input[aria-label=厚度]')
           await x.fill('2');await x.press('Tab')
           await click('生成预览')
-          await txt(d,'确认生成').waitFor({timeout:35000})
+          await d.locator('.cad-medical-panel button:not(.t-is-disabled):not([disabled])').filter({hasText:'确认生成'}).last().waitFor({timeout:35000})
           console.log('CAD result',(await d.locator('.cad-medical-panel').innerText()).slice(0,150))
           if(await txt(d,'确认生成').isVisible())await click('确认生成')
           await sleep(1300)
@@ -421,7 +423,7 @@ jobs:
           await db('提交审核').click()
           const cb=d.locator('.t-dialog:visible input[type=checkbox]').first()
           await cb.waitFor({state:'attached'})
-          if(!await cb.isChecked())await cb.click({force:true})
+          if(!await cb.isChecked())await cb.locator("xpath=ancestor::label").click()
           const rs=d.waitForResponse(r=>r.url().endsWith('cad-submit'))
           await click('确认提交审核')
           console.log('cad post',(await rs).status())
