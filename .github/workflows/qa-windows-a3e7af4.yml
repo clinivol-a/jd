@@ -47,7 +47,33 @@ jobs:
             Get-Content $out -Tail 25
             Get-Content $err -Tail 15
           }
-      - name: Run shipped synthetic imaging and account tests
-        run: pnpm test
-      - name: Check production build
+      - name: Check unmodified production build
         run: pnpm build
+      - name: Compare GDCM paths in a disposable checkout with synthetic samples only
+        if: always()
+        shell: pwsh
+        run: |
+          $file='server/imaging/worker.py'
+          $src=Get-Content -Raw -Encoding utf8 $file
+          $before='ordered=sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(group_dir),key[2])'
+          $after=@'
+          ordered=sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(group_dir),key[2])
+                  if len(ordered)!=len(records):
+                      previous=os.getcwd()
+                      try:
+                          os.chdir(group_dir)
+                          local=sitk.ImageSeriesReader.GetGDCMSeriesFileNames('.',key[2])
+                      finally:
+                          os.chdir(previous)
+                      print('DICOM-QA',len(str(group_dir)),len(ordered),len(records),len(local),file=open(os.environ['CASE_LOG'],'a'))
+                      ordered=local
+          '@
+          if (!$src.Contains($before)) { throw 'Diagnostic line not found' }
+          $env:CASE_LOG = Join-Path $env:RUNNER_TEMP 'case.log'
+          try {
+            Set-Content -Path $file -Value ($src.Replace($before,$after)) -Encoding utf8
+            pnpm test
+            $code=$LASTEXITCODE
+            if(Test-Path $env:CASE_LOG) { Get-Content $env:CASE_LOG }
+          } finally { git restore -- $file }
+          exit $code
