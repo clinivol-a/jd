@@ -4,7 +4,14 @@ import {authRequest} from './client'
 import './localDemo.css'
 
 type Account={name:string;label:string;phone:string}
-export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:(phone:string)=>void}){
+export default function LocalDemo({selected,sms,onChoose}:{selected:string;sms:boolean;onChoose:(phone:string)=>void}){
+  const [open,setOpen]=useState(false)
+  useEffect(()=>{
+    if(!open)return
+    const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)}
+    window.addEventListener('keydown',close)
+    return ()=>window.removeEventListener('keydown',close)
+  },[open])
   const [expanded,expand]=useState(false)
   const [pending,download]=useState('')
   async function sample(series:'AB'|'C'){
@@ -25,6 +32,7 @@ export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:
   const [error,setError]=useState(false)
   const [attempt,refresh]=useState(0)
   useEffect(()=>{
+    if(!open)return
     let live=true
     setReady(undefined)
     setInstance('')
@@ -36,9 +44,10 @@ export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:
       if(live){setReady(result.ready);setInstance(result.instance||'')}
     }).catch(()=>{if(live)setError(true)})
     return ()=>{live=false}
-  },[attempt])
-  return <aside className="cv-demo-card" aria-label="本机演示账号">
-    <header><strong>本机演示 · 精简版</strong>
+  },[attempt,open])
+  return <aside className="cv-demo-launcher" aria-label="本机演示账号">
+    {open&&<section className="cv-demo-card" id="cv-demo-accounts">
+    <header><strong>演示数据</strong>
       <span role="status">{error?'本机服务连接失败':ready===undefined?'正在检查影像环境…':ready?'影像环境就绪':'影像环境未就绪'}</span>
     </header>
     {(error||ready===false)&&<div className="cv-demo-alert" role="alert">
@@ -46,9 +55,9 @@ export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:
       <Button size="small" theme="primary" variant="text" onClick={()=>refresh(v=>v+1)}>重新检查</Button>
     </div>}
     {instance&&<p>服务标识 {instance}（重启后更新）</p>}
-    <p>选择账号，点击「获取验证码」后自动填入本机测试码。勾选协议并登录。</p>
+    <p>{sms?'选择账号并获取验证码，测试码将自动填入。':'选择账号后自动填写手机号，输入演示密码即可登录。待激活账号首次请先切换到验证码登录。'}</p>
     <div className="cv-demo-accounts">
-      {accounts.slice(0,expanded?accounts.length:6).map(a=><button key={a.phone} type="button" aria-pressed={selected===a.phone} onClick={()=>onChoose(a.phone)}>
+      {accounts.slice(0,expanded?accounts.length:6).map(a=><button key={a.phone} type="button" aria-pressed={selected===a.phone} onClick={()=>{setOpen(false);onChoose(a.phone)}}>
         <span>{a.label}</span><b>{a.name}</b><span>{a.phone}</span>
       </button>)}
       {accounts.length>6&&<button type="button" aria-expanded={expanded} onClick={()=>expand(v=>!v)}>{expanded?'收起其他账号':'更多演示账号'}</button>}
@@ -58,5 +67,7 @@ export default function LocalDemo({selected,onChoose}:{selected:string;onChoose:
       ? <p><b>测试订单</b>　李明建单，选择林知远医生。赵启明受理，陈屿负责重建和 CAD，沈言负责有限元和打印。</p>
       : accounts.length>0&&<p><b>测试订单</b>　江映舟建单，选择郭予衡医生。赵启明受理后分配给林墨舟。</p>}
     <footer>合成 CT 样例　{(['AB','C'] as const).map(key=><Button key={key} size="small" theme="primary" variant="text" disabled={!ready||!!pending} loading={pending===key} onClick={()=>void sample(key)}>下载序列 {key==='AB'?'A、B':'C'}</Button>)}</footer>
+    </section>}
+    <Button theme="primary" variant="outline" aria-expanded={open} aria-controls={open?'cv-demo-accounts':undefined} onClick={()=>setOpen(v=>!v)}>演示数据</Button>
   </aside>
 }

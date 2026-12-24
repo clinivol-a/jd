@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {join} from 'node:path'
 import {once} from 'node:events'
 import {createArtifactManager} from '../scripts/local-artifacts.mjs'
-import {AuthService,random} from '../server/auth/service.mjs'
+import {LocalDemoAuth} from '../scripts/demo-password.mjs'
+import {random} from '../server/auth/service.mjs'
 import {seedSuperAdmin} from '../server/admin/seedAccount.mjs'
 import {createAuthServer} from '../server/auth/http.mjs'
 import {adminHandler} from '../server/admin/http.mjs'
@@ -13,7 +14,7 @@ import {demoAccounts,prepareHandoff} from '../server/admin/localDemo.mjs'
 test('fresh local demo provides approved examples, device-bound login codes and an editable CT',async()=>{
   await createArtifactManager().withRun('local-demo-accounts',async run=>{
     const origin='http://127.0.0.1:5278',devConsoleKey=random()
-    const auth=new AuthService({directory:join(run.directory,'auth'),mode:'local',demoMode:true,testConsole:true,smsProvider:async()=>{}})
+    const auth=new LocalDemoAuth({directory:join(run.directory,'auth'),mode:'local',demoMode:true,testConsole:true,smsProvider:async()=>{}})
     auth.seedLocal()
     seedSuperAdmin(auth,{enabled:true})
     const admin=new AdminService({directory:join(run.directory,'admin'),authService:auth,leaderExamples:true})
@@ -47,6 +48,33 @@ test('fresh local demo provides approved examples, device-bound login codes and 
       assert.equal(health.instance.length,10)
       assert.equal((await first('auth/dev/imaging-health')).instance,health.instance)
       await first('auth/dev/demo-code',{phone:'13800000999'},403)
+      {
+        const {setupDemoPassword}=await import('../scripts/demo-password.mjs')
+        const secret=process.env.CV_TEST_PASSWORD||('test9'+random())
+        await setupDemoPassword(auth.directory,secret)
+        const body={phone:accounts[1].phone,password:secret,accepted:true}
+        const previous=process.env.CV_HANDOFF_DEMO
+        try{
+          process.env.CV_HANDOFF_DEMO='1'
+          process.env.CV_HANDOFF_DEMO='0'
+          await first('auth/login/password',body,401)
+          process.env.CV_HANDOFF_DEMO='1'
+          await first('auth/login/password',{...body,accepted:false},400)
+          await first('auth/login/password',{...body,password:'incorrect'},401)
+          await first('auth/login/password',{...body,phone:'13800000999'},401)
+          for(const row of accounts){
+            const a=auth.accounts.find(a=>a.phone===row.phone)
+            const pending=a.activationStatus==='pending'
+            const oldHash=a.passwordHash
+            const result=await device()('auth/login/password',{...body,phone:row.phone},pending?403:200)
+            if(!pending)assert.equal(result.user.id,a.id)
+            assert.equal(a.passwordHash,oldHash)
+          }
+        }finally{
+          if(previous===undefined)delete process.env.CV_HANDOFF_DEMO
+          else process.env.CV_HANDOFF_DEMO=previous
+        }
+      }
       for(const row of accounts){
         const call=device(),input={phone:row.phone,purpose:'login'}
         const risk=await call('auth/security/start',input)

@@ -18,7 +18,7 @@
     "imaging:organs": ".local/imaging-python/bin/python scripts/setup-organ-ai.py",
     "imaging:feet": ".local/imaging-python/bin/python scripts/setup-foot-ai.py",
     "start": "node start.mjs",
-    "test": "node --experimental-strip-types --test tests/catalog-images.test.mjs tests/local-demo.test.mjs"
+    "test": "node --experimental-strip-types --test tests/catalog-images.test.mjs tests/local-demo.test.mjs tests/upload.test.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.1.1",

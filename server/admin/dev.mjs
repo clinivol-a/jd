@@ -15,7 +15,8 @@ if(process.env.ADMIN_AUTH_IMPORT_DIR&&!existsSync(join(directory,'accounts.json'
  const source=resolve(process.env.ADMIN_AUTH_IMPORT_DIR);if(source===directory)throw new Error('Separate auth directory required');
  for(const name of ['accounts.json','audit.json'])if(existsSync(join(source,name))){copyFileSync(join(source,name),join(directory,name));chmodSync(join(directory,name),0o600)}
 }
-const auth=new AuthService({directory,mode:'local',demoMode:true,testConsole:true,smsProvider:async(phone,code,purpose)=>writeFileSync(join(directory,'sms-outbox.json'),JSON.stringify({phone,code,purpose,at:Date.now()}),{mode:0o600})});auth.seedLocal();seedSuperAdmin(auth,{enabled:true,password:process.env.ADMIN_DEMO_PASSWORD});
+const LocalAuth=process.env.CV_HANDOFF_DEMO==='1'?(await import('../../scripts/demo-password.mjs')).LocalDemoAuth:AuthService;
+const auth=new LocalAuth({directory,mode:'local',demoMode:true,testConsole:true,smsProvider:async(phone,code,purpose)=>writeFileSync(join(directory,'sms-outbox.json'),JSON.stringify({phone,code,purpose,at:Date.now()}),{mode:0o600})});auth.seedLocal();seedSuperAdmin(auth,{enabled:true,password:process.env.ADMIN_DEMO_PASSWORD});
 const devPort=Number(process.env.CV_DEV_PORT||5230),authPort=Number(process.env.CV_AUTH_PORT||5231);
 const origin=`http://127.0.0.1:${devPort}`,admin=new AdminService({directory:resolve(root,'.local/admin'),authService:auth,leaderExamples:true});
 if(process.env.CV_HANDOFF_DEMO==='1'){

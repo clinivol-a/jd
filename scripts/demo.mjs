@@ -11,6 +11,9 @@ if (!existsSync('node_modules/vite/bin/vite.js')) {
   console.error('请先执行 pnpm install --frozen-lockfile')
   process.exit(1)
 }
+const {setupDemoPassword}=await import('./demo-password.mjs')
+await setupDemoPassword('.local/auth',process.env.CV_LOCAL_DEMO_PASSWORD,process.argv.includes('--reset-demo-password'))
+delete process.env.CV_LOCAL_DEMO_PASSWORD
 console.log('正在检查 DICOM 解析和三维重建环境…')
 if (!await imagingReady()) {
   if (process.env.CV_IMAGING_PYTHON) {
@@ -24,7 +27,16 @@ if (!await imagingReady()) {
     process.exit(1)
   }
 }
-console.log('影像环境检查通过。')
+console.log('正在使用合成 CT 自检上传、合并、解析与预览…')
+try{
+  const {checkStorage}=await import('./storage-check.mjs')
+  const count=await checkStorage()
+  console.log('影像自检通过：已归档并读取 '+count+' 层合成 CT。')
+}catch(error){
+  console.error('影像自检失败。',error.code||'',error.syscall||'',error.message)
+  console.error('请检查工程路径、文件写权限及剩余磁盘空间。Windows 建议解压到简短的本地可写目录。')
+  process.exit(1)
+}
 const feaPython=process.env.CV_FEA_PYTHON || fileURLToPath(new URL(
   '../.local/fea-python/'+(process.platform==='win32'?'Scripts/python.exe':'bin/python3'),import.meta.url))
 function feaReady(){

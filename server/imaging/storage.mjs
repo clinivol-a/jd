@@ -67,8 +67,9 @@ export class OrderUploadStore{
  async complete(actor,id){
   const s=this.session(actor,id);if(s.status==='completed')return this.receipt(this.service.state.files.find(f=>f.id===s.fileId));
   const dir=this.path(id),lockPath=join(dir,'complete.lock'),lock=lockFile(lockPath);
-  const fileId=s.fileId||randomUUID();s.fileId=fileId;this.save(s);const fileDir=join(this.service.directory,'files'),temp=join(fileDir,fileId+'.partial'),final=join(fileDir,fileId+'.bin');mkdirSync(fileDir,{recursive:true,mode:0o700});
+  const fileId=s.fileId||randomUUID();s.fileId=fileId;const fileDir=join(this.service.directory,'files'),temp=join(fileDir,fileId+'.partial'),final=join(fileDir,fileId+'.bin');
   try{
+   this.save(s);mkdirSync(fileDir,{recursive:true,mode:0o700});
    const hash=createHash('sha256');let size=0;
    async function* parts(){for(let i=0;i<Math.ceil(s.size/s.chunkSize);i++){
     const part=join(dir,i+'.part');if(!existsSync(part)||statSync(part).size!==Math.min(s.chunkSize,s.size-i*s.chunkSize))fail('文件尚未完整上传，请继续上传缺失分片。',409);
@@ -76,7 +77,11 @@ export class OrderUploadStore{
    }}
    await pipeline(Readable.from(parts()),createWriteStream(temp,{flags:'w',mode:0o600}));
    if(size!==s.size||hash.digest('hex')!==s.sha256)fail('文件完整性校验失败，请重新上传。',422);
-   await checkContent(temp,s,this.service.imaging?.python);assertUploadScope(this.service,actor,s.orderId);const fd=openSync(temp,'r');try{fsyncSync(fd);}finally{closeSync(fd);}renameSync(temp,final);
+   await checkContent(temp,s,this.service.imaging?.python);assertUploadScope(this.service,actor,s.orderId);
+   // Windows FlushFileBuffers needs a writable handle. r+ preserves merged bytes.
+   const fd=openSync(temp,'r+');
+   try{fsyncSync(fd);}finally{closeSync(fd);}
+   renameSync(temp,final);
    const type=({'nii.gz':'application/gzip',dcm:'application/dicom',dicom:'application/dicom',nii:'application/octet-stream',zip:'application/zip',pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',txt:'text/plain'})[s.extension]||'application/dicom';
    const row={id:fileId,orderId:s.orderId,ownerId:actor.id,uploadedByName:actor.name,taskId:null,purpose:'order',name:s.name,type,size:s.size,sha256:s.sha256,uploadedAt:new Date(this.service.now()).toISOString(),category:s.category,relativePath:s.relativePath,streamed:true,linked:false};
    this.service.transaction(()=>{const files=this.service.state.files||=[];const existing=files.find(f=>f.id===fileId);if(!existing)files.push(row);});
@@ -85,7 +90,10 @@ export class OrderUploadStore{
    this.service.imaging?.schedule(s.orderId);
    this.service.imaging?.audit('attachment-uploaded',s.orderId,{actorId:actor.id,fileId,size:s.size,sha256:s.sha256});
    return this.receipt(row);
-  }catch(error){s.uploadStatus='failed';s.error=error.status?error.message:'文件合并被中断，可继续已保存的上传。';this.save(s);throw error;
+  }catch(error){
+   s.uploadStatus='failed';s.error=error.status?error.message:'文件合并被中断，可继续已保存的上传。';
+   try{this.save(s);}catch{} // Preserve the original failure, including out-of-space.
+   throw error;
   }finally{try{unlinkSync(temp);}catch{}closeSync(lock);unlinkSync(lockPath);}
  }
 }
