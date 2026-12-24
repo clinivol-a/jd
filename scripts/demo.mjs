@@ -11,9 +11,20 @@ if (!existsSync('node_modules/vite/bin/vite.js')) {
   console.error('请先执行 pnpm install --frozen-lockfile')
   process.exit(1)
 }
-const {setupDemoPassword}=await import('./demo-password.mjs')
-await setupDemoPassword('.local/auth',process.env.CV_LOCAL_DEMO_PASSWORD,process.argv.includes('--reset-demo-password'))
+const resetPassword=process.argv.includes('--reset-demo-password')
+const providedPassword=process.env.CV_LOCAL_DEMO_PASSWORD
 delete process.env.CV_LOCAL_DEMO_PASSWORD
+if(resetPassword||providedPassword){
+  const {setupDemoPassword}=await import('./demo-password.mjs')
+  if(resetPassword&&!providedPassword&&process.stdin.isTTY){
+    console.log('【等待键盘输入】请输入演示密码并按回车。输入不会显示，直接按回车跳过并保留原设置。')
+  }
+  await setupDemoPassword('.local/auth',providedPassword,resetPassword)
+}
+if(!existsSync('.local/auth/.env.demo-password')){
+  console.log('本机未设置演示密码，启动会自动继续。请先选「手机号验证码登录」，再点「演示数据」选账号。')
+  console.log('如需设置演示密码，请在下次启动时运行 node start.mjs --reset-demo-password')
+}
 console.log('正在检查 DICOM 解析和三维重建环境…')
 if (!await imagingReady()) {
   if (process.env.CV_IMAGING_PYTHON) {
