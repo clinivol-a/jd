@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a3e7af4f2ceb5ac4bae94a185b3c2bbbe41e1361
+          ref: 34089a0b1f2557e5db455f6b2893b526189d263c
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -30,6 +30,7 @@ jobs:
           if (Test-Path .local) { throw 'unexpected runtime' }
           $out = Join-Path $env:RUNNER_TEMP 'qa-out.log'
           $err = Join-Path $env:RUNNER_TEMP 'qa-err.log'
+          $env:CV_LOCAL_DEMO_PASSWORD = 'QAT9'+[guid]::NewGuid().ToString('N').Substring(0,16)
           $p = Start-Process node.exe -ArgumentList 'start.mjs' -NoNewWindow -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
           $ok = $false
           try {
@@ -42,42 +43,10 @@ jobs:
               Start-Sleep 2
             }
             if (!$ok) { throw 'Startup timed out' }
-          } finally {
-            if (!$p.HasExited) { taskkill /T /F /PID $p.Id | Out-Null }
-            Get-Content $out -Tail 25
-            Get-Content $err -Tail 15
-          }
-      - name: Validate proposed change in disposable checkout only
-        shell: pwsh
-        run: |
-          $patch=@'
-          --- a/server/imaging/worker.py
-          +++ b/server/imaging/worker.py
-          @@ -203,6 +203,15 @@
-                       require(int(d.Rows)==rows and int(d.Columns)==columns and np.allclose(d.ImageOrientationPatient,ds.ImageOrientationPatient,atol=.001) and np.allclose(d.PixelSpacing,ds.PixelSpacing,atol=.001), '影像序列包含不一致的空间参数。')
-                       link=group_dir/(str(i)+'.dcm');link_or_copy(p,link);by_path[link.name]=(p,d,a)
-                   ordered=sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(group_dir),key[2])
-          +        if os.name == 'nt' and len(ordered) != len(records):
-          +            # This worker runs one indexing request in a dedicated process.
-          +            # GDCM may return an empty list for a long absolute Windows path.
-          +            previous = os.getcwd()
-          +            try:
-          +                os.chdir(group_dir)
-          +                ordered = sitk.ImageSeriesReader.GetGDCMSeriesFileNames('.', key[2])
-          +            finally:
-          +                os.chdir(previous)
-                   require(len(ordered)==len(records), '影像序列无法正确建立或排序。')
-                   # GDCM can return forward slashes on Windows. Match generated names within this group only.
-                   names=[Path(p).name for p in ordered]
-          '@
-          $tempPatch = Join-Path $env:RUNNER_TEMP 'windows.patch'
-          [System.IO.File]::WriteAllText($tempPatch, ($patch.Replace("$([char]13)", "") + [char]10))
-          git -c core.autocrlf=false apply --ignore-space-change $tempPatch
-          if ($LASTEXITCODE -ne 0) { throw 'patch failed' }
-          try {
             pnpm test
-            if ($LASTEXITCODE -ne 0) { throw 'test failed' }
-            $env:CT_PROBE = Join-Path $env:RUNNER_TEMP "数据 QA"
+            if ($LASTEXITCODE -ne 0) { throw 'Unit suite failed' }
+            pnpm build
+            if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
             $probe=@'
           import os, subprocess, sys, tempfile, zipfile, io
           from pathlib import Path
@@ -103,4 +72,385 @@ jobs:
           '@
             $probe | .\.local\imaging-python\Scripts\python.exe -
             if ($LASTEXITCODE -ne 0) { throw 'directory comparison failed' }
-          } finally { git restore -- server/imaging/worker.py }
+            $qa = Join-Path $env:RUNNER_TEMP 'ui'
+            New-Item -ItemType Directory $qa | Out-Null
+            npm install --prefix $qa --no-audit --no-fund playwright-core@1.58.2
+            if ($LASTEXITCODE -ne 0) { throw 'QA harness installation failed' }
+            $phantom=@'
+          """Generate three synthetic plate volumes from geometry alone. No file or patient inputs."""
+          import io
+          import sys
+          from zipfile import ZIP_DEFLATED, ZipFile
+          import numpy as np
+          from pydicom.dataset import FileDataset, FileMetaDataset
+          from pydicom.uid import CTImageStorage, ExplicitVRLittleEndian
+          
+          samples = [('A', 'Original Hole', 6), ('B', 'Large Hole', 9), ('C', 'Small Hole', 4)]
+          output = io.BytesIO()
+          rng = np.random.default_rng(2412)
+          y, x = np.mgrid[:512, :512]
+          x, y = (x - 255.5) * .625, (y - 255.5) * .625
+          outline = (abs(x) < 48) & (abs(y) < 16 - 6 * np.clip((abs(x) - 18) / 14, 0, 1))
+          with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
+              for n, (key, label, radius) in enumerate(samples, 1):
+                  if key not in sys.argv[1]:
+                      continue
+                  plate = outline & (x*x + y*y >= radius*radius)
+                  for i in range(273):
+                      meta = FileMetaDataset()
+                      meta.TransferSyntaxUID = ExplicitVRLittleEndian
+                      meta.MediaStorageSOPClassUID = CTImageStorage
+                      meta.MediaStorageSOPInstanceUID = f'2.25.2026122301.{n}.{i+1}'
+                      ds = FileDataset(None, {}, file_meta=meta, preamble=bytes(128))
+                      ds.SOPClassUID, ds.SOPInstanceUID = CTImageStorage, meta.MediaStorageSOPInstanceUID
+                      ds.StudyInstanceUID, ds.SeriesInstanceUID = '2.25.2026122301', f'2.25.2026122301.{n}'
+                      ds.FrameOfReferenceUID = '2.25.2026122302'
+                      ds.PatientName, ds.PatientID = 'SYNTHETIC^TEST', 'TEST-PLATE-03'
+                      ds.Modality, ds.SeriesDescription = 'CT', f'{key} - {label}'
+                      ds.StudyDescription, ds.Manufacturer = 'NONCLINICAL SYNTHETIC TEST PLATES', 'Synthetic'
+                      ds.StudyDate, ds.StudyTime = '20261223', '090000'
+                      ds.Rows, ds.Columns = 512, 512
+                      ds.SamplesPerPixel, ds.PhotometricInterpretation = 1, 'MONOCHROME2'
+                      ds.BitsAllocated, ds.BitsStored, ds.HighBit, ds.PixelRepresentation = 16, 16, 15, 1
+                      ds.ImageOrientationPatient = [1, 0, 0, 0, 1, 0]
+                      ds.ImagePositionPatient = [-159.6875, -159.6875, (i-136)*.625]
+                      ds.PixelSpacing, ds.SliceThickness = [.625, .625], .625
+                      ds.InstanceNumber, ds.SeriesNumber = i+1, n
+                      ds.RescaleIntercept, ds.RescaleSlope = 0, 1
+                      ds.WindowCenter, ds.WindowWidth = 100, 2200
+                      ds.PixelData = (np.where(plate & (100 <= i <= 172), 950, -1000)+rng.integers(0, 13, plate.shape)).astype('<i2').tobytes()
+                      buf = io.BytesIO()
+                      ds.save_as(buf, enforce_file_format=True)
+                      archive.writestr(f'CT-{key}/IM{i+1:04d}.dcm', buf.getvalue())
+          with open('sample.zip','wb') as f:
+              f.write(output.getvalue())
+          print('Synthetic ZIP bytes',len(output.getvalue()))
+          '@
+            Set-Content -Encoding utf8 -Path "$qa/phantom.py" -Value $phantom
+            .\.local\imaging-python\Scripts\python.exe "$qa/phantom.py" C
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic CT generation failed' }
+            $body=@'
+          const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('assert/strict'),path=require('path')
+          const sleep=n=>new Promise(r=>setTimeout(r,n))
+          const home='http://127.0.0.1:5278/',password=process.env.CV_LOCAL_DEMO_PASSWORD
+          const txt=(p,s)=>p.getByText(s,{exact:true}).filter({visible:true}).first()
+          const btn=(p,s,exact=true)=>p.getByRole('button',{name:s,exact}).first()
+          const login=async(phone,job)=>{
+          const p=await b.newPage({viewport:{width:1920,height:1080},locale:'zh-CN'})
+          p.setDefaultTimeout(19000)
+          p.on('pageerror',e=>console.log('js-error',e.message.slice(0,150)))
+          p.on('response',r=>{let u=new URL(r.url());if(r.status()>=400||u.pathname.includes('imaging-plane'))console.log('res',u.pathname,r.status())})
+          await p.goto(home,{timeout:60000})
+          await btn(p,'手机号密码登录').click({timeout:75000})
+          await p.getByPlaceholder('请输入手机号').fill(phone)
+          await p.locator('.login-form input[type=password]').fill(password)
+          await p.locator('.agreement-line .t-checkbox').first().click()
+          await p.locator('.login-form button[type=submit]').click()
+          await txt(p,job).waitFor()
+          console.log('login',job);return p}
+          const call=async(p,action,body)=>{let r=await p.request.fetch(home+'api/admin/business/'+action,{method:body?'POST':'GET',headers:{'X-CliniVol-Request':'1',origin:home.slice(0,-1)},data:body});if(!r.ok())throw Error(action+' '+r.status()+' '+(await r.text()).slice(0,120));return r.json()}
+          let b,p,l,d,doc,f,row,order,task,ix;
+          const click=async s=>txt(d,s).click(),db=s=>btn(d,s)
+          const due=i=>new Date(Date.now()+86400000*i).toISOString().slice(0,10)
+          const getorder=async()=>{const g=await call(l,'leader');return [g.orders.find(o=>o.id===row.id),g.tasks.filter(t=>t.orderId===row.id).sort((a,b)=>a.stage-b.stage)]}
+          const stat=async(pg=d)=>console.log((await pg.locator('body').innerText()).slice(-335))
+          const select=async(ph,v)=>{await p.getByPlaceholder(ph,{exact:true}).click();await p.locator('.t-select-option:visible').filter({hasText:v}).last().click()}
+          ;(async()=>{
+          b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+          try{
+          p=await login('13800000002','订单管理')
+          await p.goto(home+'#sales/orders')
+          await btn(p,'新建订单').click()
+          await btn(p,'手动录入',false).click()
+          await select('选择医院','安徽医科大学第一附属医院')
+          await select('选择科室','口腔颌面外科')
+          await select('选择医生','林知远')
+          await p.locator('.sales-order-form .t-select').last().click()
+          await p.locator('.t-select-option:visible').filter({hasText:'女'}).last().click()
+          await p.getByPlaceholder('填写18位居民身份证号码').fill('110101199001010015')
+          await p.getByPlaceholder('填写患者姓名').fill('联调样本')
+          await btn(p,'下一步').click()
+          await select('选择项目名称','体外支具')
+          await p.locator('.sales-order-form .t-select').filter({hasText:'三维重建'}).last().click()
+          for(const v of ['CAD设计','有限元分析','3D打印'])await p.locator('.t-select-option:visible').filter({hasText:v}).last().click()
+          await p.keyboard.press('Escape')
+          await p.getByPlaceholder('填写设计需求').fill('隔离测试验证')
+          await p.locator('.t-date-picker input').first().click()
+          const panel=p.locator('.t-date-picker__panel:visible')
+          await panel.locator('.t-date-picker__header-controller-year').click()
+          await panel.getByText(String(new Date().getFullYear()+1),{exact:true}).last().click()
+          await panel.locator('td:not(.t-is-disabled)').getByText('28',{exact:true}).last().click()
+          await btn(p,'下一步').click()
+          const chooser=p.waitForEvent('filechooser')
+          await btn(p,'选择文件').click()
+          await(await chooser).setFiles(path.resolve('sample.zip'))
+          await p.getByText(/已解析 .*组影像序列.*273 张/).waitFor({timeout:95000})
+          console.log('273 images')
+          await btn(p,'下一步').click()
+          const sub=p.waitForResponse(r=>r.url().endsWith('/business/submit'))
+          await btn(p,'提交订单').click()
+          row=await (await sub).json()
+          console.log(row.status,row.businessNo)
+          l=await login('13800000004','订单管理')
+          await l.goto(home+'#leader/order/'+row.id)
+          await txt(l,'解析成功').waitFor()
+          console.log("summary",await l.locator('.leader-imaging-summary').innerText())
+          const pv=l.waitForResponse(r=>r.url().includes('imaging-plane')&&r.ok())
+          await btn(l,'预览').click()
+          console.log('preview',(await pv).status())
+          ix=await call(l,'imaging?orderId='+row.id)
+          assert.ok(ix.series.some(s=>s.usable))
+          const [o]=await getorder()
+          await call(l,'leader-command',{action:'review-order',id:o.id,version:o.version,result:'approved',reason:'',confirmedDeliveryDate:due(16),imagingAssetId:ix.id,selectedSeriesIds:[ix.series.find(t=>t.usable).id]})
+          const [a,ts]=await getorder()
+          await call(l,'leader-command',{action:'assign-order',id:a.id,version:a.version,assignments:ts.map(t=>({id:t.id,version:t.version,assignee:t.stage>1?'ADM-E02':'chen-yu',plannedDate:due(3+t.stage*3),reason:''}))})
+          ;[order,task]=await getorder()
+          console.log('assigned',task.map(t=>t.status))
+          d=await login('13800000001','我的项目')
+          await txt(d,'我的项目').click()
+          await d.locator('tr').filter({hasText:order.businessNo}).getByText('查看详情').first().click()
+          await click('开始设计')
+          await sleep(1300)
+          if(await txt(d,'保存并切换').isVisible())await click('保存并切换')
+          await d.locator('canvas.source-slice-canvas:visible').nth(2).waitFor({timeout:50000})
+          assert.deepEqual(await d.locator('canvas.source-slice-canvas:visible').evaluateAll(xs=>xs.map(c=>[c.width,c.height])),[[512,273],[512,512],[512,273]])
+          console.log('MPR',await d.locator('canvas.source-slice-canvas:visible').evaluateAll(xs=>xs.map(c=>[c.width,c.height,c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===0&&v>10)])))
+          await d.setViewportSize({width:3000,height:1120})
+          await sleep(600)
+          await stat()
+          globalThis.collisions=[]
+          globalThis.sampleBody=null
+          d.on('request',r=>{if(r.url().endsWith('reconstruction-mask')){const body=r.postDataJSON();if(body.mode==='preview'&&body.tool==='range')globalThis.sampleBody=body}})
+          d.on('response',r=>{if(r.url().endsWith('reconstruction-mask')&&r.status()>=400)globalThis.collisions.push(r.status())})
+          await click('分割')
+          await click('阈值分割')
+          const ok=async()=>d.locator('.t-dialog:visible button:not(.t-is-disabled):not([disabled])').filter({hasText:/^确定$/}).last().click({timeout:85000})
+          console.log(await d.locator('.t-dialog:visible').first().innerText().then(x=>x.slice(0,105)))
+          await ok()
+          await txt(d,'计算零件').waitFor({timeout:65000})
+          await click('计算零件')
+          await ok()
+          await txt(d,'阈值蒙版 · 零件').waitFor({timeout:80000})
+          await sleep(500)
+          console.log('model generated')
+          await stat()
+          await click('分割')
+          await click('阈值分割')
+          await sleep(1800)
+          console.log("sample params",Object.keys(globalThis.sampleBody||{}))
+          await d.locator('.t-dialog:visible button:visible').filter({hasText:/^取消$/}).first().click()
+          const burst = await Promise.all(Array.from({length:4},async()=>{
+           const out=await call(d,'reconstruction-mask',globalThis.sampleBody)
+           assert.ok(out.mask?.voxels>0 && out.previewId)
+           return out.mask.sha256
+          }))
+          assert.ok(burst[0]&&burst.every(x=>x===burst[0]))
+          console.log('Concurrent previews accepted with identical masks',burst.length)
+          const wait=sleep
+          const setMode=async m=>{await d.locator('button.workspace-mode-button').filter({hasText:m}).click({timeout:2600});await wait(160)}
+          const body=()=>d.locator('body').innerText()
+          const dl=()=>d.locator('.t-dialog:visible,.t-drawer:visible')
+          const close=async()=>{
+           for(let i=0;i<3&&await dl().count();i++){
+           const el=dl().last()
+           const cancel=el.locator('button:visible').filter({hasText:/^(取消|关闭|返回|放弃|暂不保存)$/}).first()
+           const cross=el.locator('.t-dialog__close:visible,.t-drawer__close-btn:visible').first()
+           if(await cancel.isVisible())await cancel.click({timeout:5500})
+           else if(await cross.isVisible())await cross.click({timeout:5500})
+           else await d.keyboard.press('Escape')
+           await wait(380)
+           }
+          }
+          const sig=async()=>d.evaluate(()=>[...document.querySelectorAll('button[aria-pressed=true],button.context-tool-active')].filter(e=>e.getBoundingClientRect().width).map(e=>e.innerText||e.ariaLabel).join(' '))
+          const total=[]
+          const test=async(mode,name,z)=>{
+          const rec={mode,name}
+          try{
+          if(!z) z=d.locator('.reconstruction-tools .context-tool:visible').filter({has:d.getByText(name,{exact:true})}).first()
+          await z.waitFor({timeout:2000})
+          if(await z.isDisabled()){rec.result='禁用';return}
+          const old=await sig(),oldbody=await body()
+          const ev=[]
+          const file=x=>ev.push('选择文件'),down=x=>ev.push('下载 '+x.suggestedFilename())
+          d.on('filechooser',file); d.on('download',down)
+          try{
+          await z.click({timeout:3000})
+          await wait(1000)
+          const menu=d.locator('.t-dropdown__item:visible,.t-dropdown__item-content:visible,.toolbar-dropdown-option:visible')
+          if(await dl().count()){
+          const dialog=dl().last()
+          rec.result='弹窗'
+          rec.title=(await dialog.innerText()).trim().slice(0,65)
+          rec.button=await dialog.locator('button:visible').evaluateAll(xs=>xs.map(e=>e.innerText).join('/').slice(0,50))
+          await close()
+          if(await dl().count())rec.issue='未关闭'
+          }else if(await menu.count()){
+          rec.result='下拉'
+          rec.title=await menu.evaluateAll(xs=>Array.from(new Set(xs.map(e=>e.innerText.trim()))).join('/').slice(0,96))
+          await d.mouse.click(6,110)
+          await wait(220)
+          }else if(ev.length){rec.result=ev.join(' ')}
+          else{
+          const change=await sig()
+          rec.result=old!==change?'状态变化':oldbody!==await body()?'页面变化':'待查'
+          rec.after=(await body()).slice(-80)
+          }
+          }finally{d.off('filechooser',file);d.off('download',down)}
+          }catch(e){rec.result='失败';rec.issue=e.message.slice(0,95)}
+          finally{console.log('TOOL',mode,name,rec.result,rec.title?.split('\n')[0]||'',rec.issue||'');total.push(rec);fs.appendFileSync('results.jsonl',JSON.stringify(rec)+'\n')}
+          }
+          const many=async(m,names)=>{
+          await setMode(m)
+          for(let name of names.split('|')){await test(m,name); if(total.at(-1).issue)break}
+          }
+          await many('重建','AI 辅助分割|AI 分割|骨骼重建|器官重建|肺血管重建|支气管重建|腹部器官重建|脊柱与肋骨重建|腹部大血管重建|肺叶重建|皮肤重建|Mesh 编辑')
+          await many('视图','布局|选择视角|快速定位|切面联动|切面复位|参考平面|层切|四角信息显隐|十字线显隐|浏览序列|3D 导航指示器|伪色|蒙版阴影|蒙版体积与统计|STL 属性统计')
+          await stat()
+          await many('图像','移动图像|缩放|旋转|改变方向|组织图像|裁剪图像|窗宽窗位调整|应用筛选器|图像高级预处理|测量距离|测量角度|三角面显隐|投影方式|录像')
+          await stat()
+          await d.locator('.bench-tabs').getByText('蒙版').click()
+          await d.locator('.bench-row').first().click()
+          await many('分割','新建蒙版|阈值分割|区域生长|动态区域生长|智能填充|过滤蒙版|编辑蒙版|3D 蒙版擦除|多断层编辑|分离蒙版|布尔操作|拆分蒙版|快速重建')
+          await stat()
+          await many('文件','新 DICOM 项目|新 NIfTI 项目|历史文件|打开项目|保存项目|另存为|导出 STL')
+          await stat()
+          await d.locator('.bench-tabs').getByText('模型').click()
+          await d.locator('.bench-row').first().click()
+          for(const z of await d.locator('.bench-tools button').all()){
+          const name=await z.getAttribute('aria-label')
+          await test('3D',name,z)
+          if(name==='体渲染开关'&&await z.getAttribute("aria-pressed")==='true'){await sleep(700);await z.click();await sleep(700)}
+          if(name==='陀螺仪显隐'&&await z.getAttribute("aria-pressed")==='false'){await z.click();await sleep(350)}
+          }
+          await stat()
+          await setMode('重建')
+          await test('重建','快速重建')
+          await sleep(12500)
+          await stat()
+          console.log('mask rows',await d.locator('.bench-row').count(),await d.locator('.bench-tabs').innerText())
+          await d.locator('.bench-tabs').getByText('蒙版').click()
+          console.log('masks after quick',await d.locator('.bench-row').count())
+          await d.locator('.bench-row').first().click()
+          await many('分割','布尔操作')
+          
+          
+          await setMode('文件')
+          await test('文件','保存项目')
+          await sleep(900)
+          await test('文件','退出')
+          await sleep(1500)
+          console.log('exit page',d.url().split('#')[1]?.slice(0,18))
+          await stat()
+          const unique=new Map(total.map(t=>[t.mode+' '+t.name,t]))
+          console.log('Controls tested',unique.size)
+          assert.equal(unique.size,71)
+          assert.equal([...unique.values()].filter(t=>t.issue||['禁用','失败'].includes(t.result)).length,0)
+          console.log('Mask errors',globalThis.collisions)
+          assert.deepEqual(globalThis.collisions,[])
+          {
+          await click('我的项目')
+          await d.locator('tr').filter({hasText:order.businessNo}).getByText('查看详情').first().click()
+          await sleep(650)
+          await stat()
+          console.log('resume',await d.locator('button:visible').allTextContents().then(a=>a.slice(-13)))
+          }
+          {
+          await click('继续设计')
+          await d.locator('canvas.source-slice-canvas:visible').nth(2).waitFor({timeout:42000})
+          await sleep(1800)
+          console.log('restore',await d.locator('.bench-row').count())
+          for(let t of ['蒙版','测量','模型']){
+          await d.locator('.bench-tabs').getByText(t).click()
+          await sleep(410)
+          console.log(t,await d.locator('.bench-row').count())
+          }
+          await stat()
+          }
+          {
+          await d.locator('button:not(.t-is-disabled):not([disabled])').filter({hasText:/^提交审核$/}).first().click({timeout:13000})
+          await d.locator('.result-submission-item').first().waitFor()
+          console.log('review dlg',await d.locator('.t-dialog:visible').last().innerText().then(s=>s.slice(0,180)))
+          const cb=d.locator('.t-dialog:visible input[type=checkbox]')
+          for(let i=0;i<await cb.count();i++){const item=cb.nth(i)
+          if(await item.isChecked()!==(i===await cb.count()-1))await item.click({force:true})}
+          const res=d.waitForResponse(r=>r.url().endsWith('reconstruction-submit'))
+          await d.getByRole('button',{name:'确认提交',exact:true}).last().click()
+          console.log('submitted',(await res).status(),(await getorder())[1].map(t=>t.status))
+          }
+          {
+          doc=await login('13800000005','我的病例')
+          const desk=await call(doc,'doctor-desk')
+          const art=desk.artifacts.find(a=>a.orderId===order.id&&a.stage===0)
+          console.log('Doctor',art?.reviewStatus,art?.canReview,art?.version)
+          assert.ok(art.canReview)
+          await call(doc,'review-result',{id:art.id,version:art.revision,resultVersion:art.version,result:'approved',reason:''})
+          console.log('Stage',(await getorder())[1].map(t=>t.status))
+          await btn(d,'Home').click()
+          await click('我的项目')
+          await d.locator('tr').filter({hasText:order.businessNo}).getByText('查看详情').click()
+          await click('开始设计')
+          await txt(d,'三角面').waitFor({timeout:25000})
+          await stat()
+          }
+          {
+          await d.setViewportSize({width:1920,height:1080})
+          await sleep(1000)
+          await db('选区').click()
+          await click('涂选')
+          await sleep(400)
+          for(const [px,py] of [[1048,479],[860,500],[1030,540],[820,560],[960,590],[1020,620],[870,460],[960,520],[1100,530],[790,530]]){
+           await d.mouse.click(px,py)
+           await sleep(350)
+           if(/[1-9][0-9]* 个面/.test(await d.locator('.cad-medical-panel').innerText()))break
+          }
+          await sleep(500)
+          console.log('CAD faces',(await d.locator('.cad-medical-panel').innerText()).slice(0,80))
+          await click('保存选区')
+          await sleep(620)
+          await db('支具成型').click()
+          const x=d.locator('.cad-medical-panel input[aria-label=厚度]')
+          await x.fill('2');await x.press('Tab')
+          await click('生成预览')
+          await txt(d,'确认生成').waitFor({timeout:35000})
+          console.log('CAD result',(await d.locator('.cad-medical-panel').innerText()).slice(0,150))
+          if(await txt(d,'确认生成').isVisible())await click('确认生成')
+          await sleep(1300)
+          await stat()
+          }
+          {
+          await db('提交审核').click()
+          const cb=d.locator('.t-dialog:visible input[type=checkbox]').first()
+          await cb.waitFor({state:'attached'})
+          if(!await cb.isChecked())await cb.click({force:true})
+          const rs=d.waitForResponse(r=>r.url().endsWith('cad-submit'))
+          await click('确认提交审核')
+          console.log('cad post',(await rs).status())
+          await sleep(770)
+          console.log('cad review',(await getorder())[1].map(t=>t.status))
+          const desk=await call(doc,'doctor-desk')
+          const art=desk.artifacts.find(a=>a.orderId===order.id&&a.stage===1)
+          console.log('Doctor CAD',art?.reviewStatus,art?.canReview,art?.version)
+          assert.ok(art.canReview)
+          await call(doc,'review-result',{id:art.id,version:art.revision,resultVersion:art.version,result:'approved',reason:''})
+          console.log('CAD Stage',(await getorder())[1].map(t=>t.status))
+          f=await login('19900008109','我的项目')
+          await txt(f,'我的项目').click()
+          await f.locator('tr').filter({hasText:order.businessNo}).getByText('查看详情').first().click()
+          await txt(f,'开始设计').click()
+          await txt(f,'CAD V01').waitFor({timeout:38000})
+          await sleep(1600)
+          console.log('FE status',(await getorder())[1].map(t=>t.status))
+          await stat(f)
+          }
+          console.log('Reconstruction, CAD approvals and FEA handoff complete')
+          } finally {await b.close()}
+          })()
+          '@
+            Set-Content -Encoding utf8 -Path "$qa/check.cjs" -Value $body
+            node "$qa/check.cjs"
+            if ($LASTEXITCODE -ne 0) { throw 'Browser QA failed' }
+          } finally {
+            if (!$p.HasExited) { taskkill /T /F /PID $p.Id | Out-Null }
+            Get-Content $out -Tail 25
+            Get-Content $err -Tail 15
+          }
