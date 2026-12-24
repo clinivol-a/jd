@@ -47,7 +47,58 @@ jobs:
             New-Item -ItemType Directory $qa | Out-Null
             npm install --prefix $qa --no-audit --no-fund playwright-core@1.58.2
             if ($LASTEXITCODE -ne 0) { throw 'QA harness installation failed' }
-            node --input-type=module -e "import {demoCT} from './server/admin/localDemo.mjs'; import fs from 'node:fs';fs.writeFileSync('sample.zip',Buffer.from((await demoCT('C')).archive,'base64'))"
+            $phantom=@'
+          """Generate three synthetic plate volumes from geometry alone. No file or patient inputs."""
+          import io
+          import sys
+          from zipfile import ZIP_DEFLATED, ZipFile
+          import numpy as np
+          from pydicom.dataset import FileDataset, FileMetaDataset
+          from pydicom.uid import CTImageStorage, ExplicitVRLittleEndian
+          
+          samples = [('A', 'Original Hole', 6), ('B', 'Large Hole', 9), ('C', 'Small Hole', 4)]
+          output = io.BytesIO()
+          rng = np.random.default_rng(2412)
+          y, x = np.mgrid[:512, :512]
+          x, y = (x - 255.5) * .625, (y - 255.5) * .625
+          outline = (abs(x) < 48) & (abs(y) < 16 - 6 * np.clip((abs(x) - 18) / 14, 0, 1))
+          with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
+              for n, (key, label, radius) in enumerate(samples, 1):
+                  if key not in sys.argv[1]:
+                      continue
+                  plate = outline & (x*x + y*y >= radius*radius)
+                  for i in range(273):
+                      meta = FileMetaDataset()
+                      meta.TransferSyntaxUID = ExplicitVRLittleEndian
+                      meta.MediaStorageSOPClassUID = CTImageStorage
+                      meta.MediaStorageSOPInstanceUID = f'2.25.2026122301.{n}.{i+1}'
+                      ds = FileDataset(None, {}, file_meta=meta, preamble=bytes(128))
+                      ds.SOPClassUID, ds.SOPInstanceUID = CTImageStorage, meta.MediaStorageSOPInstanceUID
+                      ds.StudyInstanceUID, ds.SeriesInstanceUID = '2.25.2026122301', f'2.25.2026122301.{n}'
+                      ds.FrameOfReferenceUID = '2.25.2026122302'
+                      ds.PatientName, ds.PatientID = 'SYNTHETIC^TEST', 'TEST-PLATE-03'
+                      ds.Modality, ds.SeriesDescription = 'CT', f'{key} - {label}'
+                      ds.StudyDescription, ds.Manufacturer = 'NONCLINICAL SYNTHETIC TEST PLATES', 'Synthetic'
+                      ds.StudyDate, ds.StudyTime = '20261223', '090000'
+                      ds.Rows, ds.Columns = 512, 512
+                      ds.SamplesPerPixel, ds.PhotometricInterpretation = 1, 'MONOCHROME2'
+                      ds.BitsAllocated, ds.BitsStored, ds.HighBit, ds.PixelRepresentation = 16, 16, 15, 1
+                      ds.ImageOrientationPatient = [1, 0, 0, 0, 1, 0]
+                      ds.ImagePositionPatient = [-159.6875, -159.6875, (i-136)*.625]
+                      ds.PixelSpacing, ds.SliceThickness = [.625, .625], .625
+                      ds.InstanceNumber, ds.SeriesNumber = i+1, n
+                      ds.RescaleIntercept, ds.RescaleSlope = 0, 1
+                      ds.WindowCenter, ds.WindowWidth = 100, 2200
+                      ds.PixelData = (np.where(plate & (100 <= i <= 172), 950, -1000)+rng.integers(0, 13, plate.shape)).astype('<i2').tobytes()
+                      buf = io.BytesIO()
+                      ds.save_as(buf, enforce_file_format=True)
+                      archive.writestr(f'CT-{key}/IM{i+1:04d}.dcm', buf.getvalue())
+          with open('sample.zip','wb') as f:
+              f.write(output.getvalue())
+          print('Synthetic ZIP bytes',len(output.getvalue()))
+          '@
+            Set-Content -Encoding utf8 -Path "$qa/phantom.py" -Value $phantom
+            .\.local\imaging-python\Scripts\python.exe "$qa/phantom.py" C
             if ($LASTEXITCODE -ne 0) { throw 'Synthetic CT generation failed' }
             $body=@'
           const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('assert/strict'),path=require('path')
@@ -104,8 +155,8 @@ jobs:
           const chooser=p.waitForEvent('filechooser')
           await btn(p,'选择文件').click()
           await(await chooser).setFiles(path.resolve('sample.zip'))
-          await p.getByText(/已解析 .*组影像序列.*15 张/).waitFor({timeout:95000})
-          console.log('15 images')
+          await p.getByText(/已解析 .*组影像序列.*273 张/).waitFor({timeout:95000})
+          console.log('273 images')
           await btn(p,'下一步').click()
           const sub=p.waitForResponse(r=>r.url().endsWith('/business/submit'))
           await btn(p,'提交订单').click()
@@ -133,6 +184,7 @@ jobs:
           await sleep(1300)
           if(await txt(d,'保存并切换').isVisible())await click('保存并切换')
           await d.locator('canvas.source-slice-canvas:visible').nth(2).waitFor({timeout:50000})
+          assert.deepEqual(await d.locator('canvas.source-slice-canvas:visible').evaluateAll(xs=>xs.map(c=>[c.width,c.height])),[[512,273],[512,512],[512,273]])
           console.log('MPR',await d.locator('canvas.source-slice-canvas:visible').evaluateAll(xs=>xs.map(c=>[c.width,c.height,c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===0&&v>10)])))
           await d.setViewportSize({width:3000,height:1120})
           await sleep(600)
@@ -158,8 +210,8 @@ jobs:
            const el=dl().last()
            const cancel=el.locator('button:visible').filter({hasText:/^(取消|关闭|返回|放弃|暂不保存)$/}).first()
            const cross=el.locator('.t-dialog__close:visible,.t-drawer__close-btn:visible').first()
-           if(await cancel.isVisible())await cancel.click({timeout:1700})
-           else if(await cross.isVisible())await cross.click({timeout:1700})
+           if(await cancel.isVisible())await cancel.click({timeout:5500})
+           else if(await cross.isVisible())await cross.click({timeout:5500})
            else await d.keyboard.press('Escape')
            await wait(380)
            }
@@ -178,7 +230,7 @@ jobs:
           d.on('filechooser',file); d.on('download',down)
           try{
           await z.click({timeout:3000})
-          await wait(650)
+          await wait(1000)
           const menu=d.locator('.t-dropdown__item:visible,.t-dropdown__item-content:visible,.toolbar-dropdown-option:visible')
           if(await dl().count()){
           const dialog=dl().last()
@@ -228,7 +280,7 @@ jobs:
           await stat()
           await setMode('重建')
           await test('重建','快速重建')
-          await sleep(6000)
+          await sleep(12500)
           await stat()
           console.log('mask rows',await d.locator('.bench-row').count(),await d.locator('.bench-tabs').innerText())
           await d.locator('.bench-tabs').getByText('蒙版').click()
