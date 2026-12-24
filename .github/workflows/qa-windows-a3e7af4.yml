@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 34089a0b1f2557e5db455f6b2893b526189d263c
+          ref: 3679ebc34d0f106727756a3bf83ab3fbf9df1533
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -247,6 +247,25 @@ jobs:
           }))
           assert.ok(burst[0]&&burst.every(x=>x===burst[0]))
           console.log('Concurrent previews accepted with identical masks',burst.length)
+          const stress=await d.evaluate(async body=>{
+           const send=async(signal)=>{try{const r=await fetch('/api/admin/business/reconstruction-mask',{method:'POST',headers:{'X-CliniVol-Request':'1','Content-Type':'application/json'},body:JSON.stringify(body),signal});return r.status}catch(e){return e.name}}
+           const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+           const burst=[]
+           for (let i=0;i<12;i++){
+           const c=new AbortController()
+           burst.push(send(c.signal))
+           await wait(95)
+           c.abort()
+           }
+           const ok=await send()
+           return {aborted:(await Promise.all(burst)).filter(v=>v==='AbortError').length,ok}
+          },globalThis.sampleBody)
+          console.log('Rapid switches',stress)
+          assert.equal(stress.ok,200)
+          const stale=await d.request.post(home+'api/admin/business/reconstruction-mask',{headers:{'X-CliniVol-Request':'1',origin:home.slice(0,-1)},data:{...globalThis.sampleBody,revision:globalThis.sampleBody.revision-1}})
+          console.log('Stale revision protected',stale.status())
+          assert.equal(stale.status(),409)
+          console.log('errors',globalThis.collisions)
           const wait=sleep
           const setMode=async m=>{await d.locator('button.workspace-mode-button').filter({hasText:m}).click({timeout:2600});await wait(160)}
           const body=()=>d.locator('body').innerText()
