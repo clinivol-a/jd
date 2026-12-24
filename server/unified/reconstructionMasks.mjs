@@ -149,7 +149,7 @@ function run(imaging,job,directory,params,signal){
  }
  return new Promise((resolve,reject)=>{
   const stop=()=>child.kill('SIGKILL')
-  if(anatomy)signal?.addEventListener('abort',stop,{once:true})
+  signal?.addEventListener('abort',stop,{once:true})
   const timer=setTimeout(stop,anatomy?900000:120000);
   child.once('error',()=>reject(Object.assign(Error('无法启动本地分割服务，请检查影像计算环境。'),{status:503})));
   child.once('close',()=>{
@@ -213,7 +213,51 @@ function restore(service,actor,input){
  });
 }
 
+// Local projects share the jobs map. Wait only for temporary reads/previews,
+// never retry a write or release a slot before its worker and scratch files are gone.
+const transientMasks=new WeakMap()
 export async function reconstructionMask(service,actor,input,signal){
+ const temporary=input.mode==='preview'||input.mode==='read'
+ if(!temporary&&!['apply','train'].includes(input.mode))return executeMask(service,actor,input,signal)
+ const jobs=service.imaging.reconstructionJobs??=new Map()
+ let active=transientMasks.get(jobs)
+ if(!active)transientMasks.set(jobs,active=new Map())
+ const key=input.taskId
+ if(active.has(key)){
+  context(service,actor,input)
+  const deadline=Date.now()+15000
+  while(active.has(key)){
+   const waiters=active.get(key)
+   const remaining=deadline-Date.now()
+   if(signal?.aborted)fail('已取消推理。',409)
+   if(remaining<=0||waiters.size>=8)fail('有计算正在进行，请稍后再试。',429)
+   await new Promise(resolve=>{
+    const wake=()=>{
+     clearTimeout(timer)
+     signal?.removeEventListener('abort',wake)
+     waiters.delete(wake)
+     resolve()
+    }
+    const timer=setTimeout(wake,remaining)
+    waiters.add(wake)
+    signal?.addEventListener('abort',wake,{once:true})
+   })
+  }
+ }
+ if(signal?.aborted)fail('已取消推理。',409)
+ if(service.imaging.closed)fail('影像读取服务正在重启，请重试。',503)
+ // executeMask checks permissions, image identity and revision again after waiting.
+ if(!temporary)return executeMask(service,actor,input,signal)
+ const waiters=new Set()
+ active.set(key,waiters)
+ try{return await executeMask(service,actor,input,signal)}
+ finally{
+  active.delete(key)
+  for(const wake of waiters)wake()
+ }
+}
+
+async function executeMask(service,actor,input,signal){
  const {task,index,series,previous}=context(service,actor,input);
  const {imaging}=service;
  if(input.library&&input.mode==='compute-progress'){

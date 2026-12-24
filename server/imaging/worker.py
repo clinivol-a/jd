@@ -203,6 +203,15 @@ def index(request, directory):
             require(int(d.Rows)==rows and int(d.Columns)==columns and np.allclose(d.ImageOrientationPatient,ds.ImageOrientationPatient,atol=.001) and np.allclose(d.PixelSpacing,ds.PixelSpacing,atol=.001), '影像序列包含不一致的空间参数。')
             link=group_dir/(str(i)+'.dcm');link_or_copy(p,link);by_path[link.name]=(p,d,a)
         ordered=sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(group_dir),key[2])
+        if os.name == 'nt' and len(ordered) != len(records):
+            # This worker runs one indexing request in a dedicated process.
+            # GDCM may return an empty list for a long absolute Windows path.
+            previous = os.getcwd()
+            try:
+                os.chdir(group_dir)
+                ordered = sitk.ImageSeriesReader.GetGDCMSeriesFileNames('.', key[2])
+            finally:
+                os.chdir(previous)
         require(len(ordered)==len(records), '影像序列无法正确建立或排序。')
         # GDCM can return forward slashes on Windows. Match generated names within this group only.
         names=[Path(p).name for p in ordered]

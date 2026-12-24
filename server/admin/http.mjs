@@ -68,7 +68,7 @@ export function adminHandler(auth,admin,{origin}) {
     else if(req.method==='POST'&&action==='reconstruction-mask'){
      const controller=new AbortController()
      const cancel=()=>controller.abort()
-     if(body.mode==='preview')res.once('close',cancel)
+     if(body.mode==='preview'||body.mode==='read')res.once('close',cancel)
      try{result=await reconstructionMask(workspace(),actor,body,controller.signal)}
      finally{res.off('close',cancel)}
     }
