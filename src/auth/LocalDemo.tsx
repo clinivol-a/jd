@@ -62,7 +62,6 @@ export default function LocalDemo({selected,sms,onChoose}:{selected:string;sms:b
       </button>)}
       {accounts.length>6&&<button type="button" aria-expanded={expanded} onClick={()=>expand(v=>!v)}>{expanded?'收起其他账号':'更多演示账号'}</button>}
     </div>
-    <p><b>试用重建</b>　陈屿登录后在首页点「进入三维重建」。</p>
     {accounts.some(a=>a.name==='李明')&&accounts.some(a=>a.name==='林知远')
       ? <p><b>测试订单</b>　李明建单，选择林知远医生。赵启明受理，陈屿负责重建和 CAD，沈言负责有限元和打印。</p>
       : accounts.length>0&&<p><b>测试订单</b>　江映舟建单，选择郭予衡医生。赵启明受理后分配给林墨舟。</p>}

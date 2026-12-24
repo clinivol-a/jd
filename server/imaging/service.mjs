@@ -127,21 +127,77 @@ export class ImagingService{
   if(view.status==='processing'){try{safe.stage=json(join(this.orderDirectory(orderId),view.id,'progress.json')).stage;}catch{}}
   this.audit('imaging-metadata-read',orderId,{actorId:actor.id,assetId:view.id});return safe;
  }
- async acquirePlane(){
+ async acquirePlane(response){
+  if(response?.destroyed)return null;
   if(this.planeJobs<4)this.planeJobs++;
-  else{this.planeWaiters||=[];if(this.planeWaiters.length>=32)fail('影像读取繁忙，请稍后重试。',429);await new Promise((resolve,reject)=>{const entry={resolve:()=>{clearTimeout(entry.timer);resolve();},reject};entry.timer=setTimeout(()=>{this.planeWaiters=this.planeWaiters.filter(item=>item!==entry);reject(Object.assign(Error('影像读取繁忙，请稍后重试。'),{status:429}));},15000);this.planeWaiters.push(entry);});}
-  return()=>{const next=this.planeWaiters?.shift();if(next)next.resolve();else this.planeJobs--;};
+  else{
+   this.planeWaiters||=[];
+   if(this.planeWaiters.length>=32)fail('影像读取繁忙，请稍后重试。',429);
+   const granted=await new Promise((resolve,reject)=>{
+    const cleanup=()=>{
+     clearTimeout(entry.timer);
+     response?.off('close',cancel);
+     const pos=this.planeWaiters.indexOf(entry);
+     if(pos!==-1)this.planeWaiters.splice(pos,1);
+    };
+    const cancel=()=>{cleanup();resolve(false);};
+    const entry={
+     resolve:()=>{cleanup();resolve(true);},
+     reject:error=>{cleanup();reject(error);}
+    };
+    entry.timer=setTimeout(()=>entry.reject(Object.assign(Error('影像读取繁忙，请稍后重试。'),{status:429})),15000);
+    response?.once('close',cancel);
+    this.planeWaiters.push(entry);
+   });
+   if(!granted)return null;
+  }
+  let held=true;
+  return()=>{
+   if(!held)return;
+   held=false;
+   const next=this.planeWaiters?.shift();
+   if(next)next.resolve();else this.planeJobs--;
+  };
  }
  async streamPlane(actor,params,response,request){
   const orderId=params.get('orderId'),taskId=params.get('taskId');this.scope(actor,orderId,{taskId});const view=visibleIndex(this.service,actor,taskId,this.view(orderId)),series=view.series?.find(s=>s.id===params.get('seriesId'));
   if(view.id!==params.get('assetId')||!['completed','failed'].includes(view.status)||!series)fail('影像引用已更新或尚未就绪，请重新加载当前序列。',409);
   const axis=Number(params.get('axis')),index=Number(params.get('index'));if(!Number.isInteger(axis)||axis<0||axis>2||!Number.isInteger(index)||index<0||index>=[series.z,series.y,series.x][axis])fail('切片位置无效。');
-  const release=await this.acquirePlane();if(response.destroyed){release();return;}if(this.closed){release();fail('影像读取服务正在重启，请重试。',503);}
-  const directory=join(this.orderDirectory(orderId),view.id);
-  const width=axis===2?series.y:series.x,height=axis===0?series.y:series.z,expected=width*height*4;
-  response.setHeader('Content-Type','application/octet-stream');response.setHeader('Content-Length',expected);response.setHeader('X-Image-Width',width);response.setHeader('X-Image-Height',height);
-  try{await pipeline(Readable.from(indexedPlane(directory,series,axis,index,()=>response.destroyed||this.closed)),response);this.audit('imaging-plane-read',orderId,{actorId:actor.id,assetId:view.id,seriesId:series.id});}
-  finally{release();}
+  const release=await this.acquirePlane(response);
+  if(!release)return;
+  try{
+   if(response.destroyed)return;
+   if(this.closed)fail('影像读取服务正在重启，请重试。',503);
+   const directory=join(this.orderDirectory(orderId),view.id);
+   const width=axis===2?series.y:series.x,height=axis===0?series.y:series.z,expected=width*height*4;
+   const source=indexedPlane(directory,series,axis,index,()=>response.destroyed||this.closed);
+   let output=source;
+   // A slow or abandoned browser must not monopolize a disk reader after
+   // a normal MPR slice has been read. Avoid whole-plane buffers for large scans.
+   if(expected<=4*1024*1024){
+    const bytes=Buffer.allocUnsafe(expected);
+    let offset=0;
+    for await(const part of source){
+     if(offset+part.length>expected)fail('影像切片尺寸不正确。',409);
+     part.copy(bytes,offset);
+     offset+=part.length;
+    }
+    release();
+    if(response.destroyed)return;
+    if(offset!==expected)fail('影像切片数据不完整。',409);
+    output=[bytes];
+   }
+   response.setHeader('Content-Type','application/octet-stream');
+   response.setHeader('Content-Length',expected);
+   response.setHeader('X-Image-Width',width);
+   response.setHeader('X-Image-Height',height);
+   // Bound inactive connections, including streamed oversized planes.
+   const idle=()=>response.destroy();
+   response.setTimeout?.(30000,idle);
+   try{await pipeline(Readable.from(output),response);}
+   finally{response.off('timeout',idle);}
+   this.audit('imaging-plane-read',orderId,{actorId:actor.id,assetId:view.id,seriesId:series.id});
+  }finally{release();}
  }
  async streamVolumePreview(actor,params,response){
   const orderId=params.get('orderId');const taskId=params.get('taskId');this.scope(actor,orderId,{taskId});const view=visibleIndex(this.service,actor,taskId,this.view(orderId)),series=view.series?.find(s=>s.id===params.get('seriesId'));
@@ -149,5 +205,5 @@ export class ImagingService{
   const path=join(this.orderDirectory(orderId),view.id,series.id+'.preview');response.setHeader('Content-Type','application/octet-stream');response.setHeader('Content-Length',statSync(path).size);this.audit('imaging-volume-preview-read',orderId,{actorId:actor.id,assetId:view.id,seriesId:series.id});
   const {pipeline}=await import('node:stream/promises');await pipeline(createReadStream(path),response);
  }
- close(){this.closed=true;for(const entry of this.reconstructionJobs?.values()||[])entry.child.kill();for(const timer of this.timers.values())clearTimeout(timer);for(const entry of this.planeWaiters||[]){clearTimeout(entry.timer);entry.reject(Object.assign(Error('影像读取服务正在重启，请重试。'),{status:503}));}this.planeWaiters=[];this.child?.kill();}
+ close(){this.closed=true;for(const entry of this.reconstructionJobs?.values()||[])entry.child.kill();for(const timer of this.timers.values())clearTimeout(timer);for(const entry of this.planeWaiters?.splice(0)||[]){clearTimeout(entry.timer);entry.reject(Object.assign(Error('影像读取服务正在重启，请重试。'),{status:503}));}this.planeWaiters=[];this.child?.kill();}
 }

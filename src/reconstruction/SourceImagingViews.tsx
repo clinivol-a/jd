@@ -47,12 +47,21 @@ export function SliceCanvas({volume,axis,state,crosshair,review,onPick}:{
     if(!remoteKey)return;let active=true;const abort=new AbortController();setRemote(null);setError('');
     const params=new URLSearchParams(JSON.parse(remoteKey));
     // A scroll gesture may skip many slices. Only request the last one in a frame.
-    const timer=setTimeout(()=>void fetch('/api/admin/business/imaging-plane?'+params,{credentials:'same-origin',signal:abort.signal}).then(async response=>{
+    // Back off briefly on transient contention. A new slice cancels both the
+    // active request and any outstanding retry for the old coordinates.
+    let retries=0;
+    const load=()=>void fetch('/api/admin/business/imaging-plane?'+params,{credentials:'same-origin',signal:abort.signal}).then(async response=>{
+      if(response.status===429&&active&&retries<2){
+        await response.body?.cancel();
+        if(active)timer=setTimeout(load,++retries*500);
+        return;
+      }
       if(!response.ok){const body=await response.json().catch(()=>({}));throw Error(body.error||'影像加载失败，请重试。');}
       const width=Number(response.headers.get('X-Image-Width')),height=Number(response.headers.get('X-Image-Height')),buffer=await response.arrayBuffer();
       if(!(width>0&&height>0)||width*height*4!==buffer.byteLength)throw Error('影像切片数据不完整，请重试。');
       if(active)setRemote({key:remoteKey,width,height,values:new Float32Array(buffer)});
-    }).catch(e=>{if(active)setError((e as Error).message)}),60);
+    }).catch(e=>{if(active)setError((e as Error).message)});
+    let timer=setTimeout(load,60);
     return()=>{active=false;clearTimeout(timer);abort.abort();};
   },[remoteKey,attempt]);
   useEffect(()=>{

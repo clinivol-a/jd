@@ -1,12 +1,10 @@
 // Run the same chunk, merge, fsync, indexing and readback paths used by sales.
 // No customer accounts or orders. The sandbox is removed even after failure.
 import {createHash} from 'node:crypto'
-import {Readable} from 'node:stream'
+import {Readable,Writable} from 'node:stream'
 import {createArtifactManager} from './local-artifacts.mjs'
 import {UnifiedBusinessService} from '../server/unified/service.mjs'
 import {demoCT} from '../server/admin/localDemo.mjs'
-import {indexedPlane} from '../server/imaging/planes.mjs'
-import {join} from 'node:path'
 
 export async function checkStorage(){
   return createArtifactManager().withRun('ct',async ({directory})=>{
@@ -27,9 +25,19 @@ export async function checkStorage(){
       const series=index.series?.[0]
       if(!series?.usable||series.z!==15||index.attachments[0].sha256!==receipt.sha256)
         throw Error(index.error||'演示影像未正确解析。')
-      let size=0
-      for await(const chunk of indexedPlane(join(service.imaging.orderDirectory(orderId),index.id),series,0,7))size+=chunk.length
-      if(size!==series.x*series.y*4)throw Error('影像预览切片校验未通过。')
+      // Exercise the same three concurrent read slots and stream path as the workspace.
+      await Promise.all([0,1,2].map(async axis=>{
+        const width=axis===2?series.y:series.x,height=axis===0?series.y:series.z
+        const params=new URLSearchParams({orderId,assetId:index.id,seriesId:series.id,axis,
+          index:Math.floor([series.z,series.y,series.x][axis]/2)})
+        let size=0
+        const headers={}
+        const sink=new Writable({write(chunk,encoding,done){size+=chunk.length;done()}})
+        sink.setHeader=(key,value)=>{headers[key]=value}
+        await service.imaging.streamPlane(actor,params,sink)
+        if(size!==width*height*4||headers['X-Image-Width']!==width||headers['X-Image-Height']!==height)
+          throw Error('影像预览切片校验未通过。')
+      }))
       return series.z
     }finally{service.imaging.close()}
   })

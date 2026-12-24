@@ -16,11 +16,12 @@ export async function* indexedPlane(directory,series,axis,index,isAborted=()=>fa
    for(let k=z-1;k>=0;k--)yield await read(Buffer.allocUnsafe(x*4),(k*y+index)*x*4);
   }else{
    const rowsPerBlock=Math.max(1,Math.floor(1_048_576/(x*4)));
+   const scratch=Buffer.allocUnsafe(Math.min(y,rowsPerBlock)*x*4);
    for(let k=z-1;k>=0;k--){
     const row=Buffer.allocUnsafe(y*4);
     for(let j=0;j<y;j+=rowsPerBlock){
-     const rows=Math.min(rowsPerBlock,y-j),block=await read(Buffer.allocUnsafe(rows*x*4),(k*y+j)*x*4);
-     for(let r=0;r<rows;r++)block.copy(row,(j+r)*4,(r*x+index)*4,(r*x+index+1)*4);
+     const rows=Math.min(rowsPerBlock,y-j),block=await read(scratch.subarray(0,rows*x*4),(k*y+j)*x*4);
+     for(let r=0;r<rows;r++)row.writeUInt32LE(block.readUInt32LE((r*x+index)*4),(j+r)*4);
     }
     yield row;
    }
